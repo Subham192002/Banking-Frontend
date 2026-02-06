@@ -1,0 +1,656 @@
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+
+import { ToastrService } from 'ngx-toastr';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+import { Beneficiary } from '../../model/beneficiary.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { BeneficiaryInqServiceService } from '../../services/beneficiary-inq-service.service';
+import { Bic } from '../../model/bic.modal';
+import { TranslateService } from '@ngx-translate/core';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-update',
+  templateUrl: './update.component.html',
+  styleUrls: ['./update.component.css']
+})
+export class UpdateComponent implements OnInit {
+
+
+  setNgAfterViewOnItCustom() {}
+  initialBicHead: HeaderConfig[] = [
+    { name: "BIC", isSelected: false },
+    { name: "BANK_NAME", isSelected: false },
+    { name: "BRANCH_NAME", isSelected: false },
+    { name: "ADDRESS1", isSelected: false },
+    { name: "ADDRESS2", isSelected: false },
+    { name: "CITY", isSelected: false },
+    { name: "ZIP", isSelected: false },
+    { name: "COUNTRY", isSelected: false }
+  ];
+  tabdata = { pageName: "BENEFICIARY.LABEL.UPDATE_BENEFICIARY_DETAILS", url: "/home/pshCore/benUpdate", isPinned: false, isActive: true };
+  searchTable: any;
+  screenPermissions: any = {};
+  progress1: any = "";
+  progress2: any = "";
+  wiardNo: any = 1;
+  //tabdata = {};
+  benObj: Beneficiary = new Beneficiary();
+  bicObj: Bic = new Bic();
+  validationMessage: any = {};
+  countryListArr: any = [];
+  accessTypeArr: any = [];
+  bankIdentifierArr: any = [];
+  currencyTypeArr: any = [];
+  purposePayArr: any = [];
+  finalStatus: any = {};
+  makeEnable: boolean = false;
+  dataTableUrl: string;
+  otpValidation: string;
+  accessTypeObj: any = {};
+  payTypeObj: any = {};
+  popNameis: any;
+  charityBenNameList: any = [];
+  charityFlag: boolean;
+  sariePayment: any;
+  appName: string;
+  disableBankDetails: boolean = false;
+  // showProxyId: boolean = false;
+  showSwift: boolean = false;
+  commissionTypeArray: any = [];
+  token: any = {};
+  sarieDropdown: any = [];
+
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  navigationSubscription: any;
+  constructor(private cdr: ChangeDetectorRef, private router: Router, private toastr: ToastrService, private commonServiceProvider: CommonServiceProvider,
+    private benInqService: BeneficiaryInqServiceService,private _app_config_service: AppConfigurationServiceProvider,private route: ActivatedRoute
+    , private translate: TranslateService) {
+      this.token = this.commonServiceProvider.getUserDetailsWithToken();
+      this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("getBicLists").toString();
+
+      this.navigationSubscription = this.router.events.subscribe((e: any) => {
+        //     // If it is a NavigationEnd event re-initalise the component
+        if (e instanceof NavigationEnd) {
+          let ref1 = this.route.snapshot.paramMap.get("userId");
+          let ref2 = this.route.snapshot.paramMap.get("registrationId");
+          let ref3 = this.route.snapshot.paramMap.get("customerId");
+
+          if (ref1 != null){
+            this.benObj.userId = window.atob(ref1);
+          }
+          if (ref2 != null){
+            this.benObj.registrationId = window.atob(ref2);
+          }
+          if (ref3 != null){
+            this.benObj.customerId = window.atob(ref3);
+          }
+        }
+        this.router.navigated = false;
+      });
+
+   }
+
+  ngOnInit(): void {
+
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+    this.countryListArr = this.commonServiceProvider.getCountryListType();
+    this.accessTypeArr = this.commonServiceProvider.getAccessTypeList();
+    this.bankIdentifierArr = this.commonServiceProvider.getPayTypeBenList();
+    this.currencyTypeArr = this.commonServiceProvider.getCurrencyList();
+    this.commissionTypeArray = this.commonServiceProvider.getCommissionTypeArray();
+    this.accessTypeObj = { G: "Global", L: "Local" };
+    this.payTypeObj = { A: "Account to Account", S: "RTGS", I: "Instant Payment", SW: "Swift" };
+    this.benObj.charity = "0";
+    this.benObj.accessType = "0";
+    this.charityChange("0");
+    this.disableBankDetails = true;
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        //console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.benReg).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+           this.sarieaBic();
+          this.getCharityBenNameList();
+          this.getPopDropdown();
+          if(this.benObj.userId!=null && this.benObj.registrationId!=null && this.benObj.customerId!=null){
+            this.getDataById();
+          }
+          else{
+            this.getPageDataFromLocal();
+          }
+
+
+        }, 100);
+      }
+    }, error => {
+      //console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getDataById() {
+
+    this.benInqService.GetBeneficiaryDetails(this.benObj).subscribe((item: any) => {
+      this.benObj = item;
+
+      if (this.benObj.charity == "1") {
+        $("input[name='charity'][value='1']").prop("checked", true);
+
+        this.charityFlag = true;
+        this.benObj.paymentType = '2';
+        this.sariePayment = 'RTGS';
+        this.benObj.accountCCY = 'SAR';
+      }
+      else {
+        $("input[name='charity'][value='0']").prop("checked", true);
+
+        this.charityFlag = false;
+
+      }
+      this.loadPayment();
+      if (parseInt(this.benObj.limit) > 0)
+        this.makeEnable = true
+    }, e => {
+      this.commonServiceProvider.ShowToasts('', '', e.message, 'Danger');
+    }, () => {
+    });
+  }
+
+  loadPayment() {
+    if (this.benObj.paymentType == "1") {
+      // this.showProxyId = false;
+
+      this.disableBankDetails = true;
+      this.showSwift = false;
+
+    }
+    if (this.benObj.paymentType == "2") {
+      // this.showProxyId = false;
+      this.disableBankDetails = false;
+      this.showSwift = false;
+
+    }
+    if (this.benObj.paymentType == "3") {
+
+      this.disableBankDetails = true;
+      // this.showProxyId = true;
+      this.showSwift = false;
+
+    }
+    if (this.benObj.paymentType == "4") {
+      // this.showProxyId = false;
+      this.disableBankDetails = false;
+      this.showSwift = true;
+
+    }
+  }
+  getCharityBenNameList() {
+    this.benInqService.getCharityBenNameList().subscribe((item: any) => {
+      this.charityBenNameList = item;
+    }, error => {
+      this.commonServiceProvider.ShowToasts('', '', error.message, 'Danger');
+    }, () => {
+    });
+  }
+  getPopDropdown() {
+    this.benInqService.GetPopDropdown(this.benObj.payType).subscribe((item: any) => {
+      for (let index = 0; index < item.length; index++) {
+        const element = item[index];
+        this.purposePayArr.push(element);
+
+      }
+    }, error => {
+      this.commonServiceProvider.ShowToasts('', '', error.message, 'Danger');
+    }, () => {
+    });
+  }
+
+  charityChange(value) {
+    if (value === "1") {
+      this.charityFlag = true;
+      this.sariePayment = 'RTGS';
+      this.benObj.paymentType = '2';
+      this.benObj.accountCCY='SAR';
+      this.benObj.benName = null;
+      this.payTypeChange();
+
+
+    }
+    if (value === "0") {
+      this.charityFlag = false;
+      this.benObj.benName = null;
+      this.benObj.paymentType = null;
+      this.clearBic();
+      this.benObj.accountCCY = null;
+      this.validationMessage['accountNumber'] = '';
+      this.validationMessage['confirmAccountNumber'] = '';
+      this.benObj.confirmAccountNumber = '';
+    }
+  }
+
+  payTypeChange() {
+    this.validationMessage.paymentType = null;
+    this.validationMessage['accountNumber'] = '';
+    this.validationMessage['confirmAccountNumber'] = '';
+    this.benObj.accountCCY =null;
+    this.benObj.benBic = null;
+    this.benObj.confirmAccountNumber = '';
+    // this.benObj.proxyId = '';
+    if (this.benObj.paymentType == "1") {
+      this.benObj.commissionType = null;
+      this.benObj.routingCode = null;
+      // this.benObj.proxyId = null;
+
+      this.clearBic();
+      // this.showProxyId = false;
+      this.benObj.benBic = "NIL";
+      this.disableBankDetails = true;
+      this.showSwift = false;
+
+    }
+    else if (this.benObj.paymentType == "2") {
+      this.clearBic();
+      this.benObj.commissionType = null;
+      this.benObj.routingCode = null;
+      // this.benObj.proxyId = null;
+      this.sarieaBic()
+      // this.showProxyId = false;
+      this.disableBankDetails = false;
+      this.showSwift = false;
+      this.benObj.accountCCY = "SAR";
+
+    }
+    // else if (this.benObj.paymentType == "3") {
+    //   this.benObj.commissionType = null;
+    //   this.benObj.routingCode = null;
+
+    //   this.clearBic();
+    //   this.benObj.benBic = "NIL";
+    //   this.disableBankDetails = true;
+    //   this.showProxyId = true;
+    //   this.showSwift = false;
+    //   this.benObj.accountCCY = "SAR";
+
+    // }
+    else if (this.benObj.paymentType == "4") {
+      this.clearBic();
+      // this.benObj.proxyId = null;
+
+      // this.showProxyId = false;
+      this.disableBankDetails = false;
+      this.showSwift = true;
+
+
+    }else{
+      this.clearBic();
+      this.disableBankDetails = true;
+      this.showSwift = false;
+      // this.showProxyId = false;
+      // this.benObj.proxyId = null;
+      this.benObj.commissionType = null;
+      this.benObj.routingCode = null;
+
+    }
+  }
+  clearBic() {
+    this.benObj.benBic = null;
+    this.benObj.bnkName = null;
+    this.benObj.bnkBranch = null;
+    this.benObj.bnkAddress = null;
+    this.benObj.bnkCity = null;
+    this.benObj.bnkZip = null;
+    this.benObj.bnkCountry = null;
+  }
+  sarieaBic() {
+    this.benInqService.getSarie().subscribe((item: any) => {
+      this.sarieDropdown = item;
+    }, error => {
+    }, () => {
+    });
+  }
+
+  get(label) {
+    return 'BENEFICIARY.BENBIC.' + label;
+  }
+
+  tableSearch() {
+    this.searchTable.draw();
+
+  }
+  backToList() {
+    this.router.navigate(['./home/pshCore/benReg']);
+  }
+
+  clearForm(){
+
+
+    this.validationMessage = {};
+    let nickNametemp = this.benObj.nickName;
+    let registrationIdTemp = this.benObj.registrationId;
+    let customerIdtemp = this.benObj.customerId;
+    let userIdtemp = this.benObj.userId;
+    let paytypeTemp = this.benObj.paymentType;
+    let currCodeTemp = this.benObj.accountCCY;
+    this.benObj = new Beneficiary();
+    this.benObj.nickName = nickNametemp;
+    this.benObj.customerId = customerIdtemp;
+    this.benObj.userId = userIdtemp;
+    this.benObj.registrationId = registrationIdTemp;
+    this.benObj.charity = "0";
+    this.benObj.accessType = "0";
+    this.disableBankDetails = true;
+    this.charityFlag=false;
+    // this.showProxyId=false;
+  }
+  clearSearch() {
+    this.bicObj = new Bic;
+    this.searchTable.draw();
+  }
+
+  onChange(s){}
+
+  sarieDropdownChange(event) {
+    if (event == null || event == undefined) {
+      this.clearBic()
+    } else {
+      this.sarieDropdown.forEach(data => {
+        if (data.bic == this.benObj.benBic) {
+          this.benObj.bnkName = data.bankName;
+          this.benObj.bnkBranch = data.branchName;
+          this.benObj.bnkAddress = data.add1;
+          this.benObj.bnkCity = data.city;
+          this.benObj.bnkZip = data.zip;
+          this.benObj.bnkCountry = data.country;
+        }
+
+      });
+
+    }
+
+  }
+  isAmount(evnt) {
+    var charC = (evnt.which) ? evnt.which : evnt.keyCode;
+    if (charC == 46) {
+      if (evnt.target.value.indexOf('.') === -1) {
+        return true;
+      } else {
+        return false;
+      }
+    } else {
+      if (charC > 31 && (charC < 48 || charC > 57))
+        return false;
+    }
+    return true;
+  }
+  enableLimit() {
+    if (this.makeEnable)
+      this.benObj.limit = "0.0";
+    else
+      this.benObj.limit = null;
+    this.makeEnable = !this.makeEnable;
+  }
+
+  getBic() {
+    if (this.benObj.paymentType != null || this.benObj.paymentType != undefined) {
+      $("#bic-bank-modal").modal("show")
+      this.bicObj = new Bic;
+      this.getTableDetails();
+    } else {
+      this.validationMessage.paymentType = this.commonServiceProvider.localMessages.BENEFICIARYSI_ERROR_001;
+    }}
+
+    getTableDetails() {
+
+      var token = this.token;
+      this.searchTable = $('#idTable').DataTable({
+        "bProcessing": true,
+        "bDeferRender": true,
+        "ordering": false,
+        bAutoWidth: false,
+        bServerSide: true,
+        "autoWidth": false,
+        "responsive": true,
+        "bDestroy": true,
+        sAjaxSource: this.dataTableUrl,
+        "fnServerParams": (aoData) => {
+          var dataString = "";
+          dataString = JSON.stringify(this.bicObj);
+          aoData.push({ name: "searchParam", value: dataString });
+        },
+        "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+          oSettings.jqXHR = $.ajax({
+            "dataType": 'json',
+            "type": "GET",
+            "url": sSource,
+            "data": aoData,
+            "beforeSend": function (xhr) {
+              xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+            },
+            "success": (data) => {
+              fnCallback(data);
+            },
+            // "error": function (e) {
+            //   console.log(e.message);
+            // }
+            "error": (e) => {
+              if (e.status == "403" || e.status == "401") {
+                this.commonServiceProvider.GoToErrorHandling(e);
+              }
+            }
+          });
+        },
+        "dom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+        "aoColumns": [
+          { "mDataProp": "bic", "bSortable": false },
+          { "mDataProp": "bankName", "bSortable": false },
+          { "mDataProp": "branchName", "bSortable": false },
+          { "mDataProp": "add1", "bSortable": false },
+          { "mDataProp": "add2", "bSortable": false },
+          { "mDataProp": "city", "bSortable": false },
+          { "mDataProp": "zip", "bSortable": false },
+          { "mDataProp": "country", "bSortable": false }]
+      });
+
+      $('#idTable tbody').on('click', 'tr', (event) => {
+        var data = this.searchTable.row($(event.currentTarget)).data();
+
+        this.benObj.benBic = data.bic;
+        this.benObj.bnkName = data.bankName;
+        this.benObj.bnkBranch = data.branchName;
+        this.benObj.bnkAddress = data.add1;
+        this.benObj.bnkCity = data.city;
+        this.benObj.bnkZip = data.zip;
+        this.benObj.bnkCountry = this.countryListArr.find( ele => ele.display == data.country).code;
+        this.validationMessage.benBic = null;
+        $("#bic-bank-modal").modal("hide")
+
+      });
+    }
+
+
+    validate() {
+      this.validationMessage = {};
+      this.getPopValue();
+      this.benInqService.CreateValidate(this.benObj).subscribe((item: any) => {
+        if (item.code.toLowerCase() == "success") {
+         this.update();
+        } else {
+          if (item.details) {
+            item.details.forEach(element => {
+              var key = Object.keys(element)[0];
+
+              this.validationMessage[key] = element[key];
+            });
+          }
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, e => {
+      }, () => {
+      });
+    }
+
+    getPopValue() {
+      for (let i = 0; i < this.purposePayArr.length; i++) {
+        let item = this.purposePayArr[i];
+
+        if (this.benObj.pop === item['code']) {
+          this.popNameis = item['display'];
+        }
+      }
+    }
+
+    update() {
+      this.validationMessage = {};
+      this.otpValidation = null;
+
+      this.benInqService.UpdateBeneficiary(this.benObj).subscribe((item: any) => {
+        if (item.code.toLowerCase() == "success") {
+          this.router.navigate(['./home/pshCore/benReg']);
+
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else if (item.code.toLowerCase() == "invalid") {
+          this.otpValidation = item.message;
+        } else {
+          if (item.details) {
+            item.details.forEach(element => {
+              var key = Object.keys(element)[0];
+              this.validationMessage[key] = element[key];
+            });
+          }
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, e => {
+      }, () => {
+      });
+
+    }
+
+    savePageDataToLocal() {
+      let data = {
+       //data you want to preserve
+       benObj:this.benObj
+      }
+
+      this.commonServiceProvider.savePageDataWithencryption(data, ScreenIdService.screen_list.benReg, "Update");
+    }
+
+    public ngOnDestroy() {this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+      if (this.currentTabbedMenu != null) {
+        for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+          if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+            this.currentTab = true;
+            break;
+          }
+        }
+      }
+      if (this.currentTab) {
+        this.savePageDataToLocal();
+      } else {
+        this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.benReg, "Update");
+      }
+    }
+
+    getPageDataFromLocal() {
+      let decryptedData: any = {};
+      decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.benReg, "Update");
+      if (!jQuery.isEmptyObject(decryptedData)) {
+    //get preserved data
+        this.benObj = decryptedData.benObj;
+
+      }
+    }
+
+    validateAccountNumber(val) {
+      this.validationMessage['accountNumber'] = '';
+      this.validationMessage['confirmAccountNumber'] = '';
+
+      if (val == 0) {
+        this.benObj.confirmAccountNumber = '';
+        return
+      }
+
+      if (this.benObj.paymentType == "2") {
+        let re = /^[A-Z0-9]{24}$/;
+
+        if (!this.benObj.accountNumber) {
+          this.validationMessage['accountNumber'] = this.translate.instant('BENEFICIARY.VALIDATION.NOT_EMPTY_ACC');
+        } else if (!re.test(this.benObj.accountNumber)) {
+          this.validationMessage['accountNumber'] = this.translate.instant('BENEFICIARY.VALIDATION.PATTERN');
+        }
+
+        if (!this.benObj.confirmAccountNumber) {
+          this.validationMessage['confirmAccountNumber'] = this.translate.instant('BENEFICIARY.VALIDATION.NOT_EMPTY_CONFIRM_ACC');
+        } else if (!re.test(this.benObj.confirmAccountNumber)) {
+          this.validationMessage['confirmAccountNumber'] = this.translate.instant('BENEFICIARY.VALIDATION.PATTERN');
+        } else if (this.benObj.accountNumber != this.benObj.confirmAccountNumber) {
+          this.validationMessage['confirmAccountNumber'] = this.translate.instant('BENEFICIARY.VALIDATION.NOT_SAME');
+        }
+
+        if (this.validationMessage['accountNumber'] || this.validationMessage['confirmAccountNumber']) {
+          this.commonServiceProvider.ShowToasts('', '', this.translate.instant('BENEFICIARY.VALIDATION.FAILED'), 'Danger');
+          return
+        }
+
+        this.getPayBankName();
+      }
+    }
+
+    getPayBankName() {
+      this.benObj.benBic = '';
+      this.benObj.bnkName = '';
+      this.validationMessage.bnkName = '';
+      this.benInqService.getPayBankName(this.benObj.accountNumber,
+        this.benObj.confirmAccountNumber).subscribe((item: any) => {
+        if (item.code.toLowerCase() == "success") {
+          if (item['details'][0]['bankNameEn'] && item['details'][0]['bankId']) {
+            this.benObj.benBic = item['details'][0]['bankId'];
+            this.benObj.bnkName = item['details'][0]['bankNameEn'];
+          } else {
+            this.validationMessage.bnkName = "Pay Bank Name Not Found";
+            this.commonServiceProvider.ShowToasts('', '', "Pay Bank Name Not Found", 'Danger');
+          }
+        }
+        else {
+          if (item.details) {
+            item.details.forEach(element => {
+              var key = Object.keys(element)[0];
+              this.validationMessage[key] = element[key];
+            });
+          }
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, e => { },
+      () => { });
+    }
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}
+

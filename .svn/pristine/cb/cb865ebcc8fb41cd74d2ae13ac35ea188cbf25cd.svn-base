@@ -1,0 +1,27 @@
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+import { DisplayOutEnquiryComponent } from './outgoing-enquiry/display-out-enquiry/display-out-enquiry.component';
+import { OutgoingEnquiryComponent } from './outgoing-enquiry/outgoing-enquiry.component';
+import { DisplayInEnquiryComponent } from './incoming-enquiry/display-in-enquiry/display-in-enquiry.component';
+import { IncomingEnquiryComponent } from './incoming-enquiry/incoming-enquiry.component';
+import { RtpComponent } from './rtp.component';
+
+
+const routes: Routes = [
+  { path: '', component: RtpComponent,
+children: [
+  { path: "outgoingEnquiry", component: OutgoingEnquiryComponent },
+  { path: "displayOutEnquiry", component: DisplayOutEnquiryComponent },
+  { path: "displayOutEnquiry/:paymentInfoId/:instructionUuid", component: DisplayOutEnquiryComponent },
+  {path: "incomingEnquiry", component: IncomingEnquiryComponent },
+  {path: "incomingEnquiryDetails",component:DisplayInEnquiryComponent},
+  {path: "incomingEnquiryDetails/:paymentInfoId/:instructionUuid",component:DisplayInEnquiryComponent}
+]
+  }
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class RtpRoutingModule { }

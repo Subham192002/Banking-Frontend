@@ -1,0 +1,161 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i
+                            class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'FILE_SYSTEM.CREATE.LABEL' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="connectionId">{{ 'FILE_SYSTEM.CREATE.CONNECTION_ID' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.connectionId}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="conObj.connectionId"
+                                    [ngClass]="{'warring-input': validationMessage.connectionId != undefined}"
+                                    id="idConnectionId" [placeholder]="'FILE_SYSTEM.CREATE.CONNECTION_ID' | translate" value="">
+                            </div>
+                            <div class="form-group">
+                                <label
+                                    for="connectionName">{{ 'FILE_SYSTEM.CREATE.CONNECTION_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.connectionName}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="conObj.connectionName"
+                                    [ngClass]="{'warring-input': validationMessage.connectionName != undefined}"
+                                    id="idConnectionName" [placeholder]="'FILE_SYSTEM.CREATE.CONNECTION_NAME' | translate" value="">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="mr-2" for="">{{ 'FILE_SYSTEM.CREATE.CONNECTION_TYPE' | translate }}</label>
+
+                                <div>
+                                    <div class="icheck-primary icheck-inline">
+                                        <input type="radio" id="chb1" value="S" name="connType" checked />
+                                        <label
+                                            for="chb1">{{ 'FILE_SYSTEM.CONNECTION_TYPE.SENDING' | translate }}</label>
+                                    </div>
+                                    <div class="icheck-primary icheck-inline">
+                                        <input type="radio" id="chb2" value="R" name="connType" />
+                                        <label
+                                            for="chb2">{{ 'FILE_SYSTEM.CONNECTION_TYPE.RECEIVING' | translate }}</label>
+                                    </div>
+                                    <div class="icheck-primary icheck-inline">
+                                        <input type="radio" id="chb3" value="B" name="connType" />
+                                        <label for="chb3">{{ 'FILE_SYSTEM.CONNECTION_TYPE.BOTH' | translate }}</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="rcvPath">{{ 'FILE_SYSTEM.CREATE.INPUT_PATH' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.inputPath}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="conObj.inputPath"
+                                    [ngClass]="{'warring-input': validationMessage.inputPath != undefined}"
+                                    id="idRcvPath" [placeholder]="'FILE_SYSTEM.CREATE.INPUT_PATH' | translate" value="">
+                            </div>
+                            <div class="form-group">
+                                <label for="sendPath">{{ 'FILE_SYSTEM.CREATE.OUTPUT_PATH' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.outputPath}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="conObj.outputPath"
+                                    [ngClass]="{'warring-input': validationMessage.outputPath != undefined}"
+                                    id="idSendPath" [placeholder]="'FILE_SYSTEM.CREATE.OUTPUT_PATH' | translate" value="">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rejPath">{{ 'FILE_SYSTEM.CREATE.REJECT_PATH' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.rejectPath}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="conObj.rejectPath"
+                                    [ngClass]="{'warring-input': validationMessage.rejectPath != undefined}"
+                                    id="idRejPath" [placeholder]="'FILE_SYSTEM.CREATE.REJECT_PATH' | translate" value="">
+
+                            </div>
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="othPath">{{ 'FILE_SYSTEM.CREATE.OTHER_PATH' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.otherPath}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="conObj.otherPath"
+                                    [ngClass]="{'warring-input': validationMessage.otherPath != undefined}"
+                                    id="idothPath" [placeholder]="'FILE_SYSTEM.CREATE.OTHER_PATH' | translate" value="">
+                            </div>
+
+                            <div class="form-group">
+                                <label
+                                    for="fileNameFormat">{{ 'FILE_SYSTEM.CREATE.FILE_NAME_FORMAT' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.fileNameFormat}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="conObj.fileNameFormat"
+                                    [ngClass]="{'warring-input': validationMessage.fileNameFormat != undefined}"
+                                    id="idFileNameFormat" [placeholder]="'FILE_SYSTEM.CREATE.FILE_NAME_FORMAT' | translate" value="">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rcvFileExtn">{{ 'FILE_SYSTEM.CREATE.INPUT_FILE_EXTN' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.inFileExtn}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="conObj.inFileExtn"
+                                    [ngClass]="{'warring-input': validationMessage.inFileExtn != undefined}"
+                                    id="idRcvFileExtn" [placeholder]="'FILE_SYSTEM.CREATE.INPUT_FILE_EXTN' | translate" value="">
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="sendFileExtn">{{ 'FILE_SYSTEM.CREATE.RESPONSE_FILE_EXTN' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.respFileExtn}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="conObj.respFileExtn"
+                                    [ngClass]="{'warring-input': validationMessage.respFileExtn != undefined}"
+                                    id="idSendpFileExtn" [placeholder]="'FILE_SYSTEM.CREATE.RESPONSE_FILE_EXTN' | translate" value="">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rejFileExtn">{{ 'FILE_SYSTEM.CREATE.REJECT_FILE_EXTN' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.rejectFileExtn}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="conObj.rejectFileExtn"
+                                    [ngClass]="{'warring-input': validationMessage.rejectFileExtn != undefined}"
+                                    id="idRejFileExtn" [placeholder]="'FILE_SYSTEM.CREATE.REJECT_FILE_EXTN' | translate" value="">
+                            </div>
+
+                        </div>
+
+
+                    </div>
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="add()">
+                    {{ 'FILE_SYSTEM.BUTTONS.CREATE' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                    {{ 'FILE_SYSTEM.BUTTONS.CLEAR' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="back()">
+                    {{ 'FILE_SYSTEM.BUTTONS.LIST' | translate }}
+                  </button>
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+</section>
+
+

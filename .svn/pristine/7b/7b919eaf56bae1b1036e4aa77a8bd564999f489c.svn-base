@@ -1,0 +1,211 @@
+<app-tab [data]="tabdata"></app-tab>
+<section class="content" id="id-enter">
+
+    <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h5 class="card-title">
+                        <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'SADAD_MOI.LABEL.DISPLAY_MOI' | translate }}
+
+                    </h5>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="maximize">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body pt-2">
+
+                    <div class="ipsh-wizard-con">
+
+                        <div class="p-1 mt-1 ipsh-wizard-bottom">
+
+                            <div>
+                                <div class="row" *ngIf="selectedRows != undefined && selectedRows.length == 1">
+                                    <div class="col-md-12">
+                                        <fieldset class="cib-fieldset">
+                                            <legend>
+                                                {{ 'SADAD_MOI.LABEL.PAYMENT_DETAILS' | translate }}
+                                            </legend>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <dl class="row">
+                                                        <dt class="col-sm-12">
+                                                            {{ 'SADAD_MOI.FORM.SERVICE_TYPE' | translate }}
+                                                        </dt>
+                                                        <dd class="col-sm-12">{{serviceType}}</dd>
+                                                    </dl>
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <dl class="row">
+                                                        <dt class="col-sm-12">
+                                                            {{ 'SADAD_MOI.FORM.APPLICATION_TYPE' | translate }}
+                                                        </dt>
+                                                        <dd class="col-sm-12">{{selectedApplicationType}}</dd>
+                                                    </dl>
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <dl class="row">
+                                                        <dt class="col-sm-12">
+                                                            {{ 'SADAD_MOI.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}
+                                                        </dt>
+                                                        <dd class="col-sm-12">{{moiObject.accountNumber}}</dd>
+                                                    </dl>
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <dl class="row">
+                                                        <dt class="col-sm-12">
+                                                            {{ 'SADAD_MOI.FORM.REFERENCE_NUMBER' | translate }}
+                                                        </dt>
+                                                        <dd class="col-sm-12">{{moiObject.uniqueRefernce}}</dd>
+                                                    </dl>
+                                                </div>
+
+                                                <div class="col-md-6" *ngFor="let data of dynamicFieldData;let i=index;">
+                                                    <dl class="row">
+                                                        <dt class="col-sm-12">
+                                                            {{ data.fieldName }}
+                                                        </dt>
+                                                        <dd class="col-sm-12" *ngIf="data.defaultValues == []">{{dynamicFieldValue[data.fieldOrder]}}
+                                                            <dd class="col-sm-12" *ngIf="data.defaultValues != []">{{getFieldValue(data.defaultValues,dynamicFieldValue[data.fieldOrder])}}
+
+                                                            </dd>
+                                                    </dl>
+                                                </div>
+
+                                            </div>
+                                        </fieldset>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <fieldset class="cib-fieldset col-md-12" style="margin-top: 10px;">
+
+                                            <div class="col-md-12" style="float: right;">
+                                                <!-- <div class="col-md-12">
+                                                    <dl class="row">
+                                                        <dt class="col-md-5">
+                                                            {{dynamicFieldData[0].fieldName}}
+                                                        </dt>
+                                                        <dd class="col-md-7">{{res.beneficiaryId}}</dd>
+                                                    </dl>
+                                                </div> -->
+
+                                                <div class="col-md-12">
+                                                    <dl class="row">
+                                                        <dt class="col-md-5">
+                                                             {{ 'SADAD_MOI.FORM.UNUSED_BAL' | translate }}
+                                                        </dt>
+                                                        <dd class="col-md-7">{{moiDetails.unUsedAmount}}</dd>
+                                                    </dl>
+                                                </div>
+
+                                                <!-- <div class="col-md-12">
+                                                    <dl class="row">
+                                                        <dt class="col-md-5">
+                                                            Sub Total
+                                                        </dt>
+                                                        <dd class="col-md-7">{{res.totalFee}}</dd>
+                                                    </dl>
+                                                </div> -->
+
+                                                <div class="col-md-12">
+                                                    <dl class="row">
+                                                        <dt class="col-md-5">
+                                                            {{selectedApplicationType}} {{ 'SADAD_MOI.FORM.DTLS' | translate }}
+                                                        </dt>
+                                                        <dd class="col-md-7">
+                                                            <table id="moiPaymentTable" style="border: 1px solid #dadfef;" class="table dtr-inline cib-grid">
+                                                                <thead id="id-table-head" style="background-color: #d4d7d9;">
+                                                                    <tr>
+                                                                        <th>{{ 'SADAD_MOI.FORM.SL_NO' | translate }}.</th>
+                                                                        <th>{{ 'SADAD_MOI.FORM.FEE_TYPE' | translate }}</th>
+                                                                        <th>{{ 'SADAD_MOI.FORM.FEE_AMNT' | translate }}</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr *ngFor="let feeDetail of moiDetails.moiResList;let in=index;">
+                                                                        <td>{{feeDetail.slNo}}</td>
+                                                                        <td>{{feeDetail.feeType}}</td>
+                                                                        <td>{{feeDetail.feeAmount}}</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </dd>
+                                                    </dl>
+                                                </div>
+
+                                                <div class="col-md-12">
+                                                    <dl class="row">
+                                                        <dt class="col-md-5">
+                                                            {{ 'SADAD_MOI.FORM.SUB_TOTL' | translate }}
+                                                        </dt>
+                                                        <dd class="col-md-7">{{getTotalPaymentAmount(moiDetails.moiResList)}}</dd>
+                                                    </dl>
+                                                </div>
+
+                                            </div>
+
+                                        </fieldset>
+                                    </div>
+                                </div>
+                                <div class="row mt-1" *ngIf="selectedRows != undefined && selectedRows.length > 1">
+                                    <div class="col-md-12">
+                                        <div class="table-responsive mt-1" id="bulkpaytable">
+                                            <table id="sadadMoiTable" class="table cib-grid">
+                                                <thead id="id-table-head">
+                                                    <tr>
+                                                        <th *ngFor="let head of initialHead">
+                                                            {{ get(head.name) | translate }}</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                </tbody>
+                                            </table>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+
+
+
+                </div>
+                <!-- ./card-body -->
+                <div class="card-footer clearfix">
+                  <!-- <div class="col-md-12"> -->
+                      <!-- <button type="button"
+                          class="btn btn-secondary cib-btn-position btn-sm cib-button cib-btn-secondary" (click)="rejectTransaction()">
+                          <i class="fas fa-times"></i>
+                          {{ 'BUTTON.REJECT' | translate }}</button> -->
+                      <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+
+                          {{ 'BUTTON.LIST' | translate }}</button>
+                  <!-- </div> -->
+              </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+        <div class="col-md-12">
+          <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+      </div>
+
+
+</section>

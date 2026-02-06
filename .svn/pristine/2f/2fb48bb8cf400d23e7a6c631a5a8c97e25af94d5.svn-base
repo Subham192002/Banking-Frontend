@@ -1,0 +1,473 @@
+import { Component, OnInit } from '@angular/core';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { TcpIpDefinitionService } from '../services/tcp-ip-definition.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TcpIpDef } from '../models/tcp-ip-def.model';
+import { TcpIpDefPk } from '../models/tcp-ip-def-pk.model';
+import { TableConfig } from '../../common/models/table-config.model';
+import * as CryptoJS from 'crypto-js';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-tcp-ip-definition',
+  templateUrl: './tcp-ip-definition.component.html',
+  styleUrls: ['./tcp-ip-definition.component.css']
+})
+export class TcpIpDefinitionComponent implements OnInit {
+
+  selectedForDelete: any;
+  datatable: any;
+  coloumDropdown: boolean = false;
+  statusList: any;
+
+  static obj: TcpIpDefinitionComponent;
+
+  initialHead: HeaderConfig[] = [
+    { name: "CONNECTION_ID", isSelected: false },
+    { name: "CONNECTION_NAME", isSelected: false },
+    { name: "IP_ADDRESS", isSelected: false },
+    { name: "PORT", isSelected: false },
+    { name: "DIRECTION", isSelected: false },
+    { name: "CONNECTION_TYPE", isSelected: false },
+    { name: "STATUS", isSelected: false }];
+
+  tabdata = { pageName: "TABNAME.TCP_IP_DEF", url: "/home/parameter/tcpIpDefinition", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  screenPermissions: any = {};
+  validationMessage: any = {};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  // token: any = {};
+  constructor(private _app_config_service: AppConfigurationServiceProvider, private tcpIpDefinitionService: TcpIpDefinitionService, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider) {
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+  ngOnInit(): void {
+    TcpIpDefinitionComponent.obj = this;
+    this.checkAndGetScreenPermission();
+  }
+
+  ngAfterViewInit() {
+    this.statusList = [
+      { code: "VERIFIED", display: "VERIFIED" },
+      { code: "PROCESSD", display: "PROCESSED" },
+      { code: "DELETE", display: "DELETE" }];
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.tcpIpDefinition, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.tcpIpDefinition, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+
+
+      $('#tcpip_connectionId_search').val(decryptedData.connectionId);
+      $('#tcpip_connectionName_search').val(decryptedData.connectionName);
+      $("#tcpip_status_dropdown").val(decryptedData.status).trigger("change");
+    }
+
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      connectionId: $('#tcpip_connectionId_search').val(),
+      connectionName: $('#tcpip_connectionName_search').val(),
+      status: $('#tcpip_status_dropdown').val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.tcpIpDefinition, "List");
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.tcpIpDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+          this.getPageDataFromLocal();
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("TCPIPDEF").subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getDatatable();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+
+  getDatatable() {
+    // var token = this.token;
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+    this.datatable = $('#tcpipList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": true,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("getTcpIpTable"),
+      "fnServerParams": function (aoData) {
+        var dataString = TcpIpDefinitionComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": fnCallback,
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }
+          }
+          // "error": function (e) {
+          //   //console.log(e.responseJSON);
+          //   TcpIpDefinitionComponent.obj.commonServiceProvider.ShowToasts('TCP IP Definition', 'Search', e.responseJSON.message, 'Danger');
+          // }
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "connectionId", "bSortable": false },
+        { "mDataProp": "connectionName", "bSortable": false },
+        { "mDataProp": "iPAddress", "bSortable": false },
+        { "mDataProp": "port", "bSortable": false },
+        {
+          "mDataProp": "direction", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'i')
+              return "Incoming";
+            else if (data.toLowerCase() == 'o')
+              return "Outgoing";
+          }
+        },
+        {
+          "mDataProp": "connectionType", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 's')
+              return "Server";
+            else if (data.toLowerCase() == 'c')
+              return "Client";
+          }
+        },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'delete' || data.toLowerCase() == 'processd')
+              return "Pending Approval";
+            else if (data.toLowerCase() == 'verified')
+              return "Approved";
+          }
+        }
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#tcpipList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+
+  getSearchInputs() {
+
+    this.validationMessage = {};
+    let lang = localStorage.getItem("currentLanguage");
+    let errorMsg1 = 'Invalid Connection ID';
+    let errorMsg2 = 'Invalid Connection Name';
+    if (lang === 'ar') {
+      errorMsg1 = 'معرف اتصال غير صالح';
+      errorMsg2 = 'اسم اتصال غير صالح';
+    }
+
+    let detailsForSearch: TcpIpDef = new TcpIpDef();
+    let id: TcpIpDefPk = new TcpIpDefPk();
+
+    let connectionId = $("#tcpip_connectionId_search").val();
+    let connectionName = $("#tcpip_connectionName_search").val();
+    let status = $("#tcpip_status_dropdown").val();
+
+    if (connectionId !== undefined && connectionId !== null && /^[a-zA-Z0-9]*$/.test(connectionId) && connectionId.length < 36) {
+      id.connectionId = connectionId;
+      detailsForSearch.id = id;
+    } else this.validationMessage['connectionId'] = errorMsg1;
+
+    if (connectionName !== undefined && connectionName !== null && /^[a-zA-Z0-9 ]*$/.test(connectionName) && connectionName.length < 36) {
+      detailsForSearch.connectionName = connectionName;
+    } else this.validationMessage['connectionName'] = errorMsg2;
+
+    if (status !== undefined && status !== null && status !== "0") {
+      detailsForSearch.status = status;
+    }
+
+    if (Object.keys(detailsForSearch).length > 0) {
+      return JSON.stringify(detailsForSearch);
+    }
+    return "";
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.datatable.column(index).visible(false);
+      } else {
+        this.datatable.column(index).visible(true);
+      }
+    }
+  }
+
+
+  search() {
+    this.datatable.draw();
+  }
+  clear() {
+    $("#tcpip_connectionId_search").val("");
+    $("#tcpip_connectionName_search").val("");
+    $("#tcpip_status_dropdown").val("0").trigger("change");
+    this.search();
+  }
+  create() {
+    this.router.navigate(['./home/parameter/createTcpIpDefinition']);
+  }
+  update() {
+    if (this.datatable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+      // this.toastr.info("Please select a record to update.", 'TCP/IP Definition', { positionClass: 'toast-bottom-right' });
+    } else if (this.datatable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+      // this.toastr.warning("Multiple record you can not update.", 'TCP/IP Definition', { positionClass: 'toast-bottom-right' });
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateTcpIpDefinition");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+      } else{
+        let bic: any = this.datatable.rows('.selected').data()[0].connectionId;
+        let versionNumber: any = this.datatable.rows('.selected').data()[0].versionNumber;
+        let slectedId = window.btoa(bic);
+        let selectedVersionNumber = window.btoa(versionNumber);
+        this.router.navigate(['./home/parameter/updateTcpIpDefinition/' + slectedId + '/' + selectedVersionNumber]);
+      }
+    }
+  }
+  delete() {
+    if (this.datatable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+    } else if (this.datatable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+    } else {
+      let status = this.datatable.rows('.selected').data()[0].status;
+      if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+        this.selectedForDelete = {
+          "connectionId": this.datatable.rows('.selected').data()[0].connectionId,
+          "versionNumber": this.datatable.rows('.selected').data()[0].versionNumber
+        }
+        $("#delete-tcpip-modal").modal("show");
+      } else if (status && status.toLowerCase() == "delete") {
+        this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+      }
+
+    }
+  }
+  confirmDelete() {
+    this.tcpIpDefinitionService.deleteRow(this.selectedForDelete).subscribe((item: any) => {
+      this.selectedForDelete = {};
+      $("#delete-tcpip-modal").modal("hide");
+      this.datatable.draw();
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Delete', item.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Delete', item.message, 'Danger');
+      }
+    }, e => {
+      $("#delete-tcpip-detail-modal").modal("hide");
+      this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Delete', "Error In Delete.", 'Danger');
+    }, () => {
+    });
+  }
+  cancelDelete() {
+    this.selectedForDelete = {};
+    $("#delete-tcpip-modal").modal("hide");
+  }
+
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.datatable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.datatable.column(index).visible(true);
+    } else {
+      this.datatable.column(index).visible(false);
+    }
+
+  }
+
+  saveChanges(val) {
+    var newOrder = this.datatable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "TCPIPDEF";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig("TCPIPDEF", this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+
+  verify() {
+    var status: any;
+    var selectedId: any;
+    let versionNumber: any;
+    if (this.datatable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.datatable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+    } else {
+      selectedId = this.datatable.rows('.selected').data()[0].connectionId;
+      versionNumber = this.datatable.rows('.selected').data()[0].versionNumber;
+      status = this.datatable.rows('.selected').data()[0].status;
+    }
+    if (status && status.toLowerCase() == "verified") {
+      this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Verify', 'Already Verified !', 'Info');
+      return;
+    }
+    if (selectedId) {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifyTcpIpDefinition");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+      } else{
+        let slectedBankId = window.btoa(selectedId);
+        let selectedVersionNumber = window.btoa(versionNumber);
+        this.router.navigate(['./home/parameter/verifyTcpIpDefinition/' + slectedBankId + '/' + selectedVersionNumber]);
+      }
+    }
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  get(label) {
+    return 'TCP_IP_DEF.UPDATE.' + label;
+  }
+
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}
+

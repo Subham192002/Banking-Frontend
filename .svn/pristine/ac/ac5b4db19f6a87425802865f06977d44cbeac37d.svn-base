@@ -1,0 +1,235 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { NotificationDefinitionPk } from '../../models/notification-definition-pk';
+import { NotificationDefinitionSearch } from '../../models/notification-definition-search';
+import { NotificationDefinitionService } from '../../services/notification-definition.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-create-notification-def',
+  templateUrl: './create-notification-def.component.html',
+  styleUrls: ['./create-notification-def.component.css']
+})
+export class CreateNotificationDefComponent implements OnInit {
+  notifDef: NotificationDefinitionSearch = new NotificationDefinitionSearch();
+  notifDefPk: NotificationDefinitionPk = new NotificationDefinitionPk();
+  tabdata = { pageName: "NOTIFICATION_DEFINITION.CREATE.LABEL", url: "/home/parameter/notifDefCreate", isPinned: false, isActive: true };
+  validationMessage: any;
+  groupTypeSlider: boolean = true;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  nType: string ='';
+  constructor(private notDefinitionService: NotificationDefinitionService, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) { }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    $('#idSNIP').hide();
+    this.checkAndGetScreenPermission();
+  }
+
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.notifDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.notifDefinition, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.notifDef = decryptedData;
+      $('#idMapperId').val( this.notifDef.notificationDefinitionPk.mappingId);
+      $('#idMessage').val(this.notifDef.message);
+      this.nType = this.notifDef.nType;
+
+      $('#idMappingElement').val(this.notifDef.mappingElement);
+      $('#idCellNo').val(this.notifDef.cellNo);
+      $('#idEmailId').val(this.notifDef.email);
+      $('#idMappingValue').val(this.notifDef.mappingValue);
+      $('#idSnmpIp').val(this.notifDef.snmpIp);
+      $('#idCellNo').val(this.notifDef.cellNo);
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.notifDefinition, "Create");
+      // localStorage.setItem(ScreenIdService.screen_list.notifDefinition + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    var mappingId = $('#idMapperId').val();
+    var message = $('#idMessage').val();
+    var nType = $("input[name='nType']:checked").val();
+
+    var mappingElement = $('#idMappingElement').val();
+    var mappingValue = $('#idCellNo').val();
+    var email = $('#idEmailId').val();
+    var mappingValue = $('#idMappingValue').val();
+    var snmpIp = $('#idSnmpIp').val();
+    var cellNo = $('#idCellNo').val();
+    //console.log(snmpIp);
+
+
+    this.notifDefPk.mappingId = mappingId;
+    this.notifDefPk.versionNumber = 1;
+    this.notifDef.notificationDefinitionPk = this.notifDefPk;
+    this.notifDef.message = message;
+    this.notifDef.nType = nType;
+    this.notifDef.mappingElement = mappingElement;
+    this.notifDef.mappingValue = mappingValue;
+    this.notifDef.email = email;
+    this.notifDef.cellNo = cellNo;
+    this.notifDef.snmpIp = snmpIp;
+    this.notifDef.notificationDefinitionPk = this.notifDefPk;
+    let saveData = this.notifDef;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.notifDefinition, "Create");
+  }
+
+  slide() {
+    var groupType = this.groupTypeSlider ? 'SNMP' : 'EMAIL';
+    console.log(groupType);
+    if (groupType == 'SNMP') {
+
+    }
+  }
+
+  showSNMP() {
+    //console.log($("input[name='nType']:checked").val());
+    if ($("input[name='nType']:checked").val() == 'SNMP') {
+      //console.log("kkk");
+      //$('#idSnmpIp').prop('disabled',false);
+      $('#idSNIP').show();
+    }
+  }
+
+  hideSNMP() {
+    if ($("input[name='nType']:checked").val() == 'EMAIL') {
+      //console.log("kkk");
+      //$('#idSnmpIp').prop('disabled',true);
+      $('#idSNIP').hide();
+    }
+  }
+
+  addNotifDefinition() {
+    this.validationMessage = {};
+    //var groupType =this.groupTypeSlider ? 'SNMP' : 'EMAIL';
+    //console.log(groupType);
+    var mappingId = $('#idMapperId').val();
+    var message = $('#idMessage').val();
+    var nType = $("input[name='nType']:checked").val();
+
+    var mappingElement = $('#idMappingElement').val();
+    var mappingValue = $('#idCellNo').val();
+    var email = $('#idEmailId').val();
+    var mappingValue = $('#idMappingValue').val();
+    var snmpIp = $('#idSnmpIp').val();
+    var cellNo = $('#idCellNo').val();
+    //console.log(snmpIp);
+
+
+    this.notifDefPk.mappingId = mappingId;
+    this.notifDefPk.versionNumber = 1;
+    this.notifDef.notificationDefinitionPk = this.notifDefPk;
+    this.notifDef.message = message;
+    this.notifDef.nType = nType;
+    this.notifDef.mappingElement = mappingElement;
+    this.notifDef.mappingValue = mappingValue;
+    this.notifDef.email = email;
+    this.notifDef.cellNo = cellNo;
+    this.notifDef.snmpIp = snmpIp;
+    //console.log(this.notifDef);
+
+    this.notDefinitionService.AddNotifDefinition(this.notifDef).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Notification Definition Create', 'NotificationDefinition', item.message, 'Success');
+        this.clear();
+      } else {
+        this.commonServiceProvider.ShowToasts('Notification Definition Create', 'NotificationDefinition', item.message, 'Danger');
+      }
+
+      if (item.details) {
+        item.details.forEach(element => {
+          var key = Object.keys(element)[0];
+          this.validationMessage[key] = element[key];
+        });
+      }
+
+    }, error => {
+
+      this.commonServiceProvider.ShowToasts('Notification Definition Create', 'NotificationDefinition', error.message, 'Danger');
+    }, () => {
+    });
+    // }
+  }
+
+  backToList() {
+    this.validationMessage = {};
+    this.router.navigate(['./home/parameter/notificationDefinition']);
+  }
+
+  clear() {
+    this.validationMessage = {};
+    $("#idMapperId").val("");
+    $("#idMappingElement").val("");
+    $("#idCellNo").val("");
+    $("#idMessage").val("");
+    $("#idEmailId").val("");
+    $("#idMappingValue").val("");
+    $("#idSnmpIp").val("");
+    //$("#idConnectionName").val("");
+
+    $("input[name='nType']").prop('checked', false);
+    $('#idSNIP').hide();
+
+  }
+
+}

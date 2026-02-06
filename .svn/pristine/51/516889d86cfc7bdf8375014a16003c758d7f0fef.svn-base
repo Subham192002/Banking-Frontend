@@ -1,0 +1,351 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"> </app-tab>
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+            {{ 'SADAD_MOI.LABEL.MOI_REFUND_PAYMENT' | translate }}
+          </h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+
+        <div class="card-body">
+          <div id="formSection">
+
+            <div class="mt-1">
+              <div class="row">
+                <!-- <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label
+                                            for="debitAcc">{{ 'SADAD_MOI.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}</label>
+                                        <span class="error-msg-span">{{validationMessage.debitAcc}}</span>
+                                        <ng-select #debitAcc [items]="debitAccNoArr"
+                                            [(ngModel)]="sadadMoiObj.debitAcc"
+                                            [ngClass]="{'warring-input': validationMessage.debitAcc != undefined}"
+                                            [placeholder]="'SADAD_PAYMENT.FORM.DEBIT_ACCOUNT_NUMBER' | translate"
+                                            [searchable]="true" bindLabel="accountNumber"
+                                            bindValue="accountNumber" class="accountno">
+
+                                            <ng-template ng-header-tmp>
+                                                <input class="select-filter-input" type="text"
+                                                    (input)="debitAccNoArr.filter($event.target.value)" />
+                                            </ng-template>
+                                            <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+
+                                                <div class=" shadow-none m-0 rounded-0 border-0">
+                                                    <div class="card-body p-1">
+                                                        <div class="row">
+                                                            <div class="col-md-8">
+                                                                <p class="m-0 text-capitalize">
+                                                                    {{item.accountName}}</p>
+                                                                <p
+                                                                    class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                                    {{item.accountNumber}}</p>
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <p class="m-0 text-capitalize text-muted">
+                                                                    Available
+                                                                    Balance</p>
+                                                                <p
+                                                                    class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                                    {{item.balanceAmount}} SAR</p>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </ng-template>
+                                        </ng-select>
+                                    </div>
+                                </div> -->
+                <!-- <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label
+                                            for="fileRef">{{ 'SADAD_MOI.FORM.REFERENCE_NUMBER' | translate }}</label>
+                                        <span class="error-msg-span">{{validationMessage.fileRef}}</span>
+                                        <input type="text" class="form-control" id="fileRef"
+                                            [ngClass]="{'warring-input': validationMessage.fileRef != undefined}"
+                                            [(ngModel)]="sadadMoiObj.fileRef"
+                                            placeholder="{{ 'SADAD_MOI.FORM.REFERENCE_NUMBER' | translate }}"
+                                            value="">
+                                    </div>
+                                </div> -->
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="serviceType">{{ 'SADAD_MOI.FORM.SERVICE_TYPE' | translate }}</label>
+                    <span class="error-msg-span">{{validationMessage.serviceType}}</span>
+                    <ng-select disabled #serviceType [(ngModel)]="sadadMoiObj.serviceType"
+                      [ngClass]="{'warring-input': validationMessage.serviceType != undefined}"
+                      [items]="serviceListForUser" bindValue="serviceType" bindLabel="serviceName"
+                      [placeholder]="'SADAD_MOI.FORM.SERVICE_TYPE' | translate" (change)="onServiceTypeChange($event)"
+                      [searchable]="true">
+
+                      <ng-template ng-header-tmp>
+                        <input class="select-filter-input" type="text"
+                          (input)="serviceListForUser.filter($event.target.value)" />
+                      </ng-template>
+                    </ng-select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="fileRef">{{ 'SADAD_MOI.FORM.REFERENCE_NUMBER' | translate }}</label>
+                    <span class="error-msg-span">{{validationMessage.fileRef}}</span>
+                    <input type="text" disabled class="form-control" id="fileRef"
+                      [ngClass]="{'warring-input': validationMessage.fileRef != undefined}"
+                      [(ngModel)]="sadadMoiObj.paymentReference"
+                      placeholder="{{ 'SADAD_MOI.FORM.REFERENCE_NUMBER' | translate }}" value="">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="applicationType">{{ 'SADAD_MOI.FORM.APPLICATION_TYPE' | translate }}</label>
+                    <span class="error-msg-span">{{validationMessage.applicationType}}</span>
+                    <ng-select disabled #applicationType [(ngModel)]="sadadMoiObj.applicationType"
+                      [ngClass]="{'warring-input': validationMessage.applicationType != undefined}"
+                      [items]="subServiceListForUser" bindValue="applicationType" bindLabel="applicationName"
+                      [placeholder]="'SADAD_MOI.FORM.APPLICATION_TYPE' | translate"
+                      (change)="onApplicationTypeChange($event)" [searchable]="true">
+
+                      <ng-template ng-header-tmp>
+                        <input class="select-filter-input" type="text"
+                          (input)="subServiceListForUser.filter($event.target.value)" />
+                      </ng-template>
+                    </ng-select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="debitAcc">{{ 'SADAD_MOI.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}</label>
+                    <span class="error-msg-span">{{validationMessage.debitAcc}}</span>
+                    <input readonly type="text" class="form-control"
+                      [ngClass]="{'warring-input': validationMessage.debitAcc != undefined}"
+                      [(ngModel)]="sadadMoiObj.debitAcc"
+                      placeholder="{{ 'SADAD_MOI.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}" value="">
+                    <!-- <ng-select disabled #debitAcc [items]="debitAccNoArr" [(ngModel)]="sadadMoiObj.debitAcc" [ngClass]="{'warring-input': validationMessage.debitAcc != undefined}" [placeholder]="'SADAD_PAYMENT.FORM.DEBIT_ACCOUNT_NUMBER' | translate" [searchable]="true" bindLabel="accountNumber"
+                                            bindValue="accountNumber" class="accountno">
+
+                                            <ng-template ng-header-tmp>
+                                                <input class="select-filter-input" type="text" (input)="debitAccNoArr.filter($event.target.value)" />
+                                            </ng-template>
+                                            <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+
+                                                <div class=" shadow-none m-0 rounded-0 border-0">
+                                                    <div class="card-body p-1">
+                                                        <div class="row">
+                                                            <div class="col-md-8">
+                                                                <p class="m-0 text-capitalize">
+                                                                    {{item.accountName}}</p>
+                                                                <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                                    {{item.accountNumber}}</p>
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <p class="m-0 text-capitalize text-muted">
+                                                                    {{ 'SADAD_MOI.FORM.AVAIL_BAL' | translate }}
+                                                                </p>
+                                                                <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                                    {{item.balanceAmount}} SAR</p>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </ng-template>
+                                        </ng-select> -->
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="fileRef">{{ 'SADAD_MOI.FORM.BEN_ID' | translate }}</label>
+                    <span class="error-msg-span">{{validationMessage.beneficiaryId}}</span>
+                    <input readonly type="text" class="form-control"
+                      [ngClass]="{'warring-input': validationMessage.beneficiaryId != undefined}"
+                      [(ngModel)]="sadadMoiObj.beneficiaryId" placeholder="{{ 'SADAD_MOI.FORM.BEN_ID' | translate }}"
+                      value="">
+                  </div>
+
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="debitAcc">{{ 'SADAD_MOI.FORM.BEN_ID_TYPE' | translate }}</label>
+                    <span class="error-msg-span">{{validationMessage.beneficiaryIdType}}</span>
+                    <ng-select disabled #beneficiaryIdType [(ngModel)]="sadadMoiObj.beneficiaryIdType"
+                      [ngClass]="{'warring-input': validationMessage.beneficiaryIdType != undefined}"
+                      [items]="beneficiaryIdTypeList" bindValue="value" bindLabel="name"
+                      [placeholder]="'SADAD_MOI.FORM.BEN_ID_TYPE' | translate" [searchable]="true">
+
+                      <ng-template ng-header-tmp>
+                        <input class="select-filter-input" type="text"
+                          (input)="beneficiaryIdTypeList.filter($event.target.value)" />
+                      </ng-template>
+                    </ng-select>
+                  </div>
+                </div>
+
+
+              </div>
+
+              <!-- <div class="row" id="id-dynamic-fields">
+                            </div> -->
+              <div class="row" id="id-dynamic-fields">
+                <div class="col-md-6" *ngFor="let data of dynamicFieldData;let i=index;" [ngSwitch]="data.fieldType">
+                  <div class="form-group" *ngSwitchCase="1">
+                    <label for="{{data.fieldName}}">{{data.fieldName}}{{data.fieldOrder}}</label>
+                    <span class="error-msg-span">{{dynamicFieldValidationMessage[i]}}</span>
+                    <input type="text" disabled class="form-control" id="nickName"
+                      [ngClass]="{'warring-input': dynamicFieldValidationMessage[i] != undefined}"
+                      [(ngModel)]="dynamicFieldValue[data.fieldOrder]" placeholder="{{data.fieldName}}" value="">
+                  </div>
+                  <div class="form-group" *ngSwitchCase="2">
+                    <label for="{{data.fieldName}}">{{data.fieldName}}</label>
+                    <span class="error-msg-span">{{dynamicFieldValidationMessage[i]}}</span>
+                    <ng-select disabled [(ngModel)]="dynamicFieldValue[data.fieldOrder]"
+                      [ngClass]="{'warring-input': dynamicFieldValidationMessage[i] != undefined}"
+                      [items]="data.defaultValues" bindValue="value" bindLabel="name" [placeholder]="data.fieldName"
+                      [searchable]="true">
+
+                      <ng-template ng-header-tmp>
+                        <input class="select-filter-input" type="text"
+                          (input)="data.defaultValues.filter($event.target.value)" />
+                      </ng-template>
+                    </ng-select>
+                  </div>
+                  <div class="form-group" *ngSwitchCase="4">
+                    <label for="valueDate" class="cib-float-left">{{ data.fieldName }}</label>
+                    <span class="error-msg-span">{{dynamicFieldValidationMessage[i]}}</span>
+                    <input type="text" disabled cibDatepicker
+                      [ngClass]="{'warring-input': dynamicFieldValidationMessage[i] != undefined}"
+                      class="form-control cib-date-form-control" readonly
+                      [(ngModel)]="dynamicFieldValue[data.fieldOrder]" [isMinDate]="true" [minimumDate]="minDate"
+                      [placeholder]="data.fieldName" />
+                  </div>
+                  <!-- <div class="form-group" *ngSwitchCase="3"></div> -->
+                </div>
+                <!-- <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label
+                                            for="debitAcc">{{ 'SADAD_MOI.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}</label>
+                                        <span class="error-msg-span">{{validationMessage.debitAcc}}</span>
+                                        <ng-select #debitAcc [items]="debitAccNoArr"
+                                            [(ngModel)]="sadadMoiObj.debitAcc"
+                                            [ngClass]="{'warring-input': validationMessage.debitAcc != undefined}"
+                                            [placeholder]="'SADAD_PAYMENT.FORM.DEBIT_ACCOUNT_NUMBER' | translate"
+                                            [searchable]="true" bindLabel="accountNumber"
+                                            bindValue="accountNumber" class="accountno">
+
+                                            <ng-template ng-header-tmp>
+                                                <input class="select-filter-input" type="text"
+                                                    (input)="debitAccNoArr.filter($event.target.value)" />
+                                            </ng-template>
+                                            <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+
+                                                <div class=" shadow-none m-0 rounded-0 border-0">
+                                                    <div class="card-body p-1">
+                                                        <div class="row">
+                                                            <div class="col-md-8">
+                                                                <p class="m-0 text-capitalize">
+                                                                    {{item.accountName}}</p>
+                                                                <p
+                                                                    class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                                    {{item.accountNumber}}</p>
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <p class="m-0 text-capitalize text-muted">
+                                                                    Available
+                                                                    Balance</p>
+                                                                <p
+                                                                    class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                                    {{item.balanceAmount}} SAR</p>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </ng-template>
+                                        </ng-select>
+                                    </div>
+                                </div> -->
+
+                <!-- <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label
+                                            for="fileRef">{{ 'SADAD_MOI.FORM.REFERENCE_NUMBER' | translate }}</label>
+                                        <span class="error-msg-span">{{validationMessage.fileRef}}</span>
+                                        <input type="text" class="form-control" id="fileRef"
+                                            [ngClass]="{'warring-input': validationMessage.fileRef != undefined}"
+                                            [(ngModel)]="sadadMoiObj.fileRef"
+                                            placeholder="{{ 'SADAD_MOI.FORM.REFERENCE_NUMBER' | translate }}"
+                                            value="">
+                                    </div>
+                                </div> -->
+              </div>
+            </div>
+
+            <!-- <div class="row">
+                            <div class="col-md-12">
+                                <button type="button" class="btn btn-primary cib-btn-position btn-sm cib-button cib-btn-primary" (click)="paymentValidate()">
+                                    <i class="fas fa-arrow-right ltr-card-fa"></i>
+
+                                    {{ 'BUTTON.REFUND' | translate }}</button>
+
+                                <button type="button" class="btn btn-secondary cib-btn-position btn-sm cib-button cib-btn-secondary" (click)="backToList()">
+                                    <i class="fas fa-list"></i>
+                                    {{ 'BUTTON.LIST' | translate }}</button>
+                            </div>
+                        </div> -->
+            <div class="row">
+              <div class="col-md-12">
+                <button type="button" class="btn btn-secondary action-btn float-right" (click)="paymentValidate()">
+
+                  <!-- <i class="fas fa-arrow-left rtl-card-fa"></i> -->
+                  {{ 'BUTTON.REFUND' | translate }}
+                </button>
+
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+
+                  {{ 'BUTTON.LIST' | translate }}</button>
+              </div>
+            </div>
+          </div>
+
+
+
+        </div>
+        <!-- /.col -->
+
+
+
+        <!-- /.card-body -->
+
+        <!-- <div class="row mt-3 ">
+                    <div class="col-md-12">
+                        <button type="button" class="btn btn-primary cib-btn-position btn-sm cib-button cib-btn-primary" (click)="validateBalanceAndPay()">
+
+                            <i class="fas fa-arrow-left rtl-card-fa"></i>
+                            {{ 'BUTTON.REFUND' | translate }}</button>
+
+                        <button type="button" class="btn btn-secondary cib-btn-position btn-sm cib-button cib-btn-secondary" (click)="backToList()">
+                            <i class="fas fa-list"></i>
+                            {{ 'BUTTON.LIST' | translate }}</button>
+                    </div>
+                </div> -->
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+    <div class="col-md-12">
+      <img style="width: 100%" src="assets\resources\img\access_denied.jpg" />
+    </div>
+  </div>
+</section>

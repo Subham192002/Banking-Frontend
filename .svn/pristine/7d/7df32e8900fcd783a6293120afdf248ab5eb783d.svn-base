@@ -1,0 +1,22 @@
+import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { PayrollService } from '../services/payroll.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+
+declare var $: any;
+@Component({
+    selector: 'app-payroll-landing',
+    templateUrl: './landing.component.html',
+    styleUrls: ['./landing.component.css']
+})
+export class LandingComponent implements OnInit {
+
+    constructor() {
+    }
+
+
+    ngOnInit() {
+
+    }
+
+}

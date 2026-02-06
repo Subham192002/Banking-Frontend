@@ -1,0 +1,116 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TranslateService } from '@ngx-translate/core';
+import { NotificationDefinitionSearch } from '../../models/notification-definition-search';
+import { NotificationDefinitionPk } from '../../models/notification-definition-pk';
+import { NotificationDefinitionService } from '../../services/notification-definition.service';
+declare var $: any;
+@Component({
+  selector: 'app-display-notification-def',
+  templateUrl: './display-notification-def.component.html',
+  styleUrls: ['./display-notification-def.component.css']
+})
+export class DisplayNotificationDefComponent implements OnInit {
+  tempObj1: any;
+  validationMessage: any;
+  notifObject1: NotificationDefinitionSearch = new NotificationDefinitionSearch();
+  notifObjectPk: NotificationDefinitionPk = new NotificationDefinitionPk();
+
+  notifObjCopy: NotificationDefinitionSearch = new NotificationDefinitionSearch();
+  fieldChangedOrNOt: string = "";
+  groupTypeSlider: boolean = true;
+  tabdata = { pageName: "NOTIFICATION_DEFINITION.DISPLAY.LABEL", url: "/home/parameter/displayNotifDef", isPinned: false, isActive: true };
+  constructor(private notDefinitionService: NotificationDefinitionService, private toastr: ToastrService, private router: Router,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private translate: TranslateService) {
+    this.tempObj1 = window.atob(this.route.snapshot.paramMap.get('id'));
+    this.notifObjectPk = JSON.parse(this.tempObj1);
+    console.log(this.notifObjectPk);
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('id');
+  }
+
+  ngOnInit() {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+    //this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.notifDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.updFl == 'Y') {
+        setTimeout(() => {
+          this.getUpdateData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getUpdateData() {
+    this.notDefinitionService.getUpdateDataById1(this.notifObjectPk).subscribe((item: any) => {
+      console.log(item);
+      if (item) {
+        this.notifObject1 = item;
+        this.notifObjectPk = item.notificationDefinitionPk;
+        //this.notifObjCopy = Object.assign({}, item);
+        $("input[name='nType'][value='" + this.notifObject1.nType + "']").prop('checked', true);
+        if(item.nType=="SNMP"){
+          $('#idSNIP').show();
+        }else{
+          $('#idSNIP').hide();
+        }
+        //$("input[name='queueType'][value='" + this.notifObject1.queueType + "']").prop('checked', true);
+      }
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Notification Definition', 'Notification', item.message, 'Danger');
+      }
+    }, error => {
+      console.log(error.message);
+      this.commonServiceProvider.ShowToasts('Notification Definition', 'Notification', error.message, 'Danger');
+    }, () => {
+      // console.log("finally")
+    });
+  }
+  showSNMP(){
+    //console.log($("input[name='nType']:checked").val());
+    if($("input[name='nType']:checked").val()=='SNMP'){
+      //console.log("kkk");
+      //$('#idSnmpIp').prop('disabled',false);
+      $('#idSNIP').show();
+    }
+      }
+
+hideSNMP(){
+        if($("input[name='nType']:checked").val()=='EMAIL'){
+          //console.log("kkk");
+          //$('#idSnmpIp').prop('disabled',true);
+          $('#idSNIP').hide();
+        }
+      }
+
+      backToNotif() {
+        this.router.navigate(['./home/parameter/notificationDefinition']);
+        this.validationMessage = {};
+      }
+}

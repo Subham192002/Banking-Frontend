@@ -1,0 +1,187 @@
+
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+<div class="col-md-12">
+  <div class="card ipsh-card">
+      <div class="card-header">
+          <h3 class="card-title">
+              <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'BUSINESS_DATE.SEARCH.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+              <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                  <i class="fas fa-minus"></i>
+              </button>
+          </div>
+      </div>
+      <!-- /.card-header -->
+      <div class="card-body">
+          <div class="row">
+              <!-- <div class="col-md-6">
+                  <div class="form-group">
+                      <label for="IdbankId">{{ 'BUSINESS_DATE.SEARCH.BANK_ID' | translate }}</label>
+                      <input type="text" class="form-control" id="idBankId" placeholder="Bank ID" value=""  [(ngModel)]="businessDateSearchObj.bankId">
+                  </div>
+                </div> -->
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="idBankId">{{ 'BUSINESS_DATE.SEARCH.BANK_ID' | translate }}</label>
+
+
+
+                     <select class="form-control select2 required-input" id="idBankId" name="bankId"
+
+                        >
+                            <option value="0">Select</option>
+                            <option   [value]="bankId">{{bankId}}
+                            </option>
+                        </select>
+
+
+                </div>
+                </div>
+                  <!-- /.form-group -->
+
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="idProductId">{{ 'BUSINESS_DATE.SEARCH.PRODUCT_ID' | translate }}</label>
+
+
+
+                       <select class="form-control select2 required-input" id="idProductId" name="productId"
+
+                          >
+                              <option value="0">Select</option>
+                              <option *ngFor="let proIdObj of productIdList" [value]="proIdObj.id">{{proIdObj.name}}
+                              </option>
+                          </select>
+
+
+                  </div>
+                  </div>
+
+
+                  <!-- /.form-group -->
+
+              <!-- /.col -->
+
+              <!-- /.col -->
+          </div>
+
+      </div>
+      <!-- /.card-body -->
+      <div class="card-footer clearfix">
+
+         <button type="button" class="btn btn-primary action-btn float-right" (click)="clearSearch()">
+         {{ 'BUTTON.CLEAR' | translate }}
+            </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+
+            {{ 'BUTTON.SEARCH' | translate }}
+          </button>
+
+
+      </div>
+      <!-- /.card-footer-->
+  </div>
+</div>
+<div class="col-md-12">
+
+
+  <div class="card ipsh-card">
+      <div class="card-header">
+          <h3 class="card-title">
+              <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'BUSINESS_DATE.LABEL' | translate }}</h3>
+
+          <div class="card-tools">
+              <button type="button" class="btn btn-tool" (click)="addColumn()">
+                  <i class="fas fa-plus-square"></i>
+                  <div class="add-dropdown-menu"
+                      [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                      <div *ngFor="let head of initialHead;let i=index;">
+                          <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                              [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                          <label for=id_{{i}}> {{get(head.name) | translate}}</label>
+                      </div>
+                      <div class="divider"></div>
+                      <div>
+                          <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                              (click)="saveChanges(0)">{{'BUTTON.OK' | translate}}</button>
+                      </div>
+                  </div>
+              </button>
+              <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                  <i class="fas fa-save"></i>
+              </button>
+          </div>
+      </div>
+      <!-- /.card-header -->
+
+      <div class="card-body">
+
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bs-example">
+                    <ul class="nav nav-pills table-status-badge">
+                        <li class="nav-item">
+                            <a class="nav-link active" (click)="refreshByStatus('')">{{ 'GRIDSTATUS.ALL' | translate }}:{{statusCountList.totalStatus}}</a>
+                        </li>
+                        <li class="nav-item" (click)="refreshByStatus('PROCESSD')">
+                            <a class="nav-link">{{ 'GRIDSTATUS.PENDING_APPROVAL' | translate }}
+                                        <span
+                                            class="badge badge-light ipsh-badge-pending">{{statusCountList.processd}}</span></a>
+                        </li>
+                        <li class="nav-item" (click)="refreshByStatus('VERIFIED')">
+                            <a class="nav-link">{{ 'GRIDSTATUS.APPROVED' | translate }} <span
+                                            class="badge badge-primary cib-badge-approve">{{statusCountList.verified}}</span></a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+          <div class="table-responsive">
+
+              <table id="idBusinessDateList"
+                  class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                  <thead id="id-table-head">
+                      <tr>
+
+                          <th *ngFor="let head of initialHead">{{get(head.name) | translate}}</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                  </tbody>
+              </table>
+          </div>
+          <!-- /.table-responsive -->
+      </div>
+      <!-- /.card-body -->
+      <div class="card-footer clearfix">
+        <button type="button" *ngIf="screenPermissions.verFl == 'Y'" class="btn btn-secondary action-btn float-right" (click)="verifyBusinessDate()">
+          {{ 'BUTTON.VERIFY' | translate }}
+        </button>
+        <button type="button" *ngIf="screenPermissions.dspFl == 'Y'" class="btn btn-secondary action-btn float-right" (click)="displayUser()">
+          {{ 'BUTTON.DISPLAY' | translate }}
+        </button>
+        <button type="button" *ngIf="screenPermissions.updFl == 'Y'" class="btn btn-primary action-btn float-right" (click)="updateBusinessDate()">
+          {{ 'BUTTON.UPDATE' | translate }}
+        </button>
+        <button type="button" *ngIf="screenPermissions.addFl == 'Y'" class="btn btn-primary action-btn float-right" (click)="createBusinessDate()">
+          {{ 'BUTTON.CREATE' | translate }}
+        </button>
+      </div>
+      <!-- /.card-footer -->
+  </div>
+</div>
+</div>
+
+<div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+  <div class="col-md-12">
+    <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+  </div>
+</div>
+</section>

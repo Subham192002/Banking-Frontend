@@ -1,0 +1,231 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+        <div class="col-md-12">
+            <div class="grid">
+                <div class="grid-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card ipsh-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                                        {{ 'ALMSYS.SEARCH.LABEL' | translate }}
+                                    </h3>
+                                    <div class="card-tools">
+                                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                    </div>
+
+                                </div>
+                                <!-- /.card-header -->
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <!-- <div class="form-group">
+                                                <label for="status">{{ 'ALMSYS.SEARCH.CHANNEL_ID' | translate
+                                                    }}</label>
+                                                <ng-select #channel
+                                                    [placeholder]="'ALMSYS.SEARCH.CHANNEL_ID' | translate"
+                                                    id="channel_id_dropdown" name="channel"
+                                                    [(ngModel)]="searchObj.channelId" [items]="channelIds">
+                                                    <ng-template ng-header-tmp>
+                                                        <input class="select-filter-input" type="text"
+                                                            (input)="channel.filter($event.target.value)" />
+                                                    </ng-template>
+
+                                                </ng-select>
+                                            </div> -->
+                                            <div class="form-group">
+                                                <label for="channelId">{{ 'ALMSYS.SEARCH.CHANNEL_ID' | translate }}<a class="psh-label-requried">*</a></label>
+                                                <!-- <span class="error-msg-span">{{validationMessage.channelId}}</span> -->
+                                                <input type="text" class="form-control required-input" [(ngModel)]="searchObj.channelId"
+                                                     id="channelId" [placeholder]="'ALMSYS.SEARCH.CHANNEL_ID' | translate" value="">
+                                              </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <!-- <div class="form-group">
+                                                <label for="dep">{{ 'ALMSYS.SEARCH.PRODUCT_ID' | translate
+                                                    }}</label>
+                                                <ng-select #product (change)="getserviceIds()"
+                                                    [placeholder]="'ALMSYS.SEARCH.PRODUCT_ID' | translate"
+                                                    id="product_id_dropdown" name="product"
+                                                    [(ngModel)]="searchObj.productId" [items]="productIds">
+                                                    <ng-template ng-header-tmp>
+                                                        <input class="select-filter-input" type="text"
+                                                            (input)="product.filter($event.target.value)" />
+                                                    </ng-template>
+
+                                                </ng-select>
+                                            </div> -->
+                                            <div class="form-group">
+                                                <label for="status">{{ 'ALMSYS.SEARCH.PRODUCT_ID' | translate
+                                                    }}</label>
+                                                <ng-select #service [placeholder]="'ALMSYS.SEARCH.PRODUCT_ID' | translate"
+                                                    id="service_id_dropdown" name="service" [(ngModel)]="searchObj.productId"
+                                                    [items]="productIds">
+                                                    <ng-template ng-header-tmp>
+                                                        <input class="select-filter-input" type="text"
+                                                            (input)="service.filter($event.target.value)" />
+                                                    </ng-template>
+                                                </ng-select>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="status">{{ 'ALMSYS.SEARCH.SERVICE_ID' | translate
+                                                    }}</label>
+                                                <ng-select #service
+                                                    [placeholder]="'ALMSYS.SEARCH.SERVICE_ID' | translate"
+                                                    id="service_id_dropdown" name="service"
+                                                    [(ngModel)]="searchObj.serviceId" [items]="serviceIds">
+                                                    <ng-template ng-header-tmp>
+                                                        <input class="select-filter-input" type="text"
+                                                            (input)="service.filter($event.target.value)" />
+                                                    </ng-template>
+                                                </ng-select>
+                                            </div>
+
+                                        </div>
+                                       
+                                    </div>
+                                </div>
+                                <div class="card-footer clearfix">
+                                    <button type="button" class="btn btn-primary action-btn float-right"
+                                        (click)="clear()">
+                                        {{ 'ALMSYS.BUTTONS.CLEAR' | translate }}
+                                    </button>
+                                    <button type="button" class="btn btn-primary action-btn float-right"
+                                        (click)="search()">
+                                        {{ 'ALMSYS.BUTTONS.SEARCH' | translate }}
+                                    </button>
+                                </div>
+
+                            </div>
+
+                        </div>
+                        <div class="col-md-12">
+                            <div class="card ipsh-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{
+                                        'ALMSYS.SEARCH.RESULT' |
+                                        translate }}
+                                    </h3>
+
+                                    <div class="card-tools">
+                                        <!-- <button type="button" class="btn btn-tool" (click)="addColumn()">
+                                    <i class="fas fa-plus-square"></i>
+                                    <div class="add-dropdown-menu"
+                                        [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                                        <div *ngFor="let head of initialHead;let i=index;">
+                                            <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i"
+                                                name="hide" [(ngModel)]="head.isSelected"
+                                                (change)="showHideColoum($event,head)">
+                                            <label for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                                        </div>
+                                        <div class="divider"></div>
+                                        <div>
+                                            <button type="button" id="id_save1"
+                                                class="btn btn-primary btn-block btn-sm"
+                                                (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                                        </div>
+                                    </div>
+                                </button>
+                                <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                                    <i class="fas fa-save"></i>
+                                </button> -->
+                                    </div>
+                                </div>
+                                <!-- /.card-header -->
+                                <div class="card-body">
+                                    <div class="row mb-2">
+                                        <div class="col-md-12">
+                                            <div class="bs-example">
+                                                <ul class="nav nav-pills table-status-badge">
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="almSystemTable"
+                                            class="table table-bordered table-hover dataTable responsive ipsh-grid ">
+                                            <thead id="id-table-head">
+                                                <tr>
+                                                    <th *ngFor="let head of initialHead">{{ get(head.name) |
+                                                        translate
+                                                        }}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <!-- /.table-responsive -->
+                                </div>
+                                <!-- /.card-body -->
+                                <div class="card-footer clearfix">
+
+                                    <!-- <button *ngIf="screenPermissions.delFl == 'Y'" type="button"
+                          class="btn btn-secondary action-btn float-right" (click)="delete()">
+                          {{ 'BUTTON.DELETE' | translate }}
+                        </button> -->
+                                    <!-- <button *ngIf="screenPermissions.updFl == 'Y'" type="button"
+                          class="btn btn-primary action-btn float-right" (click)="update()">
+                          {{ 'BUTTON.UPDATE' | translate }}
+                        </button> -->
+                                    <button type="button" class="btn btn-secondary action-btn float-right"
+                                        (click)="deleteConfirm()">
+                                        {{ 'BUTTON.DELETE' | translate }}
+                                    </button>
+                                    <button *ngIf="screenPermissions.verFl == 'Y'" type="button"
+                                        class="btn btn-secondary action-btn float-right" (click)="VerifyAccount()">
+                                        {{ 'BUTTON.VERIFY' | translate }}
+                                    </button>
+
+                                    <button *ngIf="screenPermissions.addFl == 'Y'" type="button"
+                                        class="btn btn-primary action-btn float-right" (click)="update()">
+                                        {{ 'BUTTON.UPDATE' | translate }}
+                                    </button>
+                                    <button *ngIf="screenPermissions.addFl == 'Y'" type="button"
+                                        class="btn btn-primary action-btn float-right" (click)="create()">
+                                        {{ 'BUTTON.CREATE' | translate }}
+                                    </button>
+
+                                </div>
+                                <!-- /.card-footer -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" data-backdrop="static" id="idNwDeleteModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{'ALMSYS.MODAL.DELETE.LABEL' | translate}}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>{{'ALMSYS.MODAL.DELETE.CONFIRMATION' | translate}}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+                        (click)="cancelDelete()"> {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="deleteAlmSys()">
+                        {{ 'BUTTON.YES' | translate }}</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+</section>

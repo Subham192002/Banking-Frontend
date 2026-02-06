@@ -1,0 +1,78 @@
+export class InterbankPay {
+
+    pshReference: string;
+
+	bankId: string;
+
+	dep: string;
+
+	currencyCode: string;
+
+	valueDate: string;
+
+	relatedReference: string;
+
+	customerReference: string;
+
+  transactionReference: string;
+
+	sbFlag: number;
+
+	transactionAmount: number;
+
+	orderingInstiAccount: string;
+
+	orderingInstiName: string;
+
+	orderingInstiDet1: string;
+
+	orderingInstiDet2: string;
+
+	orderingInstiDet3: string;
+
+	orderingInstitutioBic: string;
+
+	accountWithInstitutionBic: string;
+
+	accountWithInstitutionId: string;
+
+	accountWithInstitutionDet1: string;
+
+	accountWithInstitutionDet2: string;
+
+	accountWithInstitutionDet3: string;
+
+	beneficiaryBankCode: string;
+
+	beneficiaryBankBic: string;
+
+	beneficiaryInstiAdd1: string;
+
+	beneficiaryInstiAdd2: string;
+
+	beneficiaryInstiAdd3: string;
+
+	beneficiaryInstiAdd4: string;
+
+	senderToReceiverInfo1: string;
+
+	senderToReceiverInfo2: string;
+
+	senderToReceiverInfo3: string;
+
+	senderToReceiverInfo4: string;
+
+	senderToReceiverInfo5: string;
+
+	senderToReceiverInfo6: string;
+
+	beneficiaryAccount: string;
+
+	accountWithInstitutionName: string;
+
+  repairReason: string;
+
+  status: string;
+
+  serviceCode: string;
+}

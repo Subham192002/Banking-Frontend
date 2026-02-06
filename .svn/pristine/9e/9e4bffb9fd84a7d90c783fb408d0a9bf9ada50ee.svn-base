@@ -1,0 +1,9 @@
+import { TemplateDownloadPk } from './templateDownloadPk.model';
+
+export class TemplateDownload {
+  id: TemplateDownloadPk;
+  templateName : string ;
+  selectedFields: string;
+  downloadFormat: string;
+  sortBy: string;
+}

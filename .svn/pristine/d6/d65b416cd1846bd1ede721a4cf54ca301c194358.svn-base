@@ -1,0 +1,397 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<input type="hidden" id="id-order" value="6,3,0,2,1,4,5">
+<input type="hidden" id="id-visibility" value="1,2,3,4,5,6">
+<input type="hidden" id="id-screen" value="SECACUSR">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+
+<input type="hidden" id="id-sessionUser">
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="grid">
+        <div class="grid-body">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card ipsh-card">
+                <div class="card-header">
+                  <h3 class="card-title">
+                    <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                    {{ 'PROXY_ENQUIRY.SEARCH.LABEL' | translate }}
+                  </h3>
+
+                  <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                      <i class="fas fa-minus"></i>
+                    </button>
+                  </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                  <div class="row col-md-12">
+                    <!-- <div class="form-group col-md-6">
+                                            <label for="bicid">{{ 'PROXY_ENQUIRY.SEARCH.SEARCHLABEL' | translate }}</label>
+
+                                            <div>
+                                                <div class="icheck-primary icheck-inline">
+                                                    <input type="radio" id="chb2" value="MSISDN"
+                                                         (click)="searchProxyValue = ''"  [(ngModel)]="searchProxyType" name="reg" />
+                                                    <label
+                                                        for="chb2">{{ 'PROXY_ENQUIRY.RESULT.PHONE_NUMBER' | translate }}</label>
+                                                </div>
+
+                                                <div class="icheck-primary icheck-inline">
+                                                    <input type="radio" id="chb1" value="EMAL"
+                                                        (click)="searchProxyValue = ''"  [(ngModel)]="searchProxyType" name="reg" />
+                                                    <label
+                                                        for="chb1">{{ 'PROXY_ENQUIRY.RESULT.EMAIL' | translate }}</label>
+                                                </div>
+
+                                                <div class="icheck-primary icheck-inline">
+                                                    <input type="radio" id="chb3" value="NATID"
+                                                         (click)="searchProxyValue = ''"  [(ngModel)]="searchProxyType" name="reg" />
+                                                    <label
+                                                        for="chb3">{{ 'PROXY_ENQUIRY.RESULT.NATIONAL_ID' | translate }}</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group " *ngIf="searchProxyType === 'MSISDN'">
+                                                  <label  for="customerAccount">{{ 'PROXY_ENQUIRY.RESULT.PHONE_NUMBER' | translate }}</label>
+                                                <input type="text" class="form-control"
+                                                    placeholder="{{ 'PROXY_ENQUIRY.RESULT.PHONE_NUMBER' | translate }}"
+                                                    [(ngModel)]="searchProxyValue" id="proxyPhone" value="">
+                                            </div>
+                                            <div class="form-group " *ngIf="searchProxyType === 'EMAL'">
+                                                <label  for="proxyEmail">{{ 'PROXY_ENQUIRY.RESULT.EMAIL' | translate }}</label>
+                                                <input type="text" class="form-control"
+                                                    placeholder="{{ 'PROXY_ENQUIRY.RESULT.EMAIL' | translate }}"
+                                                    [(ngModel)]="searchProxyValue" id="proxyEmail" value="">
+                                            </div>
+                                            <div class="form-group " *ngIf="searchProxyType === 'NATID'">
+                                                <label  for="customerAccount">{{ 'PROXY_ENQUIRY.RESULT.NATIONAL_ID' | translate }}</label>
+                                                <input type="text" class="form-control"
+                                                    placeholder="{{ 'PROXY_ENQUIRY.RESULT.NATIONAL_ID' | translate }}"
+                                                    [(ngModel)]="searchProxyValue" id="nationalId" value="">
+                                            </div>
+                                        </div> -->
+                    <div class="form-group col-md-7">
+
+                      <label for="">{{ 'PROXY_ENQUIRY.SEARCH.PROXY_TYPE' | translate }}</label>
+
+                      <div class="pt-4">
+                        <div class="icheck-primary icheck-inline">
+                          <input type="radio" id="chb1" value="MN" name="connType" [checked]="proxyType == 'MN'" />
+                          <label for="chb1">{{ 'PROXY_ENQUIRY.PROXY_TYPE.PHONE' | translate }}</label>
+                        </div>
+                        <div class="icheck-primary icheck-inline">
+                          <input type="radio" id="chb2" value="EM" name="connType" [checked]="proxyType == 'EM'" />
+                          <label for="chb2">{{ 'PROXY_ENQUIRY.PROXY_TYPE.EMAIL' | translate }}</label>
+                        </div>
+                        <div class="icheck-primary icheck-inline">
+                          <input type="radio" id="chb3" value="NI" name="connType" [checked]="proxyType == 'NI'" />
+                          <label for="chb3">{{ 'PROXY_ENQUIRY.PROXY_TYPE.NATIONAL_ID' | translate }}</label>
+                        </div>
+                        <div class="icheck-primary icheck-inline">
+                          <input type="radio" id="chb4" value="II" name="connType" [checked]="proxyType == 'II'" />
+                          <label for="chb4">{{ 'PROXY_ENQUIRY.PROXY_TYPE.IGAMA_ID' | translate }}</label>
+                        </div>
+                        <div class="icheck-primary icheck-inline">
+                          <input type="radio" id="chb5" value="CR" name="connType" [checked]="proxyType == 'CR'" />
+                          <label for="chb5">{{ 'PROXY_ENQUIRY.PROXY_TYPE.COMERCIAL_REGISTRATION' | translate }}</label>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-group col-md-5">
+                      <label for="bicid">{{ 'PROXY_ENQUIRY.SEARCH.SEARCHLABEL' | translate }}</label>
+                      <input type="text" class="form-control" id="proxy_id" [(ngModel)]="searchProxyValue"
+                        placeholder="{{ 'PROXY_ENQUIRY.SEARCH.SEARCHLABEL' | translate }}" value="">
+                    </div>
+
+
+                  </div>
+                </div>
+                <div class="card-footer clearfix">
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="searchProxyDetails()">
+                    {{ 'BUTTON.SEARCH' | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-12">
+              <div class="card ipsh-card">
+                <div class="card-header">
+                  <h3 class="card-title">
+                    <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'PROXY_ENQUIRY.RESULT.LABEL' |
+                    translate }}
+                  </h3>
+
+                  <div class="card-tools" *ngIf="status">
+
+                    <button type="button" class="btn btn-tool" (click)="showPrintModal()">
+                      <i class="fa fa-print"></i>
+                    </button>
+                    <button type="button" class="btn btn-tool" (click)="showPDFDownloadModal()">
+                      <i class="far fa-file-pdf"></i>
+                    </button>
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                      <i class="fas fa-minus"></i>
+                    </button>
+                  </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body" *ngIf="status else resultEmpty">
+                  <div class="row" *ngFor="let proxyObject of proxyHeaderList ;let i=index">
+                    <div class="col-md-12">
+                      <fieldset class="ipsh-fieldset" style="
+                                                          min-width: 0;
+                                                          padding: 0.5rem;
+                                                          margin: 0;
+                                                          border: 1px solid #c7c7c7; ">
+                        <legend style="    width: auto;
+
+                                                          font-size: 1.2rem;">
+                          {{ 'PROXY_ENQUIRY.RESULT.PROXY_LABEL' | translate }} {{i+1}}
+                        </legend>
+                        <div class="row" *ngIf="proxyObject else resultError">
+                          <div class="col-md-6">
+                            <dl class="row">
+                              <!-- <dt class="col-sm-5" *ngIf="proxyObject.creditorAgent">
+                                                                          {{ 'PROXY_ENQUIRY.RESULT.CREDITOR_AGENT' | translate }}
+                                                                      </dt>
+                                                                      <dd class="col-sm-7" *ngIf="proxyObject.creditorAgent">
+                                                                          {{proxyObject.creditorAgent}}</dd> -->
+
+                              <dt class="col-sm-5" *ngIf="proxyObject.registrationId">
+                                {{ 'PROXY_ENQUIRY.RESULT.REG_ID' | translate }}
+                              </dt>
+                              <dd class="col-sm-7" *ngIf="proxyObject.registrationId">
+                                {{proxyObject.registrationId}}</dd>
+
+                                <dt class="col-sm-5" *ngIf="proxyObject.participantCode">
+                                  {{ 'PROXY_ENQUIRY.RESULT.PART_CODE' | translate }}
+                                </dt>
+                                <dd class="col-sm-7" *ngIf="proxyObject.participantCode">
+                                  {{proxyObject.participantCode}}
+                                </dd>
+
+                                <dt class="col-sm-5" *ngIf="proxyObject.account.value">
+                                  {{ 'PROXY_ENQUIRY.RESULT.ACC_VALUE' | translate }}</dt>
+                                <dd class="col-sm-7" *ngIf="proxyObject.account.value">{{proxyObject.account.value}}
+                                </dd>
+
+
+
+
+
+                              <dt class="col-sm-5" *ngIf="proxyObject.account.type">
+                                {{ 'PROXY_ENQUIRY.RESULT.ACC_TYPE' | translate }}
+                              </dt>
+                              <dd class="col-sm-7" *ngIf="proxyObject.account.type">
+                                {{proxyObject.account.type}}</dd>
+
+                              <dt class="col-sm-5" *ngIf="proxyObject.account.name">
+                                {{ 'PROXY_ENQUIRY.RESULT.ACC_NAME' | translate }}</dt>
+                              <dd class="col-sm-7" *ngIf="proxyObject.account.name">{{proxyObject.account.name}}</dd>
+
+
+                              <dt class="col-sm-5"
+                                *ngIf="proxyObject.accountHolder.business.name!=null&&proxyObject.accountHolder.business.dateOfRegistration!=null">
+                                {{ 'PROXY_ENQUIRY.RESULT.ACCOUNT_HOLDER_TYPE' | translate }}</dt>
+                              <dd class="col-sm-7"
+                                *ngIf="proxyObject.accountHolder.business.name!=null&&proxyObject.accountHolder.business.dateOfRegistration!=null">
+                                Business</dd>
+
+
+
+
+
+
+                              <dt class="col-sm-5"
+                                *ngIf="proxyObject.accountHolder.person.firstName!=null&&proxyObject.accountHolder.person.lastName!=null">
+                                {{ 'PROXY_ENQUIRY.RESULT.ACCOUNT_HOLDER_TYPE' | translate }}</dt>
+                              <dd class="col-sm-7"
+                                *ngIf="proxyObject.accountHolder.person.firstName!=null&&proxyObject.accountHolder.person.lastName!=null">
+                                Person</dd>
+
+
+
+                            </dl>
+
+                          </div>
+
+                          <div class="col-md-6">
+                            <dl class="row">
+
+                              <dt class="col-sm-5" *ngIf="proxyObject.proxy.type">
+                                {{ 'PROXY_ENQUIRY.RESULT.PROXY_TYPE' | translate }}
+                              </dt>
+                              <dd class="col-sm-7" *ngIf="proxyObject.proxy.type=='MN' ">
+                                Phone</dd>
+                              <dd class="col-sm-7" *ngIf="proxyObject.proxy.type=='EM' ">
+                                Email</dd>
+                              <dd class="col-sm-7" *ngIf="proxyObject.proxy.type=='NI' ">
+                                National ID</dd>
+                              <dd class="col-sm-7" *ngIf="proxyObject.proxy.type=='II' ">
+                                Iqama ID</dd>
+                              <dd class="col-sm-7" *ngIf="proxyObject.proxy.type=='CR' ">
+                                CR NUmber </dd>
+
+                              <dt class="col-sm-5" *ngIf="proxyObject.proxy.value">
+                                {{ 'PROXY_ENQUIRY.RESULT.PROXY_VALUE' | translate }}
+                              </dt>
+                              <dd class="col-sm-7" *ngIf="proxyObject.proxy.value">{{proxyObject.proxy.value}}
+                              </dd>
+
+                              <dt class="col-sm-5" *ngIf="proxyObject.displayNameEn">
+                                {{ 'PROXY_ENQUIRY.RESULT.DISPLAY_NAME' | translate }}
+                              </dt>
+                              <dd class="col-sm-7" *ngIf="proxyObject.displayNameEn">
+                                {{proxyObject.displayNameEn}}</dd>
+
+                              <dt class="col-sm-5" *ngIf="proxyObject.displayNameAr">
+                                {{ 'PROXY_ENQUIRY.RESULT.DISPLAY_NAME_ARB' | translate }}
+                              </dt>
+                              <dd class="col-sm-7" *ngIf="proxyObject.displayNameAr">{{proxyObject.displayNameAr}}
+                              </dd>
+                              <dt class="col-sm-5" *ngIf="proxyObject.accountHolder.person.firstName">
+                                {{ 'PROXY_ENQUIRY.RESULT.FIRST_NAME' | translate }}</dt>
+                              <dd class="col-sm-7" *ngIf="proxyObject.accountHolder.person.firstName">
+                                {{proxyObject.accountHolder.person.firstName}}</dd>
+
+                                <dt class="col-sm-5" *ngIf="proxyObject.accountHolder.person.secondName">
+                                  {{ 'PROXY_ENQUIRY.RESULT.SECOND_NAME' | translate }}</dt>
+                                <dd class="col-sm-7" *ngIf="proxyObject.accountHolder.person.secondName">
+                                  {{proxyObject.accountHolder.person.secondName}}</dd>
+                              <dt class="col-sm-5" *ngIf="proxyObject.accountHolder.person.lastName">
+                                {{ 'PROXY_ENQUIRY.RESULT.LAST_NAME' | translate }}</dt>
+                              <dd class="col-sm-7" *ngIf="proxyObject.accountHolder.person.lastName">
+                                {{proxyObject.accountHolder.person.lastName}}</dd>
+
+
+
+                              <dt class="col-sm-5" *ngIf="proxyObject.accountHolder.business.name">
+                                {{ 'PROXY_ENQUIRY.RESULT.BUSINESS_NAME' | translate }}</dt>
+                              <dd class="col-sm-7" *ngIf="proxyObject.accountHolder.business.name">
+                                {{proxyObject.accountHolder.business.name}}</dd>
+
+
+
+                                <dt class="col-sm-5" *ngIf="proxyObject.accountHolder.business.dateOfRegistration">
+                                  {{ 'PROXY_ENQUIRY.RESULT.BUSINESS_REGISTRATION_DATE' | translate }}</dt>
+                                <dd class="col-sm-7" *ngIf="proxyObject.accountHolder.business.dateOfRegistration">
+                                  {{proxyObject.accountHolder.business.dateOfRegistration}}</dd>
+
+
+                            </dl>
+                          </div>
+                        </div>
+                        <ng-template #resultError>
+                          <div class="row">
+                            <div class="col-md-6">
+                              <dl class="row">
+
+                                <dt class="col-sm-5" *ngIf="proxyObject.status">
+                                  {{ 'PROXY_ENQUIRY.RESULT.STATUS' | translate }}
+                                </dt>
+                                <dd class="col-sm-7" *ngIf="proxyObject.status">
+                                  {{proxyObject.status}}</dd>
+                              </dl>
+                            </div>
+                            <div class="col-md-6">
+                              <dl class="row">
+
+                                <dt class="col-sm-5" *ngIf="proxyObject.description">
+                                  {{ 'PROXY_ENQUIRY.RESULT.STATUS_DESC' | translate }}
+                                </dt>
+                                <dd class="col-sm-7" *ngIf="proxyObject.description">
+                                  {{proxyObject.description}}</dd>
+                              </dl>
+                            </div>
+                          </div>
+                        </ng-template>
+                      </fieldset>
+                    </div>
+                  </div>
+
+
+                </div>
+                <ng-template #resultEmpty>
+                  <p class="result_msg">{{resultMessage}}</p>
+                </ng-template>
+
+
+                <!-- <div class="card-footer clearfix" *ngIf=isNotExist>
+                                    <button type="button" class="btn btn-primary action-btn float-right"
+                                        (click)="AddProxyDet()">
+                                        {{ 'BUTTON.ADD' | translate }}
+                                    </button>
+                                </div> -->
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="modal fade" data-backdrop="static" id="print-confirmation-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'PROXY_ENQUIRY.MODAL.PRINT.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p> {{ 'PROXY_ENQUIRY.MODAL.PRINT.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+            (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right">
+            {{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+
+
+  <div class="modal fade" data-backdrop="static" id="pdfdownload-confirmation-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'PROXY_ENQUIRY.MODAL.PDFDNLD.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p> {{ 'PROXY_ENQUIRY.MODAL.PDFDNLD.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+            (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right">
+            {{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

@@ -1,0 +1,107 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { BusinessDate } from '../../models/business-date.model';
+import { businessDatePk } from '../../models/businessDatePk.model';
+import { BusinessdateserviceService } from '../../services/businessdateservice.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-display-businessdate',
+  templateUrl: './display-businessdate.component.html',
+  styleUrls: ['./display-businessdate.component.css']
+})
+export class DisplayBusinessdateComponent implements OnInit {
+  tempObj: string;
+  validationMessage: any;
+  screenPermissions: any = {};
+  businessPkObj:businessDatePk=new businessDatePk();
+  businessDateObj: BusinessDate = new BusinessDate();
+  tabdata = { pageName: "BUSINESS_DATE.DISPLAY.LABEL", url: "/home/parameter/displayBusinessDate", isPinned: false, isActive: true };
+  constructor(private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider,private businessDateService:BusinessdateserviceService, private route: ActivatedRoute) {
+
+      this.tempObj = window.atob(this.route.snapshot.paramMap.get('businessDateId'));
+      this.businessPkObj = JSON.parse(this.tempObj);
+      this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('businessDateId');
+     }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    this.validationMessage = {};
+  }
+  ngAfterViewInit() {
+
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+      //  console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.businessDAte).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          this.getBusinessDateForDisplay();
+        }, 100);
+      }
+    }, error => {
+    //  console.log(error.message);
+
+    }, () => {
+    });
+  }
+  backToList(){
+    this.router.navigate(['./home/parameter/businessDate']);
+  }
+  getBusinessDateForDisplay(){
+
+    let bankId = this.businessPkObj.bankId;
+    let productId = this.businessPkObj.productId;
+    let businessDate = this.businessPkObj.businessDate;
+    let versionNumber = this.businessPkObj.versionNumber;
+    this.businessDateService.getBusinessDateById(bankId,productId,businessDate,versionNumber)
+      .subscribe(
+        (item: any) => {
+          this. businessDateObj = item;
+
+
+
+
+        //  if (item) {
+
+        //    this.getPageDataFromLocal();
+        //   }
+          if (item.code && item.code.toLowerCase != "success") {
+            this.commonServiceProvider.ShowToasts("BusinessDate", "", item.message, "Danger");
+          }
+        },
+        (e) => {
+        //  console.log(e.message);
+        },
+        () => {
+        }
+      );
+  }
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.businessDAte, "View");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this. businessDateObj = decryptedData;
+
+    }
+  }
+}

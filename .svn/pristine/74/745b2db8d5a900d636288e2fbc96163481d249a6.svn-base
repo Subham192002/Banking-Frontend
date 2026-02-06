@@ -1,0 +1,158 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+            {{ 'SADAD_BILLER_DATA.LABEL.CREATE' | translate }}
+          </h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="billerId">
+                  {{ 'SADAD_BILLER_DATA.FIELD.BILLER_ID' | translate }}
+                  <a class="psh-label-requried">*</a>
+                </label>
+                <span class="error-msg-span">{{validationMessage?.billerId}}</span>
+                <input class="form-control" id="billerId" [(ngModel)]="sadadBillerDataObj.billerId"
+                  [ngClass]="{'warring-input': validationMessage?.billerId != undefined}"
+                  [placeholder]="'SADAD_BILLER_DATA.FIELD.BILLER_ID' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="billerNameArb">
+                  {{ 'SADAD_BILLER_DATA.FIELD.BILLER_NAME_ARB' | translate }}
+                  <a class="psh-label-requried">*</a>
+                </label>
+                <span class="error-msg-span">{{validationMessage?.billerNameArb}}</span>
+                <input class="form-control" id="billerNameArb" [(ngModel)]="sadadBillerDataObj.billerNameArb"
+                  [ngClass]="{'warring-input': validationMessage?.billerNameArb != undefined}"
+                  [placeholder]="'SADAD_BILLER_DATA.FIELD.BILLER_NAME_ARB' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="billerRef">
+                  {{ 'SADAD_BILLER_DATA.FIELD.BILLER_REF' | translate }}
+                </label>
+                <span class="error-msg-span">{{validationMessage?.billerRef}}</span>
+                <input class="form-control" id="billerRef" [(ngModel)]="sadadBillerDataObj.billerRef"
+                  [ngClass]="{'warring-input': validationMessage?.billerRef != undefined}"
+                  [placeholder]="'SADAD_BILLER_DATA.FIELD.BILLER_REF' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="serviceType">
+                  {{ 'SADAD_BILLER_DATA.FIELD.SERVICE_TYPE' | translate }}
+                </label>
+                <span class="error-msg-span">{{validationMessage?.serviceType}}</span>
+                <input class="form-control" id="serviceType" [(ngModel)]="sadadBillerDataObj.serviceType"
+                  [ngClass]="{'warring-input': validationMessage?.serviceType != undefined}"
+                  [placeholder]="'SADAD_BILLER_DATA.FIELD.SERVICE_TYPE' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="amtdnmtnList">
+                  {{ 'SADAD_BILLER_DATA.FIELD.AMTDNMTNLIST' | translate }}
+                </label>
+                <span class="error-msg-span">{{validationMessage?.amtdnmtnList}}</span>
+                <input class="form-control" id="amtdnmtnList" [(ngModel)]="sadadBillerDataObj.amtdnmtnList"
+                  [ngClass]="{'warring-input': validationMessage?.amtdnmtnList != undefined}"
+                  [placeholder]="'SADAD_BILLER_DATA.FIELD.AMTDNMTNLIST' | translate " value="">
+              </div>
+            </div>
+            <!-- /.col-md-6 -->
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="billerName">
+                  {{ 'SADAD_BILLER_DATA.FIELD.BILLER_NAME' | translate }}
+                  <a class="psh-label-requried">*</a>
+                </label>
+                <span class="error-msg-span">{{validationMessage?.billerName}}</span>
+                <input class="form-control" id="billerName" [(ngModel)]="sadadBillerDataObj.billerName"
+                  [ngClass]="{'warring-input': validationMessage?.billerName != undefined}"
+                  [placeholder]="'SADAD_BILLER_DATA.FIELD.BILLER_NAME' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="billerType">
+                  {{ 'SADAD_BILLER_DATA.FIELD.BILLER_TYPE' | translate }}
+                </label>
+                <span class="error-msg-span">{{validationMessage?.billerType}}</span>
+                <input type="number" class="form-control" id="billerType" [(ngModel)]="sadadBillerDataObj.billerType"
+                  [ngClass]="{'warring-input': validationMessage?.billerType != undefined}"
+                  [placeholder]="'SADAD_BILLER_DATA.FIELD.BILLER_TYPE' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="billerRefArb">
+                  {{ 'SADAD_BILLER_DATA.FIELD.BILLER_REF_ARB' | translate }}
+                </label>
+                <span class="error-msg-span">{{validationMessage?.billerRefArb}}</span>
+                <input class="form-control" id="billerRefArb" [(ngModel)]="sadadBillerDataObj.billerRefArb"
+                  [ngClass]="{'warring-input': validationMessage?.billerRefArb != undefined}"
+                  [placeholder]="'SADAD_BILLER_DATA.FIELD.BILLER_REF_ARB' | translate " value="">
+              </div>
+
+              <!-- <div class="form-group">
+                <label for="amtdnmtnFlag">
+                  {{ 'SADAD_BILLER_DATA.FIELD.AMTDNMTNFLAG' | translate }}
+                  <a class="psh-label-requried">*</a>
+                </label>
+                <span class="error-msg-span">{{validationMessage?.amtdnmtnFlag}}</span>
+                <input class="form-control" id="amtdnmtnFlag" [(ngModel)]="sadadBillerDataObj.amtdnmtnFlag"
+                  [ngClass]="{'warring-input': validationMessage?.amtdnmtnFlag != undefined}"
+                  [placeholder]="'SADAD_BILLER_DATA.FIELD.AMTDNMTNFLAG' | translate " value="">
+              </div> -->
+              <div class="col-md-12">
+                <div class="form-group">
+                <label for="amtdnmtnFlag">{{ 'SADAD_BILLER_DATA.FIELD.AMTDNMTNFLAG' | translate }}</label><br>
+                  <label class="switch">
+                    <input type="checkbox" [(ngModel)]="amtdnmtnFlag" id="amtdnmtnFlag" (change)="sadadBillerDataObj.amtdnmtnFlag = amtdnmtnFlag ? 'Y' : 'N'">
+                    <div class="slider round">
+                      <span class="slideon" style="left: 35px;">{{ 'SADAD_BILLER_DATA.LABEL.YES' | translate }}</span>
+                      <span class="slideoff" style="left: 75px;">{{ 'SADAD_BILLER_DATA.LABEL.NO' | translate }}</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <!-- /.col-md-6 -->
+          </div>
+        </div>
+        <!-- /.card-body -->
+
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="create()">
+            {{ 'BUTTON.ADD' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+        </div>
+        <!-- /.card-footer -->
+      </div>
+      <!-- /.ipsh-card-->
+    </div>
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

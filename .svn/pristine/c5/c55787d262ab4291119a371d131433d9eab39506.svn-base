@@ -1,0 +1,4 @@
+export class ServiceStatusSearch{
+  serviceName: string;
+  runningStatus: string;
+}

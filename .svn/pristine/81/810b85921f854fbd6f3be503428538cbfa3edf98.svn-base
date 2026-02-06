@@ -1,0 +1,237 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+        <div class="card ipsh-card">
+            <div class="card-header">
+                <h5 class="card-title">
+                  <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                  {{ 'BENEFICIARY.LABEL.BENEFICIARY_SEARCH' | translate }}
+                </h5>
+
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <!-- <button type="button" class="btn btn-tool" data-card-widget="maximize">
+                        <i class="fas fa-expand"></i>
+                    </button> -->
+
+                </div>
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body pt-2">
+                <div class="row mt-1">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userId" class="cib-float-left">  {{'BENEFICIARY.SEARCH.NICK_NAME' | translate }}</label>
+                            <input type="text" class="form-control" id="IdNickname" name="nickName" [(ngModel)]="tableSearchObj.benName" [placeholder]="'BENEFICIARY.SEARCH.NICK_NAME' | translate">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+
+                        <div class="form-group">
+                            <label class="cib-float-left">  {{ 'BENEFICIARY.SEARCH.BEN_BIC' | translate }}</label>
+
+                            <ng-select #select [(ngModel)]="tableSearchObj.benBic" bindValue="item" bindLabel="item" [placeholder]="'BENEFICIARY.SEARCH.BEN_BIC' | translate" [searchable]="true" (change)="onChange($event)">
+                                <ng-option [value]="item" *ngFor="let item of benBicArr;let i=index;">
+                                    {{item}}
+                                </ng-option>
+                                <ng-template ng-header-tmp>
+                                    <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)">
+                                </ng-template>
+                            </ng-select>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <div class="form-group">
+                            <label class="cib-float-left">    {{ 'BENEFICIARY.SEARCH.PAYMENT_TYPE' | translate }}</label>
+
+                            <ng-select #paymentType [(ngModel)]="tableSearchObj.paymentType" bindValue="code" bindLabel="display" [placeholder]="'BENEFICIARY.SEARCH.PAYMENT_TYPE' | translate" [searchable]="true" (change)="onChange($event)">
+                                <ng-option [value]="item.code" *ngFor="let item of payTypeArr;let i=index;">
+                                    {{item.display}}
+                                </ng-option>
+                                <ng-template ng-header-tmp>
+                                  <input class="select-filter-input" type="text" (input)="paymentType.filter($event.target.value)">
+                                </ng-template>
+                            </ng-select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="cib-float-left">
+                          {{'BENEFICIARY.SEARCH.STATUS' | translate }}
+                      </label>
+                            <ng-select #status [(ngModel)]="tableSearchObj.status" bindValue="code" bindLabel="display" [placeholder]="'BENEFICIARY.SEARCH.STATUS' | translate" [searchable]="true" (change)="onChange($event)">
+                                <ng-option [value]="item.code" *ngFor="let item of statusArr;let i=index;">
+                                    {{item.display}}
+                                </ng-option>
+                                <ng-template ng-header-tmp>
+                                  <input class="select-filter-input" type="text" (input)="status.filter($event.target.value)">
+                                </ng-template>
+                            </ng-select>
+                        </div>
+                    </div>
+
+
+
+                    <!-- /.col -->
+                </div>
+            </div>
+            <!-- ./card-body -->
+            <div class="card-footer clearfix">
+              <div class="col-md-12">
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="clearSearch()">
+                  {{ 'BUTTON.CLEAR' | translate }}
+                </button>
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="tableSearch()">
+                  {{ 'BUTTON.SEARCH' | translate }}
+                </button>
+              </div>
+            </div>
+
+
+        </div>
+
+    </div>
+
+  <div class="col-md-12">
+    <div class="card ipsh-card">
+      <div class="card-header">
+          <h3 class="card-title">
+              <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'BENEFICIARY.LABEL.BENEFICIARY_SEARCH_RESULT' | translate }}</h3>
+
+          <div class="card-tools">
+              <button type="button" class="btn btn-tool" (click)="addColumn()">
+                  <i class="fas fa-plus-square"></i>
+                  <div class="add-dropdown-menu"
+                      [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                      <div *ngFor="let head of initialHead;let i=index;">
+                        <div *ngIf="i>=0">
+                          <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                              [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                          <label for=id_{{i}}>{{ get(head.name) | translate }}</label>
+                        </div>
+                      </div>
+                      <div class="divider"></div>
+                      <div>
+                          <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                              (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                      </div>
+                  </div>
+              </button>
+              <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                  <i class="fas fa-save"></i>
+              </button>
+          </div>
+      </div>
+      <!-- /.card-header -->
+      <div class="card-body">
+
+          <div class="row mb-2">
+              <div class="col-md-12">
+                  <div class="bs-example">
+                      <ul class="nav nav-pills table-status-badge">
+                          <li class="nav-item">
+                              <a class="nav-link active" (click)="refreshByStatus('')">{{ 'GRIDSTATUS.ALL' |
+                                  translate }}:{{statusCountList.totalStatus}}</a>
+                          </li>
+                          <li class="nav-item">
+                              <a class="nav-link" (click)="refreshByStatus('INACTIVE')">{{
+                                  'GRIDSTATUS.INACTIVE' | translate }}
+                                  <span
+                                      class="badge badge-light ipsh-badge-pending">{{statusCountList.inactive}}</span></a>
+                          </li>
+                          <li class="nav-item" (click)="refreshByStatus('ACTIVE')">
+                              <a class="nav-link">{{ 'GRIDSTATUS.ACTIVE' | translate }} <span
+                                      class="badge badge-primary ipsh-badge-approve">{{statusCountList.active}}</span></a>
+                          </li>
+                          <!-- <li class="nav-item" (click)="refreshByStatus('DELETE')">
+                            <a class="nav-link">{{ 'GRIDSTATUS.DELETE_APPROVAL' | translate }} <span
+                                            class="badge badge-primary cib-badge-delete-approval">{{statusCountList.delete}}</span></a>
+                        </li> -->
+                          <!-- <li class="nav-item" (click)="refreshByStatus('REJECT')">
+                              <a class="nav-link">{{ 'GRIDSTATUS.REJECTED' | translate }} <span
+                                      class="badge badge-primary ipsh-badge-reject">{{statusCountList.reject}}</span></a>
+                          </li> -->
+                          <!-- <li class="nav-item" (click)="refreshByStatus('REPAIR')">
+                            <a class="nav-link">{{ 'GRIDSTATUS.REPAIR' | translate }} <span
+                                    class="badge badge-primary cib-badge-repair">{{statusCountList.repair}}</span></a>
+                        </li> -->
+                      </ul>
+                  </div>
+              </div>
+          </div>
+
+          <div class="table-responsive">
+              <table id="idTable"
+                  class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                  <thead id="id-table-head">
+                      <tr>
+                        <ng-container *ngFor="let head of initialHead;let i=index;">
+
+                              <th *ngIf="i>=0">{{ get(head.name) | translate }}
+                          </th>
+                      </ng-container>
+                                        </tr>
+                  </thead>
+                  <tbody>
+                  </tbody>
+              </table>
+          </div>
+          <!-- /.table-responsive -->
+      </div>
+      <!-- /.card-body -->
+      <div class="card-footer clearfix">
+          <!-- <a href="javascript:void(0)" class="btn btn-sm btn-info float-left">Place New Order</a> -->
+          <!-- <a href="javascript:void(0)"
+                          class="btn btn-sm btn-secondary float-right action-btn" (click)="deleteUser()">Delete</a>
+                      <a href="javascript:void(0)" class="btn btn-sm btn-secondary action-btn float-right" (click)="Verify()">Verify
+                          Orders</a>
+                      <a href="javascript:void(0)" class="btn btn-sm btn-secondary action-btn float-right" (click)="updateUser()">Update
+                          Orders</a>
+                      <a href="javascript:void(0)" class="btn btn-sm btn-secondary action-btn float-right" (click)="createUser()">Create
+                          Orders</a> -->
+
+
+          <!-- <button type="button" class="btn btn-primary action-btn float-right" (click)="repair()">
+
+            {{ 'BUTTON.REPAIR' | translate }}
+          </button> -->
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="activate()">
+
+            {{ 'BUTTON.ACTIVATE' | translate }}
+          </button>
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="disable()">
+
+            {{ 'BUTTON.DISABLE' | translate }}
+          </button>
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="delete()">
+
+            {{ 'BUTTON.DELETE' | translate }}
+          </button>
+
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="update()">
+            {{ 'BUTTON.UPDATE' | translate }}
+          </button>
+
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="create()">
+            {{ 'BUTTON.CREATE' | translate }}
+          </button>
+      </div>
+      <!-- /.card-footer -->
+  </div>
+  </div>
+</div>
+
+    <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+      <div class="col-md-12">
+        <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+      </div>
+    </div>
+</section>
+

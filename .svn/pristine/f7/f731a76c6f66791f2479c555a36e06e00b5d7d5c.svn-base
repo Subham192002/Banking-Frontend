@@ -1,0 +1,12 @@
+import { RestServicePK } from './rest-service-pk';
+
+export class RestService {
+    id: RestServicePK;
+    serviceName: string;
+    restUrl: string;   
+    status:string;
+    requestJson: any;
+    responseJson: any;
+    
+
+}

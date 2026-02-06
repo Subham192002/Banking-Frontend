@@ -1,0 +1,9 @@
+export class Payroll {
+    userId: string;
+    userName: string;
+    password: string;
+    group: string;
+    emaild: string;
+    cellNo: string;
+    status: string
+}

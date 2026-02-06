@@ -1,0 +1,7 @@
+export class OutgoingCustPayVerify {
+
+  pshReference: string;
+
+  transactionAmount: number;
+
+}

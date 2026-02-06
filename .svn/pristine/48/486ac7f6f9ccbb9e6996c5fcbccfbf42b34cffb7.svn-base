@@ -1,0 +1,193 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i
+              class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'FILE_SYSTEM.VERIFY.LABEL' | translate }}</h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+
+              <!-- /.form-group -->
+
+              <div class="form-group">
+                <label for="idConnectionNameUpdate">{{ 'FILE_SYSTEM.CREATE.CONNECTION_NAME' | translate }}</label>
+                <span class="old-record-span">{{conObjOld.connectionName}}</span>
+                <input type="text" readonly="readonly" placeholder="Connection Name" class="form-control"
+                  [(ngModel)]="conObjNew.connectionName">
+              </div>
+              <!-- /.form-group -->
+            </div>
+            <!-- /.col -->
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="idGroupNameUpdate">{{ 'FILE_SYSTEM.CREATE.CONNECTION_TYPE' | translate }}</label>
+                <span class="old-record-span">{{conObjOld.connectionType}}</span>
+                <input type="text" placeholder="Connection Type" readonly="readonly" class="form-control"
+                  [(ngModel)]="conObjNew.connectionType">
+              </div>
+
+
+              <!-- /.form-group -->
+
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ 'FILE_SYSTEM.CREATE.INPUT_PATH' | translate }}</label>
+                <span class="old-record-span">{{conObjOld.inputPath}}</span>
+                <input type="text" placeholder="Input Directory Path" readonly="readonly" class="form-control"
+                  [(ngModel)]="conObjNew.inputPath">
+              </div>
+
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="sendPath">{{ 'FILE_SYSTEM.CREATE.OUTPUT_PATH' | translate }}</label>
+                <span class="old-record-span">{{conObjOld.outputPath}}</span>
+                <input type="text" class="form-control" [(ngModel)]="conObjNew.outputPath" id="idSendPath"
+                  placeholder="Output Directory Path" readonly="readonly" value="">
+              </div>
+            </div>
+
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="rejPath">{{ 'FILE_SYSTEM.CREATE.REJECT_PATH' | translate }}</label>
+                <span class="old-record-span">{{conObjOld.rejectPath}}</span>
+                <input type="text" class="form-control" [(ngModel)]="conObjNew.rejectPath" id="idRejPath"
+                  placeholder="Reject Direcory Path" readonly="readonly" value="">
+
+              </div>
+            </div>
+
+
+            <!-- /.col -->
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="othPath">{{ 'FILE_SYSTEM.CREATE.OTHER_PATH' | translate }}</label>
+                <span class="old-record-span">{{conObjOld.otherPath}}</span>
+                <input type="text" class="form-control" [(ngModel)]="conObjNew.otherPath" id="idothPath"
+                  placeholder="Other Path" readonly="readonly" value="">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="fileNameFormat">{{ 'FILE_SYSTEM.CREATE.FILE_NAME_FORMAT' | translate }}</label>
+                <span class="old-record-span">{{conObjOld.fileNameFormat}}</span>
+                <input type="text" class="form-control" [(ngModel)]="conObjNew.fileNameFormat" id="idFileNameFormat"
+                  placeholder="File Name Format" readonly="readonly" value="">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="rcvFileExtn">{{ 'FILE_SYSTEM.CREATE.INPUT_FILE_EXTN' | translate }}</label>
+                <span class="old-record-span">{{conObjOld.inFileExtn}}</span>
+                <input type="text" class="form-control" [(ngModel)]="conObjNew.inFileExtn" id="idRcvFileExtn"
+                  placeholder="Input File Extension" readonly="readonly" value="">
+
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="sendFileExtn">{{ 'FILE_SYSTEM.CREATE.RESPONSE_FILE_EXTN' | translate }}</label>
+                <span class="old-record-span">{{conObjOld.respFileExtn}}</span>
+                <input type="text" class="form-control" [(ngModel)]="conObjNew.respFileExtn" id="idSendpFileExtn"
+                  placeholder="Response File Extension" readonly="readonly" value="">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="rejFileExtn">{{ 'FILE_SYSTEM.CREATE.REJECT_FILE_EXTN' | translate }}</label>
+                <span class="old-record-span">{{conObjOld.rejectFileExtn}}</span>
+                <input type="text" class="form-control" [(ngModel)]="conObjNew.rejectFileExtn" id="idRejFileExtn"
+                  placeholder="Reject File Extension" readonly="readonly" value="">
+              </div>
+            </div>
+            <!-- /.col -->
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-secondary action-btn float-right"  (click)="verifyModal()">
+
+            {{ 'FILE_SYSTEM.BUTTONS.VERIFY' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="back()">
+
+            {{ 'FILE_SYSTEM.BUTTONS.LIST' | translate }}
+          </button>
+
+          <!-- <button type="button" class="btn btn-secondary action-btn float-right" (click)="rejectModal()">
+
+                    {{ 'FILE_SYSTEM.BUTTONS.REJECT' | translate }}
+                  </button> -->
+
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" data-backdrop="static" id="idVerifyGroupmodal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'FILE_SYSTEM.MODAL.VERIFY.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p> {{ 'FILE_SYSTEM.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+            (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="verifyGroupDetail()">
+            {{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+
+  <div class="modal fade" data-backdrop="static" id="idRejectGroupModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'FILE_SYSTEM.MODAL.REJECT.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p> {{ 'FILE_SYSTEM.MODAL.REJECT.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+            (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="rejectGroupDetail()">
+            {{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+  <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

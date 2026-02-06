@@ -1,0 +1,7 @@
+export class SadadBillerDataSearchModel {
+  billerId: string;
+  billerType: number;
+  billerRef:string;
+  serviceType:string;
+  status:string;
+}

@@ -1,0 +1,281 @@
+import { Component, OnInit } from '@angular/core';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from 'src/app/admin/common/models/table-config.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { WorkflowService } from '../services/workflow.service';
+
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+    selector: 'app-mappingtool',
+    templateUrl: './mappingtool.component.html',
+    styleUrls: ['./mappingtool.component.css']
+})
+export class MappingToolComponent implements OnInit {
+
+   selectedChannelForDelete: any;
+  workflowTable: any;
+  coloumDropdown: boolean = false;
+  statusList: any;
+  bankIdList: any;
+  dataTableUrl: string;
+  validationMessage: any = {}
+//  static obj: MappingToolComponent;
+
+  initialHead: HeaderConfig[] = [
+    { name: "ID", isSelected: false },
+    { name: "NAME", isSelected: false },
+    { name: "PRODUCT_ID", isSelected: false },
+    { name: "COUNTRY_CODE", isSelected: false },
+    { name: "DESCRIPTION", isSelected: false }];
+
+  tabdata = { pageName: "TABNAME.WORKFLOW", url: "/home/workflow/workflowlist", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  screenPermissions: any = {};
+  toolSearchObj: any = { id: "", name: ""};
+  // token: any = {};
+  constructor(private _app_config_service: AppConfigurationServiceProvider, private channelDefinitionService: WorkflowService, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("workflowList").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+  ngOnInit(): void {
+  //  MappingToolComponent.obj = this;
+  }
+
+  ngAfterViewInit() {
+    this.checkAndGetScreenPermission();
+    this.statusList = [
+      { code: "VERIFIED", display: "VERIFIED" },
+      { code: "PROCESSD", display: "PROCESSED" },
+      { code: "DELETE", display: "DELETE" }];
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+       // console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.workflow).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+    //  console.log(error.message);
+    }, () => {
+    });
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig(ScreenIdService.screen_list.workflow).subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.geWorkflowList();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+
+  geWorkflowList() {
+    // var token = this.token;
+    this.workflowTable = $('#workflowList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": (aoData)=> {
+        //dataString = JSON.stringify(this.vehicleSearchObj);
+        var dataString = JSON.stringify(this.toolSearchObj);
+      //  console.log(dataString);
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": fnCallback,
+          "error": function (e) {
+            //console.log(e.responseJSON);
+            //MappingToolComponent.obj.commonServiceProvider.ShowToasts('Workflow', 'Search', e.responseJSON.message, 'Danger');
+          }
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "id", "bSortable": false },
+        { "mDataProp": "name", "bSortable": false },
+        { "mDataProp": "productId", "bSortable": false },
+        { "mDataProp": "countryCode", "bSortable": false },
+        { "mDataProp": "description", "bSortable": false }
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#workflowList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+
+  // getSearchInputs() {
+  //   let search = {};
+
+  //   let id = $("#workflow_id_search").val();
+  //   let name = $("#workflow_name_search").val();
+
+  //   search["id"] = id;
+  //   search["name"] = name;
+
+  //   if (Object.keys(search).length > 0) {
+  //     return JSON.stringify(search);
+  //   }
+  //   return "";
+  // }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.workflowTable.column(index).visible(false);
+      } else {
+        this.workflowTable.column(index).visible(true);
+      }
+    }
+  }
+
+
+  searchWorkflow() {
+    this.workflowTable.draw();
+  }
+  clear() {
+    //$("#workflow_name_search").val("");
+   // $("#workflow_id_search").val("");
+   this.toolSearchObj = { id: "", name: ""};
+    this.searchWorkflow();
+  }
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.workflowTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.workflowTable.column(index).visible(true);
+    } else {
+      this.workflowTable.column(index).visible(false);
+    }
+
+  }
+
+  saveChanges(val) {
+    var newOrder = this.workflowTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = ScreenIdService.screen_list.workflow;
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig(ScreenIdService.screen_list.workflow, this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  createWorflow(){
+    this.router.navigate(['./home/workflow/workflowcreate']);
+  }
+  updateWorflow(){
+    //  alert(222);
+      if (this.workflowTable.rows('.selected').data().length == 0) {
+        this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+    } else if (this.workflowTable.rows('.selected').data().length > 1) {
+        this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+    } else {
+
+        let slectedIdForUpdate = window.btoa(this.workflowTable.rows('.selected').data()[0].id);
+       // console.log(slectedIdForUpdate);
+
+        this.router.navigate(['./home/workflow/workflowedit', slectedIdForUpdate]);
+
+    }
+  }
+
+  get(label) {
+    return "WORKFLOW_SEARCH.TABLE." + label;
+  }
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

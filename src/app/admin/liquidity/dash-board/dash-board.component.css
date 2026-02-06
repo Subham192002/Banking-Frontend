@@ -1,0 +1,196 @@
+table.dataTable {
+  border: none;
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show>.nav-link {
+  color: #ffffff;
+  /* background-color: #F18844; */
+  background-image: linear-gradient(
+    45deg,
+    hsl(336deg 79% 54%) 0%,
+    hsl(342deg 83% 57%) 2%,
+    hsl(347deg 85% 60%) 5%,
+    hsl(353deg 87% 63%) 8%,
+    hsl(358deg 88% 65%) 12%,
+    hsl(5deg 89% 65%) 19%,
+    hsl(10deg 90% 64%) 31%,
+    hsl(15deg 89% 63%) 57%,
+    hsl(19deg 88% 62%) 84%,
+    hsl(24deg 86% 61%) 100%
+  );
+}
+
+.table.cib-grid {
+  border-collapse: separate;
+  border-spacing: 10px;
+  /* *border-collapse: expression('separate', cellSpacing = '10px'); */
+}
+
+.table.cib-grid tr {
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+ .status_inn{
+  border: 1px solid #d5d5d5;
+  /* background: #669ee4; */
+  padding: 6px 16px;
+  border-radius: 8px;
+  margin: 14px 14px;
+  background-image: linear-gradient(to right, #5aa1f7, #3678dd);
+  }
+.gradntPurple{
+  background-image: linear-gradient(to right, #975ef1, #3d3be9) !important;
+}
+.CardHeadTotal{
+  font-weight:600;
+  font-size:16px;
+  color:#fff;
+  padding: 10px 0px 0px;
+}
+.gradntRed{
+  background-image: linear-gradient(to right, #f97674, #d54b7d) !important;
+}
+.gradntgreen{
+  background-image: linear-gradient(to right, #4f8867, #2d861c) !important;
+}
+  .img-trans {
+    background-image: linear-gradient(135deg, #79CAFF 0%, #597fd1 100%);
+
+}
+
+.amoutText h6{
+ color:#fff;
+ font-size:28px;
+ font-weight:600
+}
+
+.realodBtn{
+  background-color: inherit;
+  border: none;
+}
+.realodBtn i{
+  font-size: 17;
+}
+
+
+/* xsx */
+/* .firstBox{
+  background-color: #4582f9;
+  border-radius: 10px ;
+  margin-bottom: 10px;
+  box-shadow: 0 0.46875rem 1rem rgb(4 9 20 / 3%), 0 0.25rem 0.53125rem rgb(4 9 20 / 23%), 0 0.125rem 0.1875rem rgb(4 9 20 / 10%);
+}
+.firstBox::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width:  100%;
+  height: 100%;
+  border-radius: 10px !important;
+  background: linear-gradient(#6195fa, #98b9fc);
+  clip-path: polygon(50% 74%, 64% 82%, 100% 43%, 100% 100%, 70% 100%, 0 100%, 0% 70%, 24% 86%);
+  opacity: 0.3;
+
+}
+.secBox{
+  background-color: #00bc8b;
+}
+.secBox::before {
+  background-image: linear-gradient(to bottom right, #379a80, #acd4c9);
+  opacity: 0.7;
+}
+.thirdBox{
+  background-color: #ffb800;
+}
+.thirdBox::before {
+  background-image: linear-gradient(to bottom right, #dcb249, #ffda7a);
+  opacity: 0.7;
+}
+.fourthBox{
+  background-color: #8d7dfd;
+}
+.fourthBox::before {
+  background-image: linear-gradient(to bottom right, #23128f, #a89cfd);
+  opacity: 0.3;
+}
+.boxCircle{
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  align-items: center;
+  background-color: #3c74da;
+}
+.boxCircle1{
+  background-color: #05a282;
+}
+.boxCircle2{
+  background-color: #d19f13;
+}
+.boxCircle3{
+  background-color: #7570dd;
+} */
+
+.firstBox {
+  background-image: linear-gradient(to right, #ab75ed , #3755a4ed);
+  border-radius: 10px;
+  box-shadow: 0 0.46875rem 1rem rgb(4 9 20 / 3%), 0 0.25rem 0.53125rem rgb(4 9 20 / 23%), 0 0.125rem 0.1875rem rgb(4 9 20 / 10%);
+  width: 185px;
+}
+.secBox {
+  background-image: linear-gradient(to right, #f49646 , #fb6707);
+  width: 185px;
+}
+
+.thirdBox {
+  background-image: linear-gradient(to right, #50b0c9 , #094658);
+  width: 185px;
+}
+.fourthBox {
+  background-image: linear-gradient(to right, #f89ca2 , #d34b52);
+  width: 185px;
+}
+.fifthBox {
+  background-image: linear-gradient(to right, #916b9a , #922779);
+  width: 185px;
+}
+.boxCircle {
+  width: 50px;
+  height: 50px;
+  border-radius: 7px;
+  align-items: center;
+  background-color: #6072c1;
+  margin-top: -40px;
+  font-size: 25px;
+}
+
+.boxCircle1 {
+  background-color: #fc7820;
+}
+
+.boxCircle2 {
+  background-color: #0e6178;
+}
+
+.boxCircle3 {
+  background-color: #de5057;
+}
+.boxCircle4 {
+  background-color: #9d2584;
+}
+.sarText{
+  word-break: break-word;
+}
+.textSize{
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card-header::after, .card-body::after, .card-footer::after {
+  display: none;
+  clear: both;
+  content: "";
+}

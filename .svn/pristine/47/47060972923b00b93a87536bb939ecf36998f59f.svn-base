@@ -1,0 +1,205 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { BicDetailService } from '../../services/bic-detail.service';
+import { BicDetail } from '../../models/bic-detail.model';
+import { BicDetailId } from '../../models/bic-detail-id.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-create-bic-detail',
+  templateUrl: './create-bic-detail.component.html',
+  styleUrls: ['./create-bic-detail.component.css']
+})
+export class CreateBicDetailComponent implements OnInit {
+
+  bicDetailObj: BicDetail = new BicDetail();
+  bicDetailIdObj: BicDetailId = new BicDetailId();
+
+  validationMessage: any;
+  domesticServiceSlider: boolean = true;
+  ipsServiceSlider: boolean = false;
+  // avServiceSlider: boolean = false;
+  // afServiceSlider: boolean = false;
+  isReadonly = false;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  currencyList: string[] = ['SA'];
+
+  tabdata = { pageName: "BIC_DETAIL.CREATE.LABEL", url: "/home/parameter/creatBicDetail", isPinned: false, isActive: true };
+
+  constructor(private router: Router, private route: ActivatedRoute, private toastr: ToastrService, private bicDetailService: BicDetailService, private commonServiceProvider: CommonServiceProvider
+    , private _app_config_service: AppConfigurationServiceProvider) { }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.bicDbDetails, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.bicDbDetails, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.bicDetailObj = decryptedData;
+      this.bicDetailIdObj = decryptedData.id;
+      this.bicDetailObj.id = this.bicDetailIdObj;
+      this.domesticServiceSlider = this.bicDetailObj.domesticService == 'Y' ? true : false;
+      this.ipsServiceSlider = this.bicDetailObj.ipsService == 'Y' ? true : false;
+      //$("#user_resistration_user_group_id").val(decryptedData.group.groupId).trigger("change");
+    }
+  }
+
+  savePageDataToLocal() {
+    //this.userObj.group.groupId = $("#user_resistration_user_group_id").val();
+    this.bicDetailObj.id = this.bicDetailIdObj;
+    this.bicDetailObj.domesticService = this.domesticServiceSlider ? 'Y' : 'N';
+    this.bicDetailObj.ipsService = this.ipsServiceSlider ? 'Y' : 'N';
+    let saveData = this.bicDetailObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.bicDbDetails, "Create");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.bicDbDetails).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+  // checkForAltntId() {
+  //   var randomVal = Math.floor(Math.random() * (99999 - 10000 + 1));
+
+  //   var bic = this.bicDetailIdObj.bic;
+  //   if ((bic.charAt(4) == "S" || bic.charAt(4) == "s") && (bic.charAt(5) == "A" || bic.charAt(5) == "a")) {
+
+  //     var newAltnId = bic.charAt(4) + bic.charAt(5) + "SABB" + randomVal;
+  //     this.bicDetailIdObj.alternateId = newAltnId;
+  //     this.bicDetailIdObj.domesticId = "SABB";
+  //     this.isReadonly = true;
+  //   }
+  //   else {
+  //     this.bicDetailIdObj.alternateId = "";
+  //     this.bicDetailIdObj.domesticId = "";
+  //     this.isReadonly = false;
+
+  //   }
+
+  // }
+
+
+  addBicDetail() {
+    this.validationMessage = {};
+    this.bicDetailObj.id = this.bicDetailIdObj;
+
+    this.bicDetailObj.domesticService = this.domesticServiceSlider ? 'Y' : 'N';
+    this.bicDetailObj.ipsService = this.ipsServiceSlider ? 'Y' : 'N';
+    
+    // this.bicDetailObj.avService = this.avServiceSlider ? 'Y' : 'N';
+    // this.bicDetailObj.afService = this.afServiceSlider ? 'Y' : 'N';
+
+    this.bicDetailService.createBicDetail(this.bicDetailObj).subscribe((item: any) => {
+
+      if (item.status) {
+
+        this.commonServiceProvider.ShowToasts('Bic Detail', 'Create', item.message, 'Success');
+        this.clear();
+      } else {
+
+        this.commonServiceProvider.ShowToasts('Bic Detail', 'Create', item.message, 'Danger');
+      }
+      item.details.forEach(element => {
+        var key = Object.keys(element)[0];
+        this.validationMessage[key] = element[key];
+      });
+    }, e => {
+      console.log("error")
+
+    }, () => {
+
+    });
+  }
+
+
+
+  backToList() {
+    this.router.navigate(['./home/parameter/bicDbDetails']);
+    this.validationMessage = {};
+  }
+  clear() {
+    this.bicDetailObj = new BicDetail();
+    this.bicDetailIdObj = new BicDetailId();
+    $("input[type='text']").val("");
+    this.domesticServiceSlider = true;
+    this.ipsServiceSlider = false;
+    // this.avServiceSlider = false;
+    // this.afServiceSlider = false;
+    this.validationMessage = {};
+
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}

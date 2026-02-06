@@ -1,0 +1,25 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { StandInProcessRoutingModule } from './stand-in-process-routing.module';
+import { AccountDetailsComponent } from './account-details/account-details.component';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { StandInProcessComponent } from './stand-in-process.component';
+import { StandinPaymentsComponent } from './standin-payments/standin-payments.component';
+import { DisplayStandinPaymentsComponent } from './standin-payments/display-standin-payments/display-standin-payments.component';
+import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
+import { SettlementHistoryComponent } from './settlement-history/settlement-history.component';
+import { AuthGuard } from 'src/app/shared/services/auth.guard.service';
+
+
+@NgModule({
+  declarations: [AccountDetailsComponent,StandInProcessComponent, StandinPaymentsComponent, DisplayStandinPaymentsComponent, SettlementHistoryComponent],
+  imports: [
+    CommonModule,
+    StandInProcessRoutingModule,
+    SharedModule.forRoot(),
+    NgxDaterangepickerMd.forRoot(),
+  ],
+  providers:[AuthGuard]
+})
+export class StandInProcessModule { }

@@ -1,0 +1,194 @@
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { ProductsServiceService } from './../../services/products-service.service';
+import { BicDetail } from './../../../parameter/models/bic-detail.model';
+import { BicDetailService } from './../../../parameter/services/bic-detail.service';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from './../../../../shared/services/common.service';
+import { ToastrService } from 'ngx-toastr';
+import { NotificationDefinitionService } from './../../services/notification-definition.service';
+import { NotificationConfigPK } from './../../models/notification-configPK';
+import { Component, OnInit } from '@angular/core';
+import { NotificationConfig } from '../../models/notification-config';
+declare var $: any;
+@Component({
+  selector: 'app-create-notification-def',
+  templateUrl: './create-notification-def.component.html',
+  styleUrls: ['./create-notification-def.component.css']
+})
+export class CreateNotificationDefComponent implements OnInit {
+
+  notificationConfigObj: NotificationConfig = new NotificationConfig();
+  notificationConfigIdObj: NotificationConfigPK = new NotificationConfigPK();
+  validationMessage: any;
+  checkList = [];
+  bicplusData: BicDetail[];
+  bankIds: BankIds[];
+  serviceIds: ServiceIds[];
+  productIds: ProductIds[];
+  screenPermissions: any = {};
+
+  constructor(private notificationDefService: NotificationDefinitionService, private toastr: ToastrService, private productsService: ProductsServiceService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider) { }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+  getBankId() {
+
+    this.productsService.getAllBankId().subscribe((item: any) => {
+
+
+      console.log(item);
+      this.bankIds = item;
+
+    }, e => {
+      this.commonServiceProvider.ShowToasts('bank Id details', 'Fetch', "Swift Code Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+    $(".select2").select2();
+
+
+  }
+
+  getProductId(bankId) {
+    bankId = bankId;
+    this.productsService.getAllProductId(bankId).subscribe((item: any) => {
+      this.productIds = item;
+      $("#productId_search").val("0");
+      $("#productId_search").trigger('change');
+      $("#serviceId_search").val("0");
+      $("#serviceId_search").trigger('change');
+
+      console.log(item);
+    }, e => {
+      this.commonServiceProvider.ShowToasts('Product Details', 'Fetch', "Department Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+    $(".select2").select2();
+
+  }
+
+  getServiceId(serviceId) {
+    let bankId = $("#bankId_search").val();
+    $("#serviceId_search").val("0");
+    $("#serviceId_search").trigger('change');
+    this.productsService.getAllServiceId(bankId, serviceId).subscribe((item: any) => {
+      this.serviceIds = item;
+      console.log(item);
+    }, e => {
+      this.commonServiceProvider.ShowToasts('servic Details', 'Fetch', "Department Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+    $(".select2").select2();
+
+  }
+  addNotificationDef() {
+    this.validationMessage = {};
+    this.notificationConfigIdObj.bankId = $("#bankId_search").val() != "0" ? $("#bankId_search").val() : "";
+    this.notificationConfigIdObj.serviceId = $("#serviceId_search").val() != "0" ? $("#serviceId_search").val() : "";
+    this.notificationConfigIdObj.productId = $("#productId_search").val() != "0" ? $("#productId_search").val() : "";
+    this.notificationConfigObj.id = this.notificationConfigIdObj;
+    this.notificationConfigObj.emailNotify = "N";
+    this.notificationConfigObj.smsNotify = "N";
+    this.notificationConfigObj.snmpNotify = "N";
+    for (let i = 0; i < this.checkList.length; i++) {
+      if (this.checkList[i] == "email")
+        this.notificationConfigObj.emailNotify = "Y";
+      else if (this.checkList[i] == "sms")
+        this.notificationConfigObj.smsNotify = "Y";
+      else if (this.checkList[i] == "snmp")
+        this.notificationConfigObj.snmpNotify = "Y";
+    }
+
+    this.notificationDefService.createNotificationDefinition(this.notificationConfigObj).subscribe((item: any) => {
+
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Notification Definition', 'Create', item.message, 'Success');
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('Notification Definition', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error")
+
+    }, () => {
+      console.log("finally")
+    });
+
+  }
+  checkItem(value, event) {
+    if (event.target.checked) {
+      this.checkList.push(value);
+    }
+    else if (!event.target.checked) {
+      let indexx = this.checkList.indexOf(value);
+      this.checkList.splice(indexx, 1);
+    }
+
+
+  }
+
+  backToList() {
+    this.router.navigate(['./home/instantPayment/notificationDefinition']);
+    this.validationMessage = {};
+  }
+  clear() {
+    this.checkList = [];
+    this.validationMessage = {};
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.notificationDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+
+          this.getBankId();
+          $("#bankId_search").on("select2:select", (e) => { this.getProductId(e.params.data.id) });
+          $("#productId_search").on("select2:select", (e) => { this.getServiceId(e.params.data.id) });
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+}
+export class BankIds {
+  name: string;
+}
+export class ProductIds {
+  name: string;
+}
+export class ServiceIds {
+  name: string;
+}

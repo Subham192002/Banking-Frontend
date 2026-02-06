@@ -1,0 +1,307 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'PROXY_DETAIL.CREATE.LABEL'
+            | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row  col-md-12">
+
+            <!-- <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.PROXY_ID' | translate }}
+                <a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.proxyId}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.proxyId" id="idProxyId"
+                [ngClass]="{'warring-input': validationMessage.proxyId != undefined}" placeholder="Proxy ID" value="">
+            </div> -->
+
+            <!--   <div class="col-md-6 form-group">
+                          <label>{{ 'PROXY_DETAIL.CREATE.CUSTOMER_ID' | translate }}</label>
+                          <span class="error-msg-span">{{validationMessage.customerId}}</span>
+                          <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.customerId" id="idCustomerId" [ngClass]="{'warring-input': validationMessage.customerId != undefined}" placeholder="Customer ID" value="">
+                      </div> -->
+            <!--
+                        <div class="form-group col-md-6">
+                            <label for="idBicDropdown">{{ 'PROXY_DETAIL.CREATE.BIC' | translate }}</label>
+                            <span class="error-msg-span">{{validationMessage.bic}}</span>
+                            <select class="form-control select2 required-input" id="idBicDropdown" name="bic" [(ngModel)]="proxyDetailsObj.bic" [ngClass]="{'warring-input': validationMessage.bic != undefined}">
+                                <option value="0">-Select-</option>
+                                <option *ngFor="let bicObj of bicplusData" [value]="bicObj.id.bic">{{bicObj.bankNameL1}}
+                                </option>
+                            </select>
+                        </div> -->
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.CUSTOMER_ACCOUNT' | translate }}<a class="psh-label-requried">
+                  *</a></label>
+              <span class="error-msg-span">{{validationMessage.customerAccount}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.customerAccount"
+                id="idCustomerAccount" [ngClass]="{'warring-input': validationMessage.customerAccount != undefined}"
+                [placeholder]="'PROXY_DETAIL.CREATE.CUSTOMER_ACCOUNT' | translate" value="" (change)=getDebitAccounts(proxyDetailsObj.customerAccount)>
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.ACCOUNT_CCY' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.accountCcy}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.accountCcy" id="idAccountCcy"
+                [ngClass]="{'warring-input': validationMessage.accountCcy != undefined}" [placeholder]="'PROXY_DETAIL.CREATE.ACCOUNT_CCY' | translate"
+                value="" [readonly]="dataExist">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.CUSTOMER_NAME' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.customerName}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.customerName" id="idCustomerName"
+                [ngClass]="{'warring-input': validationMessage.customerName != undefined}" [placeholder]="'PROXY_DETAIL.CREATE.CUSTOMER_NAME' | translate"
+                value="" [readonly]="dataExist">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.CUSTOMER_ADD1' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.customerAddr1}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.customerAddr1" id="idCustomerAddr1"
+                [ngClass]="{'warring-input': validationMessage.customerAddr1 != undefined}"
+                [placeholder]="'PROXY_DETAIL.CREATE.CUSTOMER_ADD1' | translate" value="">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.CUSTOMER_ADD2' | translate }}</label>
+              <span class="error-msg-span">{{validationMessage.customerAddr2}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.customerAddr2" id="idCustomerAddr2"
+                [ngClass]="{'warring-input': validationMessage.customerAddr2 != undefined}"
+                [placeholder]="'PROXY_DETAIL.CREATE.CUSTOMER_ADD2' | translate" value="">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.CUSTOMER_ADD3' | translate }}</label>
+              <span class="error-msg-span">{{validationMessage.customerAddr3}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.customerAddr3" id="idCustomerAddr3"
+                [ngClass]="{'warring-input': validationMessage.customerAddr3 != undefined}"
+                [placeholder]="'PROXY_DETAIL.CREATE.CUSTOMER_ADD3' | translate" value="">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.DATE_OF_BIRTH' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.dateOfBirth}}</span>
+              <input readonly type="text" cibDatepicker [isMinDate]="true" [isMaxDate]="true" [maximumDate]="today"
+                class="form-control" [(ngModel)]="proxyDetailsObj.dateOfBirth" id="idDateOfBirth"
+                [ngClass]="{'warring-input': validationMessage.dateOfBirth != undefined}" [placeholder]="'PROXY_DETAIL.CREATE.DATE_OF_BIRTH' | translate"
+                value="">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.CITY_OF_BIRTH' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.cityOfBirth}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.cityOfBirth" id="idCityOfBirth"
+                [ngClass]="{'warring-input': validationMessage.cityOfBirth != undefined}" [placeholder]="'PROXY_DETAIL.CREATE.CITY_OF_BIRTH' | translate"
+                value="">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.COUNTRY_OF_BIRTH' | translate }}<a class="psh-label-requried">
+                  *</a></label>
+              <span class="error-msg-span">{{validationMessage.countryOfBirth}}</span>
+              <select class="form-control select2 required-input" id="idCountryOfBirth" name="countryOfBirth"
+
+                [ngClass]="{'warring-input': validationMessage.countryOfBirth != undefined}">
+                <option value="0">-Select-</option>
+                <option *ngFor="let obj of countryDetails" [value]="obj.countryCode">{{obj.countryName}}
+                </option>
+              </select>
+              <!-- <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.countryOfBirth"
+                                id="idCountryOfBirth"
+                                [ngClass]="{'warring-input': validationMessage.countryOfBirth != undefined}"
+                                placeholder="Country of Birth" value=""> -->
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.ACCOUNT_NAME' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.accountName}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.accountName" id="idAccountName"
+                [ngClass]="{'warring-input': validationMessage.accountName != undefined}" [placeholder]="'PROXY_DETAIL.CREATE.ACCOUNT_NAME' | translate"
+                value="">
+            </div>
+
+            <!--   <div class="col-md-6 form-group">
+                            <label>{{ 'PROXY_DETAIL.CREATE.PROXY_TYPE' | translate }}</label>
+                            <span class="error-msg-span">{{validationMessage.proxyType}}</span>
+                            <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.proxyType" id="idProxyType" [ngClass]="{'warring-input': validationMessage.proxyType != undefined}" placeholder="Proxy Type" value="">
+                        </div>
+ -->
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.TELEPHONE' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.telephone}}</span>
+              <div class="input-group">
+
+                <div class="input-group-text">+966</div>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.telephone" id="idCityOfBirth"
+                [ngClass]="{'warring-input': validationMessage.telephone != undefined}" [placeholder]="'PROXY_DETAIL.CREATE.TELEPHONE' | translate"
+                value="" (change)=" onProxyType() ">
+                </div>
+            </div>
+            <div class="form-group col-md-6">
+              <label for="">{{ 'PROXY_DETAIL.CREATE.PROXY_TYPE' | translate }}<a class="psh-label-requried">
+                  *</a></label>
+
+              <div>
+                <div class="icheck-primary icheck-inline">
+                  <input type="radio" id="chb1" value="MN" name="connType" [checked]="proxyDetailsObj.proxyType == 'MN'"
+                    (click)="onProxyType()" />
+                  <label for="chb1">{{ 'PROXY_ENQUIRY.PROXY_TYPE.PHONE' | translate }}</label>
+                </div>
+                <div class="icheck-primary icheck-inline">
+                  <input type="radio" id="chb2" value="EM" name="connType" [checked]="proxyDetailsObj.proxyType == 'EM'"
+                    (click)="onProxyType()" />
+                  <label for="chb2">{{ 'PROXY_ENQUIRY.PROXY_TYPE.EMAIL' | translate }}</label>
+                </div>
+                <div class="icheck-primary icheck-inline">
+                  <input type="radio" id="chb3" value="NI" name="connType" [checked]="proxyDetailsObj.proxyType == 'NI'"
+                    (click)="onProxyType()" />
+                  <label for="chb3">{{ 'PROXY_ENQUIRY.PROXY_TYPE.NATIONAL_ID' | translate }}</label>
+                </div>
+                <div class="icheck-primary icheck-inline">
+                  <input type="radio" id="chb4" value="II" name="connType" [checked]="proxyDetailsObj.proxyType == 'II'"
+                    (click)="onProxyType()" />
+                  <label for="chb4">{{ 'PROXY_ENQUIRY.PROXY_TYPE.IGAMA_ID' | translate }}</label>
+                </div>
+                <div class="icheck-primary icheck-inline">
+                  <input type="radio" id="chb5" value="CR" name="connType" [checked]="proxyDetailsObj.proxyType == 'CR'"
+                    (click)="onProxyType()" />
+                  <label for="chb5">{{ 'PROXY_ENQUIRY.PROXY_TYPE.COMERCIAL_REGISTRATION' | translate }}</label>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="proxyDetailsObj.proxyType=='MN' else ProxyNotMN" class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.PROXY_VALUE' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.proxyValue}}</span>
+
+                <input readonly type="text" class="form-control" [(ngModel)]="proxyDetailsObj.proxyValue" id="idProxyValue"
+                  [ngClass]="{'warring-input': validationMessage.proxyValue != undefined}" placeholder="{{proxyVal}}"
+                  value="">
+
+            </div>
+            <ng-template #ProxyNotMN>
+              <div class="col-md-6 form-group">
+                <label>{{ 'PROXY_DETAIL.CREATE.PROXY_VALUE' | translate }}<a class="psh-label-requried"> *</a></label>
+                <span class="error-msg-span">{{validationMessage.proxyValue}}</span>
+
+                <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.proxyValue" id="idProxyValue"
+                  [ngClass]="{'warring-input': validationMessage.proxyValue != undefined}" placeholder="{{proxyVal}}"
+                  value="">
+
+
+              </div>
+            </ng-template>
+
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.DISPLAY_NAME' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.displayName}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.displayName" id="idDisplayName"
+                [ngClass]="{'warring-input': validationMessage.displayName != undefined}" [placeholder]="'PROXY_DETAIL.CREATE.DISPLAY_NAME' | translate"
+                value="">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.DISPLAY_NAME_AR' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.displayNameAr}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.displayNameAr" id="idDisplayNameAr"
+                [ngClass]="{'warring-input': validationMessage.displayNameAr != undefined}"
+                [placeholder]="'PROXY_DETAIL.CREATE.DISPLAY_NAME_AR' | translate" value="">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.FIRST_NAME' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.firstName}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.firstName" id="idFirstName"
+                [ngClass]="{'warring-input': validationMessage.firstName != undefined}" [placeholder]="'PROXY_DETAIL.CREATE.FIRST_NAME' | translate"
+                value="">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.SECOND_NAME' | translate }}</label>
+              <span class="error-msg-span">{{validationMessage.secondName}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.secondName" id="idSecondName"
+                [ngClass]="{'warring-input': validationMessage.secondName != undefined}" [placeholder]="'PROXY_DETAIL.CREATE.SECOND_NAME' | translate"
+                value="">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.LAST_NAME' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.lastName}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.lastName" id="idLastName"
+                [ngClass]="{'warring-input': validationMessage.lastName != undefined}" [placeholder]="'PROXY_DETAIL.CREATE.LAST_NAME' | translate" value="">
+            </div>
+            <div class="col-md-6 form-group">
+              <label for="bic">{{ 'PROXY_DETAIL.CREATE.ACC_HOLDER_TYPE' | translate }}</label>
+              <div class="col-md-6 form-group">
+                <div class="form-group">
+                  <label class="switch">
+                    <input type="checkbox" [(ngModel)]="accHolderTypeSlider" id="idTogBtn">
+                    <div class="slider round">
+                      <span class="slideon" style="left: 34px;">{{ 'PROXY_DETAIL.BUTTON.BUSINESS' | translate }}</span>
+                      <span class="slideoff" style="left: 64px;">{{ 'PROXY_DETAIL.BUTTON.PERSONAL' | translate }}</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="accHolderTypeSlider" class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.BUSINESS_NAME' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.businessName}}</span>
+              <input type="text" class="form-control" [(ngModel)]="proxyDetailsObj.businessName" id="idbBusinessName"
+                [ngClass]="{'warring-input': validationMessage.businessName != undefined}" [placeholder]="'PROXY_DETAIL.CREATE.BUSINESS_NAME' | translate"
+                value="">
+            </div>
+
+
+            <div *ngIf="accHolderTypeSlider" class="col-md-6 form-group">
+              <label>{{ 'PROXY_DETAIL.CREATE.BUSINESS_REG_DATE' | translate }}<a class="psh-label-requried">
+                  *</a></label>
+              <span class="error-msg-span">{{validationMessage.businessRegistrationDate}}</span>
+              <input readonly type="text" cibDatepicker [isMinDate]="true" [isMaxDate]="true" [maximumDate]="today"
+                class="form-control" [(ngModel)]="proxyDetailsObj.businessRegistrationDate"
+                id="idbBusinessRegistrationDate"
+                [ngClass]="{'warring-input': validationMessage.businessRegistrationDate != undefined}"
+                [placeholder]="'PROXY_DETAIL.CREATE.BUSINESS_REG_DATE' | translate" value="">
+            </div>
+
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="addProxyDetails()">
+            {{ 'BUTTON.ADD' | translate }}
+          </button>
+
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

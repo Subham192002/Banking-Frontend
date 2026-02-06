@@ -1,0 +1,66 @@
+export class IncomingRouting
+{
+   msgNo:number;
+
+	 amount:number;
+
+	 comments:string;
+
+
+ curCode:string;
+
+
+	 dateCre:Date;
+
+	dep:string;
+
+
+	 field21:string;
+
+
+	 field72:string;
+
+
+	 fromBic:string;
+
+	 irn:number;
+
+
+	 mailFlg:string;
+
+
+	 msgType:string;
+
+
+	 printFlg:string;
+
+
+	 proId:string;
+
+
+	 prtId1:string;
+
+
+	 prtId2:string;
+
+
+   smsFlg:string;
+
+	 status:string;
+
+
+	 timePr1:Date;
+
+
+	 timePr2:Date;
+
+	 toBic:string;
+
+
+	 trnNumber:string;
+
+
+	 valueDate:Date;
+
+
+}

@@ -1,0 +1,176 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { AccountDefinition } from '../../models/account-def-model';
+import { AccountDefinitionPk } from '../../models/account-def-pk.model';
+import { AccountDefinitionService } from '../../services/account-definition.service';
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-verify-account-def',
+  templateUrl: './verify-account-def.component.html',
+  styleUrls: ['./verify-account-def.component.css']
+})
+export class VerifyAccountDefComponent implements OnInit {
+  tempObj: any;
+  tabdata = { pageName: "ACCOUNT_DEFINITION.VERIFY.LABEL", url: "/home/parameter/verifyAccountDefinition", isPinned: false, isActive: true };
+  obj: AccountDefinitionPk = new AccountDefinitionPk();
+  accDefObjOld:AccountDefinition = new AccountDefinition();
+  accDefObjNew:AccountDefinition = new AccountDefinition();
+  accDefIdObjNew:AccountDefinitionPk = new AccountDefinitionPk();
+  recordStatus: String;
+  dirStr: string;
+  acTypedropDwn: any[];
+  accountType: any;
+  serviceId: any;
+
+  constructor(private accountDefintionService:AccountDefinitionService, private toastr: ToastrService, private router: Router,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider
+    ,private _app_config_service: AppConfigurationServiceProvider) {
+      this.tempObj = window.atob(this.route.snapshot.paramMap.get('verifyAccDefObj'));
+    this.obj = JSON.parse(this.tempObj);
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('verifyAccDefObj');
+     }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        // console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.accountDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getData();
+          this.getAcTypeDropDownData();
+        }, 100);
+      }
+    }, error => {
+      // console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getAcTypeDropDownData() {
+    this.accountDefintionService.getAcTypeDropDwn().subscribe((item: any) => {
+         this.acTypedropDwn = item.data;
+    }, e => {
+
+        // console.log("error");
+    }, () => {
+        // console.log("finally")
+    });
+    $("#idAccountType").val("0");
+
+    setTimeout(() => {
+    }, 100);
+
+  }
+
+  getData() {
+    this.accountDefintionService.getVerifyAccountDefinitionById(this.obj.bankId,this.obj.productId,this.obj.direction,this.obj.accountType, this.obj.serviceId).subscribe((item: any) => {
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Account Definition', '', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.accDefObjOld = item.oldObj;
+           this.recordStatus = this.accDefObjNew.status;
+        }
+        if (item.newObj) {
+          this.accDefObjNew = item.newObj;
+          this.accDefIdObjNew = this.accDefObjNew.id;
+          if(this.accDefObjNew.id.direction == "O"){
+            this.dirStr= "Outgoing";
+          }else if(this.accDefObjNew.id.direction == "I"){
+            this.dirStr = "Incoming"
+          }
+          if(this.accDefObjNew.id.serviceId == "RTGS" ){
+            this.serviceId = "RTGS"
+          }else if (this.accDefObjNew.id.serviceId == "SARIE" ){
+            this.serviceId = "IPS"
+          }
+          this.acTypedropDwn.forEach(element => {
+            if(element.name == this.accDefObjNew.id.accountType){
+              this.accountType = element.id
+            }
+
+          });
+          this.recordStatus = this.accDefObjNew.status;
+        }
+      }
+
+    }, (e) => {
+      // console.log(e.message);
+    }, () => {
+      // console.log("finally")
+    });
+  }
+
+  back() {
+    this.router.navigate(["./home/parameter/accountDefinition"]);
+  }
+
+  verifyModal() {
+    $("#idVerifyGroupmodal").modal("show");
+  }
+
+  cancelConfirmation() {
+    $("#verify-confirmation-modal").modal("hide");
+    $("#reject-confirmation-modal").modal("hide");
+  }
+
+  verifyAccDef() {
+    if (this.recordStatus.toLowerCase() == "delete") {
+      $("#idVerifyGroupmodal").modal("hide");
+      this.accountDefintionService.deleteAccountDefinition(this.accDefIdObjNew).subscribe((item: any) => {
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('File System', 'Verify', item.message, 'Success');
+          this.router.navigate(['./home/parameter/accountDefinition']);
+        } else {
+          this.commonServiceProvider.ShowToasts('Account Definition', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#idVerifyMqmModal").modal("hide");
+        this.commonServiceProvider.ShowToasts('Account Definition', 'Delete', "Error", 'Danger');
+      }, () => {
+        // console.log("finally")
+      });
+    } else {
+      $("#idVerifyGroupmodal").modal("hide");
+      this.accountDefintionService.verifyAccountDefinition(this.accDefIdObjNew).subscribe((item: any) => {
+        if (item.code == 'True') {
+          this.commonServiceProvider.ShowToasts('Account Definition', 'Verify', item.message, 'Success');
+          this.router.navigate(['./home/parameter/accountDefinition']);
+        } else {
+          this.commonServiceProvider.ShowToasts('Account Definition', 'Verify', item.message, 'Danger');
+        }
+
+      }, (error) => {
+        // console.log(error.message);
+        this.commonServiceProvider.ShowToasts('Account Definition', 'Verify', error.message, 'Danger');
+      }, () => {
+      });
+    }
+  }
+
+}

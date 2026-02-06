@@ -1,0 +1,4 @@
+export class IBANCheckPk {
+    bic: string;
+    versionNumber:number;
+}

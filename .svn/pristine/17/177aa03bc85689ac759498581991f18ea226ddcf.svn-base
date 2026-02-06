@@ -1,0 +1,167 @@
+import { CountryHeaderService } from './../../services/country-header.service';
+import { CountryCode } from '../../models/country-code.model';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from './../../../../shared/services/common.service';
+import { ToastrService } from 'ngx-toastr';
+import { ProductCodeService } from './../../services/product-code.service';
+import { ProductCode } from '../../models/product-code.model';
+import { Component, OnInit } from '@angular/core';
+import { productCodePk } from 'src/app/admin/parameter/models/product-code-pk.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import * as CryptoJS from 'crypto-js';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-create-productcode',
+  templateUrl: './create-productcode.component.html',
+  styleUrls: ['./create-productcode.component.css']
+})
+export class CreateProductcodeComponent implements OnInit {
+
+  productCodeObj: ProductCode = new ProductCode();
+  productCodeIdObj: productCodePk = new productCodePk();
+  countryCodeList: CountryCode[];
+  primaryCountrySlider: boolean = false;
+  validationMessage: any;
+  tabdata = { pageName: "PRODUCT_CODE.CREATE.LABEL", url: "/home/parameter/createProductCode", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  constructor(private productCodeService: ProductCodeService, private countryHeaderService: CountryHeaderService, private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) { }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    this.validationMessage = {};
+
+
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.productDetails, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.productDetails, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.productCodeObj = decryptedData;
+      this.productCodeIdObj = this.productCodeObj.id;
+      this.productCodeObj.id = this.productCodeIdObj;
+      $("#country_code_dropdown").val(this.productCodeObj.id.countryCode).trigger("change");
+    }
+  }
+
+  savePageDataToLocal() {
+    this.productCodeIdObj.countryCode = $("#country_code_dropdown").val();
+    this.productCodeObj.id = this.productCodeIdObj;
+    let saveData = this.productCodeObj;
+    console.log(this.productCodeObj);
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.productDetails, "Create");
+  }
+
+  getCountryHeader() {
+    this.countryHeaderService.getCountryHeaders().subscribe(data => {
+      this.countryCodeList = data;
+      setTimeout(() => {
+        this.getPageDataFromLocal();
+       }, 100);
+      if (data.code && data.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Product Code Detail', '', data.message, 'Danger');
+      }
+    }, e => {
+      let msg = "";
+      e.error.details.forEach(element => {
+        msg = msg + element + "<br>"
+      });
+      this.commonServiceProvider.ShowToasts('Country Header', '', msg, 'Danger');
+    }, () => {
+    });
+  }
+  addProductCodeDetail() {
+    this.validationMessage = {};
+    this.productCodeObj.id = this.productCodeIdObj;
+    this.productCodeObj.id.countryCode = $("#country_code_dropdown").val();
+    this.productCodeService.createProductCodeDetail(this.productCodeObj).subscribe((item: any) => {
+
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Product Code Detail', 'Create', item.message, 'Success');
+        this.backToList();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+          console.log(this.validationMessage);
+        }
+        this.commonServiceProvider.ShowToasts('Product Code Detail', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error")
+
+    }, () => {
+      console.log("finally")
+    });
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/productCode']);
+    this.validationMessage = {};
+  }
+  clear() {
+    //this.countryCodeList = [];
+    this.validationMessage = {};
+    $("#country_code_dropdown").val("");
+    $('#country_code_dropdown').trigger('change');
+    this.productCodeIdObj = new productCodePk();
+    this.productCodeObj = new ProductCode();
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        //this.screenPermissions = item
+        console.log(item)
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.productDetails).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == "Y") {
+        setTimeout(() => {
+          this.getCountryHeader();
+          $(".select2").select2();
+          $("#country_code_dropdown").val("");
+          $('#country_code_dropdown').trigger('change');
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+}

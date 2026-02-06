@@ -1,0 +1,53 @@
+.map-table{
+    border: 3px solid #d7d7d7;
+}
+.map-table tbody td {
+    border-top: 0px solid #dee2e6 !important;
+    border-left: 0px solid #dee2e6 !important;
+    border-right: 0px solid #dee2e6 !important;
+    border-bottom: 1px solid #dee2e6 !important;
+}
+
+.map-table td {
+    padding: 0.15rem !important;
+}
+.map-table th{
+    padding: 0.35rem;
+    font-weight: normal;
+    border: 1px solid #dbdbdb;
+}
+
+.map-table thead tr{
+    background-image: linear-gradient(to top, #e1e1e1 0%, #ffffff 100%) !important;
+}
+.map-table thead th{
+    border-bottom: 2px solid #dbdbdb;
+}
+.plus-minus-img{
+    width: 12px;
+    cursor: pointer;
+}
+.hide{
+    display: none;
+}
+.map-table tr.childrow{
+    background: #fafafa;
+}
+.map-table tr.childrow td{
+    padding: 0rem !important;
+}
+.map-table tr.childrow td img{
+    width: 12px;
+    margin-top: -6px;
+    margin-right: 3px;
+}
+.custom-search-input{
+    height: 25px;
+    border-radius: 0;
+}
+.custom-search-input-con{
+    height: 25px;
+}
+.mapper-td-img{
+    padding: 0px 5px 4px 4px !important;
+}

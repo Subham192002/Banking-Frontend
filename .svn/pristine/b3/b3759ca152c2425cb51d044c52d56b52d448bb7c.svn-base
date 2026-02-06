@@ -1,0 +1,15 @@
+export class BeneficiaryStandingInstruction {
+    sId: string ;
+    emailFlag: string ;
+    ceilingAmount: string ;
+    siFrequency: string ;
+    benReference: string ;
+    benNickName: string ;
+    accountNumber: string ;
+    retryFlag: string ;
+    nextDebitDate: string ;
+    startDate: string ;
+    endDate: string ;
+    spcficDate: string;
+    month: string;
+}

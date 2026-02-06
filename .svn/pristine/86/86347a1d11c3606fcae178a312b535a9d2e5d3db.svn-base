@@ -1,0 +1,31 @@
+//balance.module.ts
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { SharedModule } from 'src/app/shared/shared.module';
+import { MapperRoutingModule } from './mapper-routing.module';
+import { MapperComponent } from './mapper.component';
+import { MapperLandingComponent } from './landing/landing.component';
+import { MapperCreateComponent } from './create/create.component';
+import { MapperService } from './services/mapper.services';
+import { FilterPipe } from './pipes/filter.pipe';
+import { MapperUpdateComponent } from './update/update.component';
+
+
+@NgModule({
+  declarations: [
+    MapperComponent,
+    MapperLandingComponent,
+    MapperCreateComponent,
+    MapperUpdateComponent,
+    FilterPipe
+  ],
+  imports: [
+    CommonModule,
+    MapperRoutingModule,
+    SharedModule.forRoot()
+    
+  ],
+  providers:[MapperService]
+})
+export class MapperModule { }

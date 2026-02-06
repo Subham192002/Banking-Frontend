@@ -1,0 +1,439 @@
+<app-tab [data]="tabdata"></app-tab>
+<section class="content" id="id-enter">
+    <!-- <div class="">
+        <div class="">
+            <div class="">
+                <div class="radio radio-info radio-inline">
+                    <input type="radio" id="inlineRadio1" value="option1" name="radioInline" checked>
+                    <label for="inlineRadio1"> Inline One </label>
+                </div>
+                <div class="radio radio-inline">
+                    <input type="radio" id="inlineRadio2" value="option2" name="radioInline">
+                    <label for="inlineRadio2"> Inline Two </label>
+                </div>
+            </div>
+        </div>
+    </div> -->
+    <!-- <div class="col-sm-10">
+        <div class="form-check form-check-inline">
+            <input class="form-check-input custom-control-input11" type="radio" name="inlineRadioOptions" id="inlineRadio1" checked value="option1">
+            <label class="form-check-label custom-control-label11" for="inlineRadio1">1</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input custom-control-input11" type="radio" name="inlineRadioOptions" id="inlineRadio2" value="option2">
+            <label class="form-check-label custom-control-label11" for="inlineRadio2">2</label>
+        </div>
+    </div> -->
+
+    <div class="row">
+        <div class="col-md-12">
+            <ng-container *ngFor="let wfi of workflowItems;let i = index">
+                <div class="float-left d-flex" style="background-image: linear-gradient(to top, rgb(162, 166, 178) 0%, rgb(252, 252, 252) 100%) !important;
+               border: 2px solid #dbdbdb;" [ngStyle]="{'margin-left':i==0?'0px':'10px'}">
+                    <p class="mb-0 p-2">{{wfi.Name}}</p>
+                    <p class="mb-0 pt-2 pb-2 pl-1 pr-1 cursor-pointer" (click)="showhide(wfi,true)"
+                        *ngIf="!wfi.Isactive" style="border-left: 3px solid #bcc2c8;">
+                        <i class="fas fa-angle-double-right"></i>
+                    </p>
+                    <p class="mb-0 pt-2 pb-2 pl-1 pr-1 cursor-pointer" style="border-left: 3px solid #bcc2c8;"
+                        (click)="showhide(wfi,false)" *ngIf="wfi.Isactive">
+                        <i class="fas fa-angle-double-left"></i>
+                    </p>
+                </div>
+                <div class="float-left " [ngClass]="{hide:!wfi.Isactive}" style="background-image: linear-gradient(to top, rgb(210, 215, 227) 0%, rgb(252, 252, 252) 100%) !important;
+            padding: 5px;
+            border: 2px solid #dbdbdb;">
+                    <div class="float-left " *ngFor="let inneritem of wfi.items;">
+                        <img class="ml-2 "
+                            [ngClass]="{'netwokitem':wfi.Name=='Network','serviceitem':wfi.Name=='Services','customitem':wfi.Name=='Custom','businessitem':wfi.Name=='Business','decisionitem':wfi.Name=='Decision','sadaditem':wfi.Name=='Sadad'}"
+                            [attr.type]="wfi.Name" style="    width: 27px;    height: 27px;" [src]="inneritem.url" />
+                        <p style="display: none;">{{inneritem.Name}}</p>
+                    </div>
+                </div>
+            </ng-container>
+        </div>
+        <div class="col-md-12">
+            <div class="border mt-2 mb-2 bg mapper-grid-body" id="mapper-grid-body1" style="height: 700px;">
+                <!-- <div class="">
+                    <div id="resizable" class="ui-widget-content">
+                        <h3 class="ui-widget-header">Service1</h3>
+                      </div>
+                </div> -->
+                <div id="item1" class='customdrag'>
+                    Start
+                </div>
+
+                <ng-container *ngFor="let nMA of middleContainerData.Basic;let i = index">
+                    <div class="circle-con customdrag" [ngStyle]="{'left': nMA.left,'top': nMA.top}">
+                        <div class="map-circle " [attr.id]="nMA.id" [attr.position]="i" [attr.type]="nMA.parent"
+                            [attr.name]="nMA.type" [ngClass]="{active:nMA.isActive}">
+                            <p class="m-0 closeicon-con"><i class="far fa-times-circle"></i></p>
+                            <div>
+
+                                <img class="map-circle-img" [src]="nMA.icon" />
+
+                            </div>
+
+                        </div>
+                        <p class="circle-con-p">{{nMA.name}}</p>
+
+                    </div>
+
+                </ng-container>
+
+
+                <!-- <div class="testaa">
+
+                    </div> -->
+
+
+                <!-- <div id="item2" class='customdrag startbox'>
+                    Stop
+                  </div> -->
+
+                <!-- <div class="map-diamond customdrag">
+                  <p class="m-0 closeicon-con" ><i class="far fa-times-circle"></i></p>
+                  <div>
+
+                      <img class="map-diamond-img" src="assets/resources/img/decision.png" />
+                      <p class="m-0 map-name">Dession</p>
+                  </div>
+
+              </div> -->
+
+                <ng-container *ngFor="let nMD of middleContainerData.Decision;let i = index">
+                    <div class="diamond-con customdrag" [ngStyle]="{'left': nMD.left,'top': nMD.top}">
+                        <div class="map-diamond" [attr.id]="nMD.id" [attr.position]="i" [attr.type]="nMD.parent"
+                            [attr.name]="nMD.type" [ngClass]="{active:nMD.isActive}">
+                            <p class="m-0 closeicon-con" (click)="removeNode(nMD,i)"><i class="far fa-times-circle"></i>
+                            </p>
+                            <div (click)="activate(nMD,i)">
+
+                                <img class="map-diamond-img" [src]="nMD.icon" />
+                                <!-- <p class="m-0 map-name">{{nMD.type}}</p> -->
+                            </div>
+
+                        </div>
+                        <p class="diamond-con-p">{{nMD.name}}</p>
+                    </div>
+                </ng-container>
+
+                <ng-container *ngFor="let nMA of middleContainerData.Network;let i = index">
+                    <div class="circle-con customdrag" [ngStyle]="{'left': nMA.left,'top': nMA.top}">
+                        <div class="map-circle " [attr.id]="nMA.id" [attr.position]="i" [attr.type]="nMA.parent"
+                            [attr.name]="nMA.type" [ngClass]="{active:nMA.isActive}">
+                            <p class="m-0 closeicon-con" (click)="removeNode(nMA,i)"><i class="far fa-times-circle"></i>
+                            </p>
+                            <div (click)="activate(nMA,i)">
+
+                                <img class="map-circle-img" [src]="nMA.icon" />
+
+                            </div>
+
+                        </div>
+                        <p class="circle-con-p">{{nMA.name}}</p>
+                        <!--
+<p class="" style="    position: relative;width: 60px;
+top: 61px;"><textarea class="textarea" [(ngModel)]="nMA.name"></textarea></p> -->
+                    </div>
+
+                </ng-container>
+                <ng-container *ngFor="let sMA of middleContainerData.Services;let i = index">
+                    <div class="square-con customdrag" [ngStyle]="{'left': sMA.left,'top': sMA.top}">
+                        <div class="map-square" [attr.id]="sMA.id" [attr.position]="i" [attr.type]="sMA.parent"
+                            [attr.name]="sMA.type" [ngClass]="{active:sMA.isActive}">
+                            <p class="m-0 closeicon-con" (click)="removeNode(sMA,i)"><i class="far fa-times-circle"></i>
+                            </p>
+                            <div (click)="activate(sMA,i)">
+                                <img class="map-square-img" [src]="sMA.icon" />
+                                <!-- <p class="m-0 map-name">{{sMA.type}}</p> -->
+                            </div>
+                        </div>
+                        <p class="square-con-p">{{sMA.name}}</p>
+                    </div>
+                </ng-container>
+
+                <ng-container *ngFor="let cMA of middleContainerData.Custom;let i = index">
+
+                    <div class="square-con customdrag" [ngStyle]="{'left': cMA.left,'top': cMA.top}">
+                        <div class="map-square" [attr.id]="cMA.id" [attr.position]="i" [attr.type]="cMA.parent"
+                            [attr.name]="cMA.type" [ngClass]="{active:cMA.isActive}">
+                            <p class="m-0 closeicon-con" (click)="removeNode(cMA,i)"><i class="far fa-times-circle"></i>
+                            </p>
+                            <div (click)="activate(cMA,i)">
+                                <img class="map-square-img" [src]="cMA.icon" />
+                                <!-- <p class="m-0 map-name">{{cMA.type}}</p> -->
+                            </div>
+                        </div>
+                        <p class="square-con-p">{{cMA.name}}</p>
+                    </div>
+
+                </ng-container>
+
+                <ng-container *ngFor="let bMA of middleContainerData.Business;let i = index">
+                    <div class="circle-con customdrag" [ngStyle]="{'left': bMA.left,'top': bMA.top}">
+
+                        <div class="map-circle" [attr.id]="bMA.id" [attr.position]="i" [attr.type]="bMA.parent"
+                            [attr.name]="bMA.type" [ngClass]="{active:bMA.isActive}">
+                            <p class="m-0 closeicon-con" (click)="removeNode(bMA,i)"><i class="far fa-times-circle"></i>
+                            </p>
+                            <div (click)="activate(bMA,i)">
+
+                                <img class="map-circle-img" [src]="bMA.icon" />
+                                <!-- <p class="m-0 map-name">{{bMA.type}}</p> -->
+                            </div>
+
+                        </div>
+                        <p class="circle-con-p">{{bMA.name}}</p>
+                    </div>
+                </ng-container>
+
+                <ng-container *ngFor="let sMA of middleContainerData.Sadad;let i = index">
+                    <!-- <div class="map-circle customdrag" [attr.id]="nMA.id" [attr.position]="i" [attr.type]="nMA.parent" [attr.name]="nMA.type" [ngClass]="{active:nMA.isActive}" [ngStyle]="{'left': nMA.left,'top': nMA.top}">
+                        <p class="m-0 closeicon-con" (click)="removeNode(nMA,i)"><i class="far fa-times-circle"></i></p>
+                        <div (click)="activate(nMA,i)">
+
+                            <img class="map-circle-img" [src]="nMA.icon" />
+                            <p class="m-0 map-name">{{nMA.name}}</p>
+                        </div>
+
+                    </div> -->
+                    <div class="circle-con customdrag" [ngStyle]="{'left': sMA.left,'top': sMA.top}">
+                        <div class="map-circle " [attr.id]="sMA.id" [attr.position]="i" [attr.type]="sMA.parent"
+                            [attr.name]="sMA.type" [ngClass]="{active:sMA.isActive}">
+                            <p class="m-0 closeicon-con" (click)="removeNode(sMA,i)"><i class="far fa-times-circle"></i>
+                            </p>
+                            <div (click)="activate(sMA,i)">
+
+                                <img class="map-circle-img" [src]="sMA.icon" />
+
+                            </div>
+
+                        </div>
+                        <p class="circle-con-p">{{sMA.name}}</p>
+                        <!--
+<p class="" style="    position: relative;width: 60px;
+top: 61px;"><textarea class="textarea" [(ngModel)]="nMA.name"></textarea></p> -->
+                    </div>
+                </ng-container>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="card map-prop-card">
+                <div class="card-header" style="    padding: 0.45rem 1.25rem;
+                    border: 1px solid #bebebe;
+                    background: #f1f1f1;">
+                    {{ 'WORKFLOW_SEARCH.CREATE.PROPERTY' | translate }}
+                </div>
+                <div class="card-body p-0 border-left border-right">
+                    <div class="row ml-0 mr-0" *ngIf="panelPropData.length !=0">
+                        <div class="col-md-2 pl-0 pr-0" style="background: #f3f3f3;">
+                            <div class="map-property-nav nav flex-column nav-pills" id="v-pills-tab" role="tablist"
+                                aria-orientation="vertical" style="min-height: 100px;border-right: 1px solid #dadce0;">
+                                <a class="nav-link" [ngClass]="{'active':i==0}" id=v-pills-{{propcont.name}}-tab
+                                    *ngFor="let propcont of panelPropData;let i=index;" data-toggle="pill"
+                                    href=#v-pills-{{propcont.name}} role="tab"
+                                    aria-selected="true">{{propcont.name}}</a>
+                            </div>
+
+                        </div>
+                        <div class="col-md-10">
+                            <div class="tab-content pt-2 pb-2 pr-2" id="v-pills-tabContent">
+                                <div class="tab-pane" [ngClass]="{'show':i==0,'active':i==0,'fade':i!=0}"
+                                    id=v-pills-{{propcont.name}} *ngFor="let propcont of panelPropData;let i=index;"
+                                    role="tabpanel">
+
+                                    <div class="row">
+                                        <div class="col-md-6" *ngIf="propcont.name == 'General'">
+                                            <div class="form-group row">
+                                                <label class="col-sm-4 col-form-label"
+                                                    style="padding-top: 2px;padding-bottom: 2px;">Name&nbsp;:</label>
+                                                <div class="col-sm-8">
+
+                                                    <input type="text" class="form-control" placeholder="Enter Name"
+                                                        [(ngModel)]="middleContainerData[selectedType][selectedPosition].name">
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6" *ngFor="let propfield of propcont.fields;let j=index;">
+                                            <div class="form-group row">
+                                                <label for=id_{{propfield.label}}_{{j}} class="col-sm-4 col-form-label"
+                                                    style="padding-top: 2px;padding-bottom: 2px;">{{propfield.label}}&nbsp;:</label>
+                                                <div class="col-sm-8">
+                                                    <div class="input-group"  *ngIf="propfield.type == 'textgroup'">
+                                                        <input type="text"
+                                                            class="form-control" placeholder="Enter {{propfield.label}}"
+                                                            id=id_{{propfield.label}}_{{j}}
+                                                            [(ngModel)]="propfield.value">
+                                                        <!-- <div class="input-group-append">
+                                                            <span class="input-group-text"
+                                                                id=group_id_{{propfield.label}}_{{j}}>+</span>
+                                                        </div> -->
+                                                        <div class="input-group-append">
+                                                            <button class="btn btn-outline-secondary dropdown-toggle fielddropdown" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Fields</button>
+                                                            <div class="dropdown-menu">
+                                                              <a class="dropdown-item" (click)="addFields(propfield,'Beneficiary  Name')"> Beneficiary  Name <i class="fas fa-plus-square"></i></a>
+                                                              <a class="dropdown-item" (click)="addFields(propfield,'Amount')">Amount <i class="fas fa-plus-square"></i></a>
+                                                            </div>
+                                                          </div>
+                                                    </div>
+
+                                                    <input type="text" *ngIf="propfield.type == 'text'"
+                                                        class="form-control" id=id_{{propfield.label}}_{{j}}
+                                                        placeholder="Enter {{propfield.label}}"
+                                                        [(ngModel)]="propfield.value">
+
+                                                    <input type="number" *ngIf="propfield.type == 'number'"
+                                                        class="form-control" id=id_{{propfield.label}}_{{j}}
+                                                        placeholder="Enter {{propfield.label}}"
+                                                        [(ngModel)]="propfield.value">
+
+                                                    <select class="form-control" [(ngModel)]="propfield.value"
+                                                        [disabled]="propfield.isDisabled"
+                                                        *ngIf="propfield.type == 'combo'"
+                                                        id=id_{{propfield.label}}_{{j}}>
+                                                        <option value="">Select</option>
+                                                        <option *ngFor="let ditem of propfield.data"
+                                                            value={{ditem[propfield.valueField]}}>
+                                                            {{ditem[propfield.displayField]}}</option>
+
+                                                    </select>
+
+                                                    <select class="form-control select2 mappingselect2"
+                                                        [(ngModel)]="propfield.value" [disabled]="propfield.isDisabled"
+                                                        *ngIf="propfield.type == 'combo2'"
+                                                        id=id_{{propfield.label}}_{{i}}_{{j}} multiple="multiple">
+
+                                                        <option *ngFor="let ditem of propfield.data"
+                                                            value={{ditem[propfield.valueField]}}>
+                                                            {{ditem[propfield.displayField]}}</option>
+
+                                                    </select>
+                                                    <div *ngIf="propfield.type == 'radio'">
+                                                        <div class="form-check form-check-inline" ngDefaultControl
+                                                            *ngFor="let ritem of propfield.data;let k=index;"
+                                                            (change)="radioChange(propfield,$event)">
+                                                            <input class="form-check-input" type="radio"
+                                                                [(ngModel)]="propfield.value"
+                                                                name={{propfield.label}}_{{i}}_{{j}}
+                                                                id=inlineRadio_{{k}} value={{ritem}}>
+                                                            <label class="form-check-label"
+                                                                for=inlineRadio_{{k}}>{{ritem}}</label>
+
+                                                        </div>
+                                                    </div>
+
+                                                    <div *ngIf="propfield.type == 'check'">
+                                                        <div class="form-check form-check-inline"
+                                                            *ngFor="let ritem of propfield.data;let k=index;" ngDefaultControl
+                                                            (change)="checkboxChange(propcont,propfield,$event)">
+
+                                                            <input class="form-check-input" type="checkbox"
+                                                                [(ngModel)]="ritem.isSelected"
+                                                                name={{propfield.label}}_{{i}}_{{j}}_{{k}}
+                                                                id=inlineRadio_{{i}}_{{j}}_{{k}} >
+                                                            <label class="form-check-label"
+                                                                for=inlineRadio_{{i}}_{{j}}_{{k}}>{{ritem.property}}</label>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <div class="row ml-0 mr-0" *ngIf="panelPropData.length ==0">
+                        <div class="col-md-12 pl-0 pr-0 text-center">
+                            {{ 'WORKFLOW_SEARCH.CREATE.NO_PROP_AVAIL' | translate }}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer p-1 bg-transparent">
+                    <button class="float-right ml-2" (click)="list()">{{ 'BUTTON.LIST' | translate }}</button>
+                    <button class="float-right ml-2" (click)="save()"
+                        >{{ 'WORKFLOW_SEARCH.SAVE' | translate }}</button>
+                    <button class="float-right" (click)="clear()"
+                        >{{ 'BUTTON.CLEAR' | translate }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade  mapping-modal" data-backdrop="static" id="workflowmodal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ 'WORKFLOW_SEARCH.MODAL.MODEL.LABEL' | translate }}</h4>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="form-group row">
+                            <label for="mappingName" class="col-sm-5 col-form-label">{{ 'WORKFLOW_SEARCH.MODAL.MODEL.NAME' | translate }}</label>
+                            <div class="col-sm-7">
+                                <input type="text" class="form-control" [(ngModel)]="workflowName" name="name"
+                                    id="mappingName" [placeholder]="'WORKFLOW_SEARCH.MODAL.MODEL.NAME' | translate" value="">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="user_resistration_user_countryCode" class="col-sm-5 col-form-label">
+                              {{ 'WORKFLOW_SEARCH.MODAL.MODEL.COUNTRY_CODE' | translate }}</label>
+                            <div class="col-sm-7">
+                                <select class="form-control" id="user_resistration_user_countryCode"
+                                    [(ngModel)]="countryCode" name="countryCode">
+                                    <option value="SA">Saudi Arabia</option>
+                                    <option value="UA">UAE</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="user_resistration_user_product_id"
+                                class="col-sm-5 col-form-label">{{ 'WORKFLOW_SEARCH.MODAL.MODEL.PRODUCT' | translate }}</label>
+                            <div class="col-sm-7">
+                                <select class="form-control" id="user_resistration_user_product_id"
+                                    [(ngModel)]="productId" name="productId">
+                                    <option value="IPS">IPS</option>
+                                    <option value="B2B">B2B</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="mappingDescription" class="col-sm-5 col-form-label">{{ 'WORKFLOW_SEARCH.MODAL.MODEL.DESC' | translate }}</label>
+                            <div class="col-sm-7">
+                                <input type="text" class="form-control" [(ngModel)]="workflowDescription"
+                                    name="description" id="mappingDescription" [placeholder]="'WORKFLOW_SEARCH.MODAL.MODEL.DESC' | translate"
+                                    value="">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label for="ContextualPath" class="col-sm-5 col-form-label">{{ 'WORKFLOW_SEARCH.MODAL.MODEL.CONTEXTUAL_PATH' | translate }}</label>
+                            <div class="col-sm-7">
+                                <input type="text" class="form-control" [(ngModel)]="path"
+                                    name="path" id="ContextualPath" [placeholder]="'WORKFLOW_SEARCH.MODAL.MODEL.CONTEXTUAL_PATH' | translate"
+                                    value="">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right"
+                        data-dismiss="modal">{{ 'WORKFLOW_SEARCH.CLOSE' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right"
+                        (click)="saveWorkflow()">{{ 'WORKFLOW_SEARCH.SAVE' | translate }}</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+
+</section>

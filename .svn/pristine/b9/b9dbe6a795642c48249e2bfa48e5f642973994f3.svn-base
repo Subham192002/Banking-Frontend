@@ -1,0 +1,15 @@
+export class EventCode {
+  version: number;
+  bic: String;
+  serviceId: String;
+  productId: String;
+  eventCode:String;
+  eventShortName: String;
+  serviceName: String;
+  externalService: String;
+  logo: String;
+  proId: String;
+  proTime: Date;
+  status: String;
+  fileName: String;
+}

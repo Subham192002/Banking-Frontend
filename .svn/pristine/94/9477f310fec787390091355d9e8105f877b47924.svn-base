@@ -1,0 +1,486 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import * as moment from "moment";
+import * as fileSaver from "file-saver";
+
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { IncomingRoutingComponent } from '../incoming-routing.component';
+import { IncomingRoutingService } from '../../services/incoming-routing.service';
+import { IncomingRouting } from '../../models/incoming-routing.model';
+import { IncomingReRouting } from '../../models/incoming-rerouting.model';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-display-incoming-routing',
+  templateUrl: './display-incoming-routing.component.html',
+  styleUrls: ['./display-incoming-routing.component.css']
+})
+export class DisplayIncomingRoutingComponent implements OnInit {
+  dataObj: any = {};
+  depObj: any = [];
+  catObj: any = [];
+  subCatObj: any = [];
+
+  incomingReRouteObj: IncomingReRouting = new IncomingReRouting();
+  msgNo: string;
+  caseNo: string;
+
+  tabdata = {
+    pageName: "IN_TRN_ENQ.DISPLAY.LABEL",
+    url: "/home/pshCore/incomingTransactionEnquiryDetails",
+    isPinned: false,
+    isActive: true,
+  };
+
+  accountDataObj: any = [];
+  eventDataObj: any = [];
+  initialHead: any = [
+    { name: "Tag", isSelected: false },
+    { name: "Field Name", isSelected: false },
+    { name: "Tag Value", isSelected: false },
+
+  ];
+  statusThemeCode: any = 0;
+  validationMessage: any = {};
+  actObj: any = {};
+  selectedIndex: number;
+  searchObj: any;
+  additionalInfo: any;
+
+  downloadBtnVisiblity: boolean = false;
+  bankIdDownload: string;
+  currencyCode: any;
+  pshRefDownload: string;
+  eventIdDownload: string;
+  psrIdDownload: string;
+  envPsrPk: any = {};
+
+  actualAccReadOnlyFlag:boolean = false;
+  showButton:boolean = true;
+  showUpdateButton:boolean = true;
+  showCompleteButton:boolean = true;
+
+  constructor(private incomingRoutingService: IncomingRoutingService,
+    private toastr: ToastrService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private commonServiceProvider: CommonServiceProvider) {
+
+      this.msgNo = window.atob(this.route.snapshot.paramMap.get("msgNo"));
+
+      this.tabdata.url =
+        this.tabdata.url  +
+        "/" +
+        this.route.snapshot.paramMap.get("msgNo")
+    }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+
+    this.currencyCode = [
+      { code: "SAR",display: "SAR"},
+      { code: "FCY",display: "FCY"}
+
+    ]
+  }
+
+  // getAdditionalInfo() {
+
+  //   this.incomingRoutingService.getSwiftMessage(this.dataObj.intermediateId,this.dataObj.sbFlag).subscribe((item: any) => {
+
+  //     this.additionalInfo = item.message;
+  //   }, (error) => {
+  //     console.log(error.message);
+  //   },
+  //     () => { }
+  //   );
+  // }
+
+
+
+  getAddInfo() {
+    this.downloadBtnVisiblity = false;
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.incomingRouting
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.dspFl == "Y") {
+            setTimeout(() => {
+              this.getSearchDataFromLocal();
+              // this.getThemeConfig();
+              this.getOutGoingPayment();
+              this. getDepartmentDropDown();
+              this.getCategoryDropDown();
+            }, 100);
+          }
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+  }
+  getOutGoingPayment() {
+    this.downloadBtnVisiblity = false;
+    this.incomingRoutingService
+      .getTransactionDetail(this.msgNo)
+      .subscribe(
+        (item) => {
+          this.dataObj = item;
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+
+        }
+      );
+  }
+  pdf(){
+
+    this.incomingRoutingService.pdfDownload(this.msgNo).subscribe((item: any) => {
+
+      //window.open("data:"+item.type+";base64,"+item.data+"");
+      this.saveToFileSystem(item);
+
+      this.commonServiceProvider.ShowToasts('User log Report','User Log',"Downloading PDF.",'Success');
+    }, error => {
+      this.commonServiceProvider.ShowToasts('User log Report','User Log',error.message,'Danger');
+  }, () => {
+      //console.log("finally")
+  });
+
+  }
+  getDepartmentDropDown() {
+    this.downloadBtnVisiblity = false;
+    this.incomingRoutingService
+      .getDepartmentDropDown()
+      .subscribe(
+        (item) => {
+          this.depObj = item;
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+
+        }
+      );
+  }
+  getCategoryDropDown() {
+    this.downloadBtnVisiblity = false;
+    this.incomingRoutingService
+      .getCategoryDropDown()
+      .subscribe(
+        (item) => {
+          this.catObj = item;
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+
+        }
+      );
+  }
+  getSubCategoryDropDown() {
+    this.downloadBtnVisiblity = false;
+    this.incomingRoutingService
+      .getSubCategoryDropDown(this.incomingReRouteObj.categoryId)
+      .subscribe(
+        (item) => {
+          this.subCatObj = item;
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+
+        }
+      );
+  }
+  reRoute() {
+    this.incomingReRouteObj.msgNo=this.msgNo;
+    this.incomingRoutingService
+      .reRoute(this.incomingReRouteObj)
+      .subscribe(
+        (item) => {
+          if (item.code.toLowerCase() == "success") {
+            this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Create', item.message, 'Success');
+          }
+          else {
+            this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Create', item.message, 'Danger');
+          }
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+
+        }
+      );
+  }
+
+  addExisting() {
+    // this.incomingReRouteObj.caseNo=this.caseNo;
+    console.log(this.incomingReRouteObj.caseNo);
+    this.incomingReRouteObj.msgNo=this.msgNo;
+    this.incomingRoutingService
+      .addExisting(this.incomingReRouteObj)
+      .subscribe(
+        (item) => {
+          if (item.code.toLowerCase() == "success") {
+            this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Create', item.message, 'Success');
+          }
+          else {
+            this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Create', item.message, 'Danger');
+          }
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+
+        }
+      );
+  }
+
+  addNew() {
+    // this.incomingReRouteObj.msgNo=this.msgNo;
+    if(this.incomingReRouteObj.trnNumber!="" && this.incomingReRouteObj.categoryId!=""){
+      this.incomingReRouteObj.msgNo=this.msgNo;
+    this.incomingRoutingService
+      .addNew(this.incomingReRouteObj)
+      .subscribe(
+        (item) => {
+          if (item.code.toLowerCase() == "success") {
+            this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Create', item.message, 'Success');
+          }
+          else {
+            this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Create', item.message, 'Danger');
+          }
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+
+        }
+      );
+  }
+  }
+
+  get(label) {
+    return "OUT_TRN_ENQ.DISPLAY." + label;
+  }
+
+  backToList() {
+    this.router.navigate(['./home/crossBorder/incomingRouting']);
+    this.validationMessage = {};
+
+  }
+
+  amountFormat(data) {
+    return Number(parseFloat(data).toFixed(2)).toLocaleString("en", {
+      minimumFractionDigits: 2,
+    });
+  }
+
+  dateFormat(data, isTime = false) {
+    let fromat = isTime ? "DD-MM-YYYY hh:MM A" : "DD-MM-YYYY";
+    let res = data != undefined ? moment(data).format(fromat) : "";
+    return res;
+  }
+
+  getSearchDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(
+      ScreenIdService.screen_list.incomingRouting,
+      "List"
+    );
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.searchObj = decryptedData.searchObj;
+    }
+  }
+
+  getMessageDetails() {
+    this.downloadBtnVisiblity = false;
+    this.incomingRoutingService
+      .getMessageDetails(this.msgNo)
+      .subscribe(
+        (item) => {
+          this.accountDataObj = item.arrayTag;
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+          // console.log("finally")
+        }
+      );
+  }
+
+
+
+
+
+  formatDateTime(data) {
+    return data ? moment(data).format("DD-MM-YYYY hh:mm A") : "";
+  }
+
+  isNumeric(str: any) {
+    if (typeof str != "string") return false;
+    return !isNaN(parseFloat(str));
+  }
+
+  verify() {
+    $("#verify-confirmation-modal").modal("show");
+  }
+  cancelConfirmation() {
+    $("#verify-confirmation-modal").modal("hide");
+  }
+
+
+  cancelReturnConfirmation() {
+    $("#return-confirmation-modal").modal("hide");
+  }
+  return() {
+    $("#return-confirmation-modal").modal("show");
+  }
+
+
+
+  selectRow(obj) {
+    $("#idEventsPsrTable tbody").on("click", "tr", (event) => {
+      $("#idEventsPsrTable tbody tr").removeClass("selected");
+      $(event.currentTarget).toggleClass("selected");
+    });
+    console.log(obj)
+    // this.bankIdDownload = obj.id.bankId;
+    // this.pshRefDownload = obj.id.pshReference;
+    // this.eventIdDownload = obj.id.eventId;
+    // this.psrIdDownload = obj.id.psrId;
+    this.envPsrPk.bankId = obj.id.bankId;
+    this.envPsrPk.pshReference = obj.id.pshReference;
+    this.envPsrPk.eventId = obj.id.eventId;
+    this.envPsrPk.psrId = obj.id.psrId;
+  }
+
+  // downloadEventMessage() {
+  //   if(this.envPsrPk.bankId==undefined || this.envPsrPk.pshReference==undefined || this.envPsrPk.eventId==undefined ||
+  //     this.envPsrPk.psrId==undefined){
+  //     this.commonServiceProvider.ShowToasts("", "", "Please Select a Record.", "Danger");
+  //   }else{
+  //     this.incomingRoutingService
+  //     .downloadEventsMessage(this.envPsrPk)
+  //     .subscribe(
+  //       (item: any) => {
+  //         if(item.data=="" && item.fileName=="empty" && !item.status){
+  //           this.commonServiceProvider.ShowToasts("", "", "No Message Exist For The Selected Record.", "Danger");
+  //         }else{
+  //           this.saveToFileSystem(item);
+  //           this.commonServiceProvider.ShowToasts("", "", "Downloading File.", "Success");
+  //         }
+  //       },
+  //       (error) => {
+  //         this.commonServiceProvider.ShowToasts("", "", "Download Failed.", "Danger");
+  //       },
+  //       () => { }
+  //     );
+  //   }
+  // }
+
+  private saveToFileSystem(response) {
+    const contentType: string = response.type;
+    const filename =  response.fileName;
+    var byteString = atob(response.data);
+    var ab = new ArrayBuffer(byteString.length);
+    var ia = new Uint8Array(ab);
+    for (var i = 0; i < byteString.length; i++) {
+      ia[i] = byteString.charCodeAt(i);
+     }
+    const blob = new Blob([ab], { type: contentType });
+    fileSaver.saveAs(blob, filename);
+  }
+
+  formatEsbMessage(message){
+    var msgStr = atob(message);
+    if(msgStr.length > 20){
+      msgStr = msgStr.substr(0,17) + "...";
+    }
+    return msgStr;
+  }
+
+  complete(){
+    let selectedRows = [];
+
+      selectedRows.push( this.msgNo);
+
+
+    let obj= { msgNoArr: selectedRows };
+    this.incomingRoutingService
+    .complete(obj)
+    .subscribe(
+      (item) => {
+        if (item.code.toLowerCase() == "success") {
+          console.log("test")
+
+          this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Create', item.message, 'Success');
+
+
+        }
+        else {
+          this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Create', item.message, 'Danger');
+        }
+      },
+      (e) => {
+        console.log("error"+e);
+      },
+      () => {
+
+      }
+    );
+
+  }
+
+  cancelCompleteConfirmation() {
+    $("#complete-confirmation-modal").modal("hide");
+  }
+
+
+
+
+
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

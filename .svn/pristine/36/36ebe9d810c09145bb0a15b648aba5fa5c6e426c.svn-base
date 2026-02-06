@@ -1,0 +1,371 @@
+import { Injectable } from "@angular/core";
+import { Observable } from "rxjs";
+import { AppConfigurationServiceProvider } from "src/app/shared/services/app.configuration.service";
+import { CommonServiceProvider } from "src/app/shared/services/common.service";
+import { HttpService } from "src/app/shared/services/http.service";
+
+@Injectable({
+  providedIn: "root",
+})
+export class IncomingTransactionEnquiryService {
+
+  constructor(
+    private _httpService: HttpService,
+    private commonServiceProvider: CommonServiceProvider,
+    private _app_config_service: AppConfigurationServiceProvider
+  ) {}
+
+  public getSwiftMessage(intermediateId:any,sbFlag:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.get(this._app_config_service.getApiService("getTransactionAdditionalInfo").toString(), "I/" + intermediateId + "/" + sbFlag
+      ).subscribe(
+        (tokenData: any) => {
+          observer.next(tokenData);
+        },
+        (error) => {
+          observer.error(error);
+        },
+        () => {
+          observer.complete();
+        });
+    });
+  }
+
+  public getTransactionDetail(
+    bankId: any,
+    channelId: any,
+    pshReference: any
+  ): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getIncomingTransactionEnquiryDetails")
+            .toString() +
+            bankId +
+            "/" +
+            channelId +
+            "/" +
+            pshReference
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public getAccountDetail(bankId: any, pshReference: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getIncomingTransactionEnquiryAccountDetails")
+            .toString() +
+            bankId +
+            "/" +
+            pshReference
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public getEventDetail(bankId: any, pshReference: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getIncomingTransactionEnquiryEventDetails")
+            .toString() +
+            bankId +
+            "/" +
+            pshReference
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public getActualAccountDetail(accountNumber: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getOrderInstAccDetails")
+            .toString() +
+            accountNumber
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public GetThemeConfig(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service.getApiService("getThemeConfig").toString()
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            this.commonServiceProvider.GoToErrorHandling(error);
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public getDataByIndex(searchParam:  any, index: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          window.encodeURI(this._app_config_service
+            .getApiService("getIncomingTransactionEnquiryTable")
+            .toString() +
+            "?iDisplayStart=" +
+            index +
+            "&iDisplayLength=1" +
+            "&searchParam=" +
+            searchParam)
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            this.commonServiceProvider.GoToErrorHandling(error);
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public updateTransacionDetails(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .add<any>(
+          this._app_config_service
+            .getApiService("updateTransacionDetails")
+            .toString(),
+          obj
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            this.commonServiceProvider.GoToErrorHandling(error);
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+  verify(bankId: string, channelId: string, pshReference: string): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .add<any>(
+          this._app_config_service
+            .getApiService("verifyIncomingTransactionDetails")
+            .toString() +
+            bankId +
+            "/" +
+            channelId +
+            "/" +
+            pshReference,null
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  returnTransactionDetails(bankId: string, channelId: string, pshReference: string): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .add<any>(
+          this._app_config_service
+            .getApiService("returnIncomingTransactionDetails")
+            .toString() +
+            bankId +
+            "/" +
+            channelId +
+            "/" +
+            pshReference,null
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public getAccDetails(accountNumber: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getOrderInstAccDetails")
+            .toString() +
+            accountNumber
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public downloadEventsMessage(pk: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("downloadIncomingEventsMessage").toString(), pk)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+
+          observer.error(error)
+        },
+          () => {
+
+            observer.complete()
+          });
+    });
+  }
+  complete(bankId: string, channelId: string, pshReference: string): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .add<any>(
+          this._app_config_service
+            .getApiService("completeIncomingTransactionDetails")
+            .toString() +
+            bankId +
+            "/" +
+            channelId +
+            "/" +
+            pshReference,null
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public download(searchObj: any): Observable<any> {
+    return Observable.create((observer) => {
+       this._httpService.add<any>(this._app_config_service.getApiService("incomingTransactionEnquiryDownload").toString(), searchObj)
+           .subscribe((tokenData: any) => {
+               observer.next(tokenData);
+           }, (error) => {
+               observer.error(error)
+           },
+           () => {
+               observer.complete()
+           });
+   });
+  }
+
+  public getServiceIds(){
+    return Observable.create((observer) => {
+        this._httpService.getAll<any>(this._app_config_service.getApiService("getServiceIds").toString())
+          .subscribe((tokenData: any) => {
+            observer.next(tokenData);
+          }, (error) => {
+            observer.error(error)
+          },
+            () => {
+              observer.complete()
+            });
+      });
+    }
+
+    public getProductIds(){
+      return Observable.create((observer) => {
+          this._httpService.getAll<any>(this._app_config_service.getApiService("getProductId").toString())
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+}

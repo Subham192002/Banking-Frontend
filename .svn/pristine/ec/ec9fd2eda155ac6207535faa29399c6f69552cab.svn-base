@@ -1,0 +1,405 @@
+import { Component, OnInit } from '@angular/core';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router } from "@angular/router";
+import { DatePipe } from '@angular/common'
+import * as moment from "moment";
+import { ToastrService } from "ngx-toastr";
+import { ScreenIdService } from "src/app/shared/handler/screen.constant";
+import { CommonServiceProvider } from "src/app/shared/services/common.service";
+
+import * as fileSaver from "file-saver";
+import { PayrollDetailServiceService } from '../../services/payroll-detail-service.service'; 
+
+declare var $: any;
+
+@Component({
+  selector: 'app-payroll-details-display',
+  templateUrl: './payroll-details-display.component.html',
+  styleUrls: ['./payroll-details-display.component.css']
+})
+export class PayrollDetailsDisplayComponent implements OnInit {
+
+  cancelPaymentFlg: boolean = false;
+  verifyCancelFlag: boolean = false;
+  dataObj: any = {};
+  bankId: string;
+  channelId: string;
+  fileReference: string;
+  pshReference: string;
+  additionalInfo: any;
+  tabdata = {
+    pageName: "PAYROLL_DETAIL.DISPLAY.LABEL",
+    url: "/home/pshCore/payrollEnquiryDetails",
+    //url: "/home/pshCore/clearingNotificationDetails",
+    isPinned: false,
+    isActive: true,
+  };
+  accountDataObj: any = {};
+  eventDataObj: any = [];
+  initialHead: HeaderConfig[] = [
+    { name: "FILE_REF", isSelected: false },
+    { name: "PSH_REF", isSelected: false },
+    { name: "BANK_ID", isSelected: false },
+    { name: "CUST_ID", isSelected: false },
+    { name: "CUST_NAME", isSelected: false },
+    { name: "CURRENCY_CODE", isSelected: false },
+    { name: "TRN_AMOUNT", isSelected: false },
+    { name: "CRDR_FLAG", isSelected: false },
+  ];
+  statusThemeCode: any = 0;
+
+  downloadBtnVisiblity: boolean = false;
+  bankIdDownload: string;
+  pshRefDownload: string;
+  eventIdDownload: string;
+  psrIdDownload: string;
+  envPsrPk: any = {};
+
+  constructor(
+    private payrollDetailServiceService: PayrollDetailServiceService,
+    private toastr: ToastrService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private commonServiceProvider: CommonServiceProvider,
+    private location: Location,
+    private datepipe: DatePipe
+  ) {
+    //this.bankId = window.atob(this.route.snapshot.paramMap.get("bankId"));
+    //this.channelId = window.atob(this.route.snapshot.paramMap.get("channelId"));
+    this.fileReference = window.atob(
+      this.route.snapshot.paramMap.get("fileReference")
+    );
+    console.log(this.fileReference)
+    this.tabdata.url =
+      this.tabdata.url +
+      "/" +
+      // this.route.snapshot.paramMap.get("bankId") +
+      // "/" +
+      // this.route.snapshot.paramMap.get("channelId") +
+      // "/" +
+      this.route.snapshot.paramMap.get("fileReference");
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  getAdditionalInfo() {
+
+    this.payrollDetailServiceService.getSwiftMessage(this.dataObj.intermediateId, this.dataObj.sbFlag).subscribe((item: any) => {
+
+      this.additionalInfo = item.message;
+    }, (error) => {
+      console.log(error.message);
+    },
+      () => { }
+    );
+  }
+
+  getAddInfo() {
+    this.downloadBtnVisiblity = false;
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => { }
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.payrollDetail
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.dspFl == "Y") {
+            setTimeout(() => {
+              window.scrollTo(0, 0);
+              this.getThemeConfig();
+              this.getPayrollDetals();
+            }, 100);
+          }
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => { }
+      );
+  }
+  getPayrollDetals() {
+    this.cancelPaymentFlg = false;
+    this.verifyCancelFlag = false;
+    this.downloadBtnVisiblity = false;
+    // console.log("entered "+this.fileReference )
+    this.payrollDetailServiceService
+      .getTransactionDetail(this.fileReference)
+      .subscribe(
+        (item) => { 
+         
+          this.dataObj = item;
+          // console.log(this.dataObj+"objjjjjjjjjjjjjjjjjj");
+          var today = new Date();
+          let latest_date =this.datepipe.transform(this.dataObj.valueDate, 'yyyy-MM-dd');
+          let todayCon = this.datepipe.transform(today, 'yyyy-MM-dd');
+          if(latest_date >= todayCon) {
+            if(this.dataObj.status == 'ACCEPT') {
+              this.cancelPaymentFlg = true;
+            } else if(this.dataObj.status == 'TO BE CANCEL') {
+              this.verifyCancelFlag = true;
+            }
+
+          }
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+          if (this.dataObj.intermediateId != null && this.dataObj.intermediateId != undefined) {
+            //this.getAdditionalInfo();
+          }
+          // console.log("finally")
+        }
+      );
+  }
+
+  get(label) {
+    return 'PAYROLL_DETAIL.DISPLAY.' + label;
+  }
+
+  backToList() {
+    this.location.back();
+  }
+  routeToRecordDetails(){
+    console.log(this.dataObj.id.fileReference)
+    let fileReference=this.dataObj.id.fileReference;
+    let selectedFileReference = window.btoa(fileReference);
+    
+          this.router.navigate([
+            "./home/pshCore/payrollDetailBulkEnquiry/" +
+            selectedFileReference,
+          ]);
+  }
+
+  amountFormat(data) {
+    return Number(parseFloat(data).toFixed(2)).toLocaleString("en", {
+      minimumFractionDigits: 2,
+    });
+  }
+
+  dateFormat(data, isTime = false) {
+    let fromat = isTime ? "DD-MM-YYYY hh:MM A" : "DD-MM-YYYY";
+    let res = data != undefined ? moment(data).format(fromat) : "";
+    return res;
+  }
+
+  getEvents() {
+    this.downloadBtnVisiblity = true;
+    this.envPsrPk = {};
+    
+    this.payrollDetailServiceService
+      .getEventDetail(this.dataObj.id.bankId, this.dataObj.id.pshReference)
+      .subscribe(
+        (item) => {
+          
+          this.eventDataObj = item;
+          console.log(this.eventDataObj)
+          this.eventDataObj.forEach((element) => {
+            if (element.id.eventId && !this.isNumeric(element.id.eventId)) {
+              element.icon =
+                "assets/resources/img/statusiconcolor/" +
+                this.statusThemeCode +
+                "/create.png"; /* +
+                element.id.eventId.toLowerCase() +
+                ".png"; */
+            } else if (element.id.psrId) {
+              element.icon =
+                "assets/resources/img/statusiconcolor/" +
+                this.statusThemeCode +
+                "/create.png"; /* +
+                element.id.psrId.toLowerCase() +
+                ".png"; */
+            }
+          });
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+          // console.log("finally")
+        }
+      );
+  }
+
+  getThemeConfig() {
+    this.payrollDetailServiceService.GetThemeConfig().subscribe(
+      (item: any) => {
+        if (item.code == undefined) {
+          this.statusThemeCode = item.gridTheme;
+          this.eventDataObj.forEach((element) => {
+            if (element.icon) {
+              element.icon = "";
+              element.icon =
+                "assets/resources/img/statusiconcolor/" +
+                this.statusThemeCode +
+                "/" +
+                element.icon +
+                ".png";
+            }
+          });
+        }
+      },
+      (error) => { },
+      () => { }
+    );
+  }
+
+  formatDateTime(data) {
+    return data ? moment(data).format("DD-MM-YYYY hh:mm A") : "";
+  }
+
+  isNumeric(str: any) {
+    if (typeof str != "string") return false;
+    return !isNaN(parseFloat(str));
+  }
+
+  getServiceId(data) {
+    switch (data) {
+      case "1": return "RTGS";
+      case "2": return "SARIE";
+      case "3": return "SWIFT";
+      default: return "";
+    }
+  }
+
+  selectRow(obj) {
+    $("#idEventsPsrTable tbody").on("click", "tr", (event) => {
+      $("#idEventsPsrTable tbody tr").removeClass("selected");
+      $(event.currentTarget).toggleClass("selected");
+    });
+    //this.envPsrPk.bankId = obj.id.bankId;
+    //this.envPsrPk.pshReference = obj.id.pshReference;
+    this.envPsrPk.bankId=obj.id.bankId;
+    this.envPsrPk.pshReference=obj.id.pshReference;
+    this.envPsrPk.eventId = obj.id.eventId;
+    this.envPsrPk.psrId = obj.id.psrId;
+    
+  }
+
+  downloadEventMessage() {
+    console.log(this.pshReference+"ssss"+this.envPsrPk.eventId+"jjjj"+this.envPsrPk.psrId)
+    if(this.envPsrPk.bankId==undefined || this.envPsrPk.pshReference==undefined || this.envPsrPk.eventId==undefined ||
+      this.envPsrPk.psrId==undefined){
+      this.commonServiceProvider.ShowToasts("", "", "Please Select a Record.", "Danger");
+    }else{
+      this.payrollDetailServiceService
+      .downloadEventsMessage(this.envPsrPk)
+      .subscribe(
+        (item: any) => {
+          if(item.data=="" && item.fileName=="empty" && !item.status){
+            this.commonServiceProvider.ShowToasts("", "", "No Message Exist For The Selected Record.", "Danger");
+          }else{
+            this.saveToFileSystem(item);
+            this.commonServiceProvider.ShowToasts("", "", "Downloading File.", "Success");
+          }
+        },
+        (error) => {
+          this.commonServiceProvider.ShowToasts("", "", "Download Failed.", "Danger");
+        },
+        () => { }
+      );
+    }
+  }
+
+  saveToFileSystem(item) {
+    if (item.status) {
+      const contentType: string = item.type;
+      // const contentType: string = "text/csv";
+      const filename = item.fileName;
+      // const filename = "test.txt";
+      var byteString = atob(item.data);
+      // var byteString = "test file content ;)";
+      var ab = new ArrayBuffer(byteString.length);
+      var ia = new Uint8Array(ab);
+      for (var i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+      const blob = new Blob([ab], { type: contentType });
+      fileSaver.saveAs(blob, filename);
+    } else{
+      this.commonServiceProvider.ShowToasts("", "", "Download Failed.", "Danger");
+    }
+  }
+
+  formatEsbMessage(message){
+    var msgStr = atob(message);
+    if(msgStr.length > 20){
+      msgStr = msgStr.substr(0,17) + "...";
+    }
+    return msgStr;
+  }
+
+  cancelPayment() {
+    $("#idCancelModal").modal("show");
+  }
+
+  cancelCancelPay() {
+    $("#idCancelModal").modal("hide");
+  }
+
+  confirmCancelPay() {
+    this.payrollDetailServiceService.cancelTansaction(this.dataObj.id).subscribe((item: any) => {
+      $("#idCancelModal").modal("hide");
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        this.router.navigate(['./home/pshCore/outgoingTransactionEnquiry']);
+      } else {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error");
+    }, () => {
+    });
+  }
+
+  verify() {
+    $("#idVerifyCancelModal").modal("show");
+  }
+
+  confirmVerifyPay() {
+    this.payrollDetailServiceService.verifyCancellation(this.dataObj.id).subscribe((item: any) => {
+      $("#idVerifyCancelModal").modal("hide");
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        this.router.navigate(['./home/pshCore/outgoingTransactionEnquiry']);
+      } else {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error");
+    }, () => {
+    });
+  }
+
+  cancelVerifyPay() {
+    $("#idVerifyCancelModal").modal("hide");
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

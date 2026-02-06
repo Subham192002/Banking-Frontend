@@ -1,0 +1,207 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { SadadBiller } from '../../model/sadad.biller.model';
+import { SadadBillerService } from '../../services/sadad.biller.service';
+
+declare var jQuery: any;
+declare var $: any;
+
+@Component({
+  selector: 'app-bulk-bill-payment',
+  templateUrl: './bulk-bill-payment.component.html',
+  styleUrls: ['./bulk-bill-payment.component.css']
+})
+export class BulkBillPaymentComponent implements OnInit {
+
+  tabdata = { pageName: "SADAD_BILLER.LABEL.BILL_PAYMENT", url: "/home/sadad/sadadBill/payBulk", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  sadadBillerObj: SadadBiller = new SadadBiller();
+
+  screenPermissions: any = {};
+  routerReceivedData: any;
+  selectedRows: any[] = [];
+  debitAccountNumber: any;
+  billerName: any = [];
+  validationMessage: any = {};
+  tobePaidBills: any = [];
+  debitAccNoArr:any = [];
+
+  finalBillData = [];
+  payBillObj: any = {}
+
+  initialHead: HeaderConfig[] = [
+    { name: "BILLER_NAME", isSelected: false },
+    { name: "BILLER_REFERENCE_NUMBER", isSelected: false },
+    { name: "NICK_NAME", isSelected: false },
+    { name: "DUE_AMOUNT", isSelected: false },
+    { name: "PAID_AMOUNT", isSelected: false },
+    { name: "PARTIAL_ALLOWED", isSelected: false },
+  ];
+
+  constructor(private toastr: ToastrService, private router: Router, private sadadBillerService: SadadBillerService, private route: ActivatedRoute,
+    private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+      this.routerReceivedData = this.router.getCurrentNavigation().extras.state as any;
+      if (this.routerReceivedData) {
+        this.selectedRows = this.routerReceivedData.selectedRows;
+      }
+    }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.billMaintenance, "PAY");
+    }
+  }
+
+  savePageDataToLocal() {
+    let data = {
+     //data you want to preserve
+     selectedRows: this.selectedRows,
+     debitAccountNumber: this.debitAccountNumber
+    }
+    this.commonServiceProvider.savePageDataWithencryption(data, ScreenIdService.screen_list.billMaintenance, "PAY");
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.billMaintenance, "PAY");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+	    //get preserved data
+      this.selectedRows = decryptedData.selectedRows;
+      this.debitAccountNumber = decryptedData.debitAccountNumber;
+    }
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.billMaintenance).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == 'Y') {
+        setTimeout(() => {
+          this.setNgAfterViewOnItCustom();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  setNgAfterViewOnItCustom() {
+
+    if(this.selectedRows.length == 0) {
+      this.getPageDataFromLocal();
+    }
+
+    this.getAccountList();
+    this.getPaybleBill();
+    this.sadadBillerService.getBillerName().subscribe(data => {
+      this.billerName = data;
+    });
+  }
+
+  get(label) {
+    return 'SADAD_BILLER.FORM.' + label;
+  }
+
+  getAccountList() {
+    this.sadadBillerService.getAccountListBulkBillPayment().subscribe(data => {
+      this.debitAccNoArr = data;
+    });
+  }
+
+  getPaybleBill() {
+    var paybleBillObj = { "billList": this.selectedRows };
+    this.sadadBillerService.getPaybleBills(paybleBillObj).subscribe(data => {
+      this.tobePaidBills = data.aaData;
+    })
+  }
+
+  validateBills() {
+    this.validationMessage = {};
+    this.payBillObj = {
+      'debitAccountNumber': this.debitAccountNumber,
+      'paybleBills': this.tobePaidBills
+    }
+    this.sadadBillerService.validateBulkBillPayment(this.payBillObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.processBillsPayment();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error")
+    }, () => {
+    });
+  }
+
+  processBillsPayment() {
+    this.validationMessage = {};
+    this.sadadBillerService.processBulkBillPayment(this.payBillObj).subscribe((item: any) => {
+      if (item.code == "SUCCESS") {
+        this.commonServiceProvider.ShowToasts('', 'Create', item.message, 'Success');
+        this.backToList();
+      } else {
+        this.commonServiceProvider.ShowToasts('', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error")
+    }, () => {
+    });
+  }
+
+  backToList() {
+    this.router.navigate(['./home/sadad/billMaintenance']);
+  }
+
+  setTwoNumberDecimal(event) {
+    event.target.value = parseFloat(event.target.value).toFixed(2);
+  }
+  setTwoNumberDecimalValue(value) {
+    return parseFloat(value).toFixed(2);
+  }
+
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

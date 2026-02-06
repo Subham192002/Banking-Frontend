@@ -1,0 +1,392 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{
+            'SADAD_MOI.LABEL.MOI_PAYMENT' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="mt-1">
+            <div class="row">
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="serviceType">{{ 'SADAD_MOI.FORM.SERVICE_TYPE' | translate }}<a class="psh-label-requried">*</a></label>
+                  <span class="error-msg-span">{{validationMessage.serviceType}}</span>
+                  <ng-select [readonly]="!isEqnuiry" #serviceType [(ngModel)]="sadadMoiObj.serviceType"
+                    [ngClass]="{'warring-input': validationMessage.serviceType != undefined}"
+                    [items]="serviceListForUser" bindValue="serviceType" bindLabel="serviceName"
+                    [placeholder]="'SADAD_MOI.FORM.SERVICE_TYPE' | translate" (change)="onServiceTypeChange($event)"
+                    [searchable]="true">
+
+                    <ng-template ng-header-tmp>
+                      <input class="select-filter-input" type="text"
+                        (input)="serviceListForUser.filter($event.target.value)" />
+                    </ng-template>
+                  </ng-select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="applicationType">{{ 'SADAD_MOI.FORM.APPLICATION_TYPE' | translate }}<a class="psh-label-requried">*</a></label>
+                  <span class="error-msg-span">{{validationMessage.applicationType}}</span>
+                  <ng-select [readonly]="!isEqnuiry" #applicationType [(ngModel)]="sadadMoiObj.applicationType"
+                    [ngClass]="{'warring-input': validationMessage.applicationType != undefined}"
+                    [items]="subServiceListForUser" bindValue="applicationType" bindLabel="applicationName"
+                    [placeholder]="'SADAD_MOI.FORM.APPLICATION_TYPE' | translate"
+                    (change)="onApplicationTypeChange($event)" [searchable]="true">
+
+                    <ng-template ng-header-tmp>
+                      <input class="select-filter-input" type="text"
+                        (input)="subServiceListForUser.filter($event.target.value)" />
+                    </ng-template>
+                  </ng-select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="fileRef">{{ 'SADAD_MOI.FORM.REFERENCE_NUMBER' | translate }}</label>
+                  <span class="error-msg-span">{{validationMessage.fileRef}}</span>
+                  <input [readonly]="!isEqnuiry" type="text" class="form-control" id="fileRef"
+                    [ngClass]="{'warring-input': validationMessage.fileRef != undefined}"
+                    [(ngModel)]="sadadMoiObj.uniqueRefernce"
+                    placeholder="{{ 'SADAD_MOI.FORM.REFERENCE_NUMBER' | translate }}" value="">
+                </div>
+
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="debitAcc">{{ 'SADAD_MOI.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}</label>
+                  <span class="error-msg-span">{{validationMessage.debitAcc}}</span>
+                  <input [readonly]="!isEqnuiry" type="text" class="form-control"
+                    [ngClass]="{'warring-input': validationMessage.debitAcc != undefined}"
+                    [(ngModel)]="sadadMoiObj.debitAcc"
+                    placeholder="{{ 'SADAD_MOI.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}" value="">
+                  <!-- <ng-select #debitAcc [items]="debitAccNoArr" [(ngModel)]="sadadMoiObj.debitAcc" [ngClass]="{'warring-input': validationMessage.debitAcc != undefined}" [placeholder]= "'SADAD_MOI.FORM.DEBIT_ACCOUNT_NUMBER' | translate " [searchable]="true" bindLabel="accountNumber"
+                                        bindValue="accountNumber" class="accountno">
+
+                                        <ng-template ng-header-tmp>
+                                            <input class="select-filter-input" type="text" (input)="debitAccNoArr.filter($event.target.value)" />
+                                        </ng-template>
+                                        <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+
+                                            <div class=" shadow-none m-0 rounded-0 border-0">
+                                                <div class="card-body p-1">
+                                                    <div class="row">
+                                                        <div class="col-md-8">
+                                                            <p class="m-0 text-capitalize">
+                                                                {{item.accountName}}</p>
+                                                            <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                                {{item.accountNumber}}</p>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <p class="m-0 text-capitalize text-muted">
+                                                                {{ 'SADAD_MOI.FORM.AVAIL_BAL' | translate }}
+                                                            </p>
+                                                            <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                                {{item.balanceAmount}} SAR</p>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </ng-select> -->
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="fileRef">{{ 'SADAD_MOI.FORM.BEN_ID' | translate }}<a class="psh-label-requried">*</a></label>
+                  <span class="error-msg-span">{{validationMessage.beneficiaryId}}</span>
+                  <input [readonly]="!isEqnuiry" type="text" class="form-control"
+                    [ngClass]="{'warring-input': validationMessage.beneficiaryId != undefined}"
+                    [(ngModel)]="sadadMoiObj.beneficiaryId" placeholder="{{ 'SADAD_MOI.FORM.BEN_ID' | translate }}"
+                    value="">
+                </div>
+
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="debitAcc">{{ 'SADAD_MOI.FORM.BEN_ID_TYPE' | translate }}<a class="psh-label-requried">*</a></label>
+                  <span class="error-msg-span">{{validationMessage.beneficiaryIdType}}</span>
+                  <ng-select [readonly]="!isEqnuiry" #beneficiaryIdType [(ngModel)]="sadadMoiObj.beneficiaryIdType"
+                    [ngClass]="{'warring-input': validationMessage.beneficiaryIdType != undefined}"
+                    [items]="beneficiaryIdTypeList" bindValue="value" bindLabel="name"
+                    [placeholder]="'SADAD_MOI.FORM.BEN_ID_TYPE' | translate" [searchable]="true">
+
+                    <ng-template ng-header-tmp>
+                      <input class="select-filter-input" type="text"
+                        (input)="beneficiaryIdTypeList.filter($event.target.value)" />
+                    </ng-template>
+                  </ng-select>
+                </div>
+              </div>
+
+
+            </div>
+
+            <!-- <div class="row" id="id-dynamic-fields">
+                        </div> -->
+            <div class="row" id="id-dynamic-fields">
+              <div class="col-md-6" *ngFor="let data of dynamicFieldData;let i=index;" [ngSwitch]="data.fieldType">
+                <div class="form-group" *ngSwitchCase="1">
+                  <label for="{{data.fieldName}}">{{data.fieldName}}</label>
+                  <span class="error-msg-span">{{dynamicFieldValidationMessage[i]}}</span>
+                  <input [readonly]="!isEqnuiry" type="text" class="form-control" id="nickName"
+                    [ngClass]="{'warring-input': dynamicFieldValidationMessage[i] != undefined}"
+                    [(ngModel)]="dynamicFieldValue[data.fieldOrder]" placeholder="{{data.fieldName}}" value="">
+                </div>
+                <div class="form-group" *ngSwitchCase="2">
+                  <label for="{{data.fieldName}}">{{data.fieldName}}</label>
+                  <span class="error-msg-span">{{dynamicFieldValidationMessage[i]}}</span>
+                  <ng-select [readonly]="!isEqnuiry" [(ngModel)]="dynamicFieldValue[data.fieldOrder]"
+                    [ngClass]="{'warring-input': dynamicFieldValidationMessage[i] != undefined}"
+                    [items]="data.defaultValues" bindValue="value" bindLabel="name" [placeholder]="data.fieldName"
+                    [searchable]="true">
+
+                    <ng-template ng-header-tmp>
+                      <input class="select-filter-input" type="text"
+                        (input)="data.defaultValues.filter($event.target.value)" />
+                    </ng-template>
+                  </ng-select>
+                </div>
+                <div class="form-group" *ngSwitchCase="4">
+                  <label for="valueDate" class="cib-float-left">{{ data.fieldName }}</label>
+                  <span class="error-msg-span">{{dynamicFieldValidationMessage[i]}}</span>
+                  <input [readonly]="!isEqnuiry" type="text" cibDatepicker
+                    [ngClass]="{'warring-input': dynamicFieldValidationMessage[i] != undefined}" (dateChange)="dynamicFieldValue[data.fieldOrder] = $event"
+                    class="form-control cib-date-form-control" readonly [(ngModel)]="dynamicFieldValue[data.fieldOrder]"
+                    [isMinDate]="true" [minimumDate]="minDate" [placeholder]="data.fieldName"
+                    style="background-color: #fff;" />
+                </div>
+                <!-- <div class="form-group" *ngSwitchCase="3"></div> -->
+              </div>
+
+            </div>
+
+            <div class="row mt-2" *ngIf="!isEqnuiry && moiEnquiryData?.feesDetails">
+              <div class="col-md-12">
+                <fieldset class="ipsh-fieldset" style="
+                                      min-width: 0;
+                                      padding: 0.5rem;
+                                      margin: 0;
+                                      border: 1px solid #c7c7c7; ">
+                  <legend style="    width: auto;
+
+                                      font-size: 1.2rem;">
+                    {{ 'SADAD_MOI.FORM.FEE_DEATILS' | translate }}
+                  </legend>
+                  <div class="row">
+                    <table class="table" id="idFeeDetailsTable" style="margin-bottom: 0px;">
+                      <thead>
+                        <tr>
+
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.FEE_TYPE' | translate }}</th>
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.FEE_AMOUNT' | translate }}</th>
+
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let data of moiEnquiryData.feesDetails">
+                          <td>{{data.type}}</td>
+                          <td>{{amountFormat(data.amount)}}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+
+            <div class="row mt-2" *ngIf="!isEqnuiry && moiEnquiryData?.fineDetails">
+              <div class="col-md-12">
+                <fieldset class="ipsh-fieldset" style="
+                                      min-width: 0;
+                                      padding: 0.5rem;
+                                      margin: 0;
+                                      border: 1px solid #c7c7c7; ">
+                  <legend style="    width: auto;
+
+                                      font-size: 1.2rem;">
+                    {{ 'SADAD_MOI.FORM.FINE_DEATILS' | translate }}
+                  </legend>
+                  <div class="row">
+                    <table class="table" id="idFineDetailsTable" style="margin-bottom: 0px;">
+                      <thead>
+                        <tr>
+
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.VERDICT_NUMBER' | translate }}</th>
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.VERDICT_DATE' | translate }}</th>
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.VIOLATIONS_COUNT' | translate }}</th>
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.FINE_AMOUNT' | translate }}</th>
+
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let data of moiEnquiryData.fineDetails">
+                          <td>{{data.verdictNumber}}</td>
+                          <td>{{data.verdictDate}}</td>
+                          <td>{{data.violationsCount}}</td>
+                          <td>{{amountFormat(data.fineAmount)}}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+
+            <div class="row mt-2" *ngIf="!isEqnuiry && moiEnquiryData?.sentenceDetails">
+              <div class="col-md-12">
+                <fieldset class="ipsh-fieldset" style="
+                                      min-width: 0;
+                                      padding: 0.5rem;
+                                      margin: 0;
+                                      border: 1px solid #c7c7c7; ">
+                  <legend style="    width: auto;
+
+                                      font-size: 1.2rem;">
+                    {{ 'SADAD_MOI.FORM.SENTANCE_DEATILS' | translate }}
+                  </legend>
+                  <div class="row">
+                    <table class="table" id="idSentenceDetailsTable" style="margin-bottom: 0px;">
+                      <thead>
+                        <tr>
+
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.INSTALLMENT_NUMBER' | translate }}</th>
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.SENTENCE_NUMBER' | translate }}</th>
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.CASE_NUMBER' | translate }}</th>
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.DECISION' | translate }}</th>
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.AMOUNT' | translate }}</th>
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.REGISTRATION_DATE' | translate }}</th>
+                          <th scope="col">{{
+                            'SADAD_MOI.FORM.DUE_DATE' | translate }}</th>
+
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let data of moiEnquiryData.sentenceDetails">
+                          <td>{{data.installmentNumber}}</td>
+                          <td>{{data.sentenceNumber}}</td>
+                          <td>{{data.caseNumber}}</td>
+                          <td>{{data.decision}}</td>
+                          <td>{{amountFormat(data.amount)}}</td>
+                          <td>{{dateFormat(data.registrationDate)}}</td>
+                          <td>{{dateFormat(data.dueDate)}}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+
+            <div class="row mt-2" *ngIf="!isEqnuiry && moiEnquiryData">
+              <div class="col-md-12">
+                <fieldset class="ipsh-fieldset" style="
+                                      min-width: 0;
+                                      padding: 0.5rem;
+                                      margin: 0;
+                                      border: 1px solid #c7c7c7; ">
+                  <legend style="    width: auto;
+
+                                      font-size: 1.2rem;">
+                    {{ 'SADAD_MOI.FORM.PAYMENT_DEATILS' | translate }}
+                  </legend>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <dl class="row">
+                        <dt class="col-sm-5 mb-2">
+                          {{ 'SADAD_MOI.FORM.SADAD_GROUP_PAYMENT_ID' | translate }}</dt>
+                        <dd class="col-sm-7">
+                          {{moiEnquiryData?.sadadGroupPaymentId}}
+                        </dd>
+                        <dt class="col-sm-5 mb-2">
+                          {{ 'SADAD_MOI.FORM.BEN_ID' | translate }}</dt>
+                        <dd class="col-sm-7">
+                          {{moiEnquiryData?.beneficiaryId}}
+                        </dd>
+                        <dt class="col-sm-5 mb-2">
+                          {{ 'SADAD_MOI.FORM.BEN_NAME' | translate }}</dt>
+                        <dd class="col-sm-7">
+                          {{moiEnquiryData?.beneficiaryName}}
+                        </dd>
+                      </dl>
+                    </div>
+                    <div class="col-md-6">
+                      <dl class="row">
+                        <dt class="col-sm-5 mb-2">
+                          {{ 'SADAD_MOI.FORM.SADAD_TRANSACTION_ID' | translate }}</dt>
+                        <dd class="col-sm-7">
+                          {{moiEnquiryData?.sadadTransactionId}}
+                        </dd>
+                        <dt class="col-sm-5 mb-2">
+                          {{ 'SADAD_MOI.FORM.BEN_ID_TYPE' | translate }}</dt>
+                        <dd class="col-sm-7">
+                          {{moiEnquiryData?.beneficiaryType}}
+                        </dd>
+                        <dt class="col-sm-5 mb-2">
+                          {{ 'SADAD_MOI.FORM.TOTAL_AMOUNT' | translate }}</dt>
+                        <dd class="col-sm-7">
+                          {{amountFormat(moiEnquiryData?.feesAmount)}}
+                        </dd>
+                      </dl>
+                    </div>
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button *ngIf="isEqnuiry" type="button" class="btn btn-secondary action-btn float-right"
+            (click)="paymentValidate()">
+            {{ 'BUTTON.ENQUIRY' | translate }}</button>
+
+          <button  type="button" class="btn btn-primary action-btn float-right"
+            (click)="createPayment()">
+            {{ 'BUTTON.CREATE' | translate }}</button>
+
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clearForm()">
+
+            {{ 'BUTTON.CLEAR' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+
+            {{ 'BUTTON.LIST' | translate }}</button>
+
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

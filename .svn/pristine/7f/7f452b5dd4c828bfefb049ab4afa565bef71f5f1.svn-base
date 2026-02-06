@@ -1,0 +1,192 @@
+import { Component, OnInit } from '@angular/core';
+import { IbanCheckService } from '../../services/iban-check.service';
+import { IBANcheck } from '../../models/IBANcheck.model';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { IBANCheckPk } from '../../models/IBANcheck-pk.model copy';
+import { TranslateService } from '@ngx-translate/core';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-update-iban-check',
+  templateUrl: './update-iban-check.component.html',
+  styleUrls: ['./update-iban-check.component.css']
+})
+export class UpdateIbanCheckComponent implements OnInit {
+
+  modalObj: IBANcheck = new IBANcheck();
+  modalIdObj: IBANCheckPk = new IBANCheckPk();
+  validationMessage: any;
+  ibanFlagSlider: boolean = false;
+  selectedId: string = "";
+  selectedVersionNumber: any;
+  bicList: any;
+
+  modalObjCopy: IBANcheck = new IBANcheck();
+  fieldChangedOrNOt: string = "";
+  tabdata = { pageName: "IBAN_CHECK.UPDATE.LABEL", url: "/home/parameter/updateIBANCheck", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private ibanCheckService: IbanCheckService, private toastr: ToastrService,
+    private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private translate: TranslateService
+    , private _app_config_service: AppConfigurationServiceProvider) {
+    this.selectedId = window.atob(this.route.snapshot.paramMap.get('bic'));
+    this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('bic') +"/"
+      +this.route.snapshot.paramMap.get('versionNumber');
+  }
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    this.validationMessage = {};
+    this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.ibanCheck, "Update");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.ibanCheck, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.modalObj = decryptedData;
+      this.modalIdObj = decryptedData.id;
+      this.modalObj.id =  this.modalIdObj;
+      this.ibanFlagSlider = this.modalObj.ibanFlag =='Y'?true:false;
+      // $("#iban_check_update_bic_dropdown").val(this.modalIdObj.bic).trigger("change");
+    }
+  }
+
+  savePageDataToLocal() {
+    // this.modalIdObj.bic =   $("#iban_check_update_bic_dropdown").val()
+    // this.modalObj.id =  this.modalIdObj;
+    this.modalObj.ibanFlag = this.ibanFlagSlider ? 'Y' : 'N';
+    let saveData = this.modalObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.ibanCheck, "Update");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.ibanCheck).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.updFl == 'Y') {
+        setTimeout(() => {
+          this.getData();
+          $(".select2").select2();
+          this.getBicData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+  getBicData() {
+    this.ibanCheckService.getBicDropdown().subscribe(data => {
+      this.bicList = data.data;
+      setTimeout(() => {
+        $("#iban_check_update_bic_dropdown").val(this.modalObj.id.bic).trigger('change');
+        this.getPageDataFromLocal();
+      }, 150);
+    }, error => {
+      this.commonServiceProvider.ShowToasts('BIC', 'Fetch', error.message, 'Danger');
+    }, () => {
+    });
+
+  }
+  getData() {
+    this.ibanCheckService.getDataById(this.selectedId, this.selectedVersionNumber).subscribe((item: any) => {
+      this.modalObj = item;
+      this.ibanFlagSlider = (this.modalObj.ibanFlag.toLocaleLowerCase() == "y");
+      this.modalObjCopy = Object.assign({}, item);
+
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('IBAN Check', '', item.message, 'Danger');
+      }
+    }, e => {
+      console.log(e);
+    }, () => {
+    });
+
+
+  }
+
+  update() {
+    this.validationMessage = {};
+    this.modalObj.ibanFlag = this.ibanFlagSlider ? 'Y' : 'N';
+
+    if (JSON.stringify(this.modalObjCopy) === JSON.stringify(this.modalObj)) {
+      this.commonServiceProvider.ShowToasts('IBAN Check', 'No Change', this.fieldChangedOrNOt, 'Danger');
+      return;
+    }
+
+    this.ibanCheckService.updateRow(this.modalObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('IBAN Check', 'Update', item.message, 'Success');
+        this.backToList();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('IBAN Check', 'Update', item.message, 'Danger');
+      }
+    }, e => {
+      this.commonServiceProvider.ShowToasts('IBAN Check', 'Update', e.message, 'Danger');
+      this.backToList();
+    }, () => {
+
+    });
+  }
+
+  backToList() {
+    this.router.navigate(['./home/parameter/IBANCheck']);
+  }
+
+  clear() {
+    this.modalObj.ibanFlag = "";
+    this.ibanFlagSlider = false;
+    this.validationMessage = {};
+  }
+
+
+}

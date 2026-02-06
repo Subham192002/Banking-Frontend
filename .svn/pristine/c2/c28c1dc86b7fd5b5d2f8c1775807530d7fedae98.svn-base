@@ -1,0 +1,10 @@
+export class businessDateSearch {
+
+
+  bankId:string;
+  productId:string;
+  businessDate:Date;
+  versionNumber:number;
+  status:string;
+
+  }

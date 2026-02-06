@@ -1,0 +1,446 @@
+import { Component, OnInit } from '@angular/core';
+
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { StatusCountModel } from "../../common/models/status-count-model";
+import { Beneficiary } from '../model/beneficiary.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { BeneficiaryInqServiceService } from '../services/beneficiary-inq-service.service';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-beneficiary',
+  templateUrl: './beneficiary.component.html',
+  styleUrls: ['./beneficiary.component.css']
+})
+export class BeneficiaryComponent implements OnInit {
+  tabdata = {
+    pageName: "TABNAME.BENEFICIARY",
+    url: "/home/pshCore/benReg",
+    isPinned: false,
+    isActive: true,
+  };
+  buttonOb = {
+    edit: false,
+    disable: false,
+    delete: false,
+    reActive: false
+  }
+  currentTab: boolean = false;
+  currentTabbedMenu: any = [];
+  // token: any = {};
+  tableConfigOb: TableConfig = new TableConfig();
+  screenPermissions: any = {};
+  searchstatus: string;
+  appName: string;
+  coloumDropdown: boolean = false;
+  dataTableUrl: string;
+  statusCountList: StatusCountModel = new StatusCountModel();
+  benBicArr: any = [];
+  statusArr: any = [];
+  payTypeArr: any = [];
+  searchTable: any;
+  initialHead: HeaderConfig[] = [
+
+    { name: "NICK_NAME", isSelected: false },
+    { name: "BENEFICIARY_NAME", isSelected: false },
+    { name: "ACCOUNT_NUMBER", isSelected: false },
+    { name: "PAYMENT_TYPE", isSelected: false },
+    { name: "STATUS", isSelected: false },
+    { name: "STATUS_DESCRIPTION", isSelected: false }
+  ];
+  constructor(private toastr: ToastrService, private router: Router,
+    private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider, private benInqservice:BeneficiaryInqServiceService) {
+     this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("beneficiaryInquiry").toString();
+      // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+  ngOnInit(): void {
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5";
+    this.statusArr = this.commonServiceProvider.getStatusListBenAcc();
+    this.payTypeArr = this.commonServiceProvider.getPayTypeListBen();
+    this.genBenBic();
+    this.checkAndGetScreenPermission();
+  }
+
+  tableSearch(){
+    this.searchTable.draw();
+  }
+  clearSearch(){
+
+    this.tableSearchObj = new Beneficiary;
+    this.searchTable.draw();
+
+  }
+  onChange(sd){}
+  tableSearchObj: Beneficiary = new Beneficiary();
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        //console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.benReg).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+
+         this.getPageDataFromLocal();
+
+          this.setNgAfterViewOnItCustom();
+        }, 100);
+      }
+    }, error => {
+      //console.log(error.message);
+    }, () => {
+    });
+  }
+
+  setNgAfterViewOnItCustom() {
+   this.getTableConfig();
+
+  }
+
+  repair(){}
+  reject(){}
+
+  delete(){
+
+    if (this.searchTable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please select a record to delete.", 'User', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+    } else if (this.searchTable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple record you can not delete.", 'User', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+    } else {
+      let userId = window.btoa(this.searchTable.rows('.selected').data()[0].userId);
+      let registrationId = window.btoa(this.searchTable.rows('.selected').data()[0].registrationId);
+      let customerId = window.btoa(this.searchTable.rows('.selected').data()[0].customerId);
+
+      this.router.navigate(['./home/pshCore/benDelete/' + userId + '/' + registrationId + '/' + customerId]);
+
+      }
+  }
+
+  disable(){
+
+    if (this.searchTable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please select a record to deactivate.", 'User', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Deactivate.", 'Warning');
+    } else if (this.searchTable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple record you can not deactivate.", 'User', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Deactivate.", 'Warning');
+    } else {
+      let userId = window.btoa(this.searchTable.rows('.selected').data()[0].userId);
+      let registrationId = window.btoa(this.searchTable.rows('.selected').data()[0].registrationId);
+      let customerId = window.btoa(this.searchTable.rows('.selected').data()[0].customerId);
+
+      this.router.navigate(['./home/pshCore/benDisable/' + userId + '/' + registrationId + '/' + customerId]);
+
+      }
+
+
+
+
+  }
+
+
+  activate(){
+
+    if (this.searchTable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please select a record to activate.", 'User', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Activate.", 'Warning');
+    } else if (this.searchTable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple record you can not activate.", 'User', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Activate.", 'Warning');
+    } else {
+      let userId = window.btoa(this.searchTable.rows('.selected').data()[0].userId);
+      let registrationId = window.btoa(this.searchTable.rows('.selected').data()[0].registrationId);
+      let customerId = window.btoa(this.searchTable.rows('.selected').data()[0].customerId);
+
+      this.router.navigate(['./home/pshCore/benActivate/' + userId + '/' + registrationId + '/' + customerId]);
+
+      }
+
+
+
+
+  }
+  update(){
+
+
+    if (this.searchTable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please select a record to update.", 'User', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+    } else if (this.searchTable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple record you can not update.", 'User', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+    } else {
+      let userId = window.btoa(this.searchTable.rows('.selected').data()[0].userId);
+      let registrationId = window.btoa(this.searchTable.rows('.selected').data()[0].registrationId);
+      let customerId = window.btoa(this.searchTable.rows('.selected').data()[0].customerId);
+
+      this.router.navigate(['./home/pshCore/benUpdate/' + userId + '/' + registrationId + '/' + customerId]);
+
+      }
+    }
+  create(){
+    this.router.navigate(['./home/pshCore/benCreate']);
+  }
+  addColumn(){
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+  refreshByStatus(status: string) {
+
+    this.tableSearchObj.status = status;
+    this.tableSearch();
+
+  }
+  saveChanges(val) {
+    var newOrder = this.searchTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "BENREG";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+
+      this.tableConfigOb.columnOrder = newOrder.toString();
+
+      this.commonServiceProvider.SaveTableConfig("BENREG", this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+  get(label) {
+    return 'BENEFICIARY.GRID.' + label;
+  }
+  showHideColoum(values: any, data) {
+    var newOrder = this.searchTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.searchTable.column(index).visible(true);
+    } else {
+      this.searchTable.column(index).visible(false);
+    }
+
+  }
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig(ScreenIdService.screen_list.benReg).subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getTableDetails();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+
+  getTableDetails() {
+
+    //var token = JSON.parse(localStorage.getItem(this.appName + "-TokenDetails"));
+    // var token = this.token;
+    this.searchTable = $('#idTable').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      "autoWidth": false,
+      "responsive": true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": (aoData) => {
+        var dataString = "";
+        dataString = JSON.stringify(this.tableSearchObj);
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": (data) => {
+            this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            //this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            fnCallback(data);
+          },
+          "error": function (e) {
+            if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+        });
+      },
+      "dom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+
+        // {
+        //   "mDataProp": "checkBoxId", "bSortable": false,
+        //   "mRender": function (billerName, type, data) {
+        //     var id =  data.checkBoxId;
+        //     return '<input type="checkbox" id="id-' + id + '">';
+        //   }
+        // },
+        { "mDataProp": "nickName", "bSortable": false },
+        { "mDataProp": "benName", "bSortable": false },
+        { "mDataProp": "accountNo", "bSortable": false },
+        {
+          "mDataProp": "paymentType", "bSortable": false, "mRender": function (data) {
+            if (data == '1') {
+              return 'Account to Account';
+            } else if (data == '2') {
+              return 'RTGS';
+            }
+            else if (data == '3') {
+              return 'Instant Payment';
+            }
+            else if (data == '4') {
+              return 'SWIFT';
+            }
+            return data;
+          }
+        },
+        {
+          "mDataProp": "status", "bSortable": false, "mRender": function (data) {
+            if (data == 'INACTIVE') {
+              return '<span class="badge badge-primary ipsh-badge-pending">Inactive</span>';
+            } else if (data == 'ACTIVE') {
+              return '<span class="badge badge-primary ipsh-badge-approve">Active</span>';
+            }
+            else if (data == 'DELETE') {
+              return '<span class="badge badge-primary ipsh-badge-delete-approval">Delete Approval</span>';
+            }
+            else if (data == 'REPAIR') {
+              return '<span class="badge badge-primary ipsh-badge-repair">Repair</span>'
+            }
+            return data;
+          }
+        },
+        { "mDataProp": "statusDescr", "bSortable": false }]
+    });
+
+    this.getCheckBoxesModal();
+    $('#idTable tbody').on('click', 'tr', (event) => {
+      if (!$(event.currentTarget).hasClass('selected')) {
+        $('#idTable tbody tr').removeClass("selected");
+          $(event.currentTarget).toggleClass('selected');
+
+      } else {
+        $(event.currentTarget).removeClass("selected");
+      }
+    });
+  }
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (!this.initialHead[index].isSelected) {
+        this.searchTable.column(index).visible(false);
+      } else {
+        this.searchTable.column(index).visible(true);
+      }
+    }
+    this.searchTable.draw();
+  }
+  genBenBic() {
+    this.benInqservice.GetBenBic().subscribe((item: any) => {
+      for (let index = 0; index < item.length; index++) {
+        const element = item[index];
+        this.benBicArr.push(element);
+
+      }
+    }, error => {
+      this.commonServiceProvider.ShowToasts('', '', error.message, 'Danger');
+    }, () => {
+    });
+  }
+
+  savePageDataToLocal() {
+    let data = {
+     //data you want to preserve
+     tableSearchObj:this.tableSearchObj
+    }
+    this.commonServiceProvider.savePageDataWithencryption(data, ScreenIdService.screen_list.benReg, "List");
+  }
+
+  public ngOnDestroy() {this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.benReg, "List");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.benReg, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+  //get preserved data
+  this.tableSearchObj = decryptedData.tableSearchObj;
+    }
+  }
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

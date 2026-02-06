@@ -1,0 +1,197 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+      <div class="col-md-12">
+        <div class="card ipsh-card">
+          <div class="card-header">
+            <h3 class="card-title"><i
+                class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'NOTIFICATION_DEFINITION.MODAL.VERIFY.LABEL' | translate }}</h3>
+
+            <div class="card-tools">
+              <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                <i class="fas fa-minus"></i>
+              </button>
+            </div>
+          </div>
+          <!-- /.card-header -->
+          <div class="card-body">
+            <div class="row new-record" *ngIf="notNewObject">
+              <div class="col-md-6">
+
+
+
+                <div class="form-group">
+                  <div class="form-group col-md-6" *ngIf="notNewObjectPk.mappingId"></div>
+
+                  <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.MAPPER_ID' | translate }}</label>
+                  <span class="old-record-span">
+                    {{notOldObjectPk.mappingId}}</span>
+                  <input type="text" class="form-control required-input"
+                    [(ngModel)]="notNewObjectPk.mappingId" [placeholder]="'NOTIFICATION_DEFINITION.CREATE.MAPPER_ID' | translate" readonly="readonly">
+
+                </div>
+
+
+
+
+                <div class="form-group">
+                  <div class="form-group col-md-6" *ngIf="notNewObject.message"></div>
+                  <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.MESSAGE' | translate }}</label>
+                  <span class="old-record-span" >
+                    {{notOldObject.message}}</span>
+                  <input type="text" class="form-control required-input" maxlength="35" id="idQueueType"
+                    [(ngModel)]="notNewObject.message" [placeholder]="'NOTIFICATION_DEFINITION.CREATE.MESSAGE' | translate" readonly="readonly">
+                </div>
+
+                <div class="form-group">
+                    <div class="form-group col-md-6" *ngIf="notNewObject.nType"></div>
+                    <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.NOT_TYPE.LABEL' | translate }}</label><br>
+                    <span class="old-record-span">
+                        {{notOldObject.nType}}</span>
+                    <input type="text" class="form-control required-input" maxlength="35" id="idConnectionType"
+                    [(ngModel)]="notNewObject.nType" [placeholder]="'NOTIFICATION_DEFINITION.CREATE.NOT_TYPE.LABEL' | translate" readonly="readonly">
+                  </div>
+
+
+                <div class="form-group">
+                  <div class="form-group col-md-6" *ngIf="notNewObject.mappingElement"></div>
+                  <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.MAPPING_ELEMENT' | translate }}</label>
+                  <span class="old-record-span">
+                    {{notOldObject.mappingElement}}</span>
+                  <input type="text" class="form-control required-input" id="idQManagerName"
+                    [(ngModel)]="notNewObject.mappingElement" maxlength="85" [placeholder]="'NOTIFICATION_DEFINITION.CREATE.MAPPING_ELEMENT' | translate"
+                    readonly="readonly">
+                </div>
+
+                <div class="form-group">
+                  <div class="form-group col-md-6" *ngIf="notNewObject.mappingValue"></div>
+                  <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.MAPPING_VALUE' | translate }}</label>
+                  <span class="old-record-span" >
+                    {{notOldObject.mappingValue}}</span>
+                  <input type="text" class="form-control required-input" id="idServerIp"
+                    [(ngModel)]="notNewObject.mappingValue" [placeholder]="'NOTIFICATION_DEFINITION.CREATE.MAPPING_VALUE' | translate" readonly="readonly">
+                </div>
+
+              </div>
+              <!-- /.col -->
+              <div class="col-md-6">
+
+
+
+
+                <div class="form-group">
+                  <div class="form-group col-md-6" *ngIf="notNewObject.email"></div>
+                  <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.EMAIL_ID' | translate }}</label>
+                  <span class="old-record-span" *ngIf="notOldObject!=null">
+                    {{notOldObject.email}}</span>
+                  <input type="text" class="form-control required-input" id="idRQName"
+                    [(ngModel)]="notNewObject.email" [placeholder]="'NOTIFICATION_DEFINITION.CREATE.EMAIL_ID' | translate" readonly="readonly">
+                </div>
+
+
+                <div class="form-group">
+                  <div class="form-group col-md-6" *ngIf="notNewObject.cellNo"></div>
+                  <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.MOBILE_NO' | translate }}</label>
+                  <span class="old-record-span" >
+                    {{notOldObject.cellNo}}</span>
+                  <input type="text" class="form-control required-input" id="idRQManagerName"
+                    [(ngModel)]="notNewObject.cellNo" [placeholder]="'NOTIFICATION_DEFINITION.CREATE.MOBILE_NO' | translate"
+                    readonly="readonly">
+                </div>
+
+                <div class="form-group" *ngIf="notNewObject.nType=='SNMP'">
+                  <div class="form-group col-md-6" *ngIf="notNewObject.snmpIp"></div>
+                  <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.SNMP_IP' | translate }}</label>
+                  <span class="old-record-span" >
+                    {{notOldObject.snmpIp}}</span>
+                  <input type="text" class="form-control required-input" id="idPort" [(ngModel)]="notNewObject.snmpIp"
+                    [placeholder]="'NOTIFICATION_DEFINITION.CREATE.SNMP_IP' | translate" readonly="readonly">
+                </div>
+
+
+               <!--  <div class="form-group">
+                  <div class="form-group col-md-6" *ngIf="notNewObject.notes"></div>
+                  <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.NOTES' | translate }}</label>
+                  <span class="old-record-span">
+                    {{notOldObject.notes}}</span>
+                  <input type="text" class="form-control required-input" id="idNotes" [(ngModel)]="notNewObject.notes"
+                    placeholder="Notes" readonly="readonly">
+                </div> -->
+
+              </div>
+              <!-- /.col -->
+            </div>
+          </div>
+          <!-- /.card-body -->
+          <div class="card-footer clearfix">
+            <button  type="button" class="btn btn-secondary action-btn float-right"
+              (click)="rejectModal()">
+              {{ 'BUTTON.REJECT' | translate }}
+            </button>
+
+            <button type="button" class="btn btn-secondary action-btn float-right" (click)="verifyModal()">
+              {{ 'BUTTON.VERIFY' | translate }}
+            </button>
+
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="backToNotDef()">
+              {{ 'BUTTON.LIST' | translate }}
+            </button>
+
+          </div>
+          <!-- /.card-footer-->
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" data-backdrop="static" id="idVerifyMqmModal" tabindex="-1" role="dialog">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title">{{ 'NOTIFICATION_DEFINITION.MODAL.VERIFY.LABEL' | translate }}</h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <p> {{ 'NOTIFICATION_DEFINITION.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+              (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="verifyMqmDefinition()">
+              {{ 'BUTTON.YES' | translate }}</button>
+          </div>
+        </div>
+        <!-- /.modal-content -->
+      </div>
+      <!-- /.modal-dialog -->
+    </div>
+
+    <div class="modal fade" data-backdrop="static" id="idRejectMqmModal" tabindex="-1" role="dialog">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title">{{ 'NOTIFICATION_DEFINITION.MODAL.REJECT.LABEL' | translate }}</h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <p> {{ 'NOTIFICATION_DEFINITION.MODAL.REJECT.CONFIRMATION' | translate }}</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+              (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="rejectMqmDefinition()">
+              {{ 'BUTTON.YES' | translate }}</button>
+          </div>
+        </div>
+        <!-- /.modal-content -->
+      </div>
+      <!-- /.modal-dialog -->
+    </div>
+    <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+      <div class="col-md-12">
+        <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+      </div>
+    </div>
+  </section>

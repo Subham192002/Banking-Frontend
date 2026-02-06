@@ -1,0 +1,586 @@
+import { Component, OnInit } from "@angular/core";
+import { Router } from "@angular/router";
+import { AppConfigurationServiceProvider } from "src/app/shared/services/app.configuration.service";
+import { CommonServiceProvider } from "src/app/shared/services/common.service";
+import { ScreenIdService } from "src/app/shared/handler/screen.constant";
+import { TableConfig } from "../../common/models/table-config.model";
+import { ToastrService } from "ngx-toastr";
+import { HolidayService } from "../services/holiday.service";
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: "app-holidays",
+  templateUrl: "./holidays.component.html",
+  styleUrls: ["./holidays.component.css"],
+})
+export class HolidaysComponent implements OnInit {
+  tabdata = {
+    pageName: "TABNAME.HOLDAY",
+    url: "/home/parameter/holidays",
+    isPinned: false,
+    isActive: true,
+  };
+
+  tableConfigOb: TableConfig = new TableConfig();
+  currentTabbedMenu: any;
+  currentTab: boolean;
+  statusList: any;
+  bankIds:string[]=[];
+  holidayData: any;
+  // token: any = {};
+  constructor(
+    private holidayService: HolidayService,
+    private toastr: ToastrService,
+    private commonServiceProvider: CommonServiceProvider,
+    private router: Router,
+    private _app_config_service: AppConfigurationServiceProvider
+  ) {
+    this.dataTableUrl =
+      this._app_config_service.getRemoteServiceBaseUrl() +
+      this._app_config_service.getApiService("holidaysTable").toString();
+    this.tableConfigOb.columnOrder = "0,1,2";
+    this.tableConfigOb.columnVisibility = "0,1,2";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+  static obj: HolidaysComponent;
+  screenPermissions: any = {};
+  selectedRowForDelete: string;
+  dataTable: any;
+  coloumDropdown: boolean = false;
+  dataTableUrl: string;
+holidaySearchObj= { bankidId: "",
+holiday: undefined,status: undefined,};
+  dataTableOrder: string;
+  initialHead: HeaderConfig[] = [
+    { name: "BANK_ID", isSelected: false },
+    { name: "HOLIDAY", isSelected: false },
+    { name: "STATUS", isSelected: false },
+  ];
+
+  ngOnInit() {
+    HolidaysComponent.obj = this;
+    this.checkAndGetScreenPermission();
+
+
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+          this.getPageDataFromLocal();
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+
+
+setStatus(status){
+
+  this.holidaySearchObj.status=status;
+  this.dataTable.draw();
+}
+
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(
+        ScreenIdService.screen_list.holidays,
+        "List"
+      );
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+  }
+
+
+
+
+
+
+
+  isPinned(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.startsWith(url)) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+
+
+
+
+
+  savePageDataToLocal() {
+    this.holidaySearchObj.bankidId=$("#bankId").val();
+    let saveData = this.holidaySearchObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.holidays, "List");
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.holidays, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.holidaySearchObj=decryptedData;
+      $("#bankId").val(this.holidaySearchObj.bankidId).trigger("change");
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.holidays
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.dspFl == "Y") {
+            setTimeout(() => {
+              $(".select2").select2();
+              this.getBankIds();
+              setTimeout(() => {
+                this.getPageDataFromLocal();
+              }, 50);
+              this.getTableConfig();
+            }, 100);
+          }
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("HOLDAY").subscribe(
+      (item: any) => {
+        if (item.code == undefined) {
+          this.tableConfigOb = item;
+        }
+        this.getHolidays();
+      },
+      (error) => {},
+      () => {}
+    );
+  }
+
+  ngAfterViewInit() {
+
+
+    HolidaysComponent.obj = this;
+
+  }
+
+  getHolidays() {
+    // var token = JSON.parse(
+    //   localStorage.getItem(
+    //     this._app_config_service.getAppName() + "-" + "tokendetails"
+    //   )
+    // );
+    // var token = this.token;
+    this.dataTable = $("#holidaysTable").DataTable({
+      bProcessing: true,
+      bDeferRender: true,
+      ordering: false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: this.tableConfigOb.columnOrder.split(",").map(Number),
+      },
+      sAjaxSource: this.dataTableUrl,
+
+      fnServerParams: function (aoData) {
+
+        aoData.push({ name: "searchParam", value: JSON.stringify(HolidaysComponent.obj.holidaySearchObj) });
+      },
+      fnServerData: (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          dataType: "json",
+          type: "GET",
+          url: sSource,
+          data: aoData,
+
+          beforeSend: (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader(
+              "Authorization",
+              "Bearer " + token.access_token
+            );
+          },
+          success: fnCallback,
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+          // error: function (e) {
+          //   HolidaysComponent.obj.commonServiceProvider.ShowToasts(
+          //     "Holidays",
+          //     "Search",
+          //     e.responseJSON.message,
+          //     "Danger"
+          //   );
+          // },
+        });
+      },
+      "bSort": false,
+      "drawCallback":(settings)=> {let response =settings.jqXHR.responseJSON;
+
+          if(response.statusCount){
+
+            this.statusList = response.statusCount;
+            this.statusList.ALL=Object.values(response.statusCount).reduce((function(a:number,b:number){return a+b}),0)
+          }
+
+        },
+      sDom: "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      aoColumns: [
+        { mDataProp: "bankId", bSortable: false },
+        { mDataProp: "holiday", bSortable: false },
+
+        {
+          mDataProp: "status",
+          bSortable: false,
+          mRender: function (data) {
+            if (data == "PROCESSD") {
+              return '<span class="badge badge-primary ipsh-badge-pending">Pending Approval</span>';
+            } else if (data == "DELETE") {
+              return '<span class="badge badge-primary ipsh-badge-delete">Delete Approval</span>';
+            } else if (data == "VERIFIED") {
+              return '<span class="badge badge-primary ipsh-badge-approve">Approved</span>';
+            }
+            return "Unknown"
+            // else if (data.toLowerCase() == 'deleted') {
+            //   return "Deleted"; }
+          },
+        },
+      ],
+    });
+    this.getCheckBoxesModal();
+
+
+    $("#holidaysTable tbody").on("click", "tr", (event) => {
+      $(event.currentTarget).toggleClass("selected");
+    });
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+
+
+  getBankIds(){
+
+    this.commonServiceProvider.getBankIdDropDown().subscribe(data =>{this.bankIds.push(data.bankId)})
+  }
+  showHideColoum(values: any, data) {
+    //  console.log(data);
+    var newOrder = this.dataTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.dataTable.column(index).visible(true);
+    } else {
+      this.dataTable.column(index).visible(false);
+    }
+  }
+
+  createHoliday() {
+    this.router.navigate(["./home/parameter/holidays/create"]);
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.dataTable.column(index).visible(false);
+      } else {
+        this.dataTable.column(index).visible(true);
+      }
+    }
+  }
+
+
+  isPinnedUpdate(){
+   return  this.isPinned("/home/parameter/holidays/update")
+  }
+
+  isPinnedVerify(){
+    return this.isPinned("/home/parameter/holidays/verify")
+  }
+
+  saveChanges(val) {
+    var newOrder = this.dataTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts(
+        "",
+        "",
+        "Please Select At Least One Column In Table.",
+        "Warning"
+      );
+    } else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "HOLDAY";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider
+        .SaveTableConfig("HOLDAY", this.tableConfigOb)
+        .subscribe(
+          (item: any) => {
+            if (item.code == "SUCCESS") {
+              this.commonServiceProvider.ShowToasts(
+                "",
+                "",
+                item.message,
+                "Success"
+              );
+            } else {
+              this.commonServiceProvider.ShowToasts(
+                "",
+                "",
+                item.message,
+                "Danger"
+              );
+            }
+          },
+          (error) => {},
+          () => {}
+        );
+    }
+  }
+
+  clear() {
+this.holidaySearchObj.bankidId="";
+this.holidaySearchObj.holiday="";
+this.holidaySearchObj.status="";
+$("#bankId").val('').trigger("change");
+    this.dataTable.draw();
+  }
+  searchHoliday() {
+    this.holidaySearchObj.bankidId=$("#bankId").val();
+    this.dataTable.draw();
+  }
+
+
+
+  updateHoliday() {
+
+
+
+    if (this.dataTable.rows(".selected").data().length == 0) {
+      this.commonServiceProvider.ShowToasts(
+        "",
+        "",
+        "Please Select a Record To Update.",
+        "Warning"
+      );
+    } else if (this.dataTable.rows(".selected").data().length > 1) {
+      this.commonServiceProvider.ShowToasts(
+        "",
+        "",
+        "Multiple Record You Cannot Update.",
+        "Warning"
+      );
+    } else {
+
+
+      let holidayPk = this.dataTable.rows(".selected").data()[0];
+
+      if(holidayPk.status.toLowerCase()=="delete"){
+
+        this.commonServiceProvider.ShowToasts(
+          "Holidays",
+          "Verify",
+          "Deleted Record !",
+          "Info"
+        );
+        return;
+
+      }
+      if(this.isPinnedUpdate()){
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+        return
+
+      }
+
+      let updateUrl = `./home/parameter/holidays/update/${btoa(holidayPk.bankId)}/${btoa(holidayPk.holiday)}`;
+
+      this.router.navigate([updateUrl]);
+    }
+  }
+
+  verifyHoliday() {
+    if (this.dataTable.rows(".selected").data().length == 0) {
+      this.commonServiceProvider.ShowToasts(
+        "",
+        "",
+        "Please Select a Record To Verify.",
+        "Warning"
+      );
+    } else if (this.dataTable.rows(".selected").data().length > 1) {
+      this.commonServiceProvider.ShowToasts(
+        "",
+        "",
+        "Multiple Record You Cannot Verify.",
+        "Warning"
+      );
+    } else {
+      status = this.dataTable.rows(".selected").data()[0].status;
+      if (
+        (status && status.toLowerCase() == "approved")
+      ) {
+        this.commonServiceProvider.ShowToasts(
+          "Holidays",
+          "Verify",
+          "Already Approved !",
+          "Info"
+        );
+        return;
+      }
+      if(this.isPinnedVerify()){
+
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+        return;
+      }
+
+      let holidayPk = this.dataTable.rows(".selected").data()[0];
+
+      let verifyUrl = `./home/parameter/holidays/verify/${btoa(holidayPk.bankId)}/${btoa(holidayPk.holiday)}`;
+
+      this.router.navigate([verifyUrl]);
+    }
+  }
+
+  deleteHolidayConfirm() {
+
+    if (this.dataTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+      // this.toastr.info("Please select a record to delete.", 'Holidays', { positionClass: 'toast-bottom-right' });
+      return
+    }
+    if (this.dataTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+      // this.toastr.warning("Multiple record you can not delete.", 'Holidays', { positionClass: 'toast-bottom-right' });
+      return
+    }
+    this.holidayData = this.dataTable.rows(".selected").data()[0];
+
+if(this.holidayData.status=="DELETE"){
+  this.commonServiceProvider.ShowToasts(
+    "Holidays",
+    "Delete",
+    "Already In Delete Approval !",
+    "Info"
+  );
+
+  return
+
+}
+
+    $("#idNwDeleteModal").modal("show");
+
+
+  }
+
+  cancelDelete() {
+    $("#idNwDeleteModal").modal("hide");
+  }
+
+  deleteHoliday() {
+
+
+    let deleteId = `/${this.holidayData.bankId}/${this.holidayData.holiday}`;
+    this.holidayService.deleteHoliday(deleteId).subscribe(
+      (resp) => {
+        let status = resp.code;
+        if (status == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts(
+            "Holidays",
+            "Delete",
+            resp.message,
+            "Success"
+          );
+        } else {
+          this.commonServiceProvider.ShowToasts(
+            "Holidays",
+            "Delete",
+            resp.message,
+            "Danger"
+          );
+        }
+        this.dataTable.draw()   },
+
+      (err) => {
+        this.commonServiceProvider.ShowToasts(
+          "Holidays",
+          "Delete",
+          "An Error Occured.",
+          "Danger"
+        );
+      }
+    );
+    $("#idNwDeleteModal").modal("hide");
+    this.dataTable.draw();
+  }
+
+  get(label) {
+    return 'HOLDAY.VERIFY.' + label;
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

@@ -1,0 +1,7 @@
+export class ReconDiffSearch {
+  datefrom:string;
+  dateto:string;
+  valueDate:string;
+  status:string;
+  reconType: string;
+}

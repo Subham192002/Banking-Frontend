@@ -1,0 +1,577 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'INCRTG.LABEL.INCOMING_ROUTING_ENQUIRY' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <ul class="ipsh-nav nav nav-pills nav-justified" id="pills-tab" role="tablist">
+            <li class="nav-item" (click)="getAddInfo()">
+              <a class="nav-link no-left-margin active" id="pills-message-tab" data-toggle="pill" href="#pills-message"
+                role="tab" aria-controls="pills-message" aria-selected="true">{{ 'INCRTG.LABEL.INCOMING_MESSAGE_DISPLAY' | translate
+                }}</a>
+            </li>
+            <li class="nav-item" (click)="getMessageDetails()">
+              <a class="nav-link" id="pills-account-tab" data-toggle="pill" href="#pills-account" role="tab"
+                aria-controls="pills-account" aria-selected="false">{{ 'INCRTG.LABEL.MESSAGE_DETAILS' | translate }}</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="pills-events-tab" data-toggle="pill" href="#pills-events" role="tab"
+                aria-controls="pills-events" aria-selected="false">{{ "TAB_3" | translate }}</a>
+            </li>
+            <!-- <li class="nav-item" (click)="getAddInfo()">
+              <a class="nav-link" id="pills-other-tab" data-toggle="pill" href="#pills-other" role="tab"
+                aria-controls="pills-other" aria-selected="false">{{ "IN_TRN_ENQ.DISPLAY.TAB_4" | translate }}</a>
+            </li> -->
+          </ul>
+          <div class="ipsh-tab-content tab-content" id="pills-tabContent">
+            <div class="tab-pane fade show active" id="pills-message" role="tabpanel"
+              aria-labelledby="pills-message-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                              min-width: 0;
+                              padding: 0.5rem;
+                              margin: 0;
+                              border: 1px solid #c7c7c7;
+                            ">
+                            <legend style="
+                                width: auto;
+
+                                font-size: 1.2rem;
+                              ">
+                              {{ 'INCRTG.LABEL.MESSAGE_DISPLAY'  | translate }}
+                            </legend>
+
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'INCRTG.DISPLAY.TO_BIC' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">{{ dataObj.toBic }}</dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'INCRTG.DISPLAY.VALUE_DATE' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">
+                                    {{ dataObj.valueDate }}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'INCRTG.DISPLAY.DEPARTMENT' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-5">
+                                    {{ dataObj.dep }}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'INCRTG.DISPLAY.CURRENCY' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-5">
+                                    {{ dataObj.curCode }}
+                                  </dd>
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'INCRTG.DISPLAY.FROM_BIC' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">
+                                    {{ dataObj.fromBic }}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{'INCRTG.DISPLAY.AMOUNT' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">{{ dataObj.amount }}</dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'INCRTG.DISPLAY.MESSAGE_TYPE' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">
+                                    {{ dataObj.msgType }}
+                                  </dd>
+                                  <dt class="col-sm-5" *ngIf="dataObj.status">
+                                    {{ 'INCRTG.DISPLAY.Trans_Ref' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">
+                                    {{ dataObj.trnNumber }}
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+
+                      <!-- <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_TRN_ENQ.DISPLAY.LABEL_BEN_INFO' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row">
+
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div> -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- complete modal -->
+
+            <!-- <div class="modal fade" data-backdrop="static" id="return-confirmation-modal" tabindex="-1" role="dialog">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h4 class="modal-title">{{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.RETURN.LABEL' | translate }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                  </div>
+                  <div class="modal-body">
+                    <p> {{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.RETURN.CONFIRMATION' | translate }}</p>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+                      (click)="cancelReturnConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="returnIncomingPayment()">
+                      {{ 'BUTTON.YES' | translate }}</button>
+                  </div>
+                </div>
+
+              </div>
+
+            </div> -->
+
+            <div class="tab-pane fade" id="pills-account" role="tabpanel" aria-labelledby="pills-account-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                              min-width: 0;
+                              padding: 0.5rem;
+                              margin: 0;
+                              border: 1px solid #c7c7c7;
+                            ">
+                            <legend style="
+                                width: auto;
+
+                                font-size: 1.2rem;
+                              ">
+                              <!-- {{ 'YO' | translate }} -->
+                            </legend>
+                            <div class="row tableScroll">
+                              <div class="table-responsive">
+                                <table id="standinPaymentsList"
+                                  class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                                  <thead id="id-table-head">
+                                    <tr>
+                                      <th style="width: 10px">Tag</th>
+                                      <th style="width: 100px">Field Name</th>
+                                      <th style="width: 200px">Tag Value</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr *ngFor="let item of accountDataObj">
+                                      <td style="width: 10px">
+                                        {{ item.tag }}
+                                      </td>
+                                      <td style="width: 100px">
+                                        {{ item.tagDesc }}
+                                      </td>
+                                      <td style="width: 200px">
+                                        {{ item.msgData }}
+                                      </td>
+
+                                      <!-- <td>{{amountFormat(item.transactionAmount)}}</td> -->
+                                      <!-- <td><span class="badge badge-success" *ngIf="item.crdrFlag=='C'">Credited</span> -->
+                                      <!-- <span class="badge badge-danger badge-debit" *ngIf="item.crdrFlag=='D'">
+                                          Debited</span> -->
+                                      <!-- </td> -->
+                                    </tr>
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                      <button type="button" class="btn btn-primary action-btn float-right mt-3" (click)="complete()">
+                        {{ 'INCRTG.BUTTONS.COMPLETE' | translate }}
+                      </button>
+                      <button type="button" class="btn btn-primary action-btn float-right mt-3" (click)="pdf()">
+                        {{ 'INCRTG.BUTTONS.DOWNLOAD' | translate }}
+                      </button>
+                    </div>
+
+
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="pills-events" role="tabpanel" aria-labelledby="pills-events-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                              min-width: 0;
+                              padding: 0.5rem;
+                              margin: 0;
+                              border: 1px solid #c7c7c7;
+                            ">
+                            <legend style="
+                                width: auto;
+
+                                font-size: 1.2rem;
+                              ">
+                              {{ "TAB_3" | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-12">
+                                <div class="box" id="reroute_box" style="display: block">
+                                  <div class="title">
+                                    <b>{{ 'INCRTG.DISPLAY.ROUTE_MSG' | translate }}</b>
+                                    <span class="hide"></span>
+                                  </div>
+                                  <div class="content mt-0 p-0">
+                                    <div id="routing-message-div" class="message inner blue">
+                                      <span class="route-enquiry">{{ 'INCRTG.DISPLAY.FILL_DETAILS' | translate }}</span>
+                                    </div>
+                                    <form action="" id="routingForm" autocomplete="off">
+                                      <table class="w-100">
+                                        <tbody>
+                                          <tr>
+                                            <td>
+                                              <input type="hidden" id="ie-routing-hidden-routeMsg-dept" value="CRO" />
+                                              <input type="hidden" id="ie-routing-hidden-routeMsg-commment" value="" />
+                                              <span style="width: 100%;" class="formlabel">{{ 'INCRTG.DISPLAY.ROUTE_MSG_TO' | translate }}</span>
+                                              <ng-select [(ngModel)]="incomingReRouteObj.dep "  name="dep">
+                                                <ng-option *ngFor="let item of depObj" [value]="item.value">{{
+                                                  item.value }}
+                                                </ng-option>
+
+                                              </ng-select>
+
+                                            </td>
+                                            <td width="50%">
+                                              <span class="formlabel">{{ 'INCRTG.DISPLAY.COMMENT' | translate }}</span>
+                                              <textarea [(ngModel)]="incomingReRouteObj.comments " id="comments" rows="3" cols="" name="comments" style="
+                                                  width: 500px;
+                                                  height: 36px; margin-top: 3px; border-color: #ccc;
+                                                " maxlength="120"></textarea>
+                                            </td>
+                                            <!--  <td id="invGroupDynamicCombo" style="visibility: hidden">
+                                                      <span class="formlabel">Inv Group:</span>
+                                                      <select id="invGroup" class="big">
+                                                          <option value="">Select</option>
+                                                      </select>
+                                                  </td> -->
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                      <table class="w-100">
+                                        <tbody>
+                                          <tr>
+
+                                            <td width="20%">
+                                              <button (click)="reRoute()" type="submit" class="btn btn-primary action-btn float-right"
+                                                id="routeComments" style="
+                                                  float: right;
+                                                  margin-right: 20px;
+                                                  margin-right: 40px;
+                                                  margin-top: 10px;
+                                                ">
+                                                <span>{{ 'INCRTG.BUTTONS.REROUTE' | translate }}</span>
+                                              </button>
+                                            </td>
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                    </form>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-md-12">
+                                <div class="box" id="reroute_box" style="display: block">
+                                  <div class="title">
+                                    <b>{{ 'INCRTG.DISPLAY.NEW_CASE' | translate }}</b>
+                                    <span class="hide"></span>
+                                  </div>
+                                  <div class="content mt-0 p-0">
+                                    <div id="routing-message-div" class="message inner blue">
+                                      <span class="route-enquiry">{{ 'INCRTG.DISPLAY.FILL_DETAILS' | translate }}</span>
+                                    </div>
+                                    <form action="" id="routingForm" autocomplete="off">
+                                      <table class="w-100">
+                                        <tbody>
+                                          <tr>
+                                            <td style="width: 40%;">
+                                              <span class="formlabel">{{ 'INCRTG.DISPLAY.Trans_Ref' | translate }}</span>
+                                              <input class="form-control"  id="ie-routing-hidden-routeMsg-dept" [(ngModel)]="incomingReRouteObj.trnNumber"  />
+
+
+
+
+                                            </td>
+                                            <td style="width: 40%;">
+
+                                              <span class="formlabel">{{ 'INCRTG.DISPLAY.CATEGORY' | translate }}</span>
+                                              <ng-select [(ngModel)]="incomingReRouteObj.categoryId "  name="dep" (change)="getSubCategoryDropDown()">
+                                                <ng-option *ngFor="let item of catObj" [value]="item.id">{{
+                                                  item.value }}
+                                                </ng-option>
+                                              </ng-select>
+
+
+
+                                            </td>
+
+
+                                            <!--  <td id="invGroupDynamicCombo" style="visibility: hidden">
+                                                      <span class="formlabel">Inv Group:</span>
+                                                      <select id="invGroup" class="big">
+                                                          <option value="">Select</option>
+                                                      </select>
+                                                  </td> -->
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                      <table class="w-100">
+                                        <tbody>
+                                          <tr>
+                                            <td style="width: 40%;">
+
+                                              <span class="formlabel">{{ 'INCRTG.DISPLAY.SUB_CATEGORY' | translate }}</span>
+                                              <ng-select [(ngModel)]="incomingReRouteObj.subCategoryId "  name="dep" >
+                                                <ng-option *ngFor="let item of subCatObj" [value]="item.id">{{
+                                                  item.value }}
+                                                </ng-option>
+                                              </ng-select>
+
+
+
+                                            </td>
+
+                                            <td style="width: 40%;">
+
+                                              <span class="formlabel">{{ 'INCRTG.DISPLAY.CURRENCY' | translate }}</span>
+                                              <ng-select [(ngModel)]="incomingReRouteObj.curCode "  name="dep" >
+                                                <ng-option *ngFor="let item of currencyCode" [value]="item.code">{{
+                                                  item.display }}
+                                                </ng-option>
+                                              </ng-select>
+
+
+
+                                            </td>
+                                            <!-- <td width="20%">
+                                              <button (click)="addNew()" type="submit" class="btn btn-primary action-btn float-right"
+                                                id="routeComments" style="
+                                                  float: right;
+                                                  margin-right: 20px;
+                                                  margin-right: 40px;
+                                                  margin-top: 10px;
+                                                ">
+                                                <span>Add New</span>
+                                              </button>
+                                            </td> -->
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                      <table class="w-100">
+                                        <tbody>
+                                          <tr>
+
+
+
+                                            <td width="20%">
+                                              <button (click)="addNew()" type="submit" class="btn btn-primary action-btn float-right"
+                                                id="routeComments" style="
+                                                  float: right;
+                                                  margin-right: 20px;
+                                                  margin-right: 40px;
+                                                  margin-top: 10px;
+                                                ">
+                                                <span>{{ 'INCRTG.BUTTONS.ADDNEW' | translate }}</span>
+                                              </button>
+                                            </td>
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                    </form>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-md-12">
+                                <div class="box" id="reroute_box" style="display: block">
+                                  <div class="title">
+                                    <b>{{ 'INCRTG.LABEL.EXISTCASE' | translate }}</b>
+                                    <span class="hide"></span>
+                                  </div>
+                                  <div class="content mt-0 p-0">
+                                    <div id="routing-message-div" class="message inner blue">
+                                      <span class="route-enquiry">{{ 'INCRTG.DISPLAY.FILL_DETAILS' | translate }}</span>
+                                    </div>
+                                    <!-- <form action="" id="routingForm" autocomplete="off"> -->
+                                      <table class="w-100">
+                                        <tbody>
+                                          <tr>
+                                            <td style="width: 40%;">
+                                              <span class="formlabel">{{ 'INCRTG.DISPLAY.Trans_Ref' | translate }}</span>
+                                              <input class="form-control"  id="ie-routing-hidden-routeMsg-dept" [(ngModel)]="incomingReRouteObj.trnNumber"  />
+
+
+
+
+                                            </td>
+                                            <td style="width: 40%;">
+                                              <span class="formlabel">{{ 'INCRTG.DISPLAY.CASENO' | translate }}</span>
+                                              <input class="form-control"  id="ie-routing-hidden-routeMsg-dept" [(ngModel)]="incomingReRouteObj.caseNo"  />
+
+
+
+
+                                            </td>
+
+
+                                            <!--  <td id="invGroupDynamicCombo" style="visibility: hidden">
+                                                      <span class="formlabel">Inv Group:</span>
+                                                      <select id="invGroup" class="big">
+                                                          <option value="">Select</option>
+                                                      </select>
+                                                  </td> -->
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                      <table class="w-100">
+                                        <tbody>
+                                          <tr>
+
+
+
+                                            <td width="20%">
+                                              <button (click)="addExisting()" type="submit" class="btn btn-primary action-btn float-right"
+                                                id="routeComments" style="
+                                                  float: right;
+                                                  margin-right: 20px;
+                                                  margin-right: 40px;
+                                                  margin-top: 10px;
+                                                ">
+                                                <span>{{ 'INCRTG.BUTTONS.ADDEXIST' | translate }}</span>
+                                              </button>
+                                            </td>
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                    <!-- </form> -->
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- <div class="tab-pane fade" id="pills-other" role="tabpanel" aria-labelledby="pills-other-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                              min-width: 0;
+                              padding: 0.5rem;
+                              margin: 0;
+                              border: 1px solid #c7c7c7;
+                            ">
+                            <legend style="
+                                width: auto;
+
+                                font-size: 1.2rem;
+                              ">
+                              {{ "IN_TRN_ENQ.DISPLAY.LABEL_TAB4" | translate }}
+                            </legend>
+                            <div class="row">
+                              <textarea readonly cols="30" rows="30"
+                                style="height: 100%; width: 100%">{{ additionalInfo }}</textarea>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div> -->
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <!-- <button type="button" *ngIf="downloadBtnVisiblity"  class="btn btn-secondary action-btn float-right" (click)="downloadEventMessage()">
+            {{ 'BUTTON.DOWNLOAD' | translate }}
+          </button> -->
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ "BUTTON.LIST" | translate }}
+          </button>
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="width: 100%" src="assets\resources\img\access_denied.jpg" />
+    </div>
+  </div>
+</section>

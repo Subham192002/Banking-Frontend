@@ -1,0 +1,159 @@
+import { Injectable } from '@angular/core';
+import { HttpService } from 'src/app/shared/services/http.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class NetworkDefinitionService {
+
+
+  public getBankIdLstHeaders(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getBankIdHeaders").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getAdapterIdDropDown(protocol: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getAdapterIdList").toString() + '/' + protocol)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+
+  public createNwDeftnDetail(nWDeftnDetailObj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createNwDeftnDetail").toString(), nWDeftnDetailObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getNwDefnDetailById(id2: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getByCompositeId<any>(this._app_config_service.getApiService("getNwDeftnDetailById").toString()+"?networkId="+id2.networkId+"&versionNumber="+id2.versionNumber )
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getNwDefnDetailByIdVer(networkObjPk1:any): Observable<any> {
+    return Observable.create((observer) => {
+      // tslint:disable-next-line: max-line-length
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getNetworkVerifyDataById").toString()+"?networkId="+networkObjPk1.networkId+"&versionNumber="+networkObjPk1.versionNumber)
+      .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public updateNwDeftnDetail(nWDeftnDetailObj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.update<any>(this._app_config_service.getApiService("updateNwDeftnDetail").toString(), nWDeftnDetailObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public verifyNwDeftnDetail(nWDeftnDetailObj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("verifyNwDeftnDetail").toString(), nWDeftnDetailObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public deleteNwDeftnDetail(networkPk: string): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.update<any>(this._app_config_service.getApiService("deleteNwDeftnDetail").toString(), networkPk)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public rejectNwDefinition(obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("rejectNwDefinition").toString(),obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public deleteNwDefinition(nwObject: any): Observable<any> {
+    console.log(nwObject);
+   return Observable.create((observer) => {
+      this._httpService.update<any>(this._app_config_service.getApiService("deleteNwDefinition").toString(), nwObject)
+          .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+          }, (error) => {
+              observer.error(error)
+          },
+          () => {
+              observer.complete()
+          });
+   });
+   }
+
+  constructor(private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) { }
+}

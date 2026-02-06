@@ -1,0 +1,24 @@
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+import { CrossBorderComponent } from './cross-border.component';
+import { DisplayIncomingRoutingComponent } from './incoming-routing/display-incoming-routing/display-incoming-routing.component';
+import { IncomingRoutingComponent } from './incoming-routing/incoming-routing.component';
+
+
+const routes: Routes = [
+  {
+    path: "",
+    component: CrossBorderComponent,
+    children: [
+      { path: 'incomingRouting', component: IncomingRoutingComponent },
+      { path: 'displayIncomingRouting/:msgNo', component: DisplayIncomingRoutingComponent },
+      { path: '', redirectTo: 'incomingRouting', pathMatch: 'full' },
+    ]
+  }
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class CrossBorderRoutingModule { }

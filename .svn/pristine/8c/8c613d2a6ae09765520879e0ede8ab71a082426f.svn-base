@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { ReconciliationDifferenceComponent } from './reconciliation-difference.component';
+
+describe('ReconciliationDifferenceComponent', () => {
+  let component: ReconciliationDifferenceComponent;
+  let fixture: ComponentFixture<ReconciliationDifferenceComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ ReconciliationDifferenceComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ReconciliationDifferenceComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

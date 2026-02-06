@@ -1,0 +1,97 @@
+import { Injectable } from '@angular/core';
+import { HttpService } from 'src/app/shared/services/http.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { Observable } from 'rxjs';
+@Injectable({
+  providedIn: 'root'
+})
+export class CountryHeaderService {
+
+  constructor(private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) {
+
+  }
+
+  public getCountryHeaders(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getCountryHeaders").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getCountryHeader(id:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.get<any>(this._app_config_service.getApiService("getCountryHeader").toString(),id)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public createCountryHeader(countryHeaderObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createCountryHeader").toString(),countryHeaderObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public updateCountryHeader(countryHeaderObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.update<any>(this._app_config_service.getApiService("updateCountryHeader").toString(),countryHeaderObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public deleteCountryHeader(id:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.delete<any>(this._app_config_service.getApiService("deleteCountryHeader").toString(),id)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public searchCountryHeader(countryHeaderObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.search<any>(this._app_config_service.getApiService("searchCountryHeader").toString(),countryHeaderObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+}

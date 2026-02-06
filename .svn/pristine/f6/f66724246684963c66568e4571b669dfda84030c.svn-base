@@ -1,0 +1,63 @@
+import { DisplayNotificationMessageComponent } from './notification-message/display-notification-message/display-notification-message.component';
+import { NotificationMessageComponent } from './notification-message/notification-message.component';
+
+import { UpdateNotificationDefComponent } from './notification-definition/update-notification-def/update-notification-def.component';
+import { VerifyNotificationDefComponent } from './notification-definition/verify-notification-def/verify-notification-def.component';
+import { CreateNotificationDefComponent } from './notification-definition/create-notification-def/create-notification-def.component';
+import { NotificationDefinitionComponent } from './notification-definition/notification-definition.component';
+import { ProxyDetailComponent } from './proxy-detail/proxy-detail.component';
+import { ProxyEnquiryComponent } from './proxy-enquiry/proxy-enquiry.component';
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+
+import { InstantPaymentComponent } from './instant-payment.component';
+import { OutgoingPaymentComponent } from './outgoing-payment/outgoing-payment.component';
+import { CreateOutgoingPaymentComponent } from './outgoing-payment/create-outgoing-payment/create-outgoing-payment.component';
+import { UpdateOutgoingPaymentComponent } from './outgoing-payment/update-outgoing-payment/update-outgoing-payment.component';
+import { VerifyOutgoingPaymentComponent } from './outgoing-payment/verify-outgoing-payment/verify-outgoing-payment.component';
+import { DisplayOutgoingPaymentComponent } from './outgoing-payment/display-outgoing-payment/display-outgoing-payment.component';
+import { IncomingPaymentComponent } from './incoming-payment/incoming-payment.component';
+import { DisplayIncomingPaymentComponent } from './incoming-payment/display-incoming-payment/display-incoming-payment.component';
+import { CreateProxyDetailsComponent } from './proxy-detail/create-proxy-details/create-proxy-details.component';
+import { UpdateProxyDetailsComponent } from './proxy-detail/update-proxy-details/update-proxy-details.component';
+import { VerifyProxyDetailsComponent } from './proxy-detail/verify-proxy-details/verify-proxy-details.component';
+import { DisplayProxyDetailsComponent } from './proxy-detail/display-proxy-details/display-proxy-details.component';
+import { AuthGuard } from 'src/app/shared/services/auth.guard.service';
+
+const routes: Routes = [{
+  path: '', component: InstantPaymentComponent, children: [
+    { path: 'outgoingPayment', canActivate:[AuthGuard], component: OutgoingPaymentComponent },
+    { path: 'createOutgoingPayment', component: CreateOutgoingPaymentComponent },
+    { path: 'updateOutgoingPayment/:messageId/:instructionId/:status', component: UpdateOutgoingPaymentComponent },
+    { path: 'verifyOutgoingPayment/:messageId/:instructionId', component: VerifyOutgoingPaymentComponent },
+    { path: 'displayOutgoingPayment/:messageId/:instructionId', component: DisplayOutgoingPaymentComponent },
+    { path: 'incomingPayment', component: IncomingPaymentComponent },
+    { path: 'displayIncomingPayment/:messageId/:instructionId', component: DisplayIncomingPaymentComponent },
+
+
+    { path: 'notificationDefinition', canActivate:[AuthGuard], component: NotificationDefinitionComponent },
+    { path: 'createNotificationDef', component: CreateNotificationDefComponent },
+    { path: 'verifyNotificationDefinition/:bankId/:serviceId/:productId/:errorValue/:errorTag/:versionNumber', component: VerifyNotificationDefComponent },
+    { path: 'updateNitificationDef/:bankId/:serviceId/:productId/:errorValue/:errorTag/:versionNumber', component: UpdateNotificationDefComponent },
+
+
+    { path: 'notificationMessage', canActivate:[AuthGuard], component: NotificationMessageComponent },
+    { path: 'displayNotificationDefinition/:bankId/:serviceId/:productId/:msgId/:refId', component: DisplayNotificationMessageComponent },
+    { path: 'createProxyDetails', component: CreateProxyDetailsComponent },
+    // { path: 'updateProxyDetails/:proxyId/:bic', component: UpdateProxyDetailsComponent },
+    { path: 'updateProxyDetails/:customerId/:accNum/:proxyValue', component: UpdateProxyDetailsComponent },
+    // { path: 'verifyProxyDetails/:proxyId/:bic', component: VerifyProxyDetailsComponent },
+    // { path: 'displayProxyDetails/:proxyId/:bic', component: DisplayProxyDetailsComponent },
+    { path: 'verifyProxyDetails/:customerId/:accNum/:proxyValue', component: VerifyProxyDetailsComponent },
+    { path: 'displayProxyDetails/:customerId/:accNum/:proxyValue', component: DisplayProxyDetailsComponent },
+
+  ]
+},
+{ path: 'proxyEnquiry', canActivate:[AuthGuard], component: ProxyEnquiryComponent },
+{ path: 'proxyDetail', canActivate:[AuthGuard], component: ProxyDetailComponent }];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class InstantPaymentRoutingModule { }

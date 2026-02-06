@@ -1,0 +1,85 @@
+import { NgModule } from '@angular/core';
+import { CommonModule, DatePipe } from '@angular/common';
+
+import { PshCoreRoutingModule } from './psh-core-routing.module';
+import { PshCoreComponent } from './psh-core.component';
+import { OutgoingTransactionEnquiryComponent } from './outgoing-transaction-enquiry/outgoing-transaction-enquiry.component';
+import { RTGSBulkEnquiryComponent } from './rtgs-bulk-enquiry/rtgs-bulk-enquiry.component';
+import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { DisplayTransactionComponent } from './outgoing-transaction-enquiry/display-transaction/display-transaction.component';
+import { OutgoingBulkPaymentEnquiryComponent } from './outgoing-bulk-payment-enquiry/outgoing-bulk-payment-enquiry.component';
+import {ObpBulkService} from './services/obp-bulk-service';
+import { IncomingTransactionEnquiryComponent } from './incoming-transaction-enquiry/incoming-transaction-enquiry.component';
+import { DisplayInTransactionComponent } from './incoming-transaction-enquiry/display-in-transaction/display-in-transaction.component';
+import { SadadComponent } from './sadad/sadad.component';
+import { ReconciliationComponent } from './reconciliation/reconciliation.component';
+import { ReconciliationDetailComponent } from './reconciliation-detail/reconciliation-detail.component';
+import { AuthGuard } from 'src/app/shared/services/auth.guard.service';
+import { DisplaySadadTransactionDetailsComponent } from './sadad/display-sadad-transaction-details/display-sadad-transaction-details.component';
+import { BeneficiaryComponent } from './beneficiary/beneficiary.component';
+import { BeneficarySiComponent } from './beneficary-si/beneficary-si.component';
+import { UpdateComponent } from './beneficiary/update/update.component';
+import { CreateComponent } from './beneficiary/create/create.component';
+import { DisableComponent } from './beneficiary/disable/disable.component';
+import { ActivateComponent } from './beneficiary/activate/activate.component';
+import { DeleteComponent } from './beneficiary/delete/delete.component';
+import { CreateBenSiComponent } from './beneficary-si/create-ben-si/create-ben-si.component';
+import { UpdateBenSiComponent } from './beneficary-si/update-ben-si/update-ben-si.component';
+import { VerifyBenSiComponent } from './beneficary-si/verify-ben-si/verify-ben-si.component';
+import { DisplayBenSiComponent } from './beneficary-si/display-ben-si/display-ben-si.component';
+import { IncomingControlMessagesComponent } from './incoming-control-messages/incoming-control-messages.component';
+import { DisplayIncomingControlMessagesComponent } from './incoming-control-messages/display-incoming-control-messages/display-incoming-control-messages.component';
+import { PayrollDetailComponent } from './payroll-detail/payroll-detail.component';
+import { PayrollDetailsDisplayComponent } from './payroll-detail/payroll-details-display/payroll-details-display.component';
+import { PayrollDetailBulkEnquiryComponent } from './payroll-detail-bulk-enquiry/payroll-detail-bulk-enquiry.component';
+import { PayrollRecordDisplayComponent } from './payroll-detail-bulk-enquiry/payroll-record-display/payroll-record-display.component';
+import { SadadRefundComponent } from './sadad-refund/sadad-refund.component';
+import { DisplaySadadRefundTransactionDetailsComponent } from './sadad-refund/display-sadad-refund-transaction-details/display-sadad-refund-transaction-details.component';
+
+
+
+@NgModule({
+  declarations: [
+    PshCoreComponent,
+    OutgoingTransactionEnquiryComponent,
+    RTGSBulkEnquiryComponent,
+    DisplayTransactionComponent,
+    OutgoingBulkPaymentEnquiryComponent,
+    IncomingTransactionEnquiryComponent,
+    DisplayInTransactionComponent,
+    SadadComponent,
+    ReconciliationComponent,
+    ReconciliationDetailComponent,
+    DisplaySadadTransactionDetailsComponent,
+    BeneficiaryComponent,
+    BeneficarySiComponent,
+    CreateComponent,
+    UpdateComponent,
+    DisableComponent,
+    ActivateComponent,
+    DeleteComponent,
+
+    CreateBenSiComponent,
+    UpdateBenSiComponent,
+    VerifyBenSiComponent,
+    DisplayBenSiComponent,
+    IncomingControlMessagesComponent,
+    DisplayIncomingControlMessagesComponent,
+    PayrollDetailComponent,
+    PayrollDetailsDisplayComponent,
+    PayrollDetailBulkEnquiryComponent,
+    PayrollRecordDisplayComponent,
+    SadadRefundComponent,
+    DisplaySadadRefundTransactionDetailsComponent
+    
+  ],
+  imports: [
+    CommonModule,
+    PshCoreRoutingModule,
+    SharedModule.forRoot(),
+    NgxDaterangepickerMd.forRoot(),
+  ],
+  providers: [ObpBulkService, AuthGuard, DatePipe]
+})
+export class PshCoreModule { }

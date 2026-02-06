@@ -1,0 +1,272 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { HttpService } from 'src/app/shared/services/http.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class IncomingRoutingService {
+
+  constructor(
+    private _httpService: HttpService,
+    private commonServiceProvider: CommonServiceProvider,
+    private _app_config_service: AppConfigurationServiceProvider
+  ) {}
+
+  public getTransactionDetail( msgNo: any ): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getIncomingRouting")
+            .toString() +
+            msgNo
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public getMessageDetails( msgNo: any ): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getOrderBySubSqn")
+            .toString() +
+            msgNo
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+  public getDepartmentDropDown( ): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getDepartmentDropDown")
+            .toString()
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+  public getCategoryDropDown( ): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getCategoryDropDown")
+            .toString()
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+  public getSubCategoryDropDown(categoryId:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getSubCategoryDropDown")
+            .toString()+'/'+categoryId
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+
+  public reRoute(incomingObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .add<any>(
+          this._app_config_service
+            .getApiService("getReRoute")
+            .toString(),incomingObj
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public addExisting(incomingObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .add<any>(
+          this._app_config_service
+            .getApiService("getAddExisting")
+            .toString(),incomingObj
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+  public addNew(incomingObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .add<any>(
+          this._app_config_service
+            .getApiService("getAddNew")
+            .toString(),incomingObj
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public complete(Obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .add<any>(
+          this._app_config_service
+            .getApiService("getComplete")
+            .toString(),Obj
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public approve(Obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .add<any>(
+          this._app_config_service
+            .getApiService("getApprove")
+            .toString(),Obj
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.approve();
+          }
+        );
+    });
+  }
+
+  public disApprove(Obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .add<any>(
+          this._app_config_service
+            .getApiService("getDisApprove")
+            .toString(),Obj
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.approve();
+          }
+        );
+    });
+  }
+  public pdfDownload(msgNo: any): Observable<any> {
+    return Observable.create((observer) => {
+       this._httpService.getAll<any>(this._app_config_service.getApiService("msgDetDowload").toString()+msgNo)
+           .subscribe((tokenData: any) => {
+               observer.next(tokenData);
+           }, (error) => {
+               observer.error(error)
+           },
+           () => {
+               observer.complete()
+           });
+   });
+  }
+
+}

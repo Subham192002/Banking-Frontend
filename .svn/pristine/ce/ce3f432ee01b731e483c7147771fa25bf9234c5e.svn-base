@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { DisplaySadadRefundTransactionDetailsComponent } from './display-sadad-refund-transaction-details.component';
+
+describe('DisplaySadadRefundTransactionDetailsComponent', () => {
+  let component: DisplaySadadRefundTransactionDetailsComponent;
+  let fixture: ComponentFixture<DisplaySadadRefundTransactionDetailsComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ DisplaySadadRefundTransactionDetailsComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(DisplaySadadRefundTransactionDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

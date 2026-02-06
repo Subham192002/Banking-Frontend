@@ -1,0 +1,673 @@
+import { Component, OnInit } from "@angular/core";
+import { ActivatedRoute, Router } from "@angular/router";
+import * as moment from "moment";
+import { ToastrService } from "ngx-toastr";
+import { ScreenIdService } from "src/app/shared/handler/screen.constant";
+import { AppConfigurationServiceProvider } from "src/app/shared/services/app.configuration.service";
+import { CommonServiceProvider } from "src/app/shared/services/common.service";
+import { StatusCountModel } from "../../common/models/status-count-model";
+import { TableConfig } from "../../common/models/table-config.model";
+import { ObpBulkService } from "../services/obp-bulk-service";
+import { OutgoingTransactionEnquiryService } from "../services/outgoing-transaction-enquiry.service";
+import * as fileSaver from 'file-saver';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: "app-outgoing-transaction-enquiry",
+  templateUrl: "./outgoing-transaction-enquiry.component.html",
+  styleUrls: ["./outgoing-transaction-enquiry.component.css"],
+})
+export class OutgoingTransactionEnquiryComponent implements OnInit {
+  selectedForDelete: any;
+  datatable: any;
+  coloumDropdown: boolean = false;
+  statusList: any;
+  statusList2: any;
+
+  static obj: OutgoingTransactionEnquiryComponent;
+
+  initialHead: HeaderConfig[] = [
+    { name: "EXT_REF", isSelected: false },
+    { name: "CUST_REF", isSelected: false },
+    { name: "MSG_ID", isSelected: false },
+    { name: "BANK_REF", isSelected: false },
+    { name: "VAL_DATE", isSelected: false },
+    { name: "TO_BANK", isSelected: false },
+    { name: "TR_AMOUNT", isSelected: false },
+    { name: "SERVICE_ID", isSelected: false },
+    { name: "STATUS", isSelected: false },
+    { name: "STATUS_DCR", isSelected: false },
+    { name: "TRN_REF", isSelected: false },
+    { name: "RELATED_REF", isSelected: false },
+    { name: "CREATED_ON", isSelected: false }
+
+
+  ];
+
+  tabdata = {
+    pageName: "TABNAME.OUT_TRN_ENQ",
+    url: "/home/pshCore/outgoingTransactionEnquiry",
+    isPinned: false,
+    isActive: true,
+  };
+  tableConfigOb: TableConfig = new TableConfig();
+  screenPermissions: any = {};
+  validationMessage: any = {};
+  currentTabbedMenu: any = [];
+  channelIds: any = [];
+  productIds: any = [];
+  serviceIds: any = [];
+  currentTab: boolean = false;
+  searchObj: any = {};
+  isReadOnly: boolean = false;
+  extRef: string = null;
+  valueDate: any;
+  isPreserve: boolean = false;
+  statusCountList: StatusCountModel = new StatusCountModel();
+  // token: any = {};
+  bankIds: any;
+  paymentTypes: any;
+  constructor(
+    private _app_config_service: AppConfigurationServiceProvider,
+    private toastr: ToastrService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private commonServiceProvider: CommonServiceProvider,
+    private ObpBulkService: ObpBulkService,
+    private outgoingTransactionService: OutgoingTransactionEnquiryService
+
+  ) {
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7,8,9,10";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6,7,8,9,10";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+    if (this.route.snapshot.paramMap.get("uti") != null) {
+      this.searchObj.externalRef = this.extRef = window.atob(
+        this.route.snapshot.paramMap.get("uti")
+      );
+      this.tabdata.url =
+        this.tabdata.url + "/" + this.route.snapshot.paramMap.get("uti");
+      this.isReadOnly = true;
+    }
+  }
+  ngOnInit(): void {
+    OutgoingTransactionEnquiryComponent.obj = this;
+    if (!this.extRef) {
+      this.searchObj.productId = "DOMESTIC";
+      this.searchObj.serviceId = "RTGS";
+      this.valueDate = { startDate: moment(), endDate: moment() };
+    }
+    this.checkAndGetScreenPermission();
+  }
+
+  ngAfterViewInit() {
+    this.statusList = [
+      { code: "VERIFIED", display: "VERIFIED" },
+      { code: "PROCESSD", display: "PROCESSED" },
+      { code: "SENT", display: "SENT" },
+      { code: "APPLIED", display: "APPLIED" },
+      { code: "REJECTED", display: "REJECTED" },
+      { code: "TO BE CANCEL", display: "TO BE CANCEL" },
+      { code: "CANCELLED", display: "CANCELLED" },
+      { code: "ACCEPT", display: "ACCEPT" },
+      { code: "PENDING", display: "PENDING" },
+      { code: "FAILED", display: "FAILED" },
+      { code: "AMENDED", display: "AMENDED" },
+      { code: "REPROCESS", display: "REPROCESS" },
+      { code: "RECEIVED", display: "RECEIVED" },
+      { code: "S_RECEIVEDWITHOUTPOSTING", display: "RECEIVED WITHOUT POSTING" },
+
+    ];
+
+    this.statusList2 = [
+      { code: "VERIFIED", display: "VERIFIED" },
+      { code: "PROCESSD", display: "PROCESSED" },
+      { code: "SENT", display: "SENT" },
+      { code: "S_ACCEPTED", display: "APPLIED" },
+      { code: "APPLIED", display: "APPLIED" },
+      { code: "REJECTED", display: "REJECTED" },
+      { code: "PSH_REJECT", display: "REJECTED" },
+      { code: "S_REJECTED", display: "REJECTED" },
+      { code: "TO BE CANCEL", display: "TO BE CANCEL" },
+      { code: "CANCELLED", display: "CANCELLED" },
+      { code: "ACCEPT", display: "ACCEPT" },
+      { code: "PENDING", display: "PENDING" },
+      { code: "FAILED", display: "FAILED" },
+      { code: "AMENDED", display: "AMENDED" },
+      { code: "REPROCESS", display: "REPROCESS" },
+      { code: "RECEIVED", display: "RECEIVED" },
+      { code: "S_RECEIVED", display: "RECEIVED" },
+      { code: "S_RECEIVEDWITHOUTPOSTING", display: "S_RECEIVEDWITHOUTPOSTING" },
+
+    ];
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab || this.isPreserve) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(
+        ScreenIdService.screen_list.outgoingTransactionEnquiry,
+        "List"
+      );
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    if (this.extRef) {
+      decryptedData = this.commonServiceProvider.getPageDataWithDecryption(
+        ScreenIdService.screen_list.outgoingTransactionEnquiry,
+        "List-Eextref"
+      );
+    } else {
+      decryptedData = this.commonServiceProvider.getPageDataWithDecryption(
+        ScreenIdService.screen_list.outgoingTransactionEnquiry,
+        "List"
+      );
+    }
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.searchObj = decryptedData.searchObj;
+      this.channelIds = decryptedData.channelIds;
+      this.productIds = decryptedData.productIds;
+      this.serviceIds = decryptedData.serviceIds;
+      $("#idValueDateRange").val(decryptedData.valueDateRange);
+    }
+  }
+
+  savePageDataToLocal() {
+    let saveData = {
+      searchObj: this.searchObj,
+      channelIds: this.channelIds,
+      productIds: this.productIds,
+      serviceIds: this.serviceIds,
+      valueDateRange: $("#idValueDateRange").val(),
+    };
+    if (this.extRef) {
+      this.commonServiceProvider.savePageDataWithencryption(
+        saveData,
+        ScreenIdService.screen_list.outgoingTransactionEnquiry,
+        "List-Eextref"
+      );
+    } else {
+      this.commonServiceProvider.savePageDataWithencryption(
+        saveData,
+        ScreenIdService.screen_list.outgoingTransactionEnquiry,
+        "List"
+      );
+    }
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => { }
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.outgoingTransactionEnquiry
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.dspFl == "Y") {
+            setTimeout(() => {
+              window.scrollTo(0, 0);
+              $('[data-toggle="tooltip"]').tooltip();
+              $(".select2").select2();
+              this.getChannelIds();
+              this.getproductIds();
+              this.getBankId();
+              this.getPaymentType();
+              this.getPageDataFromLocal();
+              this.getTableConfig();
+            }, 100);
+          }
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => { }
+      );
+  }
+
+  get(label) {
+    return "OUT_TRN_ENQ.DISPLAY." + label;
+  }
+
+  getChannelIds() {
+    this.ObpBulkService.getChannelIds().subscribe((item) => {
+      this.channelIds = item;
+    });
+  }
+
+  getproductIds() {
+    this.ObpBulkService.getproductIds().subscribe((item) => {
+      this.productIds = item;
+      if (this.searchObj.productId) {
+        this.getserviceIds();
+      }
+    });
+  }
+
+  getserviceIds() {
+    // console.log(this.obpSearchObj)
+    this.ObpBulkService.getserviceIds(this.searchObj.productId).subscribe(
+      (item) => {
+        this.serviceIds = item;
+      }
+    );
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("OUTRDET").subscribe(
+      (item: any) => {
+        if (item.code == undefined) {
+          this.tableConfigOb = item;
+        }
+        this.getDatatable();
+      },
+      (error) => { },
+      () => { }
+    );
+  }
+
+  getDatatable() {
+    // var token = this.token;
+    this.datatable = $("#outTrnEnqTable").DataTable({
+      bProcessing: true,
+      bDeferRender: true,
+      ordering: false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: this.tableConfigOb.columnOrder.split(",").map(Number),
+      },
+      sAjaxSource:
+        this._app_config_service.getRemoteServiceBaseUrl() +
+        this._app_config_service.getApiService(
+          "getOutgoingTransactionEnquiryTable"
+        ),
+      fnServerParams: (aoData) => {
+        let date =
+          $("#idValueDateRange").val() != ""
+            ? $("#idValueDateRange").val()
+            : "";
+        if (date != "") {
+          this.searchObj.valueDateFrom = date.split("-")[0].trim();
+          this.searchObj.valueDateTo = date.split("-")[1].trim();
+        }
+        var dataString = JSON.stringify(this.searchObj);
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      fnServerData: (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          dataType: "json",
+          type: "GET",
+          url: sSource,
+          data: aoData,
+          beforeSend: (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader(
+              "Authorization",
+              "Bearer " + token.access_token
+            );
+          },
+          "success": (data) => {
+            this.statusCountList = new StatusCountModel();
+            this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            //this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            fnCallback(data);
+          },
+          // error: function (e) {
+          //   //console.log(e.responseJSON);
+          //   // TcpIpDefinitionComponent.obj.commonServiceProvider.ShowToasts('TCP IP Definition', 'Search', e.responseJSON.message, 'Danger');
+          // },
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }
+          }
+        });
+      },
+      // "bSort": false,
+      sDom: "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      aoColumns: [
+        { mDataProp: "externalRef", bSortable: false },
+        { mDataProp: "customerReference", bSortable: false },
+        { mDataProp: "messageId", bSortable: false },
+        { mDataProp: "bankReference", bSortable: false },
+        { mDataProp: "valueDate", bSortable: false },
+        { mDataProp: "beneficiaryBankCode", bSortable: false },
+        {
+          mDataProp: "transactionAmount",
+          bSortable: false,
+          mRender: function (data) {
+            return Number(parseFloat(data).toFixed(2)).toLocaleString("en", {
+              minimumFractionDigits: 2,
+            });
+          },
+        },
+        { mDataProp: "serviceId", bSortable: false },
+        {
+          mDataProp: "status",
+          bSortable: false,
+          mRender: (data) => {
+
+            let item = this.statusList2.filter((ele) => ele.code === data);
+            if (item.length == 1) {
+              if (item[0].display == 'PROCESSED') {
+                return '<span class="badge badge-primary ipsh-badge-pending">PROCESSED</span>';
+              }
+              else if (item[0].display == 'VERIFIED') {
+                return '<span class="badge badge-primary ipsh-badge-approval">VERIFIED</span>';
+              }
+              else if (item[0].display == 'RECEIVED' || item[0].display == 'S_RECEIVED') {
+                return '<span class="badge badge-primary ipsh-badge-received">RECEIVED</span>';
+              }
+              else if (item[0].display == 'S_RECEIVEDWITHOUTPOSTING') {
+                return '<span class="badge badge-primary ipsh-badge-receivedWithoutPosting">RECEIVED WITHOUT POSTING</span>';
+              }
+              else if (item[0].display == 'APPLIED'
+                || item[0].display == 'S_ACCEPTED') {
+                return '<span class="badge badge-primary ipsh-badge-success">APPLIED</span>';
+              }
+              else if (item[0].display == 'REJECTED' || item[0].display == 'PSH_REJECT' || item[0].display == 'S_REJECTED') {
+                return '<span class="badge badge-primary ipsh-badge-reject">REJECTED</span>'
+              }
+              else if (item[0].display == 'SENT') {
+                return '<span class="badge badge-primary ipsh-badge-repair">SENT</span>'
+              }
+              else if (item[0].display == 'TO BE CANCEL') {
+                return '<span class="badge badge-primary ipsh-badge-to-cancel">TO BE CANCEL</span>'
+              }
+              else if (item[0].display == 'CANCELLED') {
+                return '<span class="badge badge-primary ipsh-badge-cancel">CANCELLED</span>'
+              }
+              else if (item[0].display == 'ACCEPT') {
+                return '<span class="badge badge-primary ipsh-badge-delete-approval">ACCEPT</span>'
+              }
+              else if (item[0].display == 'PENDING') {
+                return '<span class="badge badge-primary ipsh-badge-pending-status">PENDING</span>'
+              }
+              else if (item[0].display == 'FAILED') {
+                return '<span class="badge badge-primary ipsh-badge-failed">FAILED</span>'
+              }
+              else if (item[0].display == 'AMENDED') {
+                return '<span class="badge badge-primary ipsh-badge-amended">AMENDED</span>'
+              }
+              else if (item[0].display == 'REPROCESS') {
+                return '<span class="badge badge-primary ipsh-badge-reprocess">REPROCESS</span>'
+              }
+            }
+
+            else return data;
+          },
+        },
+        { mDataProp: "statusDcr", bSortable: false },
+        { mDataProp: "transactionReference", bSortable: false },
+        { mDataProp: "relatedReference", bSortable: false },
+        { mDataProp: "createdOn", bSortable: false }
+      ],
+    });
+    this.getCheckBoxesModal();
+    $("#outTrnEnqTable tbody").on("click", "tr", (event) => {
+      $("#outTrnEnqTable tbody tr").removeClass("selected");
+      $(event.currentTarget).toggleClass("selected");
+    });
+
+    $("#outTrnEnqTable tbody").on("dblclick", "tr", (event) => {
+      $(event.currentTarget).addClass("selected");
+      if (this.datatable.rows(".selected").data().length > 1) {
+        // this.toastr.warning("Multiple record you can not update.", "User", {
+        //   positionClass: "toast-bottom-right",
+        // });
+        this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+      } else {
+        let bankId: any = this.datatable.rows(".selected").data()[0].bankId;
+        let channelId: any = this.datatable
+          .rows(".selected")
+          .data()[0].channelId;
+        let pshReference: any = this.datatable
+          .rows(".selected")
+          .data()[0].pshReference;
+
+        let isPinned = this.checkTabPinAndRedirectForUpdate(
+          "/home/pshCore/outgoingTransactionEnquiryDetails"
+        );
+        if (isPinned) {
+          this.commonServiceProvider.ShowToasts(
+            "",
+            "",
+            "Cannot Open Multiple Tab For Update.",
+            "Warning"
+          );
+        } else {
+          this.isPreserve = true;
+          let selectedBankId = window.btoa(bankId);
+          let selectedChannelId = window.btoa(channelId);
+          let selectedPshReference = window.btoa(pshReference);
+          this.router.navigate([
+            "./home/pshCore/outgoingTransactionEnquiryDetails/" +
+            selectedBankId +
+            "/" +
+            selectedChannelId +
+            "/" +
+            selectedPshReference,
+          ]);
+        }
+      }
+    });
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.datatable.column(index).visible(false);
+      } else {
+        this.datatable.column(index).visible(true);
+      }
+    }
+  }
+
+  search() {
+    this.datatable.draw();
+  }
+  clear() {
+    this.searchObj = {};
+    this.serviceIds = [];
+    $("#idValueDateRange").val(undefined);
+    if (this.extRef) this.searchObj.externalRef = this.extRef;
+    this.search();
+  }
+  create() {
+    this.router.navigate(["./home/parameter/createTcpIpDefinition"]);
+  }
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.datatable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.datatable.column(index).visible(true);
+    } else {
+      this.datatable.column(index).visible(false);
+    }
+  }
+  refreshByStatus(status: string) {
+    this.searchObj.status = status;
+    this.search();
+  }
+
+  saveChanges(val) {
+    var newOrder = this.datatable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts(
+        "",
+        "",
+        "Please Select At Least One Column In Table.",
+        "Warning"
+      );
+    } else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "OUTRDET";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider
+        .SaveTableConfig("OUTRDET", this.tableConfigOb)
+        .subscribe(
+          (item: any) => {
+            if (item.code == "SUCCESS") {
+              this.commonServiceProvider.ShowToasts(
+                "",
+                "",
+                item.message,
+                "Success"
+              );
+            } else {
+              this.commonServiceProvider.ShowToasts(
+                "",
+                "",
+                item.message,
+                "Danger"
+              );
+            }
+          },
+          (error) => { },
+          () => { }
+        );
+    }
+  }
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  getBankId() {
+    this.ObpBulkService.getBankId().subscribe(
+      (item) => {
+        this.bankIds = item;
+      }
+    );
+  }
+
+  getPaymentType() {
+    this.ObpBulkService.getPaymentType().subscribe(
+      (item) => {
+        this.paymentTypes = item;
+      }
+    );
+  }
+
+  download() {
+    let date =
+      $("#idValueDateRange").val() != ""
+        ? $("#idValueDateRange").val()
+        : "";
+    if (date != "") {
+      this.searchObj.valueDateFrom = date.split("-")[0].trim();
+      this.searchObj.valueDateTo = date.split("-")[1].trim();
+    }
+    // var dataString = JSON.stringify(this.searchObj);
+
+    this.outgoingTransactionService.download(this.searchObj).subscribe((item: any) => {
+
+      if (item.code.toLowerCase() == 'success') {
+        this.saveToFileSystem(item);
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+
+    }, error => {
+      console.log(error)
+    }, () => {
+
+    });
+
+  }
+
+
+
+  private saveToFileSystem(response) {
+    const contentType: string = response.contentType;
+    const filename = response.fileName;
+    var byteString = atob(response.data);
+    var ab = new ArrayBuffer(byteString.length);
+    var ia = new Uint8Array(ab);
+    for (var i = 0; i < byteString.length; i++) {
+      ia[i] = byteString.charCodeAt(i);
+    }
+    const blob = new Blob([ab], { type: contentType });
+    fileSaver.saveAs(blob, filename);
+  }
+
+
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

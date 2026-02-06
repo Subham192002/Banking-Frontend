@@ -1,0 +1,172 @@
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChannelDefinitionPk } from '../../models/channel-def-pk.model';
+import { ChannelDefinition } from '../../models/channel-def.model';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+import { HolidayService } from '../../services/holiday.service';
+import { HolidayPK } from '../../models/holidays.model';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-verify-holiday',
+  templateUrl: './verify-holiday.component.html',
+  styleUrls: ['./verify-holiday.component.css']
+})
+export class VerifyHolidayComponent implements OnInit ,OnDestroy{
+
+
+
+  holiday:any;
+
+holidayId:string;
+
+holidayPk:HolidayPK=new HolidayPK();
+selectedHoliday:string;
+  selectedBankId: string;
+
+
+  tabdata = { pageName: "HOLDAY.VERIFY.LABEL", url: "/home/parameter/holidays/verify", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private holidayService:HolidayService, private router: Router, private route: ActivatedRoute, private _app_config_service: AppConfigurationServiceProvider, private commonServiceProvider: CommonServiceProvider) {
+
+
+  }
+
+  ngOnInit(): void {
+
+    this.selectedBankId =atob(this.route.snapshot.paramMap.get('bankId'));
+    this.selectedHoliday=atob(this.route.snapshot.paramMap.get('holiday'));
+    this.tabdata.url=this.tabdata.url+`/${this.route.snapshot.paramMap.get('bankId')}/${this.route.snapshot.paramMap.get('holiday')}`;
+
+    this.checkAndGetScreenPermission();
+
+  }
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.holidays, "Update");
+    }
+
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.holidays).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+  getData() {
+
+    this.generateId();
+    this.holidayService.getHoliday(this.holidayId).subscribe((resp)=>{
+      this.holiday=resp;
+    },err=>{
+      this.commonServiceProvider.ShowToasts('Holidays', 'Verify', "An Error Occurred.", 'Danger');
+
+    });
+
+  }
+
+
+  generateId(){
+    this.holidayId=`/${this.selectedBankId}/${this.selectedHoliday}`
+
+
+  }
+  verifyModal() {
+    $("#channel-verify-confirmation-modal").modal("show");
+  }
+
+
+verify(){
+
+  this.holidayPk.bankidId=this.selectedBankId;
+  this.holidayPk.holiday=this.selectedHoliday;
+this.holidayService.verifyHoliday(this.holidayPk).subscribe((item: any) => {
+  if (item.code.toLowerCase() == "verified") {
+    this.commonServiceProvider.ShowToasts('Holidays', 'Verify', item.message, 'Success');
+
+this.backToList();
+
+  } else {
+    if (item.details) {
+      item.details.forEach(element => {
+        var key = Object.keys(element)[0];
+        // this.validationMessage[key] = element[key];
+      });
+    }
+    this.commonServiceProvider.ShowToasts('Holidays', 'Verify', item.message, 'Danger');
+  }
+}, e => {
+  console.log(e.message);
+
+}, () => {
+});
+
+
+
+
+
+$("#channel-verify-confirmation-modal").modal("hide");
+this.backToList();
+
+
+}
+
+
+  backToList() {
+    this.router.navigate(['./home/parameter/holidays']);
+  }
+  cancelConfirmation() {
+
+    $("#channel-verify-confirmation-modal").modal("hide");
+    $("#channel-reject-confirmation-modal").modal("hide");
+  }
+
+
+
+}

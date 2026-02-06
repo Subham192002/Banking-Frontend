@@ -1,0 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+
+import { IbanCheckService } from './iban-check.service';
+
+describe('IbanCheckService', () => {
+  let service: IbanCheckService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(IbanCheckService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});

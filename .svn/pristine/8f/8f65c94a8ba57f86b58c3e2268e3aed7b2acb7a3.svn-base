@@ -1,0 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+
+import { ExternalErrorCodeService } from './external-error-code.service';
+
+describe('ExternalErrorCodeService', () => {
+  let service: ExternalErrorCodeService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(ExternalErrorCodeService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});

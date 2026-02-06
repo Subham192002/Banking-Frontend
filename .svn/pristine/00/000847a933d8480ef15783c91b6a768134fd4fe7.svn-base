@@ -1,0 +1,15 @@
+import { Component, OnInit } from '@angular/core';
+
+@Component({
+  selector: 'app-template-definition',
+  templateUrl: './template-definition.component.html',
+  styleUrls: ['./template-definition.component.css']
+})
+export class TemplateDefinitionComponent implements OnInit {
+
+  constructor() { }
+
+  ngOnInit(): void {
+  }
+
+}

@@ -1,0 +1,34 @@
+export class OneTimePayment {
+  transactionId: string;
+  billerId: string;
+  billReference: string;
+  nickName: string;
+  msgType: string;
+  dueAmount: number;
+  dueDate: Date;
+  paidAmount: number;
+  transactionLcy: number;
+  customerId: string;
+  accountNumber: string;
+  bankReference: string;
+  status: string;
+  description: string;
+  verCount: number;
+  proId: string;
+  verId1: string;
+  verId2: string;
+  verId3: string;
+  createdDate: Date;
+  dateVer1: Date;
+  dateVer2: Date;
+  dateVer3: Date;
+  payNarrative: string;
+  sigSequence: string;
+  fileReference: string;
+  refNumber: string;
+  dateRange: any;
+  accFlag: boolean;
+  paymentType: string;
+  billNumber: string;
+  billingAccount: string;
+}

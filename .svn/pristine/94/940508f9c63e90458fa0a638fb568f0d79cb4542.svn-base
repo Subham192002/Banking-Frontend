@@ -1,0 +1,8 @@
+export class NotificationMsgPK{
+    bankId :string;
+    productId :string;
+    serviceId :string;
+    msgId :string;
+    refId :string;
+
+}

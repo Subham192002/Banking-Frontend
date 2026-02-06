@@ -1,0 +1,260 @@
+import { Component, OnInit } from '@angular/core';
+import { RestService } from '../../models/rest-service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { error } from '@angular/compiler/src/util';
+import { RestServiceDefinitionService } from '../../services/rest-service-definition.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { RestServicePK } from '../../models/rest-service-pk';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-rest-service-create',
+  templateUrl: './rest-service-create.component.html',
+  styleUrls: ['./rest-service-create.component.css']
+})
+export class RestServiceCreateComponent implements OnInit {
+
+  restServiceDetailObj: RestService = new RestService();
+  restServiceDetailIdObj: RestServicePK = new RestServicePK();
+  validationMessage: any;
+  protocolSlider: boolean = true;
+  httpsSlider: boolean = false;
+  connectTypeSlider: boolean = true;
+
+  fileList1: FileList;
+  fileList2: FileList;
+  fileList3: FileList;
+  fileList4: FileList;
+  screenPermissions: any = {};
+  tabdata = { pageName: "Rest Service Creation", url: "/home/parameter/restServiceCreate", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider,
+    private restServiceDefinitionService: RestServiceDefinitionService, private _app_config_service: AppConfigurationServiceProvider) { }
+
+  ngOnInit() {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.restServiceDefinition, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.restServiceDefinition, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.restServiceDetailIdObj = decryptedData.id;
+      this.restServiceDetailObj = decryptedData;
+      this.restServiceDetailObj.id = this.restServiceDetailIdObj;
+      // $("#user_resistration_user_group_id").val(decryptedData.group.groupId).trigger("change");
+
+
+    }
+  }
+
+  savePageDataToLocal() {
+    this.restServiceDetailObj.id = this.restServiceDetailIdObj;
+    let saveData = this.restServiceDetailObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.restServiceDefinition, "Create");
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.restServiceDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == "Y") {
+        setTimeout(() => {
+          $(".select2").select2();
+          this.validationMessage = {};
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+  ReqJsonfileDataLoader(event) {
+    this.fileList1 = event.target.files;
+    if (this.fileList1[0].size > 1048576) {
+      this.commonServiceProvider.ShowToasts('', '', "File Size Exceeds 1 MB Please Upload Another File.", 'Warning');
+      // this.toastr.warning("File Size Exceeds 1 MB Please Upload Another File.", '', { positionClass: 'toast-bottom-right' });
+      this.fileList1 = null;
+    } else {
+      let reader = new FileReader();
+      let file = this.fileList1[0];
+      reader.readAsBinaryString(file);
+      var byteString;
+      reader.onload = (file) => {
+       let temp = btoa(reader.result.toString());
+       if(temp =="" || temp ==null || temp == undefined){
+        this.commonServiceProvider.ShowToasts('', '', "File Is Empty! Please Upload Another File.", 'Warning');
+        // this.toastr.warning("File Is Empty!!. Please Upload Another File", '', { positionClass: 'toast-bottom-right' });
+       }else{
+        this.restServiceDetailObj.requestJson = temp;
+        if(this.fileList1[0].name.length>50){
+          $("#idReqJsonLabel").text(this.fileList1[0].name.substring(0,30)+ "........");
+        }else{
+          $("#idReqJsonLabel").text(this.fileList1[0].name);
+        }
+       }
+      };
+    }
+  }
+
+  ResJsonfileDataLoader(event) {
+    this.fileList2 = event.target.files;
+    if (this.fileList2[0].size > 1048576) {
+      this.commonServiceProvider.ShowToasts('', '', "File Size Exceeds 1 MB Please Upload Another File.", 'Warning');
+      // this.toastr.warning("File Size Exceeds 1 MB Please Upload Another File.", '', { positionClass: 'toast-bottom-right' });
+      this.fileList2 = null;
+    } else {
+      let reader = new FileReader();
+      let file = this.fileList2[0];
+      reader.readAsBinaryString(file);
+      var byteString;
+      reader.onload = (file) => {
+        let temp = btoa(reader.result.toString())
+       if(temp == "" || temp ==null || temp == undefined){
+        this.commonServiceProvider.ShowToasts('', '', "File Is Empty! Please Upload Another File.", 'Warning');
+        // this.toastr.warning("File Is Empty!!. Please Upload Another File.", '', { positionClass: 'toast-bottom-right' });
+       }else{
+        this.restServiceDetailObj.responseJson = temp;
+        if(this.fileList2[0].name.length>50){
+          $("#idResJsonLabel").text(this.fileList2[0].name.substring(0,30)+ "........");
+        }else{
+          $("#idResJsonLabel").text(this.fileList2[0].name);
+        }
+       }
+      };
+    }
+  }
+
+
+
+  clear() {
+    this.restServiceDetailObj = new RestService();
+    this.restServiceDetailIdObj = new RestServicePK();
+    this.validationMessage = {};
+    this.fileList1 = null;
+    this.fileList2 = null;
+    this.fileList3 = null;
+    this.fileList4 = null;
+
+    let temp = "Choose file";
+    $("#idResJsonLabel").html(temp);
+    $("#idReqJsonLabel").html(temp);
+    $("#idReqJson").val("");
+    $("#idResJson").val("");
+
+
+
+  }
+  addRestServiceDetail() {
+    if (true) {
+      this.validationMessage = {};
+      this.restServiceDetailObj.id = this.restServiceDetailIdObj;
+      $("#page_loader").show();
+      this.restServiceDefinitionService.createRestServiceDetail(this.restServiceDetailObj).subscribe((item: any) => {
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Rest Service Detail', 'Create', item.message, 'Success');
+          this.clear();
+        } else {
+          if (item.details) {
+            item.details.forEach(element => {
+              var key = Object.keys(element)[0];
+              this.validationMessage[key] = element[key];
+            });
+            //console.log(this.validationMessage);
+          }
+          this.commonServiceProvider.ShowToasts('Rest Service Detail', 'Create', item.message, 'Danger');
+        }
+        $("#page_loader").hide();
+      }, error => {
+        this.commonServiceProvider.ShowToasts('Rest Service Detail', 'Create', error.message, 'Danger');
+        $("#page_loader").hide();
+      }, () => {
+        $("#page_loader").hide();
+        //console.log("finally")
+      });
+
+    }
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/restService']);
+    this.validationMessage = {};
+  }
+
+
+  validateFields() {
+    let exception = "";
+    let validFlag: boolean = true;
+    if (!this.restServiceDetailObj) {
+      validFlag = false;
+      exception = "Please fill all the feild"
+    }
+    if (this.restServiceDetailObj) {
+
+      if (this.restServiceDetailObj.id.serviceId == undefined || this.restServiceDetailObj.id.serviceId == "") {
+        validFlag = false;
+        exception = "Service Id can not be empty ! <br>";
+      }
+      else if (this.restServiceDetailObj.serviceName == undefined || this.restServiceDetailObj.serviceName == '') {
+        validFlag = false;
+        exception = "Service Name can not be empty ! <br>";
+      }
+
+      else if (this.restServiceDetailObj.restUrl == undefined || this.restServiceDetailObj.restUrl == '') {
+        validFlag = false;
+        exception = "Rest URL can not be empty ! <br>";
+      }
+
+
+    }
+    if (!validFlag) {
+      this.commonServiceProvider.ShowToasts('Validation error', '', exception, 'Danger');
+    }
+    return validFlag;
+  }
+
+
+}

@@ -1,0 +1,143 @@
+<app-tab [data]="tabdata"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.updFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i
+                            class="far fa-user mr-2 fa-icon-gradient-default"></i>{{'SADAD_PAYMENT.LABEL.UPDATE_TRANSACTION'
+                        |
+                        translate}}</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="billerId">{{ 'SADAD_PAYMENT.FORM.BILLER_NAME' | translate }}</label>
+                                <span class="error-msg-span">{{validationMessage.billerId}}</span>
+                                <ng-select #country_dropdown [(ngModel)]="oneTimePaymentObj.billerId"
+                                    [ngClass]="{'warring-input': validationMessage.billerId != undefined}"
+                                    [items]="billerName" bindValue="id" bindLabel="text"
+                                    [placeholder]="'SADAD_PAYMENT.FORM.BILLER_NAME' | translate"
+                                    (change)="onBillerNameChange($event)" [searchable]="true">
+
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text"
+                                            (input)="billerName.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="billReference">{{billReferenceLabel}}</label>
+                                <span class="error-msg-span">{{validationMessage.billReference}}</span>
+                                <input type="text" class="form-control" id="billReference"
+                                    [ngClass]="{'warring-input': validationMessage.billReference != undefined}"
+                                    [(ngModel)]="oneTimePaymentObj.billReference" placeholder="{{billReferenceLabel}}"
+                                    value="">
+                            </div>
+                            <div class="form-group">
+                                <label for="dueAmount">{{ 'SADAD_PAYMENT.FORM.DUE_AMOUNT' | translate }}</label>
+                                <span class="error-msg-span">{{validationMessage.dueAmount}}</span>
+                                <input type="text" class="form-control" id="dueAmount"
+                                    [ngClass]="{'warring-input': validationMessage.dueAmount != undefined}"
+                                    [(ngModel)]="oneTimePaymentObj.dueAmount"
+                                    placeholder="{{ 'SADAD_PAYMENT.FORM.DUE_AMOUNT' | translate }}" value="" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="accountNumber">{{ 'SADAD_PAYMENT.FORM.DEBIT_ACCOUNT_NUMBER' | translate
+                                    }}</label>
+                                <span class="error-msg-span">{{validationMessage.accountNumber}}</span>
+                                <ng-select #accountNumber [items]="debitAccNoArr"
+                                    [(ngModel)]="oneTimePaymentObj.accountNumber"
+                                    [placeholder]="'SADAD_PAYMENT.FORM.DEBIT_ACCOUNT_NUMBER' | translate"
+                                    [searchable]="true" bindLabel="accountNumber" bindValue="accountNumber"
+                                    class="accountno">
+
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text"
+                                            (input)="accountNumber.filter($event.target.value)" />
+                                    </ng-template>
+                                    <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+
+                                        <div class=" shadow-none m-0 rounded-0 border-0">
+                                            <div class="card-body p-1">
+                                                <div class="row">
+                                                    <div class="col-md-8">
+                                                        <p class="m-0 text-capitalize">
+                                                            {{item.accountName}}</p>
+                                                        <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                            {{item.accountNumber}}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="m-0 text-capitalize text-muted">
+                                                            Available
+                                                            Balance</p>
+                                                        <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                            {{item.balanceAmount}} SAR</p>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="payNarrative">{{ 'SADAD_PAYMENT.FORM.PAYMENT_NARRATIVE' | translate
+                                    }}</label>
+                                <span class="error-msg-span">{{validationMessage.payNarrative}}</span>
+                                <input type="text" class="form-control" id="payNarrative"
+                                    [ngClass]="{'warring-input': validationMessage.payNarrative != undefined}"
+                                    [(ngModel)]="oneTimePaymentObj.payNarrative"
+                                    placeholder="{{ 'SADAD_PAYMENT.FORM.PAYMENT_NARRATIVE' | translate }}" value="">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="fileReference">{{ 'SADAD_PAYMENT.FORM.REFERENCE_NUMBER' | translate
+                                    }}</label>
+                                <span class="error-msg-span">{{validationMessage.fileReference}}</span>
+                                <input type="text" class="form-control" id="fileReference"
+                                    [ngClass]="{'warring-input': validationMessage.fileReference != undefined}"
+                                    [(ngModel)]="oneTimePaymentObj.fileReference"
+                                    placeholder="{{ 'SADAD_PAYMENT.FORM.REFERENCE_NUMBER' | translate }}" value="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)="validateBillEnquiry()">
+                      {{ 'BUTTON.ENQUIRY' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="updateOneTimePayment()">
+                      {{'BUTTON.UPDATE' | translate}}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="clearForm()">
+                      {{ 'BUTTON.CLEAR' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                      {{'BUTTON.LIST' | translate}}
+                    </button>
+
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.updFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+</section>

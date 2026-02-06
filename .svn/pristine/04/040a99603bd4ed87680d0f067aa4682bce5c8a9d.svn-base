@@ -1,0 +1,331 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { Moment } from 'moment';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+import { NotificationsMessageSearch } from '../models/NotificationsMessageSearch.model';
+import { NotificationsMessagesService } from '../services/notifications-messages-service.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-notifications-messages',
+  templateUrl: './notifications-messages.component.html',
+  styleUrls: ['./notifications-messages.component.css']
+})
+export class NotificationsMessagesComponent implements OnInit {
+
+  tabdata = {pageName: "TABNAME.NOTIFICATIONS_MSGS", url: "/home/parameter/notificationsMessages", isPinned: false, isActive: true};
+  tableConfigOb: TableConfig = new TableConfig();
+  Type: string = '';
+  // token: any = {};
+  constructor(private notificationsMessagesService: NotificationsMessagesService,private toastr: ToastrService ,private commonServiceProvider: CommonServiceProvider,private router: Router, private _app_config_service: AppConfigurationServiceProvider) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("getNotificationsMessagesTable").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+  static obj: NotificationsMessagesComponent;
+  screenPermissions: any = {};
+  selected: {start: Moment, end: Moment};
+  notificationsMessagesTable: any;
+  coloumDropdown: boolean = false;
+  dataTableUrl: string;
+  dataTableOrder: string ;
+  messageList: any;
+  initialHead: HeaderConfig[] = [
+
+    { name: "DATE_TIME", isSelected: false },
+    { name: "MESSAGE", isSelected: false },
+    { name: "END_TO_END", isSelected: false },
+    { name: "ERROR_CODE", isSelected: false },
+    { name: "ERROR_DESCRIPTION", isSelected: false },
+    { name: "EXTENDED_REASON", isSelected: false },
+    { name: "NOTIFICATION_TYPE", isSelected: false }
+
+
+  ];
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  ngOnInit() {
+    this.checkAndGetScreenPermission();
+    NotificationsMessagesComponent.obj = this;
+
+    this.notificationsMessagesService.getMessageList().subscribe(data => {
+      this.messageList = data.messageList;
+    }, error => {
+      this.commonServiceProvider.ShowToasts('Notification Messages', 'Fetch', error.message, 'Danger');
+    }, () => {
+    });
+
+  }
+  get(label) {
+    return "NOTIFICATIONS_MSGS.DISPLAY." + label;
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.notificationsMessages).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+
+            $('[data-toggle="tooltip"]').tooltip();
+            $(".select2").select2();
+           this.getTableConfig();
+           this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.notificationsMessages, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.Type = decryptedData.Type;
+      $('#idMessage').val(decryptedData.idMessage);
+      $('#idMessage').trigger('change');
+      $("#idDateRange").val(decryptedData.idDateRange)
+
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.notificationsMessages, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.notificationsMessages + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      Type: $('input[name="Type"]:checked').val(),
+      idMessage: $('#idMessage').val(),
+      idDateRange: $("#idDateRange").val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.notificationsMessages, "List");
+  }
+
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("NTYMSGS").subscribe((item: any) => {
+        if (item.code == undefined) {
+            this.tableConfigOb = item;
+        }
+        this.getNotificationsMessages();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+
+  ngAfterViewInit() {
+    $('[data-toggle="tooltip"]').tooltip();
+    $(".select2").select2();
+
+    NotificationsMessagesComponent.obj = this;
+  }
+
+  getNotificationsMessages(){
+    // var token = this.token;
+    this.notificationsMessagesTable = $('#notificationsMessagesList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": function (aoData) {
+        var dataString = NotificationsMessagesComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": fnCallback,
+          // "error": function (e) {
+          //   NotificationsMessagesComponent.obj.commonServiceProvider.ShowToasts('Notifications Messages', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "dateTime", "bSortable": false },
+        { "mDataProp": "message", "bSortable": false },
+        { "mDataProp": "end2EndID", "bSortable": false },
+        { "mDataProp": "errorCode", "bSortable": false },
+        { "mDataProp": "errorDescription", "bSortable": false },
+        { "mDataProp": "extendedReason", "bSortable": false },
+        { "mDataProp": "notificationType", "bSortable": false },
+
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#notificationsMessagesList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  showHideColoum(values: any, data) {
+    //  console.log(data);
+    var newOrder = this.notificationsMessagesTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.notificationsMessagesTable.column(index).visible(true);
+    } else {
+      this.notificationsMessagesTable.column(index).visible(false);
+    }
+
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+        //const element = array[index];
+       this.initialHead[visibilityValues[index]].isSelected = true;
+   }
+
+
+    for (let index = 0; index < this.initialHead.length; index++) {
+        //const element = array[index];
+        if (!this.initialHead[index].isSelected) {
+            this.notificationsMessagesTable.column(index).visible(false);
+        } else {
+            this.notificationsMessagesTable.column(index).visible(true);
+        }
+    }
+  }
+
+  saveChanges(val) {
+    var newOrder = this.notificationsMessagesTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+        if (this.initialHead[index].isSelected) {
+            visibilityValues.push(index);
+        }
+    }
+
+    if (val == 0) {
+        $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if(visibilityValues.length == 0){
+        this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else{
+        let userInfo = this.commonServiceProvider.GetUserInfo();
+        this.tableConfigOb.id.screenId = "NTYMSGS";
+        this.tableConfigOb.id.userId = userInfo.userId;
+        this.tableConfigOb.columnVisibility = visibilityValues.toString();
+        this.tableConfigOb.columnOrder = newOrder.toString();
+        this.commonServiceProvider.SaveTableConfig("NTYMSGS", this.tableConfigOb).subscribe((item: any) => {
+
+            if (item.code == "SUCCESS") {
+                this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+            } else {
+                this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+            }
+        }, error => {
+
+        }, () => {
+
+        });
+    }
+ }
+
+ getSearchInputs() {
+    let notificationsMessageSearch: NotificationsMessageSearch = new NotificationsMessageSearch();
+
+    if ($("#idMessage").val() !== undefined && $("#idMessage").val() !== null && $("#idMessage").val() !== "") {
+      notificationsMessageSearch.message = $("#idMessage").val();
+    }
+    if ($("input[name='Type']:checked").val() !== undefined && $("input[name='Type']:checked").val() !== null && $("input[name='Type']:checked").val() !== "") {
+      notificationsMessageSearch.type = $("input[name='Type']:checked").val();
+    }
+    if ($("#idDateRange").val() !== undefined && $("#idDateRange").val() !== null && $("#idDateRange").val() !== "") {
+      notificationsMessageSearch.dateTime = $("#idDateRange").val();
+    }
+
+    if (Object.keys(notificationsMessageSearch).length > 0) {
+      return JSON.stringify(notificationsMessageSearch);
+    }
+    return "";
+
+  }
+
+  clear() {
+    $("#idMessage").val('');
+    $("input[name='Type']:checked").val('');
+    $("input[name='Type']").prop('checked', false);
+    $("#idDateRange").val('');
+    $(".select2").select2();
+    this.notificationsMessagesTable.draw();
+  }
+  search() {
+    this.notificationsMessagesTable.draw();
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

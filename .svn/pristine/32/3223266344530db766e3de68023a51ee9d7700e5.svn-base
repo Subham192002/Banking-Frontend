@@ -1,0 +1,295 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="grid">
+        <div class="grid-body">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card ipsh-card">
+                <div class="card-header">
+                  <h3 class="card-title">
+                    <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                    {{'SADAD.SADAD' |translate}}
+                  </h3>
+
+                  <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                      <i class="fas fa-minus"></i>
+                    </button>
+                  </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+
+                  <div class="row">
+                    <!-- <div class="col-md-6">
+                      <div class="form-group">
+                        <label>{{'SADAD.BANK_ID' |translate}}</label>
+                        <input type="text" class="form-control" placeholder="{{'SADAD.BANK_ID' |translate}}" [(ngModel)]="SadadSearchObj.bankId" value="">
+                      </div>
+                    </div> -->
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="channelId">{{ 'SADAD.CHANNEL_ID' | translate }}</label>
+                        <ng-select #status [placeholder]="'SADAD.CHANNEL_ID' | translate" name="channelId"
+                          [(ngModel)]="SadadSearchObj.channelId" [items]="channelIdList" bindLabel="display"
+                          bindValue="code">
+                          <ng-template ng-header-tmp>
+                            <input class="select-filter-input" type="text"
+                              (input)="status.filter($event.target.value)" />
+                          </ng-template>
+
+                        </ng-select>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label>{{'SADAD.BILLER_ID' |translate}}</label>
+                        <input type="text" class="form-control" placeholder="{{'SADAD.BILLER_ID' |translate}}"
+                          [(ngModel)]="SadadSearchObj.billerId" value="">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label>{{'SADAD.SADAD_PAY_ID' |translate}}</label>
+                        <input type="text" class="form-control" placeholder="{{'SADAD.SADAD_PAY_ID' |translate}}"
+                          [(ngModel)]="SadadSearchObj.sadadPaymentId" value="">
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label>{{'SADAD.INSTRUCTION_UUID' |translate}}</label>
+                        <input type="text" class="form-control" placeholder="{{'SADAD.INSTRUCTION_UUID' |translate}}"
+                          [(ngModel)]="SadadSearchObj.instructionUuid" value="">
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label>{{'SADAD.ORDERING_CUST_ACCNT' |translate}}</label>
+                        <input type="text" class="form-control" placeholder="{{'SADAD.ORDERING_CUST_ACCNT' |translate}}"
+                          [(ngModel)]="SadadSearchObj.orderingCustomerAccount" value="">
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label>{{'SADAD.BILLINGACC' |translate}}</label>
+                        <input type="text" class="form-control" placeholder="{{'SADAD.BILLINGACC' |translate}}"
+                          [(ngModel)]="SadadSearchObj.billingAccount" value="">
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label>{{'SADAD.BANK_REF' |translate}}</label>
+                        <input type="text" class="form-control" placeholder="{{'SADAD.BANK_REF' |translate}}"
+                          [(ngModel)]="SadadSearchObj.bankReference" value="">
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label>{{'SADAD.UNIQUE_ID' |translate}}</label>
+                        <input type="text" class="form-control" placeholder="{{'SADAD.NATIONAL_ID' |translate}}"
+                          [(ngModel)]="SadadSearchObj.nationalID" value="">
+                      </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                      <label for="dateRange">{{ 'SADAD.VALUE_DATE' | translate }}</label>
+                      <input type="text" class="form-control width-100" matInput ngxDaterangepickerMd
+                        [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}" startKey="start" endKey="end"
+                        name="daterange" id="idDateRange" [placeholder]="'SADAD.VALUE_DATE' | translate " />
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="status">{{ 'IN_TRN_ENQ.SEARCH.STATUS' | translate }}</label>
+                        <ng-select #status [placeholder]="'IN_TRN_ENQ.SEARCH.STATUS' | translate" name="status"
+                          [(ngModel)]="SadadSearchObj.status" [items]="statusList" bindLabel="display" bindValue="code">
+                          <ng-template ng-header-tmp>
+                            <input class="select-filter-input" type="text"
+                              (input)="status.filter($event.target.value)" />
+                          </ng-template>
+
+                        </ng-select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-3">
+                      <div class="form-group">
+                        <label for="dep">{{ 'IN_TRN_ENQ.SEARCH.AMOUNT_RANGE' | translate }}</label>
+                        <input [readonly]="isReadOnly" type="number" class="form-control"
+                          [(ngModel)]="SadadSearchObj.amountFrom" [placeholder]="'IN_TRN_ENQ.SEARCH.AMOUNT_RANGE_FROM' | translate "
+                          value="">
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="form-group" style="padding-top: 27px ;">
+                        <!-- <label for="dep">{{ 'IN_TRN_ENQ.SEARCH.AMOUNT_RANGE_TO' | translate }}</label> -->
+                        <input [readonly]="isReadOnly" type="number" class="form-control"
+                          [(ngModel)]="SadadSearchObj.amountTo" [placeholder]="'IN_TRN_ENQ.SEARCH.AMOUNT_RANGE_TO' | translate "
+                          value="" >
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <div class="row pl-2">
+                          <label>{{'SADAD.SERVICE_ID' |translate}}</label>
+                        </div>
+                        <div class="row pl-2">
+                          <label class="switch">
+                            <input type="checkbox" [(ngModel)]="serviceIdSlider">
+                            <div class="slider round">
+                              <span class="slideon" style="left: 38px;">{{'SADAD.SADAD_BILL' |translate}}</span>
+                              <span class="slideoff" style="left: 62px;">{{'SADAD.MOI' |translate}}</span>
+                            </div>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-footer clearfix">
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                    {{ 'BUTTON.CLEAR' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+                    {{ 'BUTTON.SEARCH' | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-12">
+
+
+        <div class="card ipsh-card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i> {{'SADAD.SRCH_RSLT' |translate}}
+            </h3>
+
+            <div class="card-tools">
+              <button type="button" class="btn btn-tool" (click)="addColumn()">
+                <i class="fas fa-plus-square"></i>
+                <div class="add-dropdown-menu"
+                  [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                  <ng-container *ngFor="let head of initialHead;let i=index;">
+                    <div>
+                      <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                        [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                      <label class="ml-1" for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                    </div>
+                  </ng-container>
+                  <div class="divider"></div>
+                  <div>
+
+                    <button type="button" class="btn btn-primary btn-block btn-sm" (click)="saveChanges(0)"><i></i>
+                      {{ 'BUTTON.OK' | translate }}</button>
+                  </div>
+                </div>
+              </button>
+              <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                <i class="fas fa-save"></i>
+              </button>
+            </div>
+          </div>
+
+
+          <!-- /.card-header -->
+          <div class="card-body">
+            <div class="row mb-2">
+              <div class="col-md-12">
+                <div class="bs-example">
+                  <ul class="nav nav-pills table-status-badge">
+                    <li class="nav-item">
+                      <a class="nav-link active" (click)="refreshByStatus('')">{{ 'GRIDSTATUS.ALL' |
+                        translate }}:{{statusCountList.totalStatus}}</a>
+                    </li>
+                    <li class="nav-item">
+                      <a class="nav-link" (click)="refreshByStatus('PAID')">{{
+                        'GRIDSTATUS.PAID' | translate }}
+                        <span class="badge badge-light ipsh-badge-amended">{{statusCountList.paid}}</span></a>
+                    </li>
+                    <!-- <li class="nav-item">
+                      <a class="nav-link" (click)="refreshByStatus('PROCESSED')">{{
+                        'GRIDSTATUS.PROCESSED' | translate }}
+                        <span class="badge badge-light ipsh-badge-pending">{{statusCountList.processed}}</span></a>
+                    </li> -->
+                    <li class="nav-item">
+                      <a class="nav-link" (click)="refreshByStatus('FAILED')">{{
+                        'GRIDSTATUS.FAILED' | translate }}
+                        <span class="badge badge-light ipsh-badge-failed">{{statusCountList.failed}}</span></a>
+                    </li>
+
+                    <li class="nav-item">
+                      <a class="nav-link" (click)="refreshByStatus('RETRY')">{{
+                        'GRIDSTATUS.RETRY' | translate }}
+                        <span class="badge badge-primary ipsh-badge-reprocess">{{statusCountList.retry}}</span></a>
+                    </li>
+
+                    <li class="nav-item">
+                      <a class="nav-link" (click)="refreshByStatus('REVERSED')">{{
+                        'GRIDSTATUS.REVERSED' | translate }}
+                        <span class="badge badge-primary ipsh-badge-completed">{{statusCountList.reversed}}</span></a>
+                    </li>
+
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mb-2">
+              <div class="col-md-12">
+                <div class="bs-example">
+
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table id="dataTable" class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                <thead id="id-table-head">
+                  <tr>
+
+
+                    <ng-container *ngFor="let head of initialHead;let i=index;">
+
+
+                      <th>{{ get(head.name) | translate }}
+                      </th>
+                    </ng-container>
+                  </tr>
+                </thead>
+                <tbody>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+          <!-- /.card-body -->
+          <div class="card-footer clearfix">
+
+            <div class="card-footer clearfix">
+              <button *ngIf="screenPermissions.dspFl== 'Y'" type="button"
+                class="btn btn-secondary action-btn float-right" (click)="download()">
+                {{'BUTTON.EXCEL' | translate}}
+              </button>
+            </div>
+
+            <!-- /.card-footer -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+      <div class="col-md-12">
+        <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+      </div>
+    </div>

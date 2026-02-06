@@ -1,0 +1,15 @@
+import { Component, OnInit } from '@angular/core';
+
+@Component({
+  selector: 'app-rtp',
+  templateUrl: './rtp.component.html',
+  styleUrls: ['./rtp.component.css']
+})
+export class RtpComponent implements OnInit {
+
+  constructor() { }
+
+  ngOnInit(): void {
+  }
+
+}

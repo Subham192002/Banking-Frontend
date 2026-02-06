@@ -1,0 +1,139 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.updFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i
+              class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'CURRENCY-SPREAD.UPDATE.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row">
+
+
+            <div class="col-md-6">
+
+              <div class="form-group">
+                <label for="clientId">{{ 'CURRENCY-SPREAD.UPDATE.CLIENT_ID' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage["id.clientId"]}}</span>
+
+                <input type="text" class="form-control" [(ngModel)]="currencySpreadIdObj.clientId"
+                  [ngClass]="{'warring-input': validationMessage.clientId != undefined}" id="id_clientId"
+                  placeholder="{{ 'CURRENCY-SPREAD.UPDATE.CLIENT_ID' | translate }}" value="" readonly>
+
+
+              </div>
+            </div>
+            <div class="col-md-6">
+
+              <div class=" form-group ">
+
+                <div class="form-group">
+                  <label for="channelId">{{ 'CURRENCY-SPREAD.UPDATE.CHANNEL_ID' | translate }}</label>
+
+                  <input type="text" class="form-control" [(ngModel)]="currencySpreadIdObj.channelId" readonly
+                    placeholder="{{ 'CURRENCY-SPREAD.UPDATE.CHANNEL_ID' | translate }}" value="">
+
+
+
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="Buy Spread">{{ 'CURRENCY-SPREAD.UPDATE.BUY_SPREAD' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage.buySpread}}</span>
+
+                <input type="text" class="form-control" [(ngModel)]="currencySpreadObj.buySpread"
+                  [ngClass]="{'warring-input': validationMessage.buySpread != undefined}" id="id_buySpread"
+                  placeholder="{{ 'CURRENCY-SPREAD.UPDATE.BUY_SPREAD' | translate }}" value="">
+
+
+              </div>
+
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="Sell Spread">{{ 'CURRENCY-SPREAD.UPDATE.SELL_SPREAD' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage.sellSpread}}</span>
+
+                <input type="text" class="form-control" [(ngModel)]="currencySpreadObj.sellSpread"
+                  [ngClass]="{'warring-input': validationMessage.sellSpread != undefined}" id="id_sellSpread"
+                  placeholder="{{ 'CURRENCY-SPREAD.UPDATE.SELL_SPREAD' | translate }}" value="">
+
+
+              </div>
+            </div>
+          </div>
+
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="currencyCode">{{ 'CURRENCY-SPREAD.UPDATE.CURRENCY_CODE' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage.currencyCode}}</span>
+
+
+
+                <input type="text" class="form-control" [(ngModel)]="currencySpreadIdObj.curCode"
+                  [ngClass]="{'warring-input': validationMessage.curCode != undefined}" id="id.currencyCode"
+                  placeholder="{{ 'CURRENCY-SPREAD.UPDATE.CURRENCY_CODE' | translate }}" value="" readonly>
+
+
+              </div>
+            </div>
+
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="currencyCode">{{ 'CURRENCY-SPREAD.UPDATE.EXPIRY_DATE' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage.expiryDate}}</span>
+
+
+
+
+                <input type="text" [ngClass]="{'warring-input': validationMessage.expiryDate != undefined}"
+                  [(ngModel)]="currencySpreadObj.expiryDate" placeholder="{{ 'CURRENCY-SPREAD.UPDATE.EXPIRY_DATE' | translate }}"
+                  class="form-control cib-date-form-control" cibDatepicker (dateChange)="onEndDateChange($event)" />
+
+
+
+
+              </div>
+            </div>
+
+
+          </div>
+        </div> <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="updateCurrSpread()">
+            {{ 'BUTTON.UPDATE' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.updFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

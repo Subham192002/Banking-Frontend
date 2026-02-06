@@ -1,0 +1,740 @@
+import { Location } from "@angular/common";
+import { Component, OnInit } from "@angular/core";
+import { ActivatedRoute, Router } from "@angular/router";
+import * as moment from "moment";
+import { ToastrService } from "ngx-toastr";
+import { ScreenIdService } from "src/app/shared/handler/screen.constant";
+import { CommonServiceProvider } from "src/app/shared/services/common.service";
+import { IncomingTransactionEnquiryService } from "../../services/incoming-transaction-enquiry.service";
+import * as fileSaver from "file-saver";
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: "app-display-in-transaction",
+  templateUrl: "./display-in-transaction.component.html",
+  styleUrls: ["./display-in-transaction.component.css"],
+})
+export class DisplayInTransactionComponent implements OnInit {
+  dataObj: any = {};
+  bankId: string;
+  channelId: string;
+  pshReference: string;
+  serviceIds: any;
+  serviceIdsList: any;
+  ProductIdList: any;
+
+  tabdata = {
+    pageName: "IN_TRN_ENQ.DISPLAY.LABEL",
+    url: "/home/pshCore/incomingTransactionEnquiryDetails",
+    isPinned: false,
+    isActive: true,
+  };
+  accountDataObj: any = {};
+  eventDataObj: any = [];
+  initialHead: HeaderConfig[] = [
+    { name: "TRANSACTION_REF", isSelected: false },
+    { name: "BANK_REF", isSelected: false },
+    { name: "ACCOUNT_NUMBER", isSelected: false },
+    { name: "TRN_TIME", isSelected: false },
+    { name: "CURRENCY_CODE", isSelected: false },
+    { name: "TRN_AMOUNT", isSelected: false },
+    { name: "CRDR_FLAG", isSelected: false },
+  ];
+  statusThemeCode: any = 0;
+  validationMessage: any = {};
+  actObj: any = {};
+  selectedIndex: number;
+  searchObj: any;
+  additionalInfo: any;
+
+  downloadBtnVisiblity: boolean = false;
+  bankIdDownload: string;
+  pshRefDownload: string;
+  eventIdDownload: string;
+  psrIdDownload: string;
+  envPsrPk: any = {};
+
+  actualAccReadOnlyFlag: boolean = false;
+  showButton: boolean = true;
+  showUpdateButton: boolean = true;
+  showCompleteButton: boolean = true;
+
+  constructor(
+    private incomingTransactionEnquiryService: IncomingTransactionEnquiryService,
+    private toastr: ToastrService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private commonServiceProvider: CommonServiceProvider,
+    private location: Location
+
+  ) {
+    this.selectedIndex = Number(
+      window.atob(this.route.snapshot.paramMap.get("index"))
+    );
+    this.bankId = window.atob(this.route.snapshot.paramMap.get("bankId"));
+    this.channelId = window.atob(this.route.snapshot.paramMap.get("channelId"));
+    this.pshReference = window.atob(
+      this.route.snapshot.paramMap.get("pshReference")
+    );
+    this.tabdata.url =
+      this.tabdata.url +
+      "/" +
+      this.route.snapshot.paramMap.get("bankId") +
+      "/" +
+      this.route.snapshot.paramMap.get("channelId") +
+      "/" +
+      this.route.snapshot.paramMap.get("pshReference") +
+      "/" +
+      this.route.snapshot.paramMap.get("index");
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  getAdditionalInfo() {
+
+    this.incomingTransactionEnquiryService.getSwiftMessage(this.dataObj.intermediateId, this.dataObj.sbFlag).subscribe((item: any) => {
+
+      this.additionalInfo = item.message;
+    }, (error) => {
+      console.log(error.message);
+    },
+      () => { }
+    );
+  }
+
+  getAddInfo() {
+    this.downloadBtnVisiblity = false;
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => { }
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.incomingTransactionEnquiry
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.dspFl == "Y") {
+            setTimeout(() => {
+              this.getSearchDataFromLocal();
+              this.getThemeConfig();
+              this.getOutGoingPayment();
+              this.getServiceIds();
+              this.getProductIds();
+            }, 100);
+          }
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => { }
+      );
+  }
+  getOutGoingPayment() {
+    this.downloadBtnVisiblity = false;
+    this.incomingTransactionEnquiryService
+      .getTransactionDetail(this.bankId, this.channelId, this.pshReference)
+      .subscribe(
+        (item) => {
+          this.dataObj = item;
+
+          if (this.dataObj.status == "EXCEPT") {
+            this.dataObj.serviceId = "RTGS_INC_EXCP_COMP";
+            this.dataObj.productId = "transfer";
+          }
+
+          if (this.dataObj.status == "APPLIED" || this.dataObj.status == "VERIFIED") {
+            this.actualAccReadOnlyFlag = true;
+            this.showButton = false;
+          }
+
+          if (this.dataObj.status != "EXCEPT" && this.dataObj.status != "ACCUP") {
+            this.showUpdateButton = false;
+          }
+          if (this.dataObj.status != "EXCEPT") {
+            this.showCompleteButton = false;
+          }
+          if (this.dataObj.status == "COMPLETE") {
+            this.showButton = false;
+
+          }
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+          window.scrollTo(0, 0);
+          this.getActualAccount(); // console.log("finally")
+          if (this.dataObj.intermediateId != null && this.dataObj.intermediateId != undefined) {
+            this.getAdditionalInfo();
+          }
+        }
+      );
+  }
+
+  get(label) {
+    return "OUT_TRN_ENQ.DISPLAY." + label;
+  }
+
+  backToList() {
+    this.location.back();
+  }
+
+  amountFormat(data) {
+    return Number(parseFloat(data).toFixed(2)).toLocaleString("en", {
+      minimumFractionDigits: 2,
+    });
+  }
+
+  dateFormat(data, isTime = false) {
+    let fromat = isTime ? "DD-MM-YYYY hh:MM A" : "DD-MM-YYYY";
+    let res = data != undefined ? moment(data).format(fromat) : "";
+    return res;
+  }
+
+  getSearchDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(
+      ScreenIdService.screen_list.incomingTransactionEnquiry,
+      "List"
+    );
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.searchObj = decryptedData.searchObj;
+    }
+  }
+
+  getAccountDetails() {
+    this.downloadBtnVisiblity = false;
+    this.incomingTransactionEnquiryService
+      .getAccountDetail(this.bankId, this.pshReference)
+      .subscribe(
+        (item) => {
+          this.accountDataObj = item;
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+          // console.log("finally")
+        }
+      );
+  }
+
+  getEvents() {
+    this.downloadBtnVisiblity = true;
+    this.incomingTransactionEnquiryService
+      .getEventDetail(this.bankId, this.pshReference)
+      .subscribe(
+        (item) => {
+          this.eventDataObj = item;
+          this.eventDataObj.forEach((element) => {
+            if (element.id.eventId && !this.isNumeric(element.id.eventId)) {
+              element.icon =
+                "assets/resources/img/statusiconcolor/" +
+                this.statusThemeCode +
+                "/create.png";
+              // "/" +
+              // element.id.eventId.toLowerCase() +
+              // ".png";
+            } else if (element.id.psrId) {
+              element.icon =
+                "assets/resources/img/statusiconcolor/" +
+                this.statusThemeCode +
+                "/create.png";
+              // "/" +
+              // element.id.psrId.toLowerCase() +
+              // ".png";
+            }
+          });
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+          // console.log("finally")
+        }
+      );
+  }
+
+  getThemeConfig() {
+    this.incomingTransactionEnquiryService.GetThemeConfig().subscribe(
+      (item: any) => {
+        if (item.code == undefined) {
+          this.statusThemeCode = "24" //item.gridTheme;
+          this.eventDataObj.forEach((element) => {
+            if (element.icon) {
+              element.icon = "";
+              element.icon =
+                "assets/resources/img/statusiconcolor/" +
+                this.statusThemeCode +
+                "/" +
+                element.icon +
+                ".png";
+            }
+          });
+        }
+      },
+      (error) => { },
+      () => { }
+    );
+  }
+
+  save() {
+
+
+    if (this.dataObj.beneficiaryCustomerAccount.startsWith("SA")) {
+
+      this.incomingTransactionEnquiryService
+        .getActualAccountDetail(this.dataObj.beneficiaryCustomerAccount)
+        .subscribe(
+          (data) => {
+            if (data.code != "VALERRCOD") {
+              this.incomingTransactionEnquiryService
+                .updateTransacionDetails(this.dataObj)
+                .subscribe(
+                  (item: any) => {
+                    if (item.code.toLowerCase() == "success") {
+                      this.commonServiceProvider.LoadActivity.next(ScreenIdService.screen_list.incomingTransactionEnquiry);
+                      this.commonServiceProvider.ShowToasts(
+                        "UdateTransacionDetails",
+                        "Update",
+                        item.message,
+                        "Success"
+                      );
+                    } else {
+                      if (item.details) {
+                        item.details.forEach((element) => {
+                          var key = Object.keys(element)[0];
+                          this.validationMessage[key] = element[key];
+                        });
+                      }
+                      this.commonServiceProvider.ShowToasts(
+                        "UdateTransacionDetails",
+                        "Update",
+                        item.message,
+                        "Danger"
+                      );
+                    }
+                  },
+                  (e) => {
+                    this.commonServiceProvider.ShowToasts(
+                      "UdateTransacionDetails",
+                      "Update",
+                      e.message,
+                      "Danger"
+                    );
+                  },
+                  () => {
+                    // console.log("finally")
+                  }
+                );
+            } else {
+              this.commonServiceProvider.ShowToasts(
+                "Outgoing Customer Payment",
+                "Create",
+                data.message,
+                "Danger"
+              );
+              this.validationMessage["beneficiaryCustomerAccount"] =
+                data.details[0].orderingInstiAccount;
+              this.actObj.accountHolderName = "";
+              this.actObj.orderingInstiDet1 = "";
+              this.actObj.orderingInstiDet2 = "";
+              this.actObj.orderingInstiDet3 = "";
+              this.actObj.currencyCode = "";
+            }
+          },
+          (error) => {
+          },
+          () => {
+          }
+        );
+
+    } else {
+      this.incomingTransactionEnquiryService
+        .updateTransacionDetails(this.dataObj)
+        .subscribe(
+          (item: any) => {
+            if (item.code.toLowerCase() == "success") {
+              this.commonServiceProvider.LoadActivity.next(ScreenIdService.screen_list.incomingTransactionEnquiry);
+              this.commonServiceProvider.ShowToasts(
+                "UdateTransacionDetails",
+                "Update",
+                item.message,
+                "Success"
+              );
+            } else {
+              if (item.details) {
+                item.details.forEach((element) => {
+                  var key = Object.keys(element)[0];
+                  this.validationMessage[key] = element[key];
+                });
+              }
+              this.commonServiceProvider.ShowToasts(
+                "UdateTransacionDetails",
+                "Update",
+                item.message,
+                "Danger"
+              );
+            }
+          },
+          (e) => {
+            this.commonServiceProvider.ShowToasts(
+              "UdateTransacionDetails",
+              "Update",
+              e.message,
+              "Danger"
+            );
+          },
+          () => {
+            // console.log("finally")
+          }
+        );
+
+
+    }
+
+  }
+
+  
+  formatDateTime(data) {
+    return data ? moment(data).format("DD-MM-YYYY hh:mm A") : "";
+  }
+
+  isNumeric(str: any) {
+    if (typeof str != "string") return false;
+    return !isNaN(parseFloat(str));
+  }
+
+  verify() {
+    $("#verify-confirmation-modal").modal("show");
+  }
+  cancelConfirmation() {
+    $("#verify-confirmation-modal").modal("hide");
+  }
+  verifyIncomingPayment() {
+    // $("#verify-confirmation-modal").modal("hide");
+    // this.commonServiceProvider.ShowToasts(
+    //   "IncomingPayment",
+    //   "Verify",
+    //   "Verification Through Back Office Is Disabled",
+    //   "Danger"
+    // );
+
+    this.incomingTransactionEnquiryService
+      .verify(this.bankId, this.channelId, this.pshReference)
+      .subscribe(
+        (data) => {
+          $("#verify-confirmation-modal").modal("hide");
+          if (data.code.toLowerCase() == "success") {
+            this.commonServiceProvider.LoadActivity.next(ScreenIdService.screen_list.incomingTransactionEnquiry);
+            this.commonServiceProvider.ShowToasts(
+              "IncomingPayment",
+              "Verify",
+              data.message,
+              "Success"
+            );
+          } else {
+            this.commonServiceProvider.ShowToasts(
+              "IncomingPayment",
+              "Verify",
+              data.message,
+              "Danger"
+            );
+          }
+        },
+        () => {
+          $("#verify-confirmation-modal").modal("hide");
+          console.log("some error");
+        }
+      );
+  }
+
+  cancelReturnConfirmation() {
+    $("#return-confirmation-modal").modal("hide");
+  }
+
+  return() {
+    $("#return-confirmation-modal").modal("show");
+  }
+  returnIncomingPayment() {
+    this.incomingTransactionEnquiryService
+      .returnTransactionDetails(this.bankId, this.channelId, this.pshReference)
+      .subscribe(
+        (data) => {
+          $("#return-confirmation-modal").modal("hide");
+          if (data.code.toLowerCase() == "success") {
+            this.commonServiceProvider.LoadActivity.next(ScreenIdService.screen_list.incomingTransactionEnquiry);
+            this.commonServiceProvider.ShowToasts(
+              "IncomingPayment",
+              "return",
+              data.message,
+              "Success"
+            );
+          } else {
+            this.commonServiceProvider.ShowToasts(
+              "IncomingPayment",
+              "return",
+              data.message,
+              "Danger"
+            );
+          }
+        },
+        () => {
+          $("#return-confirmation-modal").modal("hide");
+          console.log("some error");
+        }
+      );
+  }
+
+  next() {
+    ++this.selectedIndex;
+    this.incomingTransactionEnquiryService
+      .getDataByIndex(JSON.stringify(this.searchObj), this.selectedIndex)
+      .subscribe(
+        (data) => {
+          if (data?.aaData?.length == 1) {
+            this.bankId = data.aaData[0].bankId;
+            this.channelId = data.aaData[0].channelId;
+            this.pshReference = data.aaData[0].pshReference;
+            this.getOutGoingPayment();
+          } else {
+            --this.selectedIndex;
+            // this.toastr.info(
+            //   "No next record found",
+            //   "Incoming Exception Handling",
+            //   {
+            //     positionClass: "toast-bottom-right",
+            //   }
+            // );
+            this.commonServiceProvider.ShowToasts('', '', "No Next Record Found.", 'Info');
+          }
+        },
+        () => { }
+      );
+  }
+
+  previous() {
+    --this.selectedIndex;
+    this.incomingTransactionEnquiryService
+      .getDataByIndex(JSON.stringify(this.searchObj), this.selectedIndex)
+      .subscribe(
+        (data) => {
+          if (data?.aaData?.length == 1) {
+            this.bankId = data.aaData[0].bankId;
+            this.channelId = data.aaData[0].channelId;
+            this.pshReference = data.aaData[0].pshReference;
+            this.getOutGoingPayment();
+          } else {
+            ++this.selectedIndex;
+            // this.toastr.info(
+            //   "No previous record found",
+            //   "Incoming Exception Handling",
+            //   {
+            //     positionClass: "toast-bottom-right",
+            //   }
+            // );
+            this.commonServiceProvider.ShowToasts('', '', "No Previous Record Found.", 'Info');
+          }
+        },
+        () => { }
+      );
+  }
+
+  getActualAccount() {
+
+
+    if (this.dataObj.beneficiaryCustomerAccount.startsWith("SA")) {
+
+      this.incomingTransactionEnquiryService
+        .getActualAccountDetail(this.dataObj.beneficiaryCustomerAccount)
+        .subscribe(
+          (data) => {
+            this.actObj = data;
+            this.validationMessage = {};
+            if (data.code == "VALERRCOD") {
+              this.commonServiceProvider.ShowToasts(
+                "Outgoing Customer Payment",
+                "Create",
+                data.message,
+                "Danger"
+              );
+              this.validationMessage["beneficiaryCustomerAccount"] =
+                data.details[0].orderingInstiAccount;
+              this.actObj.accountHolderName = "";
+              this.actObj.orderingInstiDet1 = "";
+              this.actObj.orderingInstiDet2 = "";
+              this.actObj.orderingInstiDet3 = "";
+              this.actObj.currencyCode = "";
+            } else {
+              this.validationMessage["orderingCustomerAccount"] = undefined;
+              this.actObj.accountHolderName = data.accountHolderName;
+              this.actObj.orderingInstiDet1 = data.orderingInstiDet1;
+              this.actObj.orderingInstiDet2 = data.orderingInstiDet2;
+              this.actObj.orderingInstiDet3 = data.orderingInstiDet3;
+              this.actObj.currencyCode = data.currencyCode;
+            }
+          },
+          () => {
+            $("#verify-confirmation-modal").modal("hide");
+            console.log("some error");
+          }
+        );
+    }
+
+
+  }
+
+  selectRow(obj) {
+    $("#idEventsPsrTable tbody").on("click", "tr", (event) => {
+      $("#idEventsPsrTable tbody tr").removeClass("selected");
+      $(event.currentTarget).toggleClass("selected");
+    });
+    console.log(obj)
+    // this.bankIdDownload = obj.id.bankId;
+    // this.pshRefDownload = obj.id.pshReference;
+    // this.eventIdDownload = obj.id.eventId;
+    // this.psrIdDownload = obj.id.psrId;
+    this.envPsrPk.bankId = obj.id.bankId;
+    this.envPsrPk.pshReference = obj.id.pshReference;
+    this.envPsrPk.eventId = obj.id.eventId;
+    this.envPsrPk.psrId = obj.id.psrId;
+    this.envPsrPk.seqNum = obj.id.seqNum;
+  }
+
+  downloadEventMessage() {
+    if (this.envPsrPk.bankId == undefined || this.envPsrPk.eventId == undefined || this.envPsrPk.pshReference == undefined ||
+      this.envPsrPk.psrId == undefined || this.envPsrPk.seqNum == undefined) {
+      this.commonServiceProvider.ShowToasts("", "", "Please Select a Record.", "Danger");
+    } else {
+      this.incomingTransactionEnquiryService
+        .downloadEventsMessage(this.envPsrPk)
+        .subscribe(
+          (item: any) => {
+            if (item.data == "" && item.fileName == "empty" && !item.status) {
+              this.commonServiceProvider.ShowToasts("", "", "No Message Exist For The Selected Record.", "Danger");
+            } else {
+              this.saveToFileSystem(item);
+              this.commonServiceProvider.ShowToasts("", "", "Downloading File.", "Success");
+            }
+          },
+          (error) => {
+            this.commonServiceProvider.ShowToasts("", "", "Download Failed.", "Danger");
+          },
+          () => { }
+        );
+    }
+  }
+
+  saveToFileSystem(item) {
+    if (item.status) {
+      const contentType: string = item.type;
+      // const contentType: string = "text/csv";
+      const filename = item.fileName;
+      // const filename = "test.txt";
+      var byteString = atob(item.data);
+      // var byteString = "test file content ;)";
+      var ab = new ArrayBuffer(byteString.length);
+      var ia = new Uint8Array(ab);
+      for (var i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+      const blob = new Blob([ab], { type: contentType });
+      fileSaver.saveAs(blob, filename);
+    } else {
+      this.commonServiceProvider.ShowToasts("", "", "Download Failed.", "Danger");
+    }
+  }
+
+  formatEsbMessage(message) {
+    var msgStr = atob(message);
+    if (msgStr.length > 20) {
+      msgStr = msgStr.substr(0, 17) + "...";
+    }
+    return msgStr;
+  }
+
+  complete() {
+    $("#complete-confirmation-modal").modal("show");
+  }
+  cancelCompleteConfirmation() {
+    $("#complete-confirmation-modal").modal("hide");
+  }
+  completeIncomingPayment() {
+    this.incomingTransactionEnquiryService
+      .complete(this.bankId, this.channelId, this.pshReference)
+      .subscribe(
+        (data) => {
+          $("#complete-confirmation-modal").modal("hide");
+          if (data.code.toLowerCase() == "success") {
+            this.commonServiceProvider.LoadActivity.next(ScreenIdService.screen_list.incomingTransactionEnquiry);
+            this.commonServiceProvider.ShowToasts(
+              "IncomingPayment",
+              "complete",
+              data.message,
+              "Success"
+            );
+            this.getOutGoingPayment();
+          } else {
+            this.commonServiceProvider.ShowToasts(
+              "IncomingPayment",
+              "complete",
+              data.message,
+              "Danger"
+            );
+          }
+        },
+        () => {
+          $("#complete-confirmation-modal").modal("hide");
+          console.log("some error");
+        }
+      );
+  }
+
+
+  getServiceIds() {
+    this.incomingTransactionEnquiryService.getServiceIds().subscribe(
+      (item) => {
+        this.serviceIdsList = item;
+      }
+    );
+  }
+
+
+
+  getProductIds() {
+    this.incomingTransactionEnquiryService.getProductIds().subscribe(
+      (item) => {
+        this.ProductIdList = item;
+
+      }
+    );
+  }
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

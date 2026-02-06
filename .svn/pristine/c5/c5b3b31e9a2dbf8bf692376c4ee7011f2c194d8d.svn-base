@@ -1,0 +1,414 @@
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { ProductsServiceService } from './../services/products-service.service';
+import { BicDetail } from './../../parameter/models/bic-detail.model';
+import { NotificationConfigPK } from './../models/notification-configPK';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from './../../../shared/services/common.service';
+import { AppConfigurationServiceProvider } from './../../../shared/services/app.configuration.service';
+import { Component, OnInit } from '@angular/core';
+import { NotificationDefinitionService } from '../services/notification-definition.service';
+import { NotificationConfig } from '../models/notification-config';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-notification-definition',
+  templateUrl: './notification-definition.component.html',
+  styleUrls: ['./notification-definition.component.css']
+})
+export class NotificationDefinitionComponent implements OnInit {
+  selectedRowForDelete: any;
+  notifyDefinitionTable: any;
+  coloumDropdown: boolean = false;
+  static obj: NotificationDefinitionComponent;
+  bicplusData: BicDetail[];
+  bankIds: BankIds[];
+  serviceIds: ServiceIds[];
+  productIds: ProductIds[];
+  screenPermissions: any = {};
+  initialHead: HeaderConfig[] = [
+
+    { name: "BANK_ID", isSelected: true },
+    { name: "PROD_ID", isSelected: true },
+    { name: "SERVICE_ID", isSelected: true },
+    { name: "ERR_TAG", isSelected: true },
+    { name: "ERR_VAL", isSelected: true },
+    { name: "STATUS", isSelected: true },
+    { name: "VERSION_ID", isSelected: false }
+  ];
+  tabdata = { pageName: "TABNAME.NOTIFY_DEF", url: "/home/instantPayment/notificationDefinition", isPinned: false, isActive: true };
+  token: any = {};
+  constructor(private notificatonDefService: NotificationDefinitionService, private productsService: ProductsServiceService,
+    private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+      this.token = this.commonServiceProvider.getUserDetailsWithToken();
+    }
+
+  ngOnInit() {
+    NotificationDefinitionComponent.obj = this;
+    this.checkAndGetScreenPermission();
+
+  }
+
+  get(label) {
+    return "NOTIFY_DEF.DISPLAY." + label;
+  }
+
+  getBankId() {
+
+    this.productsService.getAllBankId().subscribe((item: any) => {
+
+
+      console.log(item);
+      this.bankIds = item;
+
+    }, e => {
+      this.commonServiceProvider.ShowToasts('bank Id details', 'Fetch', "Swift Code Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+    $(".select2").select2();
+
+
+  }
+
+  getProductId(bankId) {
+    bankId = bankId;
+    this.productsService.getAllProductId(bankId).subscribe((item: any) => {
+      this.productIds = item;
+      $("#productId_search").val("0");
+      $("#productId_search").trigger('change');
+      $("#serviceId_search").val("0");
+      $("#serviceId_search").trigger('change');
+
+      console.log(item);
+    }, e => {
+      this.commonServiceProvider.ShowToasts('Product Details', 'Fetch', "Department Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+    $(".select2").select2();
+
+  }
+
+  getServiceId(serviceId) {
+    let bankId = $("#bankId_search").val();
+    $("#serviceId_search").val("0");
+    $("#serviceId_search").trigger('change');
+    this.productsService.getAllServiceId(bankId, serviceId).subscribe((item: any) => {
+      this.serviceIds = item;
+      console.log(item);
+    }, e => {
+      this.commonServiceProvider.ShowToasts('servic Details', 'Fetch', "Department Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+    $(".select2").select2();
+
+  }
+
+  getNotificationDefinitionDet() {
+
+    var token = this.token;
+    this.notifyDefinitionTable = $('#notificationDefTable').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: ($("#id-order").val()).split(',').map(Number)
+      },
+      sAjaxSource: this._app_config_service.getRemoteServiceBaseUrl() + 'error-notification-service/notification/definition/search',
+      "fnServerParams": function (aoData) {
+        var dataString = NotificationDefinitionComponent.obj.getSearchInputs();
+        console.log(dataString);
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": function (xhr) {
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": fnCallback,
+          "error": function (e) {
+            console.log(e.responseJSON);
+            NotificationDefinitionComponent.obj.commonServiceProvider.ShowToasts('Notificaion Definition Detail', 'Search', e.responseJSON.message, 'Danger');
+          }
+        });
+      },
+
+      "sDom": 'rt<lp>',
+      "aoColumns": [
+        { "mDataProp": "bankId", "bSortable": false },
+        { "mDataProp": "productId", "bSortable": false },
+        { "mDataProp": "serviceId", "bSortable": false },
+        { "mDataProp": "errorTag", "bSortable": false },
+        { "mDataProp": "errorValue", "bSortable": false },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'processd')
+              return "Pending Approval";
+            else if (data.toLowerCase() == 'delete')
+              return "Delete - Pending Approval";
+            else if (data.toLowerCase() == 'verified')
+              return "Approved";
+          },
+        },
+        { "mDataProp": "versionNumber", "bSortable": false },
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#notificationDefTable tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+
+
+  }
+
+
+  getSearchInputs() {
+    let notifyDefForSearch: NotificationConfig = new NotificationConfig();
+    let notifyDefIdForSearch: NotificationConfigPK = new NotificationConfigPK();
+    if ($("#bankId_search").val() !== undefined && $("#bankId_search").val() !== null && $("#bankId_search").val() !== "0") {
+      notifyDefIdForSearch.bankId = $("#bankId_search").val();
+      notifyDefForSearch.id = notifyDefIdForSearch;
+    }
+    if ($("#productId_search").val() !== undefined && $("#productId_search").val() !== null && $("#productId_search").val() !== "0") {
+      notifyDefIdForSearch.productId = $("#productId_search").val();
+      notifyDefForSearch.id = notifyDefIdForSearch;
+    }
+    if ($("#serviceId_search").val() !== undefined && $("#serviceId_search").val() !== null && $("#serviceId_search").val() !== "0") {
+      notifyDefIdForSearch.serviceId = $("#serviceId_search").val();
+      notifyDefForSearch.id = notifyDefIdForSearch;
+    }
+    if ($("#errorTag_search").val() !== undefined && $("#errorTag_search").val() !== null && $("#errorTag_search").val() !== "0") {
+      notifyDefIdForSearch.errorTag = $("#errorTag_search").val();
+      notifyDefForSearch.id = notifyDefIdForSearch;
+    }
+    if ($("#errorValue_search").val() !== undefined && $("#errorValue_search").val() !== null && $("#errorValue_search").val() !== "") {
+      notifyDefIdForSearch.errorValue = $("#errorValue_search").val();
+      notifyDefForSearch.id = notifyDefIdForSearch;
+    }
+
+    if (Object.keys(notifyDefForSearch).length > 0) {
+      return JSON.stringify(notifyDefForSearch);
+    }
+    return "";
+  }
+
+  getCheckBoxesModal() {
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (!this.initialHead[index].isSelected) {
+        this.notifyDefinitionTable.column(index).visible(false);
+      } else {
+        this.notifyDefinitionTable.column(index).visible(true);
+      }
+    }
+  }
+  getSearch() {
+
+
+    this.notifyDefinitionTable.draw();
+  }
+
+
+  createNotificationDefinition() {
+    this.router.navigate(['./home/instantPayment/createNotificationDef']);
+  }
+  verifyNotificationDefinition() {
+    var status: any;
+    var selectedVersionNumber: any;
+    var selectedBankId: any;
+    var selectedServiceId: any;
+    var selectedProductId: any;
+    var selectedErrorValue: any;
+    var selectedErrorTag: any;
+
+
+    if (this.notifyDefinitionTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.notifyDefinitionTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+    } else {
+      selectedBankId = this.notifyDefinitionTable.rows('.selected').data()[0].bankId;
+      selectedServiceId = this.notifyDefinitionTable.rows('.selected').data()[0].serviceId;
+      selectedProductId = this.notifyDefinitionTable.rows('.selected').data()[0].productId;
+      selectedErrorValue = this.notifyDefinitionTable.rows('.selected').data()[0].errorValue;
+      selectedErrorTag = this.notifyDefinitionTable.rows('.selected').data()[0].errorTag;
+      selectedVersionNumber = this.notifyDefinitionTable.rows('.selected').data()[0].versionNumber;
+      status = this.notifyDefinitionTable.rows('.selected').data()[0].status;
+    }
+    if (status && status.toLowerCase() == "verified") {
+      this.commonServiceProvider.ShowToasts('Country Detail', 'Verify', 'Already Verified !', 'Info');
+      return;
+    }
+
+    if (selectedBankId && selectedServiceId && selectedProductId && selectedErrorValue && selectedErrorTag && selectedVersionNumber) {
+      let slectedBankId = window.btoa(selectedBankId);
+      let slectedServiceId = window.btoa(selectedServiceId);
+      let slectedProductId = window.btoa(selectedProductId);
+      let slectedErrorValue = window.btoa(selectedErrorValue);
+      let slectedErrorTag = window.btoa(selectedErrorTag);
+      let slectedVersionNumebr = window.btoa(selectedVersionNumber);
+      this.router.navigate(['./home/instantPayment/verifyNotificationDefinition/' + slectedBankId + '/' + slectedServiceId + '/' + slectedProductId + '/' + slectedErrorValue + '/' + slectedErrorTag + '/' + slectedVersionNumebr]);
+    }
+
+
+  }
+
+  deleteNotificationDefDetail() {
+    this.selectedRowForDelete = {};
+    if (this.notifyDefinitionTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+    } else if (this.notifyDefinitionTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+    } else {
+      let status = this.notifyDefinitionTable.rows('.selected').data()[0].status;
+      if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+        this.selectedRowForDelete = {
+
+          "bankId": this.notifyDefinitionTable.rows('.selected').data()[0].bankId,
+          "serviceId": this.notifyDefinitionTable.rows('.selected').data()[0].serviceId,
+          "productId": this.notifyDefinitionTable.rows('.selected').data()[0].productId,
+          "errorValue": this.notifyDefinitionTable.rows('.selected').data()[0].errorValue,
+          "errorTag": this.notifyDefinitionTable.rows('.selected').data()[0].errorTag,
+          "versionNumber": this.notifyDefinitionTable.rows('.selected').data()[0].versionNumber
+        }
+        $("#delete-notification-definition-modal").modal("show");
+      } else if (status && status.toLowerCase() == "delete") {
+        this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+      }
+    }
+  }
+
+  cancelDeleteCountryDetail() {
+    this.selectedRowForDelete = {};
+    $("#delete-notification-definition-modal").modal("hide");
+  }
+
+  confirmNotificationDefDelete() {
+
+    this.notificatonDefService.deleteNotificationDefDetail(this.selectedRowForDelete).subscribe((item: any) => {
+      $("#delete-country-detail-modal").modal("hide");
+      this.notifyDefinitionTable.draw();
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Country Detail', 'Delete', item.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('Country Detail', 'Delete', item.message, 'Danger');
+      }
+    }, e => {
+      $("#delete-country-detail-modal").modal("hide");
+      this.commonServiceProvider.ShowToasts('Country Detail', 'Delete', "Error In Delete.", 'Danger');
+    }, () => {
+      console.log("finally");
+      $("#delete-notification-definition-modal").modal("hide");
+    });
+  }
+
+  updateNotificationDefinition() {
+    if (this.notifyDefinitionTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+    } else if (this.notifyDefinitionTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+    } else {
+      var bankId = this.notifyDefinitionTable.rows('.selected').data()[0].bankId;
+      var serviceId = this.notifyDefinitionTable.rows('.selected').data()[0].serviceId;
+      var productId = this.notifyDefinitionTable.rows('.selected').data()[0].productId;
+      var errorValue = this.notifyDefinitionTable.rows('.selected').data()[0].errorValue;
+      var errorTag = this.notifyDefinitionTable.rows('.selected').data()[0].errorTag;
+      var versionNumber = this.notifyDefinitionTable.rows('.selected').data()[0].versionNumber;
+      let slectedBankId = window.btoa(bankId);
+      let selectedServiceId = window.btoa(serviceId);
+      let slectedProductId = window.btoa(productId);
+      let slectedErrorValue = window.btoa(errorValue);
+      let selectedErrorTag = window.btoa(errorTag);
+      let selectedVersionNumebr = window.btoa(versionNumber);
+
+      this.router.navigate(['./home/instantPayment/updateNitificationDef/' + slectedBankId + '/' + selectedServiceId + '/' + slectedProductId + '/' + slectedErrorValue + '/' + selectedErrorTag + '/' + selectedVersionNumebr]);
+    }
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.notifyDefinitionTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.notifyDefinitionTable.column(index).visible(true);
+    } else {
+      this.notifyDefinitionTable.column(index).visible(false);
+    }
+
+  }
+
+  saveChanges(val) {
+    var newOrder = this.notifyDefinitionTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.notificationDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      setTimeout(() => {
+        $(".select2").select2();
+
+        this.getNotificationDefinitionDet()
+        this.getBankId();
+        $("#bankId_search").on("select2:select", (e) => { this.getProductId(e.params.data.id) });
+        $("#productId_search").on("select2:select", (e) => { this.getServiceId(e.params.data.id) });
+      }, 100);
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}
+export class BankIds {
+  name: string;
+}
+export class ProductIds {
+  name: string;
+}
+export class ServiceIds {
+  name: string;
+}

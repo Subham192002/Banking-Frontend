@@ -1,0 +1,461 @@
+import { Component, OnInit } from "@angular/core";
+import { CommonServiceProvider } from "src/app/shared/services/common.service";
+import { TableConfig } from "../../common/models/table-config.model";
+import { ScreenIdService } from "src/app/shared/handler/screen.constant";
+import { AppConfigurationServiceProvider } from "src/app/shared/services/app.configuration.service";
+import { ObpSearchObj } from "../model/obp-bulk-search-model";
+import { ObpBulkService } from "../services/obp-bulk-service";
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: "app-outgoing-bulk-payment-enquiry",
+  templateUrl: "./outgoing-bulk-payment-enquiry.component.html",
+  styleUrls: ["./outgoing-bulk-payment-enquiry.component.css"],
+})
+export class OutgoingBulkPaymentEnquiryComponent implements OnInit {
+  tabdata = {
+    pageName: "TABNAME.OUT_BLK_PAY",
+    url: "/home/pshCore/outgoingBulkEnquiry",
+    isPinned: false,
+    isActive: true,
+  };
+  tableConfigOb: TableConfig = new TableConfig();
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  screenPermissions: any = {};
+  validationMessage: any = {};
+  coloumDropdown: boolean = false;
+  outgoingBulkTable: any;
+  outgoingBulkPaymentData: any = {};
+  selectedRows: any[] = [];
+  obpSearchObj: ObpSearchObj = new ObpSearchObj();
+  channelIds: any = [];
+  productIds: any = [];
+  serviceIds: any = [];
+  obpFlagSlider: boolean = true;
+  initialHead: HeaderConfig[] = [
+    { name: "BANK_ID", isSelected: false },
+    { name: "CHANNEL_ID", isSelected: false },
+    { name: "INSTRUCTION_UUID", isSelected: false },
+    { name: "PRODUCT_ID", isSelected: false },
+    { name: "SERVICE_ID", isSelected: false },
+    { name: "FILE_REFERNCE", isSelected: false },
+    { name: "PSH_REFERNCE", isSelected: false },
+    { name: "DEP", isSelected: false },
+    { name: "TOTAL_AMOUNT", isSelected: false },
+    { name: "PROCESS_DATE", isSelected: false },
+    { name: "VALUE_DATE", isSelected: false },
+    { name: "STATUS", isSelected: false },
+    { name: "STATUS_DCR", isSelected: false },
+  ];
+  statusList: any;
+  // token: any = {};
+
+  constructor(
+    private _app_config_service: AppConfigurationServiceProvider,
+    private commonServiceProvider: CommonServiceProvider,
+    private ObpBulkService: ObpBulkService
+  ) {
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7,8,9,10,11,12";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6,7,8,9,10,11,12";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+  ngOnInit(): void {
+    this.statusList = [
+      { code: "VERIFIED", display: "VERIFIED" },
+      { code: "PROCESSD", display: "PROCESSED" },
+    ];
+    this.checkAndGetScreenPermission();
+  }
+
+  search() {
+    this.outgoingBulkTable.draw();
+  }
+
+  clear() {
+    this.obpSearchObj = new ObpSearchObj();
+    this.serviceIds = [];
+    $("#idProcessDateRange").val(undefined);
+    $("#idValueDateRange").val(undefined);
+    this.outgoingBulkTable.draw();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(
+        ScreenIdService.screen_list.outgoingBulkEnquiry,
+        "List"
+      );
+    }
+  }
+
+  savePageDataToLocal() {
+    let data = {
+      //data you want to preserve
+      obpSearchObj: this.obpSearchObj,
+      channelIds: this.channelIds,
+      productIds: this.productIds,
+      serviceIds: this.serviceIds,
+      obpFlagSlider: this.obpFlagSlider,
+      processDateRange: $("#idProcessDateRange").val(),
+      valueDateRange: $("#idValueDateRange").val(),
+    };
+    //console.log(data);
+    this.commonServiceProvider.savePageDataWithencryption(
+      data,
+      ScreenIdService.screen_list.outgoingBulkEnquiry,
+      "List"
+    );
+  }
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(
+      ScreenIdService.screen_list.outgoingBulkEnquiry,
+      "List"
+    );
+    //console.log(decryptedData)
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      //get preserved data
+      this.obpSearchObj = decryptedData.obpSearchObj;
+      this.channelIds = decryptedData.channelIds;
+      this.productIds = decryptedData.productIds;
+      this.serviceIds = decryptedData.serviceIds;
+      this.obpFlagSlider = decryptedData.obpFlagSlider;
+      setTimeout(() => {
+        $("#idProcessDateRange").val(decryptedData.processDateRange);
+        $("#idValueDateRange").val(decryptedData.valueDateRange);
+      }, 1000);
+
+      // console.log((decryptedData.processDateRange).toString())
+    }
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.outgoingBulkEnquiry
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.dspFl == "Y") {
+            setTimeout(() => {
+              this.getPageDataFromLocal();
+              this.checkDirAndGetData();
+              $('[data-toggle="tooltip"]').tooltip();
+              $(".select2").select2();
+              // this.getPageDataFromLocal();
+              this.getTableConfig();
+            }, 100);
+          }
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+  }
+
+  getSearchInputs() {
+    this.obpSearchObj.processDateRange =
+      $("#idProcessDateRange").val() != ""
+        ? $("#idProcessDateRange").val()
+        : undefined;
+    this.obpSearchObj.valueDateRange =
+      $("#idValueDateRange").val() != ""
+        ? $("#idValueDateRange").val()
+        : undefined;
+    if (Object.keys(this.obpSearchObj).length > 0) {
+      //console.log(this.obpSearchObj)
+      return JSON.stringify(this.obpSearchObj);
+    }
+    //console.log(this.obpSearchObj)
+    return "";
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("OUTBLKEQ").subscribe(
+      (item: any) => {
+        if (item.code == undefined) {
+          this.tableConfigOb = item;
+          // console.log(this.tableConfigOb)
+        }
+        this.getChannelIds();
+
+        this.getDatatable();
+      },
+      (error) => {},
+      () => {}
+    );
+  }
+
+  getDatatable() {
+    // var token = JSON.parse(
+    //   localStorage.getItem(
+    //     this._app_config_service.getAppName() + "-" + "tokendetails"
+    //   )
+    // );
+    // var token = this.token;
+    this.outgoingBulkTable = $("#dataTable").DataTable({
+      bProcessing: true,
+      bDeferRender: true,
+      ordering: false,
+      bAutoWidth: false,
+      bServerSide: true,
+      autoWidth: false,
+      responsive: true,
+      colReorder: {
+        realtime: false,
+        order: this.tableConfigOb.columnOrder.split(",").map(Number),
+      },
+      sAjaxSource:
+        this._app_config_service.getRemoteServiceBaseUrl() +
+        "proxy-service/outgoingBulkPaymentEnquiry/search",
+      fnServerParams: (aoData) => {
+        var dataString = this.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      fnServerData: (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          dataType: "json",
+          type: "GET",
+          url: sSource,
+          data: aoData,
+          beforeSend: (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader(
+              "Authorization",
+              "Bearer " + token.access_token
+            );
+          },
+          success: (data) => {
+            // console.log(data);
+            //this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            fnCallback(data);
+          },
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+          // error: (e) => {
+          //   console.log(e.responseJSON);
+          //   this.commonServiceProvider.ShowToasts(
+          //     "",
+          //     "",
+          //     e.responseJSON.message,
+          //     "Danger"
+          //   );
+          // },
+        });
+      },
+      // "bSort": false,
+      dom: "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      aoColumns: [
+        { mDataProp: "bankId", bSortable: false },
+        { mDataProp: "channelId", bSortable: false },
+        { mDataProp: "instructionUuid", bSortable: false },
+        { mDataProp: "productId", bSortable: false },
+        { mDataProp: "serviceId", bSortable: false },
+        { mDataProp: "fileReference", bSortable: false },
+        { mDataProp: "pshReference", bSortable: false },
+        { mDataProp: "dep", bSortable: false },
+        {
+          mDataProp: "totalAmount",
+          bSortable: false,
+          mRender: function (data) {
+            return Number(parseFloat(data).toFixed(2)).toLocaleString("en", {
+              minimumFractionDigits: 2,
+            });
+          },
+        },
+        { mDataProp: "processDate", bSortable: false },
+        { mDataProp: "valueDate", bSortable: false },
+        { mDataProp: "status", bSortable: false,
+        mRender:  (data) => {
+          let item = this.statusList.filter( ele => ele.code === data);
+          if ( item.length == 1 )
+            return item[0].display;
+          else return data;
+        }, },
+        { mDataProp: "statusDcr", bSortable: false },
+      ],
+    });
+
+    this.getCheckBoxesModal();
+    // this.getStatusCount();
+
+    $("#dataTable tbody").on("click", "tr", (event) => {
+      this.outgoingBulkPaymentData = this.outgoingBulkTable
+        .row(event.currentTarget)
+        .data();
+
+      $("#dataTable tbody>tr").each(function () {
+        if ($(this).hasClass("selected")) {
+          $(this).removeClass("selected");
+          this.selectedRows = [];
+        }
+      });
+
+      var found = jQuery.inArray(
+        this.outgoingBulkPaymentData,
+        this.selectedRows
+      );
+
+      if (found >= 0) {
+        this.selectedRows.splice(found, 1);
+        $(event.currentTarget).removeClass("selected");
+      } else {
+        $(event.currentTarget).addClass("selected");
+
+        if (found < 0) {
+          this.selectedRows = [];
+          this.selectedRows.push(this.outgoingBulkPaymentData);
+        }
+      }
+      // console.log(this.selectedRows)
+    });
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (!this.initialHead[index].isSelected) {
+        this.outgoingBulkTable.column(index).visible(false);
+      } else {
+        this.outgoingBulkTable.column(index).visible(true);
+      }
+    }
+    this.outgoingBulkTable.draw();
+  }
+
+  get(label) {
+    return "OUT_BLK_PAY." + label;
+  }
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.outgoingBulkTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+    if (data.isSelected == true) {
+      this.outgoingBulkTable.column(index).visible(true);
+    } else {
+      this.outgoingBulkTable.column(index).visible(false);
+    }
+  }
+
+  saveChanges(val) {
+    var newOrder = this.outgoingBulkTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    let userInfo = this.commonServiceProvider.GetUserInfo();
+    this.tableConfigOb.id.screenId =
+      ScreenIdService.screen_list.outgoingBulkEnquiry;
+    this.tableConfigOb.id.userId = userInfo.userId;
+    this.tableConfigOb.columnVisibility = visibilityValues.toString();
+    this.tableConfigOb.columnOrder = newOrder.toString();
+    this.commonServiceProvider
+      .SaveTableConfig("OUTBLKEQ", this.tableConfigOb)
+      .subscribe(
+        (item: any) => {
+          if (item.code == "SUCCESS") {
+            this.commonServiceProvider.ShowToasts(
+              "",
+              "",
+              item.message,
+              "Success"
+            );
+          } else {
+            this.commonServiceProvider.ShowToasts(
+              "",
+              "",
+              item.message,
+              "Danger"
+            );
+          }
+        },
+        (error) => {},
+        () => {}
+      );
+  }
+
+  getChannelIds() {
+    this.ObpBulkService.getChannelIds().subscribe((item) => {
+      this.channelIds = item;
+    });
+  }
+
+  getproductIds() {
+    this.ObpBulkService.getproductIds().subscribe((item) => {
+      this.productIds = item;
+    });
+  }
+
+  getserviceIds() {
+    // console.log(this.obpSearchObj)
+    this.ObpBulkService.getserviceIds(this.obpSearchObj.productId).subscribe(
+      (item) => {
+        this.serviceIds = item;
+      }
+    );
+  }
+
+  checkDirAndGetData() {
+    this.obpSearchObj.productId = undefined;
+    this.obpSearchObj.serviceId = undefined;
+    this.productIds = [];
+    this.serviceIds = [];
+    if (this.obpFlagSlider) {
+      this.getproductIds();
+    }
+  }
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

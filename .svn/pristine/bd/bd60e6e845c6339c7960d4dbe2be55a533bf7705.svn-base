@@ -1,0 +1,14 @@
+import { IncomingEnquiryPk } from "./incoming-enquiry-pk";
+
+export class IncomingEnquiry {
+  id:IncomingEnquiryPk=new IncomingEnquiryPk();
+  action:string;
+  notifyEmail:string;
+  notifySms:string;
+  expiryDate:Date;
+  status:string;
+  statusDesc:string;
+  pshReference:string;
+
+
+}

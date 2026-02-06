@@ -1,0 +1,151 @@
+import { Injectable } from '@angular/core';
+import { HttpService } from 'src/app/shared/services/http.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { Observable } from 'rxjs';
+@Injectable({
+  providedIn: 'root'
+})
+export class SignatureLimitService {
+
+  constructor(private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) {
+
+  }
+
+  public getSignatureLimits(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getSignatureLimits").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getSignatureLimitById(bic:any,dep:any,version:any,sequenceNumber:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getByCompositeId<any>(this._app_config_service.getApiService("getSignatureLimitById").toString()+ bic+'/'+dep+'/'+version+'/'+sequenceNumber)
+      .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public createSignatureLimit(signatureLimitObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createSignatureLimit").toString(),signatureLimitObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public updateSignatureLimit(signatureLimitObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.update<any>(this._app_config_service.getApiService("updateSignatureLimit").toString(),signatureLimitObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public deleteSignatureLimit(param:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.deleteBYBody<any>(this._app_config_service.getApiService("deleteSignatureLimit").toString(),param)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public searchSignatureLimit(signatureLimitObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.search<any>(this._app_config_service.getApiService("searchSignatureLimit").toString(),signatureLimitObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+    public verifySignatureLimit(obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("verifySignatureLimit").toString(),obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+  public getToBeVerifiedData(bic,dep,sequenceNumber): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getToBeVerifySignatureLimit").toString()+'?bic='+bic+'&dep='+dep+'&sequence='+sequenceNumber)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+  public rejectSignatureLimit(obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("rejectSignatureLimit").toString(),obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getAllGroups(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("getSecurityPermissionGroupList").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+}

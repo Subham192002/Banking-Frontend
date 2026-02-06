@@ -1,0 +1,5 @@
+.old-record-span{
+  color:  #4abcff;
+  font-size: large;
+  float: right;
+}

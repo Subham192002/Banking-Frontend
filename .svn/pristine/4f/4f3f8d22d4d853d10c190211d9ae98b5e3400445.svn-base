@@ -1,0 +1,6 @@
+export class BeneficiaryPk {
+	customerId: string;
+	userId: string;
+  registrationId: string;
+
+}

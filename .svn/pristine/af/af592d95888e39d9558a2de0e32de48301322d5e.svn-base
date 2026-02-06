@@ -1,0 +1,23 @@
+import { OutgoingEnquiryPk } from "./outgoing-enquiry-pk";
+
+export class OutgoingEnquiry {
+  id:OutgoingEnquiryPk = new OutgoingEnquiryPk();
+  pshReference: string;
+  reqExecutionDate: Date;
+  dbtrName: string;
+  dbtrIbanAcc: string;
+  endToEndId: string;
+  amount: number;
+  currency: string;
+  cdtrAgentMemberId: string;
+  cdtrName:string;
+  cdtrAccIban: string;
+  status:string;
+
+
+
+  
+
+
+
+}

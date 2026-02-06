@@ -1,0 +1,116 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { tsmMessage } from '../../models/tsmMessage-model';
+import { tsmMessagePK } from '../../models/tsmMessage-pk-model';
+import { TsmMessageService } from '../../services/tsm-message.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-verify-tsm-message',
+  templateUrl: './verify-tsm-message.component.html',
+  styleUrls: ['./verify-tsm-message.component.css']
+})
+export class VerifyTsmMessageComponent implements OnInit {
+  obj:tsmMessagePK = new tsmMessagePK();
+  tsmObj:tsmMessage = new tsmMessage();
+  dataObj:any;
+
+  tabdata = { pageName: "TSMMSG.VERIFY.LABEL", url: "/home/sarie/verifyTsmMessage", isPinned: false, isActive: true };
+  constructor(private route: ActivatedRoute,
+    private commonServiceProvider: CommonServiceProvider,
+    private tsmMessageService:TsmMessageService,
+    private router: Router) {
+    // this.tempObj = window.atob(this.route.snapshot.paramMap.get('verifyAccDefObj'));
+    this.obj = JSON.parse(window.atob(this.route.snapshot.paramMap.get('verifyTsmObj')));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('verifyTsmObj');
+    this.tsmObj.id=this.obj;
+   }
+
+  ngOnInit(){
+    this.checkAndGetScreenPermission();
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.tsmMessage).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getData() {
+
+    this.tsmMessageService.getTsmMessage(this.obj.bankidId, this.obj.channelId, this.obj.pshReference).subscribe((resp)=>{
+      this.dataObj=resp;
+      console.log(this.dataObj)
+    },err=>{
+      this.commonServiceProvider.ShowToasts('TSM Message', 'Verify', "An Error Occurred.", 'Danger');
+
+    });
+
+  }
+  verifyModal(){
+    $("#verify-instruction-modal").modal("show");
+  }
+  backToList() {
+    this.router.navigate(['./home/sarie/tsmMessage'])
+  }
+  cancelVerify(){
+    $("#verify-instruction-modal").modal("hide");
+  }
+
+  verify(){
+
+  this.tsmMessageService.verifyTsmMessage(this.obj).subscribe((item: any) => {
+    if (item.code.toLowerCase() == "verified") {
+      this.commonServiceProvider.ShowToasts('TSM Message', 'Verify', item.message, 'Success');
+
+  this.backToList();
+
+    } else {
+      if (item.details) {
+        item.details.forEach(element => {
+          var key = Object.keys(element)[0];
+          // this.validationMessage[key] = element[key];
+        });
+      }
+      this.commonServiceProvider.ShowToasts('TSM Message', 'Verify', item.message, 'Danger');
+    }
+  }, e => {
+    console.log(e.message);
+
+  }, () => {
+  });
+  $("#verify-instruction-modal").modal("hide");
+  this.backToList();
+
+
+  }
+
+}

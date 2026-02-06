@@ -1,0 +1,150 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+            {{ "INCOMING_CONTROL_MESSAGES.DISPLAY.LABEL" | translate }}
+          </h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <ul class="ipsh-nav nav nav-pills nav-justified" id="pills-tab" role="tablist">
+            <li class="nav-item">
+              <a class="nav-link no-left-margin active" id="pills-message-tab" data-toggle="pill" href="#pills-message"
+                role="tab" aria-controls="pills-message" aria-selected="true">
+                {{ "INCOMING_CONTROL_MESSAGES.DISPLAY.TAB_1" | translate }}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="pills-other-tab" data-toggle="pill" href="#pills-other" role="tab"
+                aria-controls="pills-other" aria-selected="false">
+                {{ "INCOMING_CONTROL_MESSAGES.DISPLAY.TAB_2" | translate }}
+              </a>
+            </li>
+          </ul>
+          <div class="ipsh-tab-content tab-content" id="pills-tabContent">
+            <div class="tab-pane fade show active" id="pills-message" role="tabpanel"
+              aria-labelledby="pills-message-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col md-12">
+                          <fieldset class="ipsh-fieldset"
+                            style="min-width: 0; padding: 0.5rem; margin: 0; border: 1px solid #c7c7c7;">
+                            <legend style="width: auto; font-size: 1.2rem;">
+                              {{ "INCOMING_CONTROL_MESSAGES.DISPLAY.LABEL_TAB1" | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ "INCOMING_CONTROL_MESSAGES.FIELD.PSH_REFERENCE" | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">
+                                    {{ dataObj.pshReference }}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ "INCOMING_CONTROL_MESSAGES.FIELD.RELATED_REFERENCE" | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">
+                                    {{ dataObj.relatedReference }}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ "INCOMING_CONTROL_MESSAGES.FIELD.QUEUE_DET" | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">
+                                    {{ dataObj.queueDet }}
+                                  </dd>
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ "INCOMING_CONTROL_MESSAGES.FIELD.TRANSACTION_REFERENCE" | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">
+                                    {{ dataObj.transactionReference }}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ "INCOMING_CONTROL_MESSAGES.FIELD.MESSAGE_TYPE" | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">
+                                    {{ dataObj.messageType }}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ "INCOMING_CONTROL_MESSAGES.FIELD.CREATED_DATE" | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">
+                                    {{ formatDate(dataObj.createdDate) }}
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                          <button type="button" class="btn btn-primary action-btn float-right" style="margin-top: 10px;" (click)="next()">
+                            {{ 'BUTTON.NEXT' | translate }}
+                          </button>
+                          <button type="button" class="btn btn-primary action-btn float-right" style="margin-top: 10px;" (click)="previous()">
+                            {{ 'BUTTON.PREVIOUS' | translate }}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="pills-other" role="tabpanel" aria-labelledby="pills-other-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="min-width: 0; padding: 0.5rem; margin: 0;
+                            border: 1px solid #c7c7c7;">
+                            <legend style=" width: auto; font-size: 1.2rem; ">
+                              {{ "INCOMING_CONTROL_MESSAGES.DISPLAY.LABEL_TAB2" | translate }}
+                            </legend>
+                            <div class="row">
+                              <textarea readonly cols="30" rows="30"
+                                style="height: 100%; width: 100%">{{ dataObj.messageData }}</textarea>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ "BUTTON.LIST" | translate }}
+          </button>
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="width: 100%" src="assets\resources\img\access_denied.jpg" />
+    </div>
+  </div>
+</section>

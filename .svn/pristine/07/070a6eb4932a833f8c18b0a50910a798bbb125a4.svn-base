@@ -1,0 +1,227 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+            {{ 'SADAD_BILLER.SEARCH.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body pt-2">
+          <div class="row mt-1">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>{{ 'SADAD_BILLER.SEARCH.BILLER_NAME' | translate }}</label>
+                <ng-select #billerName [(ngModel)]="sadadBillerSearchObj.billerId" [items]="billerNameList"
+                  bindValue="id" bindLabel="text" [placeholder]="'SADAD_BILLER.FORM.BILLER_NAME' | translate"
+                  (change)="onBillerNameChange($event)" [searchable]="true">
+
+                  <ng-template ng-header-tmp>
+                    <input class="select-filter-input" type="text" (input)="billerName.filter($event.target.value)" />
+                  </ng-template>
+                </ng-select>
+              </div>
+
+              <div class="form-group">
+                <label for="nickName">{{ 'SADAD_BILLER.FORM.BILL_REFERENCE_NAME' | translate }}</label>
+                <input type="text" class="form-control" id="nickName" [(ngModel)]="sadadBillerSearchObj.nickName"
+                [placeholder]="'SADAD_BILLER.FORM.BILL_REFERENCE_NAME' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="idDateRange">{{'SADAD_BILLER.SEARCH.DATE_RANGE' | translate}}</label>
+                <input type="text" class="form-control width-100" matInput ngxDaterangepickerMd
+                  [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}" startKey="start" endKey="end"
+                  name="daterange" id="idDateRange" [placeholder]="'SADAD_BILLER.SEARCH.DATE_RANGE' | translate " />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="billReference">{{ 'SADAD_BILLER.FORM.BILLER_REFERENCE_NUMBER' | translate }}</label>
+                <input type="text" class="form-control" id="billReference" [(ngModel)]="sadadBillerSearchObj.billReference"
+                [placeholder]="'SADAD_BILLER.FORM.BILLER_REFERENCE_NUMBER' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="fileReference">{{ 'SADAD_BILLER.FORM.FILE_REFERENCE_NUMBER' | translate }}</label>
+                <input type="text" class="form-control" id="fileReference" [(ngModel)]="sadadBillerSearchObj.fileReference"
+                [placeholder]="'SADAD_BILLER.FORM.FILE_REFERENCE_NUMBER' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="status_search">{{ 'SADAD_BILLER.SEARCH.PAY_STATUS' | translate }}</label>
+                <ng-select #payStatus [(ngModel)]="sadadBillerSearchObj.paymentStatus" bindValue="code" id="status_search"
+                  bindLabel="display" [placeholder]="'SADAD_BILLER.SEARCH.PAY_STATUS' | translate" [searchable]="true">
+
+                  <ng-option [value]="item.code" *ngFor="let item of statusList;let i=index;">
+                    {{item.display}}
+                  </ng-option>
+                  <ng-template ng-header-tmp>
+                    <input class="select-filter-input" type="text" (input)="payStatus.filter($event.target.value)" />
+                  </ng-template>
+                </ng-select>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+            {{ 'BUTTON.SEARCH' | translate }}
+          </button>
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>
+            {{ 'SADAD_BILLER.RESULT.LABEL' | translate }}
+          </h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" (click)="addColumn()">
+              <i class="fas fa-plus-square"></i>
+              <div class="add-dropdown-menu" [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                <ng-container *ngFor="let head of initialHead;let i=index;">
+                  <div *ngIf="i>=0">
+                    <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                        [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                    <label class="ml-1" for=id_{{i}}>
+                        {{ get(head.name) | translate }}
+                    </label>
+                  </div>
+                </ng-container>
+                <div class="divider"></div>
+                <div>
+                  <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm" (click)="saveChanges(0)">
+                    {{ 'BUTTON.OK' | translate }}
+                  </button>
+                </div>
+              </div>
+            </button>
+            <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+              <i class="fas fa-save"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row mb-2">
+            <div class="col-md-12">
+              <div class="bs-example">
+                <ul class="nav nav-pills table-status-badge">
+                  <li class="nav-item">
+                    <a class="nav-link active" (click)="refreshByStatus('')">
+                      {{ 'GRIDSTATUS.ALL' | translate }}:{{ statusCountList.totalStatus }}
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" (click)="refreshByStatus('PROCESSD')">
+                      {{ 'GRIDSTATUS.PENDING' | translate }}
+                      <span class="badge badge-light ipsh-badge-pending">
+                        {{ statusCountList.processd }}
+                      </span>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" (click)="refreshByStatus('VERIFIED')">
+                      {{ 'GRIDSTATUS.APPROVED' | translate }}
+                      <span class="badge badge-primary ipsh-badge-approve">
+                        {{ statusCountList.verified }}
+                      </span>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" (click)="refreshByStatus('REJECT')">
+                      {{ 'GRIDSTATUS.REJECTED' | translate }}
+                      <span class="badge badge-primary ipsh-badge-reject">
+                        {{ statusCountList.reject }}
+                      </span>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" (click)="refreshByStatus('REPAIR')">
+                      {{ 'GRIDSTATUS.REPAIR' | translate }}
+                      <span class="badge badge-primary ipsh-badge-repair">
+                        {{ statusCountList.repair }}
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table id="sadadBillerList" class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+              <thead id="id-table-head">
+                <tr>
+                  <ng-container *ngFor="let head of initialHead;let i=index;">
+                    <!-- <th *ngIf="i==0"></th>
+                    <th *ngIf="i==1"><input type="checkbox" id="id-all" (click)="checkAll($event)"></th>
+                    <th *ngIf="i>1">
+                      {{ get(head.name) | translate }}
+                    </th> -->
+                    <th> {{ get(head.name) | translate }} </th>
+                  </ng-container>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <!-- /.table-responsive -->
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="uploadBills()">
+            {{ 'BUTTON.UPLOAD' | translate }}
+          </button>
+          <!--<button type="button" class="btn btn-secondary action-btn float-right" (click)="delete()">
+                {{ 'BUTTON.DELETE' | translate }}
+              </button> -->
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="verify()">
+            {{ 'BUTTON.VERIFY' | translate }}
+          </button>
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="display()">
+            {{ 'BUTTON.DISPLAY' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="bulkPay()">
+            {{ 'BUTTON.PAY' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="update()">
+            {{ 'BUTTON.UPDATE' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="create()">
+            {{ 'BUTTON.CREATE' | translate }}
+          </button>
+        </div>
+        <!-- /.card-footer -->
+      </div>
+    </div>
+  </div>
+
+  <div class="row"
+    *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;"
+        src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+</section>

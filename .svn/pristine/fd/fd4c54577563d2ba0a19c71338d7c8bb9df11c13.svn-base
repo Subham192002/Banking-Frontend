@@ -1,0 +1,34 @@
+export class StatusCountModel {
+    approved: number;
+    delete: number;
+    deleted: number;
+    pendingApproval: number;
+    processd: number;
+    totalStatus: number;
+    verified: number;
+    template: number;
+    reject: number;
+    repair: number;
+    pending: number;
+    blocked: number;
+    success: number;
+    failed: number;
+    closed: number;
+    constructor() {
+        this.approved = 0;
+        this.delete = 0;
+        this.deleted = 0;
+        this.pendingApproval = 0;
+        this.processd = 0;
+        this.totalStatus = 0;
+        this.verified = 0;
+        this.reject = 0;
+        this.repair = 0;
+        this.pending = 0;
+        this.blocked = 0;
+        this.success = 0;
+        this.failed = 0;
+        this.closed = 0;
+        this.template = 0;
+    }
+}

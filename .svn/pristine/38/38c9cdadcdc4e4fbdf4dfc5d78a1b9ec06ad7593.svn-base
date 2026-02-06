@@ -1,0 +1,8 @@
+export class ReconSearchObj
+{
+ datefrom:string;
+ dateto:string;
+ id:string;
+ status:string;
+ applicationId: string;
+}

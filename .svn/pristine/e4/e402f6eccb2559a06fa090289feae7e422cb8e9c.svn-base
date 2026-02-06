@@ -1,0 +1,10 @@
+
+export class LimitEnquiry {
+  bankId: string;
+  productId: string;
+  limitCat: string;
+  versionNumber: Number;
+  limitCurrency: string;
+  limitAmount: string;
+  status :string;
+}

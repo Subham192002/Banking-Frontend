@@ -1,0 +1,195 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { SignatureLimitService } from '../../services/signature-limit.service';
+import { SignatureLimit } from 'src/app/admin/parameter/models/signature-limit.model';
+import { SignatureLimitPk } from 'src/app/admin/parameter/models/signature-limit-pk.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+
+declare var $: any;
+@Component({
+  selector: 'app-verify-signature-limit',
+  templateUrl: './verify-signature-limit.component.html',
+  styleUrls: ['./verify-signature-limit.component.css']
+})
+export class VerifySignatureLimitComponent implements OnInit {
+
+  selectedBic: string;
+  slectedVersionNumber: string;
+  signatureLimitOldObj: SignatureLimit = new SignatureLimit();
+  signatureLimitIdOldObj: SignatureLimitPk = new SignatureLimitPk();
+  selectedDep: string;
+  signatureLimitNewObj: SignatureLimit = new SignatureLimit();
+  signatureLimitIdNewObj: SignatureLimitPk = new SignatureLimitPk();
+  recordStatus: string;
+  selectedRowForDelete: any;
+  selectedSequenceNumber: any;
+  navigationSubscription: any;
+  tabdata = { pageName: "SIGNATURE_LIMIT.VERIFY.LABEL", url: "/home/parameter/verifySignatureLimit", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private signatureLimitService: SignatureLimitService, private toastr: ToastrService, private router: Router,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+
+    this.navigationSubscription = this.router.events.subscribe((e: any) => {
+      // If it is a NavigationEnd event re-initalise the component
+      if (e instanceof NavigationEnd) {
+        this.selectedBic = window.atob(this.route.snapshot.paramMap.get('bic'));
+        this.selectedDep = window.atob(this.route.snapshot.paramMap.get('dep'));
+        this.slectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+        this.selectedSequenceNumber = window.atob(this.route.snapshot.paramMap.get('sequenceNumber'));
+        this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('bic')+"/"+
+          this.route.snapshot.paramMap.get('dep')+"/"+this.route.snapshot.paramMap.get('versionNumber')+"/"+
+          this.route.snapshot.paramMap.get('sequenceNumber');
+        this.router.navigated = false;
+        this.checkAndGetScreenPermission();
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+  ngOnDestroy() {
+    if (this.navigationSubscription) {
+      this.navigationSubscription.unsubscribe();
+    }
+  }
+  getData() {
+    this.signatureLimitService.getToBeVerifiedData(this.selectedBic, this.selectedDep, this.selectedSequenceNumber).subscribe(item => {
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('SignatureLimit', 'Verify', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.signatureLimitOldObj = item.oldObj;
+          if (item.oldObj.id) {
+            this.signatureLimitIdOldObj = item.oldObj.id;
+            this.signatureLimitOldObj.id = this.signatureLimitIdOldObj;
+          }
+        }
+        if (item.newObj) {
+          this.signatureLimitNewObj = item.newObj;
+          if (item.newObj && item.newObj.status) {
+            this.recordStatus = item.newObj.status;
+          }
+          if (item.newObj.id) {
+            this.signatureLimitIdNewObj = item.newObj.id;
+            this.signatureLimitNewObj.id = this.signatureLimitIdNewObj;
+          }
+        }
+      }
+    }, err => { })
+  }
+  verifySignatureLimit() {
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.selectedRowForDelete = {};
+      this.selectedRowForDelete = {
+        "bic": this.selectedBic,
+        "dep": this.selectedDep,
+        "versionNumber": this.slectedVersionNumber,
+        "sequenceNumber": this.selectedSequenceNumber,
+      }
+      console.log(this.selectedRowForDelete)
+      this.signatureLimitService.deleteSignatureLimit(this.selectedRowForDelete).subscribe((item: any) => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('SignatureLimit', 'Verify', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('SignatureLimit', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#verify-confirmation-modal").modal("hide");
+        this.commonServiceProvider.ShowToasts('SignatureLimit', 'Delete', "Error In Delete.", 'Danger');
+      }, () => {
+        console.log("finally")
+      });
+    } else {
+      var id = {
+        "bic": this.selectedBic,
+        "dep": this.selectedDep,
+        "versionNumber": this.slectedVersionNumber,
+        "sequenceNumber": this.selectedSequenceNumber,
+      };
+      this.signatureLimitService.verifySignatureLimit(id).subscribe(data => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('SignatureLimit', 'Verify', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('SignatureLimit', 'Verify', data.message, 'Danger');
+        }
+      }, () => {
+        $("#verify-confirmation-modal").modal("hide");
+        console.log('some error')
+      })
+    }
+  }
+  rejectSignatureLimit() {
+    if (this.selectedBic) {
+      var id = {
+        "bic": this.selectedBic,
+        "dep": this.selectedDep,
+        "versionNumber": this.slectedVersionNumber,
+        "sequenceNumber": this.selectedSequenceNumber,
+      };
+      this.signatureLimitService.rejectSignatureLimit(id).subscribe(data => {
+        $("#reject-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('SignatureLimit', 'Reject', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('SignatureLimit', 'Reject', data.message, 'Danger');
+        }
+      }, () => {
+        $("#reject-confirmation-modal").modal("hide");
+        console.log('some error')
+      })
+    }
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/signatureLimit']);
+  }
+  verifyModal() {
+    $("#verify-confirmation-modal").modal("show");
+  }
+  rejectModal() {
+    $("#reject-confirmation-modal").modal("show");
+  }
+  cancelConfirmation() {
+    this.selectedRowForDelete = {};
+    $("#verify-confirmation-modal").modal("hide");
+    $("#reject-confirmation-modal").modal("hide");
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        //this.screenPermissions = item
+        console.log(item)
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.signatureLimit).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl = "Y") {
+        setTimeout(() => {
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+}
+

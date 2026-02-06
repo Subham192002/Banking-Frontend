@@ -1,0 +1,12 @@
+import { NotificationConfigPK } from './notification-configPK';
+
+export class NotificationConfig{
+    id: NotificationConfigPK;
+    smsNotify:  string;
+    emailNotify: string;
+    snmpNotify: string;
+    snmpIp: string;
+    snmpPort: string;
+    emailId: string;
+    smsTel: string;
+}

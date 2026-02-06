@@ -1,0 +1,217 @@
+import { Component, OnInit } from '@angular/core';
+
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CurrencySpread } from '../../models/currency-spread.model';
+import { CurrencySpreadPk } from '../../models/currency-spread-pk.model';
+import { CurrencySpreadService } from '../../services/currency-spread.service';
+import { CurrencySpreadDto } from '../../models/CurrencySpreadDto.model';
+import { DatePipe } from '@angular/common';
+import { TranslateService } from '@ngx-translate/core';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+    selector: 'app-update-currency-spread',
+    templateUrl: './update-currency-spread.component.html',
+    styleUrls: ['./update-currency-spread.component.css']
+})
+export class UpdateCurrencySpreadComponent implements OnInit {
+    pipe = new DatePipe('en-US');
+    selectedClientId: string;
+    selectedChannelId: string;
+    selectedCurrCode: string;
+    selectedVersionNumber: string;
+    validationMessage: any;
+    currencySpreadObj: CurrencySpread = new CurrencySpread();
+    currencySpreadIdObj: CurrencySpreadPk = new CurrencySpreadPk();
+    currSprdObject1: CurrencySpread = new CurrencySpread();
+    currSprdObjDto: CurrencySpreadDto = new CurrencySpreadDto();
+
+    currSprdObjCopy: CurrencySpread = new CurrencySpread();
+    fieldChangedOrNOt: string = "";
+    tabdata = { pageName: "CURRENCY-SPREAD.UPDATE.LABEL", url: "/home/parameter/updateCurrencySpread", isPinned: false, isActive: true };
+    currentTabbedMenu: any = [];
+    currentTab: boolean = false;
+
+    constructor(private currencySpreadService: CurrencySpreadService, private toastr: ToastrService,
+        private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private translate: TranslateService
+        , private _app_config_service: AppConfigurationServiceProvider) {
+
+        this.selectedClientId = window.atob(this.route.snapshot.paramMap.get('clientId'));
+        this.selectedChannelId = window.atob(this.route.snapshot.paramMap.get('channelId'));
+        this.selectedCurrCode = window.atob(this.route.snapshot.paramMap.get('currCode'));
+        this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+        this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('clientId')+"/"+
+          this.route.snapshot.paramMap.get('channelId')+"/"+ this.route.snapshot.paramMap.get('currCode') +"/"+this.route.snapshot.paramMap.get('versionNumber');
+        this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+
+
+    }
+
+    ngOnInit(): void {
+        this.validationMessage = {};
+        this.checkAndGetScreenPermission();
+    }
+
+    onEndDateChange(val) {
+        this.currencySpreadObj.expiryDate = val
+    }
+
+    public ngOnDestroy() {
+      this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+      if (this.currentTabbedMenu != null) {
+        for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+          if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+            this.currentTab = true;
+            break;
+          }
+        }
+      }
+      if (this.currentTab) {
+        this.savePageDataToLocal();
+      } else {
+        this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.currencySpread, "Update");
+      }
+    }
+
+    getPageDataFromLocal() {
+      let decryptedData: any = {};
+      decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.currencySpread, "Update");
+      if (!jQuery.isEmptyObject(decryptedData)) {
+        this.currencySpreadObj = decryptedData;
+        this.currencySpreadIdObj = decryptedData.id;
+        this.currencySpreadObj.id = this.currencySpreadIdObj;
+      }
+    }
+
+    savePageDataToLocal() {
+      this.currencySpreadObj.id = this.currencySpreadIdObj;
+      let saveData = this.currencySpreadObj;
+      this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.currencySpread, "Update");
+    }
+
+    checkAndGetScreenPermission() {
+        let userDetails = this.commonServiceProvider.userInfo;
+        if (Object.keys(userDetails).length === 0) {
+            this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+                //this.screenPermissions = item
+
+                this.getscreenButtonsActions(item);
+            }, error => {
+                console.log(error.message);
+
+            }, () => {
+            });
+        } else {
+            this.getscreenButtonsActions(userDetails)
+        }
+    }
+    screenPermissions: any = {};
+    getscreenButtonsActions(item) {
+        this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.department).subscribe((item: any) => {
+            this.screenPermissions = item;
+            if (item.updFl == 'Y') {
+                setTimeout(() => {
+                    this.getCurrencySpread();
+                }, 100);
+            }
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    }
+
+    updateCurrSpread() {
+
+        this.validationMessage = {};
+        this.currencySpreadObj.id = this.currencySpreadIdObj;
+        this.currSprdObjDto.clientId = this.currencySpreadObj.id.clientId;
+        this.currSprdObjDto.channelId = this.currencySpreadObj.id.channelId;
+        this.currSprdObjDto.curCode = this.currencySpreadObj.id.curCode;
+        this.currSprdObjDto.buySpread = this.currencySpreadObj.buySpread;
+        this.currSprdObjDto.sellSpread = this.currencySpreadObj.sellSpread;
+        this.currSprdObjDto.expiryDate = this.currencySpreadObj.expiryDate;
+        this.currSprdObjDto.status = this.currencySpreadObj.status;
+        this.currSprdObjDto.versionNumber = this.selectedVersionNumber;
+
+
+        if (JSON.stringify(this.currSprdObjCopy) === JSON.stringify(this.currencySpreadObj)) {
+            this.commonServiceProvider.ShowToasts('Bic Detail', 'No Change', this.fieldChangedOrNOt, 'Danger');
+            return;
+        }
+
+
+
+        this.currencySpreadService.updateCurrSpread(this.currSprdObjDto).subscribe((item: any) => {
+
+            if (item.code.toLowerCase() == "success") {
+                this.commonServiceProvider.ShowToasts('Currency Spread', 'Create', item.message, 'Success');
+                this.backToList();
+            } else {
+                if (item.details) {
+                    item.details.forEach(element => {
+                        var key = Object.keys(element)[0];
+                        this.validationMessage[key] = element[key];
+                    });
+
+                }
+                this.commonServiceProvider.ShowToasts('Currency Spread', 'Create', item.message, 'Danger');
+            }
+        }, e => {
+            console.log("error" + e)
+        }, () => {
+
+        });
+    }
+
+
+
+
+
+
+    getCurrencySpread() {
+        this.currencySpreadService.getCurrSpreadtById(this.selectedClientId, this.selectedChannelId, this.selectedCurrCode, this.selectedVersionNumber).subscribe((item: any) => {
+            this.currencySpreadObj = item;
+            if (item.id) {
+                this.currencySpreadIdObj = item.id;
+                this.currencySpreadObj.id = this.currencySpreadIdObj;
+                this.currencySpreadObj.expiryDate = this.pipe.transform(this.currencySpreadObj.expiryDate, 'dd-MM-yyyy');
+            }
+            this.currSprdObjCopy = Object.assign({}, item);
+            this.getPageDataFromLocal();
+            if (item.code && item.code.toLowerCase != 'success') {
+                this.commonServiceProvider.ShowToasts('Currency Spread', '', item.message, 'Danger');
+            }
+        }, e => {
+            console.log("error");
+        }, () => {
+
+        });
+    }
+
+
+    backToList() {
+        this.router.navigate(['./home/parameter/currency-spread']);
+    }
+    clear() {
+
+        var clientId = this.currencySpreadIdObj.clientId;
+        var channelId = this.currencySpreadIdObj.channelId;
+        var curCode = this.currencySpreadIdObj.curCode;
+
+        this.currencySpreadObj = new CurrencySpread();
+
+        this.currencySpreadIdObj.clientId = clientId;
+        this.currencySpreadIdObj.channelId = channelId;
+        this.currencySpreadIdObj.curCode = curCode;
+
+    }
+
+}

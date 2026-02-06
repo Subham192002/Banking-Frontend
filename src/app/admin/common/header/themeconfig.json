@@ -1,0 +1,30 @@
+[
+    {
+      "type": "Light",
+      "label": "CHOOSE FROM COLOR SCHEME",
+      "themes": [
+        { "className": "ipsh-theme-0", "themeName": "ipsh-theme-color-0", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-1", "themeName": "ipsh-theme-color-1", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-2", "themeName": "ipsh-theme-color-2", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-3", "themeName": "ipsh-theme-color-3", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-4", "themeName": "ipsh-theme-color-4", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-5", "themeName": "ipsh-theme-color-5", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-6", "themeName": "ipsh-theme-color-6", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-7", "themeName": "ipsh-theme-color-7", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-8", "themeName": "ipsh-theme-color-8", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-9", "themeName": "ipsh-theme-color-9", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-10", "themeName": "ipsh-theme-color-10", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-11", "themeName": "ipsh-theme-color-11", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-12", "themeName": "ipsh-theme-color-12", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-13", "themeName": "ipsh-theme-color-13", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-14", "themeName": "ipsh-theme-color-14", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-15", "themeName": "ipsh-theme-color-15", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-16", "themeName": "ipsh-theme-color-16", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-17", "themeName": "ipsh-theme-color-17", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-18", "themeName": "ipsh-theme-color-18", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-19", "themeName": "ipsh-theme-color-19", "themeType": "ipsh-light-theme", "isActive": false },
+        { "className": "ipsh-theme-20", "themeName": "ipsh-theme-color-20", "themeType": "ipsh-light-theme", "isActive": false }
+
+      ]
+    }
+  ]

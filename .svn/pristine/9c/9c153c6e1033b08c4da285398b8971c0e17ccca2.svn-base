@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { VerifyAlmSystemComponent } from './verify-alm-system.component';
+
+describe('VerifyAlmSystemComponent', () => {
+  let component: VerifyAlmSystemComponent;
+  let fixture: ComponentFixture<VerifyAlmSystemComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ VerifyAlmSystemComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(VerifyAlmSystemComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

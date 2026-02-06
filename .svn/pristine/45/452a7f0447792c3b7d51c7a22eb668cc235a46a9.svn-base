@@ -1,0 +1,236 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { SignatureLimit } from 'src/app/admin/parameter/models/signature-limit.model';
+import { SignatureLimitPk } from 'src/app/admin/parameter/models/signature-limit-pk.model';
+import { SignatureLimitService } from '../../services/signature-limit.service';
+import { DepartmentService } from '../../services/department.service';
+import { Department } from 'src/app/admin/parameter/models/department.model';
+import { UserGroup } from '../../models/user-group.model';
+import { BicDetailService } from '../../services/bic-detail.service';
+import { BicDetail } from '../../models/bic-detail.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-update-signature-limit',
+  templateUrl: './update-signature-limit.component.html',
+  styleUrls: ['./update-signature-limit.component.css']
+})
+export class UpdateSignatureLimitComponent implements OnInit {
+  selectedBic: any;
+  selectedDep: any;
+  signatureLimitObj: SignatureLimit = new SignatureLimit();
+  signatureLimitIdObj: SignatureLimitPk = new SignatureLimitPk();
+  selectedVersionNumber: any;
+  validationMessage: any;
+  selectedSequenceNumber: any;
+  departmentData: Department[];
+  bicplusData: BicDetail[];
+  primaryCountrySlider: boolean = false;
+  groupData: UserGroup[];
+  tabdata = { pageName: "SIGNATURE_LIMIT.UPDATE.LABEL", url: "/home/parameter/updateSignatureLimit", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private signatureLimitService: SignatureLimitService, private bicDetailService: BicDetailService, private departmentService: DepartmentService, private toastr: ToastrService,
+    private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+    this.selectedBic = window.atob(this.route.snapshot.paramMap.get('bic'));
+    this.selectedDep = window.atob(this.route.snapshot.paramMap.get('dep'));
+    this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+    this.selectedSequenceNumber = window.atob(this.route.snapshot.paramMap.get('sequenceNumber'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('bic')+"/"+
+      this.route.snapshot.paramMap.get('dep')+"/"+this.route.snapshot.paramMap.get('versionNumber')+
+      "/"+this.route.snapshot.paramMap.get('sequenceNumber');
+  }
+
+  ngOnInit() {
+    this.checkAndGetScreenPermission();
+    this.validationMessage = {};
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.signatureLimit, "Update");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.signatureLimit, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.signatureLimitObj = decryptedData;
+      //$("#bic_dropdown").val(this.signatureLimitObj.id.bic).trigger("change");
+      //this.getDepartmentList(this.signatureLimitObj.id.bic);
+      $("#group1_dropdown").val(this.signatureLimitObj.groupId1).trigger("change");
+      $("#group2_dropdown").val(this.signatureLimitObj.groupId2).trigger("change");
+      $("#group3_dropdown").val(this.signatureLimitObj.groupId3).trigger("change");
+      this.primaryCountrySlider = this.signatureLimitObj.order=='Y' ? true : false;
+      // setTimeout(()=>{
+      //   $("#department_dropdown").val(this.signatureLimitObj.id.dep).trigger("change");
+      // },300)
+    }
+  }
+
+  savePageDataToLocal() {
+    //this.signatureLimitIdObj.bic = $("#bic_dropdown").val();
+    this.signatureLimitObj.groupId1 = $("#group1_dropdown").val();
+    this.signatureLimitObj.groupId2 = $("#group2_dropdown").val();
+    this.signatureLimitObj.groupId3 = $("#group3_dropdown").val();
+    //this.signatureLimitIdObj.dep = $("#department_dropdown").val();
+    this.signatureLimitObj.order = this.primaryCountrySlider ? 'Y' : 'N';
+    this.signatureLimitObj.id = this.signatureLimitIdObj;
+    let saveData = this.signatureLimitObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.signatureLimit, "Update");
+  }
+
+  getDepartmentList(bic) {
+    this.departmentService.getVerifiedDepartmentByBic(bic).subscribe((item: any) => {
+      this.departmentData = item;
+      console.log(this.departmentData)
+    }, e => {
+      this.commonServiceProvider.ShowToasts('Department', 'Fetch', "Department Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+  }
+  ngAfterViewInit() {
+  }
+  getBicPlusData() {
+    this.bicDetailService.getAllVerifiedBic().subscribe((item: any) => {
+      this.bicplusData = item;
+    }, e => {
+      this.commonServiceProvider.ShowToasts('SgnatureLimit', 'Fetch', "Swift Code Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+  }
+  getSignatureLimit() {
+    this.signatureLimitService.getSignatureLimitById(this.selectedBic, this.selectedDep, this.selectedVersionNumber, this.selectedSequenceNumber).subscribe((item: any) => {
+      this.signatureLimitObj = item;
+      if (item) {
+        this.signatureLimitIdObj = item.id;
+        this.signatureLimitObj.id = this.signatureLimitIdObj;
+        this.primaryCountrySlider = this.signatureLimitObj.order == 'Y' ? true : false;
+        this.getDepartmentList(item.id.bic);
+      }
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Signature', '', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error");
+    }, () => {
+      // console.log("finally")
+    });
+  }
+  updateSignatureLimit() {
+    this.validationMessage = {};
+    this.signatureLimitIdObj.bic = $("#bic_dropdown").val() != "0" ? $("#bic_dropdown").val() : "";
+    this.signatureLimitIdObj.dep = $("#department_dropdown").val() != "0" ? $("#department_dropdown").val() : "";
+    this.signatureLimitObj.groupId1 = $("#group1_dropdown").val() != "0" ? $("#group1_dropdown").val() : "";
+    this.signatureLimitObj.groupId2 = $("#group2_dropdown").val() != "0" ? $("#group2_dropdown").val() : "";
+    this.signatureLimitObj.groupId3 = $("#group3_dropdown").val() != "0" ? $("#group3_dropdown").val() : "";
+    this.signatureLimitObj.order = this.primaryCountrySlider ? 'Y' : 'N';
+    this.signatureLimitObj.id = this.signatureLimitIdObj;
+    console.log('signaturelimit is');
+    console.log(this.signatureLimitObj);
+    this.signatureLimitService.updateSignatureLimit(this.signatureLimitObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('SgnatureLimit', 'Create', item.message, 'Success');
+        this.backToList();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+          console.log(this.validationMessage);
+        }
+        this.commonServiceProvider.ShowToasts('SgnatureLimit', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+  }
+
+  getGroupData() {
+    this.signatureLimitService.getAllGroups().subscribe((item: any) => {
+      this.groupData = item;
+      setTimeout(() => {
+        this.getPageDataFromLocal();
+       }, 300);
+    }, e => {
+      this.commonServiceProvider.ShowToasts('Department', 'Fetch', "Group Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+  }
+
+  backToList() {
+    this.router.navigate(['./home/parameter/signatureLimit']);
+  }
+  clear() {
+    $("#group1_dropdown").val("0").trigger('change');
+    $("#group2_dropdown").val("0").trigger('change');
+    $("#group3_dropdown").val("0").trigger('change');
+    $("#toAmount").val("");
+    $("#fromAmount").val("");
+
+    this.primaryCountrySlider = false;
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        //this.screenPermissions = item
+        console.log(item)
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.signatureLimit).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.updFl = "Y") {
+        setTimeout(() => {
+          this.getBicPlusData();
+          this.getSignatureLimit();
+          this.getGroupData();
+          $("#bic_dropdown").on("select2:select", (e) => { this.getDepartmentList(e.params.data.id) });
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+}

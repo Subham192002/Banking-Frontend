@@ -1,0 +1,482 @@
+import { CurrencyCutOfDefService } from './../services/currency-cut-of-def.service';
+
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+import { currencyCutofDefModelPK } from '../models/currency-cutof-def-pk.model';
+import { StatusCountModel } from '../models/status-count.model';
+import { currencyCutofSearchModel } from '../models/currency-cut-of-search-modal';
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-currency-cutof-definition',
+  templateUrl: './currency-cutof-definition.component.html',
+  styleUrls: ['./currency-cutof-definition.component.css']
+})
+export class CurrencyCutofDefinitionComponent implements OnInit {
+  tabdata = { pageName: "TABNAME.CURRENCY_CUTOF_DEF", url: "/home/parameter/currencyCutOffDefintion", isPinned: false, isActive: true };
+  dataTableUrl: string;
+  tableConfigOb: TableConfig = new TableConfig();
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  productIdList: any = [];
+  bankId: any;
+  cutTypeList: any = [];
+  currencyCutObj: currencyCutofSearchModel = new currencyCutofSearchModel()
+  statusCountList: StatusCountModel = new StatusCountModel();
+  coloumDropdown: boolean = false;
+  currencyCutofTable: any;
+  // token: any = {};
+  constructor(private _app_config_service: AppConfigurationServiceProvider, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider,
+    private currencyCutOfDefService: CurrencyCutOfDefService) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("channelCutOfTableUrl").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+  initialHead: HeaderConfig[] = [
+    { name: "BANK_ID", isSelected: false },
+    { name: "PRODUCT_ID", isSelected: false },
+    { name: "CURRENCY_CODE", isSelected: false },
+    { name: "CUT_TYPE", isSelected: false },
+    { name: "CUT_OF_TIME", isSelected: false },
+    { name: "STATUS", isSelected: false },
+
+
+  ];
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  ngAfterViewInit() {
+
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        //  console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.currencyCutofDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+
+          this.getPageDataFromLocal();
+          this.getTableConfig();
+          this.getDropDownData();
+          this.getBankIdDropDown();
+        }, 100);
+      }
+    }, error => {
+      //console.log(error.message);
+
+    }, () => {
+    });
+  }
+  getDropDownData() {
+
+    this.cutTypeList = this.commonServiceProvider.getcutTypeList();
+    this.currencyCutOfDefService.getProductIdDropDwn().subscribe((item: any) => {
+      this.productIdList = item.data;
+    }, e => {
+
+      // console.log("error");
+    }, () => {
+      //console.log("finally")
+    });
+    //$(".select2").select2();
+
+    setTimeout(() => {
+
+      this.getPageDataFromLocal();
+    }, 100);
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.currencyCutofDefinition, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      // $("#bankId").val(decryptedData.bankId);
+      $("#bankId").val(decryptedData.bankId).trigger("change");
+      $("#currency_productList_dropdown").val(decryptedData.productId).trigger("change");
+      $("#idCurrencyCode").val(decryptedData.currencyCode);
+      $("#currency_cutListId_dropdown").val(decryptedData.cutType).trigger("change");
+
+    }
+
+  }
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.currencyCutofDefinition, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+  savePageDataToLocal() {
+    let saveData =
+    {
+      bankId: $("#bankId").val(),
+      productId: $("#currency_productList_dropdown").val(),
+      currencyCode: $("#idCurrencyCode").val(),
+      cutType: $("#currency_cutListId_dropdown").val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.currencyCutofDefinition, "List");
+  }
+  getBankIdDropDown() {
+
+    this.commonServiceProvider.getBankIdDropDown().subscribe((item: any) => {
+      this.bankId = item.bankId;
+    });
+    setTimeout(() => {
+
+      this.getPageDataFromLocal();
+    }, 100);
+  }
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig(ScreenIdService.screen_list.currencyCutofDefinition).subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getCurrencyCutofDef();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+  getCurrencyCutofDef() {
+    // var token = this.token;
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" + "tokendetails"));
+    this.currencyCutofTable = $('#currencyCutofTable').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      "autoWidth": false,
+      "responsive": true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": (aoData) => {
+        var dataString = this.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": (data) => {
+            this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            fnCallback(data);
+          },
+          // "error": (e) => {
+
+          //   //  console.log(e.responseJSON);
+          //   this.commonServiceProvider.ShowToasts('', '', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }
+          }
+        });
+      },
+      // "bSort": false,
+      "dom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "bankId", "bSortable": false },
+        { "mDataProp": "productId", "bSortable": false },
+        { "mDataProp": "currencyCode", "bSortable": false },
+        {
+          "mDataProp": "cutofType", "bSortable": false,
+          "mRender": function (data) {
+            if (data == 1) {
+              return "Single";
+            } else if (data == 2) {
+              return 'Bulk';
+            } else {
+              return data;
+            }
+          },
+        },
+        { "mDataProp": "cutOfTime", "bSortable": false },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data == 'PROCESSD') {
+              return '<span class="badge badge-primary ipsh-badge-pending">Pending Approval</span>';
+            } else if (data == 'VERIFIED') {
+              return '<span class="badge badge-primary ipsh-badge-approve">Approved</span>';
+            } else {
+              return data;
+            }
+
+          }
+        },
+      ]
+    });
+    this.getCheckBoxesModal();
+    $("#currencyCutofTable tbody").on("click", "tr", (event) => {
+      $(event.currentTarget).toggleClass("selected");
+    });
+  }
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+
+      if (!this.initialHead[index].isSelected) {
+        this.currencyCutofTable.column(index).visible(false);
+      } else {
+        this.currencyCutofTable.column(index).visible(true);
+      }
+    }
+  }
+  getSearchInputs() {
+    let bankDrop = $("#bankId").val();
+    if (bankDrop != "0" && bankDrop !== undefined && bankDrop !== null && bankDrop !== "") {
+      this.currencyCutObj.bankId = bankDrop;
+    } else {
+      this.currencyCutObj.bankId = "";
+    }
+    if ($("#idCurrencyCode").val() !== undefined && $("#idCurrencyCode").val() !== null && $("#idCurrencyCode").val() !== "") {
+      this.currencyCutObj.currencyCode = $("#idCurrencyCode").val();
+    }
+    let prodDrop = $("#currency_productList_dropdown").val();
+    if (prodDrop != "0" && prodDrop !== undefined && prodDrop !== null && prodDrop !== "") {
+      this.currencyCutObj.productId = $("#currency_productList_dropdown").val();
+
+    } else {
+      this.currencyCutObj.productId = "";
+    }
+
+    if ($("#currency_cutListId_dropdown").val() !== "0") {
+      this.currencyCutObj.cutType = $("#currency_cutListId_dropdown").val();
+    }
+
+    if (Object.keys(this.currencyCutObj).length > 0) {
+      return JSON.stringify(this.currencyCutObj);
+    }
+    return "";
+
+  }
+
+
+  clearSearch() {
+
+    $("#currency_cutListId_dropdown").val("").trigger("change");
+    $("#currency_productList_dropdown").val("0").trigger("change");
+    $("#bankId").val("0").trigger("change");
+    $("#idCurrencyCode").val("");
+    this.currencyCutObj = new currencyCutofSearchModel();
+    this.currencyCutofTable.draw();
+  }
+  search() {
+
+    this.currencyCutofTable.draw();
+
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+  refreshByStatus(status: string) {
+    this.currencyCutObj.status = status;
+    this.search();
+  }
+  get(label) {
+    return 'CURRENCY_CUTOF_DEF.FORM.' + label;
+  }
+  showHideColoum(values: any, data) {
+    var newOrder = this.currencyCutofTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.currencyCutofTable.column(index).visible(true);
+    } else {
+      this.currencyCutofTable.column(index).visible(false);
+    }
+
+  }
+  saveChanges(val) {
+    var newOrder = this.currencyCutofTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = ScreenIdService.screen_list.currencyCutofDefinition;
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+
+      this.tableConfigOb.columnOrder = newOrder.toString();
+
+      this.commonServiceProvider.SaveTableConfig(ScreenIdService.screen_list.currencyCutofDefinition, this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+  Verify() {
+    if (this.currencyCutofTable.rows(".selected").data().length == 0) {
+      // this.toastr.info("Please select a record to verify.", "Currency Cut-off Definition", {
+      //   positionClass: "toast-bottom-right",
+      // });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.currencyCutofTable.rows(".selected").data().length > 1) {
+      // this.toastr.warning(
+      //   "Multiple record you can not Verify.",
+      //   "Currency Cut-off Definition",
+      //   { positionClass: "toast-bottom-right" }
+      // );
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/currencyCutOffDefVerify");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+      } else {
+        var status: any;
+        status = this.currencyCutofTable.rows(".selected").data()[0].status;
+        let bankId: any = this.currencyCutofTable.rows(".selected").data()[0].bankId;
+        let versionNumber: any = this.currencyCutofTable.rows(".selected").data()[0].versionNumber;
+        let productId: any = this.currencyCutofTable.rows(".selected").data()[0].productId;
+        let cutType: any = this.currencyCutofTable.rows(".selected").data()[0].cutofType;
+        let currencyCode: any = this.currencyCutofTable.rows(".selected").data()[0].currencyCode;
+        this.currencyCutObj.bankId = bankId;
+        this.currencyCutObj.versionNumber = versionNumber;
+        this.currencyCutObj.productId = productId;
+        this.currencyCutObj.cutType = cutType;
+        this.currencyCutObj.currencyCode = currencyCode;
+        if (status == "VERIFIED") {
+          this.commonServiceProvider.ShowToasts("Currency Cut-off Definition", "Verify", " Currency Cut-off Definition Already Verified !", "Info");
+        } else {
+          let updateCutObj = window.btoa(JSON.stringify(this.currencyCutObj));
+          this.router.navigate(["./home/parameter/currencyCutOffDefVerify", updateCutObj]);
+        }
+
+      }
+    }
+  }
+  update() {
+    if (this.currencyCutofTable.rows(".selected").data().length == 0) {
+      // this.toastr.info("Please select a record to update.", "Currency Cut-off Definition", {
+      //   positionClass: "toast-bottom-right",
+      // });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+    } else if (this.currencyCutofTable.rows(".selected").data().length > 1) {
+      // this.toastr.warning(
+      //   "Multiple record you can not update.",
+      //   "Currency Cut-off Definition",
+      //   { positionClass: "toast-bottom-right" }
+      // );
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/currencyCutOffDefUpdate");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+      } else {
+        let bankId: any = this.currencyCutofTable.rows(".selected").data()[0].bankId;
+        let versionNumber: any = this.currencyCutofTable.rows(".selected").data()[0].versionNumber;
+        let productId: any = this.currencyCutofTable.rows(".selected").data()[0].productId;
+        let cutType: any = this.currencyCutofTable.rows(".selected").data()[0].cutofType;
+        let currencyCode: any = this.currencyCutofTable.rows(".selected").data()[0].currencyCode;
+        this.currencyCutObj.bankId = bankId;
+        this.currencyCutObj.versionNumber = versionNumber;
+        this.currencyCutObj.productId = productId;
+        this.currencyCutObj.cutType = cutType;
+        this.currencyCutObj.currencyCode = currencyCode;
+
+        let updateCutObj = window.btoa(JSON.stringify(this.currencyCutObj));
+        this.router.navigate(["./home/parameter/currencyCutOffDefUpdate", updateCutObj]);
+      }
+    }
+  }
+  create() {
+    this.router.navigate(['./home/parameter/currencyCutOffDefCreate']);
+  }
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

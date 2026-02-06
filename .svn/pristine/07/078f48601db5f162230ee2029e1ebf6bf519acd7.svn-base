@@ -1,0 +1,5 @@
+export class NotificationDefinitionPk {
+
+    mappingId:string;
+    versionNumber:number;
+}

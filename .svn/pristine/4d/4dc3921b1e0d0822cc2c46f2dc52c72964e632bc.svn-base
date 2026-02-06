@@ -1,0 +1,481 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+
+import { SignatureLimit } from '../models/signature-limit.model';
+import { SignatureLimitPk } from '../models/signature-limit-pk.model';
+import { SignatureLimitService } from '../services/signature-limit.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TableConfig } from '../../common/models/table-config.model';
+import { BicDetailService } from '../services/bic-detail.service';
+import { BicDetail } from '../models/bic-detail.model';
+import { Department } from '../models/department.model';
+import { DepartmentService } from '../services/department.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+    selector: 'app-signature-limit',
+    templateUrl: './signature-limit.component.html',
+    styleUrls: ['./signature-limit.component.css']
+})
+export class SignatureLimitComponent implements OnInit {
+
+    selectedSignatureForDelete: any;
+    signatureLimitTable: any;
+    coloumDropdown: boolean = false;
+    signatureLimitSearch: SignatureLimit;
+    bicplusData: BicDetail[];
+    departmentData: Department[];
+    static obj: SignatureLimitComponent;
+    initialHead: HeaderConfig[] = [
+        { name: "SWIFT_CODE", isSelected: false },
+        { name: "DEP_CODE", isSelected: false },
+        { name: "GROUP_ID1", isSelected: false },
+        { name: "GROUP_ID2", isSelected: false },
+        { name: "GROUP_ID3", isSelected: false },
+        { name: "FROM_AMOUNT", isSelected: false },
+        { name: "TO_AMOUNT", isSelected: false },
+        { name: "VERSION_NUMBER", isSelected: false },
+        { name: "SEQUENCE_NUMBER", isSelected: false },
+        { name: "STATUS", isSelected: false }];
+
+    tabdata = { pageName: "TABNAME.SIGNATURE_LIMIT", url: "/home/parameter/signatureLimit", isPinned: false, isActive: true };
+    currentTabbedMenu: any = [];
+    currentTab: boolean = false;
+    // token: any = {};
+
+    tableConfigOb: TableConfig = new TableConfig();
+    constructor(private _app_config_service: AppConfigurationServiceProvider, private signatureLimitService: SignatureLimitService,
+      private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider,
+      private bicDetailService: BicDetailService, private departmentService: DepartmentService) {
+
+        this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7,8,9";
+        this.tableConfigOb.columnVisibility = "0,1,2,5,6,8,9";
+        // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+        this.signatureLimitSearch = new SignatureLimit();
+        this.signatureLimitSearch.id = new SignatureLimitPk();
+    }
+
+
+    ngOnInit() {
+        SignatureLimitComponent.obj = this;
+        this.checkAndGetScreenPermission();
+    }
+    ngAfterViewInit() {
+      this.signatureLimitSearch.id.bic = ""
+      this.signatureLimitSearch.id.dep = ""
+    }
+
+    public ngOnDestroy() {
+      this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+      if (this.currentTabbedMenu != null) {
+        for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+          if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+            this.currentTab = true;
+            break;
+          }
+        }
+      }
+      if (this.currentTab) {
+        this.savePageDataToLocal();
+      } else {
+        this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.signatureLimit, "List");
+        // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+      }
+
+    }
+
+    getPageDataFromLocal() {
+      // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+      let decryptedData: any = {};
+      decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.signatureLimit, "List");
+      if (!jQuery.isEmptyObject(decryptedData)) {
+        // $('#bic_search').val(decryptedData.bic);
+        // $('#dep_search').val(decryptedData.dep);
+        // $("#groupId_search").val(decryptedData.groupId);
+        this.signatureLimitSearch.id.bic = decryptedData.bic;
+        this.getDepartmentList(decryptedData.bic);
+        this.signatureLimitSearch.groupId1 = decryptedData.groupId;
+        this.signatureLimitSearch.id.dep = decryptedData.dep;
+      }
+
+
+    }
+
+    savePageDataToLocal() {
+      let saveData =
+      {
+        'bic': this.signatureLimitSearch.id.bic,
+        'dep': this.signatureLimitSearch.id.dep,
+        'groupId': this.signatureLimitSearch.groupId1
+      }
+      this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.signatureLimit, "List");
+    }
+
+    checkTabPinAndRedirectForUpdate(url) {
+      let flag = false;
+      let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+      if (currentTabbedMenu != null) {
+        for (let index = 0; index < currentTabbedMenu.length; index++) {
+          if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+            flag = true;
+            break;
+          } else {
+            flag = false;
+          }
+        }
+      }
+      return flag;
+    }
+
+    getTableConfig() {
+        this.commonServiceProvider.GetTableConfig("PSHSIGLM").subscribe((item: any) => {
+            if (item.code == undefined) {
+                this.tableConfigOb = item;
+            }
+            this.getSignatureLimit();
+        }, error => {
+
+        }, () => {
+
+        });
+    }
+    getSignatureLimit() {
+        // var token = this.token;
+        // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+        this.signatureLimitTable = $('#signatureLimitList').DataTable({
+            "bProcessing": true,
+            "bDeferRender": true,
+            "ordering": false,
+            bAutoWidth: false,
+            bServerSide: true,
+            colReorder: {
+                realtime: false,
+                order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+            },
+            sAjaxSource: this._app_config_service.getRemoteServiceBaseUrl() + 'signature-service/signature/header/search',
+            "fnServerParams": (aoData) => {
+                // var dataString = SignatureLimitComponent.obj.getSearchInputs();
+                var dataString = JSON.stringify(this.signatureLimitSearch);
+                aoData.push({ name: "searchParam", value: dataString });
+            },
+            "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+                oSettings.jqXHR = $.ajax({
+                    "dataType": 'json',
+                    "type": "GET",
+                    "url": sSource,
+                    "data": aoData,
+                    "beforeSend": (xhr) => {
+                      let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+                        xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+                    },
+                    "success": fnCallback,
+                    // "error": function (e) {
+                    //     console.log(e.responseJSON);
+                    //     SignatureLimitComponent.obj.commonServiceProvider.ShowToasts('SignatureLimit', 'Search', e.responseJSON.message, 'Danger');
+                    // }
+                    "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+                });
+            },
+            // "bSort": false,
+            "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+            "aoColumns": [
+                { "mDataProp": "bic", "bSortable": false },
+                { "mDataProp": "department", "bSortable": false },
+                { "mDataProp": "groupId1", "bSortable": false },
+                { "mDataProp": "groupId2", "bSortable": false },
+                { "mDataProp": "groupId3", "bSortable": false },
+                { "mDataProp": "fromAmount", "bSortable": false },
+                { "mDataProp": "toAmount", "bSortable": false },
+                { "mDataProp": "versionNumber", "bSortable": false },
+                { "mDataProp": "sequenceNumber", "bSortable": false },
+                {
+                    "mDataProp": "status", "bSortable": false,
+                    "mRender": function (data) {
+                        if (data.toLowerCase() == 'delete' || data.toLowerCase() == 'processd')
+                            return "Pending Approval";
+                        else if (data.toLowerCase() == 'verified')
+                            return "Approved";
+                    }
+                }
+            ]
+        });
+        this.getCheckBoxesModal();
+        $('#signatureLimitList tbody').on('click', 'tr', (event) => {
+            $(event.currentTarget).toggleClass('selected');
+        });
+    }
+    getCheckBoxesModal() {
+        let visibilityValues = [];
+        visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+        for (let index = 0; index < visibilityValues.length; index++) {
+            //const element = array[index];
+            this.initialHead[visibilityValues[index]].isSelected = true;
+        }
+        for (let index = 0; index < this.initialHead.length; index++) {
+            //const element = array[index];
+            if (!this.initialHead[index].isSelected) {
+                this.signatureLimitTable.column(index).visible(false);
+            } else {
+                this.signatureLimitTable.column(index).visible(true);
+            }
+        }
+    }
+    showHideColoum(values: any, data) {
+        //  console.log(data);
+        var newOrder = this.signatureLimitTable.colReorder.order();
+        var col = parseInt(values.currentTarget.value);
+        var index = jQuery.inArray(col, newOrder);
+
+        if (data.isSelected == true) {
+            this.signatureLimitTable.column(index).visible(true);
+        } else {
+            this.signatureLimitTable.column(index).visible(false);
+        }
+
+    }
+
+    saveChanges(val) {
+        var newOrder = this.signatureLimitTable.colReorder.order();
+        let visibilityValues = [];
+        for (let index = 0; index < this.initialHead.length; index++) {
+            if (this.initialHead[index].isSelected) {
+                visibilityValues.push(index);
+            }
+        }
+        if (val == 0) {
+            $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+        }
+
+        let userInfo = this.commonServiceProvider.GetUserInfo();
+        this.tableConfigOb.id.screenId = "PSHSIGLM";
+        this.tableConfigOb.id.userId = userInfo.userId;
+        this.tableConfigOb.columnVisibility = visibilityValues.toString();
+        this.tableConfigOb.columnOrder = newOrder.toString();
+        this.commonServiceProvider.SaveTableConfig("PSHSIGLM", this.tableConfigOb).subscribe((item: any) => {
+
+            if (item.code == "SUCCESS") {
+                this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+            } else {
+                this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+            }
+        }, error => {
+
+        }, () => {
+
+        });
+    }
+    // getSearchInputs() {
+    //     let signatureLimitSearch: SignatureLimit = new SignatureLimit();
+    //     signatureLimitSearch.id = new SignatureLimitPk();
+    //     if ($("#bic_search").val() !== undefined && $("#bic_search").val() !== null && $("#bic_search").val() !== "") {
+    //         signatureLimitSearch.id.bic = $("#bic_search").val();
+    //     }
+    //     if ($("#dep_search").val() !== undefined && $("#dep_search").val() !== null && $("#dep_search").val() !== "") {
+    //         signatureLimitSearch.id.dep = $("#dep_search").val();
+    //     }
+    //     if ($("#groupId_search").val() !== undefined && $("#groupId_search").val() !== null && $("#groupId_search").val() !== "") {
+    //         signatureLimitSearch.groupId1 = $("#groupId_search").val();
+    //     }
+
+    //     if (Object.keys(this.signatureLimitSearch).length > 0) {
+    //         return JSON.stringify(this.signatureLimitSearch);
+    //     }
+    //     return "";
+    // }
+    addColumn() {
+        this.coloumDropdown = !this.coloumDropdown;
+    }
+
+    searchSignatureLimit() {
+        this.signatureLimitTable.draw();
+    }
+    createSignatureLimit() {
+        this.router.navigate(['./home/parameter/createSignatureLimit']);
+    }
+    updateSignatureLimit() {
+        if (this.signatureLimitTable.rows('.selected').data().length == 0) {
+          this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+            // this.toastr.info("Please select a record to update.", 'Signature Limit', { positionClass: 'toast-bottom-right' });
+        } else if (this.signatureLimitTable.rows('.selected').data().length > 1) {
+          this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+            // this.toastr.warning("Multiple record you can not update.", 'Signature Limit', { positionClass: 'toast-bottom-right' });
+        } else {
+            let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateSignatureLimit");
+            if (isPinned) {
+              this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+            } else{
+              let bic: any = this.signatureLimitTable.rows('.selected').data()[0].bic;
+              let dep: any = this.signatureLimitTable.rows('.selected').data()[0].department;
+              let versionNumber: any = this.signatureLimitTable.rows('.selected').data()[0].versionNumber;
+              let selectedDepartmentSequence = this.signatureLimitTable.rows('.selected').data()[0].sequenceNumber;
+
+              let selectedSequence = window.btoa(selectedDepartmentSequence);
+              let slectedBic = window.btoa(bic);
+              let selectedDep = window.btoa(dep);
+              let selectedVersionNumber = window.btoa(versionNumber);
+              this.router.navigate(['./home/parameter/updateSignatureLimit/' + slectedBic + '/' + selectedDep + '/' + selectedVersionNumber + '/' + selectedSequence]);
+            }
+          }
+    }
+    deleteSignatureLimit() {
+        if (this.signatureLimitTable.rows('.selected').data().length == 0) {
+          this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+            // this.toastr.info("Please select a record to delete.", 'Signature Limit', { positionClass: 'toast-bottom-right' });
+        } else if (this.signatureLimitTable.rows('.selected').data().length > 1) {
+          this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+            // this.toastr.warning("Multiple record you can not delete.", 'Signature Limit', { positionClass: 'toast-bottom-right' });
+        } else {
+            let status = this.signatureLimitTable.rows('.selected').data()[0].status;
+            if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+                this.selectedSignatureForDelete = {
+                    "versionNumber": this.signatureLimitTable.rows('.selected').data()[0].versionNumber,
+                    "bic": this.signatureLimitTable.rows('.selected').data()[0].bic,
+                    "dep": this.signatureLimitTable.rows('.selected').data()[0].department,
+                    "sequenceNumber": this.signatureLimitTable.rows('.selected').data()[0].sequenceNumber,
+                }
+                $("#delete-signature-limit-modal").modal("show");
+            } else if (status && status.toLowerCase() == "delete") {
+                this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+            }
+        }
+    }
+    confirmDeleteSignatureLimit() {
+        this.signatureLimitService.deleteSignatureLimit(this.selectedSignatureForDelete).subscribe((item: any) => {
+            this.selectedSignatureForDelete = {};
+            $("#delete-signature-limit-modal").modal("hide");
+            this.signatureLimitTable.draw();
+            if (item.code.toLowerCase() == "success") {
+                this.commonServiceProvider.ShowToasts('SignatureLimit', 'Delete', item.message, 'Success');
+            } else {
+                this.commonServiceProvider.ShowToasts('SignatureLimit', 'Delete', item.message, 'Danger');
+            }
+        }, e => {
+            $("#delete-department-detail-modal").modal("hide");
+            this.commonServiceProvider.ShowToasts('SgnatureLimit', 'Delete', "Error In Delete.", 'Danger');
+        }, () => {
+            // console.log("finally")
+        });
+    }
+    cancelDeleteSignatureLimit() {
+        this.selectedSignatureForDelete = {};
+        $("#delete-signature-limit-modal").modal("hide");
+    }
+
+
+    verifySignatureLimit() {
+        var status: any;
+        var selectedDepartmentBic: any;
+        var selectedDepartmentDep: any;
+        var selectedDepartmentVersion: any;
+        var selectedDepartmentSequence: any;
+        if (this.signatureLimitTable.rows('.selected').data().length == 0) {
+            this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+        } else if (this.signatureLimitTable.rows('.selected').data().length > 1) {
+            this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+        } else {
+            selectedDepartmentBic = this.signatureLimitTable.rows('.selected').data()[0].bic;
+            selectedDepartmentDep = this.signatureLimitTable.rows('.selected').data()[0].department;
+            selectedDepartmentVersion = this.signatureLimitTable.rows('.selected').data()[0].versionNumber;
+            selectedDepartmentSequence = this.signatureLimitTable.rows('.selected').data()[0].sequenceNumber;
+            status = this.signatureLimitTable.rows('.selected').data()[0].status;
+        }
+        if (status && status.toLowerCase() == "verified") {
+            this.commonServiceProvider.ShowToasts('SgnatureLimit', 'Verify', 'Already Verified !', 'Info');
+            return;
+        }
+        if (selectedDepartmentBic && selectedDepartmentVersion) {
+            let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifySignatureLimit");
+            if (isPinned) {
+              this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+            } else{
+              let slectedBic = window.btoa(selectedDepartmentBic);
+              let selectedVersion = window.btoa(selectedDepartmentVersion);
+              let selectedDep = window.btoa(selectedDepartmentDep);
+              let selectedSequence = window.btoa(selectedDepartmentSequence);
+              this.router.navigate(['./home/parameter/verifySignatureLimit/' + slectedBic + '/' + selectedDep + '/' + selectedVersion + '/' + selectedSequence]);
+            }
+          }
+    }
+
+    checkAndGetScreenPermission() {
+        let userDetails = this.commonServiceProvider.userInfo;
+        if (Object.keys(userDetails).length === 0) {
+            this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+                //this.screenPermissions = item
+                // console.log(item)
+                this.getscreenButtonsActions(item);
+            }, error => {
+                console.log(error.message);
+
+            }, () => {
+            });
+        } else {
+            this.getscreenButtonsActions(userDetails)
+        }
+    }
+    screenPermissions: any = {};
+    getscreenButtonsActions(item) {
+        this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.signatureLimit).subscribe((item: any) => {
+            this.screenPermissions = item;
+            if (item.dspFl = "Y") {
+                setTimeout(() => {
+                    this.getBicPlusData();
+                    this.getPageDataFromLocal();
+                    this.getTableConfig();
+                    $('[data-toggle="tooltip"]').tooltip();
+                }, 100);
+            }
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    }
+    get(label) {
+      return 'SIGNATURE_LIMIT.TABLE.' + label;
+    }
+
+    getBicPlusData() {
+      this.bicDetailService.getAllVerifiedBic().subscribe((item: any) => {
+        this.bicplusData = item;
+      }, e => {
+        this.commonServiceProvider.ShowToasts('SgnatureLimit', 'Fetch', "Swift Code Fetch Error.", 'Danger');
+      }, () => {
+      });
+    }
+
+    getDepartmentList(bic) {
+      this.signatureLimitSearch.id.dep = "";
+
+      if(bic == "") return
+
+      this.departmentService.getVerifiedDepartmentByBic(bic).subscribe((item: any) => {
+        this.departmentData = item;
+      }, e => {
+        this.commonServiceProvider.ShowToasts('Department', 'Fetch', "Department Fetch Error.", 'Danger');
+      }, () => {
+      });
+    }
+
+    clear() {
+      this.signatureLimitSearch = new SignatureLimit();
+      this.signatureLimitSearch.id = new SignatureLimitPk();
+      this.signatureLimitSearch.id.bic = ""
+      this.signatureLimitSearch.id.dep = ""
+      this.signatureLimitTable.draw();
+    }
+}
+
+export class HeaderConfig {
+    name: string;
+    isSelected: boolean;
+}

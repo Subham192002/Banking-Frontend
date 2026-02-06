@@ -1,0 +1,565 @@
+import { Component, OnInit } from '@angular/core';
+import { Moment } from 'moment';
+import { BicDetailService } from '../../services/bic-detail.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { Router } from '@angular/router';
+import { BicDetail } from '../../models/bic-detail.model';
+import { BicDetailId } from '../../models/bic-detail-id.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TableConfig } from '../../../common/models/table-config.model';
+import { StatusCountModel } from '../../models/status-count.model';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-bic-landing',
+  templateUrl: './bic-landing.component.html',
+  styleUrls: ['./bic-landing.component.css']
+})
+export class BicLandingComponent implements OnInit {
+
+
+  tableConfigOb: TableConfig = new TableConfig();
+  // token: any = {};
+  constructor(private bicDetailService: BicDetailService, private _app_config_service: AppConfigurationServiceProvider, private commonServiceProvider: CommonServiceProvider, private router: Router) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("getBicDetailsTable").toString();
+    this.tableConfigOb.columnOrder = "0,1,4,5,2,3,6,7";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6,7";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+
+
+
+  static obj: BicLandingComponent;
+
+  selectedRowForDelete: any;
+  bicDetailsTable: any;
+  coloumDropdown: boolean = false;
+  dataTableUrl: string;
+  dataTableOrder: string;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  statusCountList: StatusCountModel = new StatusCountModel();
+
+  initialHead: HeaderConfig[] = [
+
+    { name: "BIC_CODE", isSelected: false },
+    { name: "DOMESTIC_ID", isSelected: false },
+    { name: "BANK_NAME", isSelected: false },
+    { name: "ADDRESS", isSelected: false },
+    { name: "COUNTRY_CODE", isSelected: false },
+    { name: "IBAN_CODE", isSelected: false },
+    { name: "ALTERNATE_ID", isSelected: false },
+    { name: "STATUS", isSelected: false },
+    // { name: "AV_SERVICE", isSelected: false },
+    // { name: "AF_SERVICE", isSelected: false },
+
+  ];
+
+  tabdata = { pageName: "TABNAME.BIC_DETAIL", url: "/home/parameter/bicDbDetails", isPinned: false, isActive: true };
+  screenPermissions: any = {};
+
+  ngOnInit() {
+    this.checkAndGetScreenPermission();
+    BicLandingComponent.obj = this;
+
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.bicDbDetails, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      bic: $('#idBicSearch').val(),
+      domesticId: $('#idDomesticIdSearch').val(),
+      status: $('#idStatusSearch').val(),
+      bankName1: $('#idBankName1Search').val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.bicDbDetails, "List");
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.bicDbDetails, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+
+
+      $('#idBicSearch').val(decryptedData.bic);
+      $('#idDomesticIdSearch').val(decryptedData.domesticId);
+      $("#idStatusSearch").val(decryptedData.status).trigger("change");
+      $("#idBankName1Search").val(decryptedData.bankName1);
+    }
+
+
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  ngAfterViewInit() {
+
+    $('[data-toggle="tooltip"]').tooltip();
+    $(".select2").select2();
+  }
+
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.bicDbDetails).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+
+          this.getPageDataFromLocal();
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+
+    });
+  }
+
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("PSHBICDT").subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getBicDetails();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+
+
+  getBicDetails() {
+    // $('[data-toggle="tooltip"]').tooltip();
+    // $(".select2").select2();
+    // var token = this.token;
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+    this.bicDetailsTable = $('#bicDetailList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": true,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": function (aoData) {
+        var dataString = BicLandingComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+             let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+             xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": (data) => {
+            this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            fnCallback(data);
+
+          },
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }
+          }
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "bic", "bSortable": false },
+        { "mDataProp": "domesticId", "bSortable": false, },
+        { "mDataProp": "bankNameL1", "bSortable": false, },
+        { "mDataProp": "address1", "bSortable": false, },
+        { "mDataProp": "countryCode", "bSortable": false, },
+        { "mDataProp": "ibanCode", "bSortable": false },
+        { "mDataProp": "alternateId", "bSortable": false, },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+              if (data.toLowerCase() == 'delete')
+              return '<span class="badge badge-primary ipsh-badge-delete">Delete Approval</span>';
+              else if (data.toLowerCase() == 'verified')
+              return '<span class="badge badge-primary ipsh-badge-approve">Approved</span>';
+              else if(data.toLowerCase() == 'processd')
+              return '<span class="badge badge-primary ipsh-badge-pending">Pending Approval</span>';
+              else if(data.toLowerCase() == 'DELETED')
+              return '<span class="badge badge-primary ipsh-badge-rejected">Deleted</span>';
+          }
+      },
+      // { "mDataProp": "avService", "bSortable": false,
+      //   "mRender": function(data) {
+      //     if (data.toLowerCase() == 'y')
+      //       return 'YES'
+      //     else if (data.toLowerCase() == 'n')
+      //       return 'NO'
+      //   }
+      //  },
+      // { "mDataProp": "afService", "bSortable": false,
+      //   "mRender": function(data) {
+      //     if (data.toLowerCase() == 'y')
+      //       return 'YES'
+      //     else if (data.toLowerCase() == 'n')
+      //       return 'NO'
+      //   } 
+      // },
+
+
+
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#bicDetailList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+  get(label) {
+    return 'BIC_DETAIL.LABEL.' + label;
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+
+  showHideColoum(values: any, data) {
+    //  console.log(data);
+    var newOrder = this.bicDetailsTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.bicDetailsTable.column(index).visible(true);
+    } else {
+      this.bicDetailsTable.column(index).visible(false);
+    }
+
+  }
+
+
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+
+
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.bicDetailsTable.column(index).visible(false);
+      } else {
+        this.bicDetailsTable.column(index).visible(true);
+      }
+    }
+  }
+  refreshByStatus(status) {
+
+    $('#idStatusSearch').val(status);
+
+    this.searchBicDetail();
+
+  }
+
+
+
+  saveChanges(val) {
+    var newOrder = this.bicDetailsTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "PSHBICDT";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig("PSHBICDT", this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+
+
+  searchBicDetail() {
+    this.bicDetailsTable.draw();
+  }
+
+  clear() {
+    $("#idBicSearch").val('');
+    $("#idDomesticIdSearch").val('');
+    $(".select2").select2();
+    $("#idStatusSearch").val('');
+    $("#idBankName1Search").val('');
+    $(".select2").select2();
+    this.bicDetailsTable.draw();
+  }
+
+  deleteBicDetail() {
+
+    this.selectedRowForDelete = {};
+    if (this.bicDetailsTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+    } else if (this.bicDetailsTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+    } else {
+      let status = this.bicDetailsTable.rows('.selected').data()[0].status;
+
+      if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+        this.selectedRowForDelete = {
+          "domesticId": this.bicDetailsTable.rows('.selected').data()[0].domesticId,
+          "bic": this.bicDetailsTable.rows('.selected').data()[0].bic,
+          "alternateId": this.bicDetailsTable.rows('.selected').data()[0].alternateId
+        }
+        $("#delete-bic-detail-modal").modal("show");
+      } else if (status && status.toLowerCase() == "delete" || status && status.toLowerCase() == "deleted") {
+        this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+      }
+    }
+
+
+  }
+
+  updateBicDetail() {
+
+
+    if (this.bicDetailsTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+    } else if (this.bicDetailsTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateBicDetail");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+      } else {
+        var status = this.bicDetailsTable.rows('.selected').data()[0].status;
+        if (status == 'DELETED') {
+          this.commonServiceProvider.ShowToasts('', '', "Cannot Update Deleted Record.", 'Danger');
+        } else {
+
+          var bic = this.bicDetailsTable.rows('.selected').data()[0].bic;
+          var domesticId = this.bicDetailsTable.rows('.selected').data()[0].domesticId;
+          var alternateId = this.bicDetailsTable.rows('.selected').data()[0].alternateId;
+          let slectedBic = window.btoa(bic);
+          let selectedDomesticId = window.btoa(domesticId);
+          let selectedAlternateId = window.btoa(alternateId);
+          this.router.navigate(['./home/parameter/updateBicDetail/' + slectedBic + '/' + selectedDomesticId + '/' + selectedAlternateId]);
+        }
+      }
+    }
+  }
+  createBicDetail() {
+
+    this.router.navigate(['./home/parameter/creatBicDetail']);
+  }
+
+  verifyBicDetail() {
+
+
+    var status: any;
+    var selectedBic: any;
+    var selectedDomesticId: any;
+    var selectedAlternateId: any;
+
+
+    if (this.bicDetailsTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.bicDetailsTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+    }
+    else {
+
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifyBicDetail");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+      } else {
+
+        selectedBic = this.bicDetailsTable.rows('.selected').data()[0].bic;
+        selectedDomesticId = this.bicDetailsTable.rows('.selected').data()[0].domesticId;
+        selectedAlternateId = this.bicDetailsTable.rows('.selected').data()[0].alternateId;
+        status = this.bicDetailsTable.rows('.selected').data()[0].status;
+      }
+    }
+
+    if (status && status.toLowerCase() == "verified" || status && status.toLowerCase() == "deleted") {
+      this.commonServiceProvider.ShowToasts('Bic Detail', 'Verify', 'Already Verified !', 'Info');
+      return;
+    }
+
+    if (selectedBic && selectedDomesticId && selectedAlternateId) {
+      let slectedBic = window.btoa(selectedBic);
+      let slectedDomesticId = window.btoa(selectedDomesticId);
+      selectedAlternateId = window.btoa(selectedAlternateId);
+      this.router.navigate(['./home/parameter/verifyBicDetail/' + slectedBic + '/' + slectedDomesticId + '/' + selectedAlternateId]);
+    }
+  }
+
+
+
+  confirmDeleteBicDetail() {
+
+    this.bicDetailService.deleteBicDetail(this.selectedRowForDelete).subscribe((item: any) => {
+
+      this.selectedRowForDelete = {};
+      $("#delete-bic-detail-modal").modal("hide");
+      this.bicDetailsTable.draw();
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Bic', 'Delete', item.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('Bic', 'Delete', item.message, 'Danger');
+      }
+    }, e => {
+      $("#delete-bic-detail-modal").modal("hide");
+      this.commonServiceProvider.ShowToasts('Bic', 'Delete', "Error In Delete.", 'Danger');
+    }, () => {
+
+    });
+
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  cancelDeleteBicDetail() {
+    this.selectedRowForDelete = {};
+    $("#delete-bic-detail-modal").modal("hide");
+  }
+
+  getSearchInputs() {
+    let bicDetailForSearch: BicDetail = new BicDetail();
+    let bicDetailIdForSearch: BicDetailId = new BicDetailId();
+    if ($("#idBicSearch").val() !== undefined && $("#idBicSearch").val() !== null && $("#idBicSearch").val() !== "") {
+      bicDetailIdForSearch.bic = $("#idBicSearch").val();
+      bicDetailForSearch.id = bicDetailIdForSearch;
+    }
+    if ($("#idDomesticIdSearch").val() !== undefined && $("#idDomesticIdSearch").val() !== null && $("#idDomesticIdSearch").val() !== "") {
+      bicDetailIdForSearch.domesticId = $("#idDomesticIdSearch").val();
+      bicDetailForSearch.id = bicDetailIdForSearch;
+    }
+    if ($("#idStatusSearch").val() !== undefined && $("#idStatusSearch").val() !== null && $("#idStatusSearch").val() !== "") {
+      bicDetailForSearch.status = $("#idStatusSearch").val();
+    }
+    if ($("#idBankName1Search").val() !== undefined && $("#idBankName1Search").val() !== null && $("#idBankName1Search").val() !== "") {
+      bicDetailForSearch.bankNameL1 = $("#idBankName1Search").val();
+    }
+
+    if (Object.keys(bicDetailForSearch).length > 0) {
+      return JSON.stringify(bicDetailForSearch);
+    }
+    return "";
+
+
+
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}
+
+

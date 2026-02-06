@@ -1,0 +1,103 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+      <div class="col-md-12">
+          <div class="card ipsh-card">
+              <div class="card-header">
+                  <h3 class="card-title"><i
+                          class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'ACCOUNT_DEFINITION.UPDATE.LABEL' | translate }}
+                  </h3>
+
+                  <div class="card-tools">
+                      <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                          <i class="fas fa-minus"></i>
+                      </button>
+                  </div>
+              </div>
+              <!-- /.card-header -->
+              <div class="card-body">
+                  <div class="row">
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label for="bankId">{{ 'ACCOUNT_DEFINITION.CREATE.BANK_ID' | translate }}</label>
+                          <span class="error-msg-span">{{validationMessage['id.bankId']}}</span>
+                          <input type="text" class="form-control required-input" [(ngModel)]="saveAcDefObj.id.bankId"
+                               [ngClass]="{'warring-input': validationMessage['id.bankId'] != undefined}" id="bankId" [placeholder]="'ACCOUNT_DEFINITION.CREATE.BANK_ID' | translate" value="" readonly>
+                        </div>
+
+                        <div class="form-group">
+                          <label for="productId">{{ 'ACCOUNT_DEFINITION.CREATE.PRODUCT_ID'  | translate }}</label>
+                          <span class="error-msg-span">{{validationMessage['id.productId']}}</span>
+                          <input type="text" class="form-control required-input" [(ngModel)]="saveAcDefObj.id.productId"
+                               [ngClass]="{'warring-input': validationMessage['id.productId'] != undefined}" id="productId" [placeholder]="'ACCOUNT_DEFINITION.CREATE.PRODUCT_ID' | translate" value="" readonly>
+                        </div>
+                        <div class="form-group">
+                          <label for="serviceId">{{ 'ACCOUNT_DEFINITION.CREATE.SERVICE_ID'  | translate }}</label>
+                          <span class="error-msg-span">{{validationMessage['id.serviceId']}}</span>
+                          <input type="text" class="form-control required-input" [(ngModel)]="serviceId"
+                               [ngClass]="{'warring-input': validationMessage['id.serviceId'] != undefined}" id="serviceId" [placeholder]="'ACCOUNT_DEFINITION.CREATE.SERVICE_ID' | translate" value="" readonly>
+                        </div>
+                          <div class="form-group">
+                            <label for="iban">{{ 'ACCOUNT_DEFINITION.CREATE.IBAN' | translate }}<a class="psh-label-requried">*</a></label>
+                            <span class="error-msg-span">{{validationMessage.iban}}</span>
+                            <input type="text" class="form-control required-input" [(ngModel)]="saveAcDefObj.iban"
+                                 [ngClass]="{'warring-input': validationMessage.iban != undefined}" id="idIban" [placeholder]="'ACCOUNT_DEFINITION.CREATE.IBAN' | translate" value="" >
+                          </div>
+
+                      </div>
+                      <!-- /.col -->
+                      <div class="col-md-6">
+
+                        <div class="form-group">
+                          <label for="accountType">{{ 'ACCOUNT_DEFINITION.CREATE.ACCOUNT_TYPE'  | translate }}</label>
+                          <span class="error-msg-span">{{validationMessage['id.accountType']}}</span>
+                          <input type="text" class="form-control required-input" [(ngModel)]="accountType"
+                               [ngClass]="{'warring-input': validationMessage['id.accountType'] != undefined}" id="accountType" [placeholder]="'ACCOUNT_DEFINITION.CREATE.ACCOUNT_TYPE' | translate" value="" readonly>
+                        </div>
+                        <div class="form-group">
+                          <label for="idDirection">{{ 'ACCOUNT_DEFINITION.CREATE.DIRECTION' | translate }}</label>
+                          <span class="error-msg-span">{{validationMessage.direction}}</span>
+                          <input type="text" class="form-control required-input" [(ngModel)]="dir"
+                               [ngClass]="{'warring-input': validationMessage.direction != undefined}" id="idDirection"  [placeholder]="'ACCOUNT_DEFINITION.CREATE.DIRECTION' | translate" value="" readonly>
+                        </div>
+
+                        <div class="form-group">
+                          <label for="bban">{{ 'ACCOUNT_DEFINITION.CREATE.BBAN' | translate }}<a class="psh-label-requried">*</a></label>
+                          <span class="error-msg-span">{{validationMessage.bban}}</span>
+                          <input type="text" class="form-control required-input" [(ngModel)]="saveAcDefObj.bban"
+                               [ngClass]="{'warring-input': validationMessage.bban != undefined}" id="idBban"  [placeholder]="'ACCOUNT_DEFINITION.CREATE.BBAN' | translate" value="">
+                        </div>
+
+
+
+                      </div>
+                      <!-- /.col -->
+                  </div>
+              </div>
+              <!-- /.card-body -->
+
+              <div class="card-footer clearfix">
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="update()">
+                    {{ 'ACCOUNT_DEFINITION.BUTTONS.UPDATE' | translate }}
+                </button>
+
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                    {{ 'ACCOUNT_DEFINITION.BUTTONS.CLEAR' | translate }}
+                </button>
+
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="back()">
+                  {{ 'ACCOUNT_DEFINITION.BUTTONS.LIST' | translate }}
+              </button>
+
+            </div>
+              <!-- /.card-footer-->
+          </div>
+      </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+      <div class="col-md-12">
+          <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+      </div>
+  </div>
+  </section>
+

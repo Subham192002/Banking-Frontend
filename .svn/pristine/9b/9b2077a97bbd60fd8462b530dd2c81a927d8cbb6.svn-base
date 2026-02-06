@@ -1,0 +1,114 @@
+import { AfterViewInit, Component, OnInit } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+import { ProductsandservicesService } from "../../services/productsandservices.service";
+
+import { Router } from "@angular/router";
+import { CommonServiceProvider } from "src/app/shared/services/common.service";
+import { ScreenIdService } from "src/app/shared/handler/screen.constant";
+
+import * as CryptoJS from "crypto-js";
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: "app-view-products-services",
+  templateUrl: "./view-products-services.component.html",
+  styleUrls: ["./view-products-services.component.css"],
+})
+export class ViewProductsServicesComponent implements OnInit, AfterViewInit {
+  constructor(
+    private router: Router,
+    private activatedRoute: ActivatedRoute,
+    private productsSevice: ProductsandservicesService,
+    private commonServiceProvider: CommonServiceProvider
+  ) {}
+
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  productDetails: any = {};
+  tabdata = {
+    pageName: "PRD_SRV.VIEW",
+    url: "/home/parameter/productsAndServices/view",
+    isPinned: false,
+    isActive: true,
+  };
+
+  bankId = "";
+  serviceId = "";
+  productId = "";
+  id: string = "";
+  ngOnInit(): void {
+    this.bankId = atob(this.activatedRoute.snapshot.paramMap.get("bankId"));
+    this.serviceId = atob(
+      this.activatedRoute.snapshot.paramMap.get("serviceId")
+    );
+    this.productId = atob(
+      this.activatedRoute.snapshot.paramMap.get("productId")
+    );
+    this.tabdata.url =
+      this.tabdata.url +
+      `/${this.activatedRoute.snapshot.paramMap.get(
+        "bankId"
+      )}/${this.activatedRoute.snapshot.paramMap.get(
+        "serviceId"
+      )}/${this.activatedRoute.snapshot.paramMap.get("productId")}`;
+
+    this.fetchDetails();
+  }
+
+  fetchDetails() {
+    this.generateId();
+
+    this.productsSevice.getDetails(this.id).subscribe((resp) => {
+      console.log(resp);
+      this.productDetails = resp;
+    });
+  }
+
+  generateId() {
+    this.id = `/${this.bankId}/${this.productId}/${this.serviceId}`;
+  }
+
+  navigateBack() {
+    this.router.navigate(["./home/parameter/productsAndServices"]);
+  }
+
+  ngAfterViewInit() {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.productsAndServices
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+  }
+}

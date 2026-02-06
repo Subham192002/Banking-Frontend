@@ -1,0 +1,380 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<input type="hidden" id="id-screen" value="CHAONB">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+
+<section class="content" id="id-enter">
+
+    <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'CHANNEL_ONBOARDING.LABEL.SEARCH' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+
+                            <div class="form-group">
+                                <label for="channelId">{{ 'CHANNEL_ONBOARDING.FORM.CHANNEL_ID' | translate
+                                    }}</label>
+
+                                <ng-select #select [(ngModel)]="searchObj.channelId" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.CHANNEL_ID' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item" *ngFor="let item of channelIdArr;let i=index;">
+                                        {{item}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="direction">{{ 'CHANNEL_ONBOARDING.FORM.DIRECTION' | translate }}</label>
+
+                                <ng-select #select [(ngModel)]="searchObj.direction" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.DIRECTION' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item.code" *ngFor="let item of directionList;let i=index;">
+                                        {{item.display}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="direction">{{ 'CHANNEL_ONBOARDING.FORM.POST_CUT_OFF' | translate }}</label>
+
+                                <ng-select #select [(ngModel)]="searchObj.actPostCuttoff" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.POST_CUT_OFF' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item.code" *ngFor="let item of postCutOffList;let i=index;">
+                                        {{item.display}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="direction">{{ 'CHANNEL_ONBOARDING.FORM.ALLOW_BACK_DATE' | translate }}</label>
+
+                                <ng-select #select [(ngModel)]="searchObj.allowBackDate" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.ALLOW_BACK_DATE' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item.code" *ngFor="let item of yesOrNo;let i=index;">
+                                        {{item.display}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="direction">{{ 'CHANNEL_ONBOARDING.FORM.ALLOW_FUTURE_DATE' | translate }}</label>
+
+                                <ng-select #select [(ngModel)]="searchObj.allowFutureDate" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.ALLOW_FUTURE_DATE' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item.code" *ngFor="let item of yesOrNo;let i=index;">
+                                        {{item.display}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="direction">{{ 'CHANNEL_ONBOARDING.FORM.ALLOW_WARE_HOUSE' | translate }}</label>
+
+                                <ng-select #select [(ngModel)]="searchObj.allowWarehouse" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.ALLOW_WARE_HOUSE' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item.code" *ngFor="let item of yesOrNo;let i=index;">
+                                        {{item.display}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="direction">{{ 'CHANNEL_ONBOARDING.FORM.CROSS_CURRENCY' | translate }}</label>
+
+                                <ng-select #select [(ngModel)]="searchObj.crossCurAllowed" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.CROSS_CURRENCY' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item.code" *ngFor="let item of crossCurrencyList;let i=index;">
+                                        {{item.display}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="direction">{{ 'CHANNEL_ONBOARDING.FORM.DEBIT_COMPUTATION' | translate }}</label>
+
+                                <ng-select #select [(ngModel)]="searchObj.debitComputation" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.DEBIT_COMPUTATION' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item.code" *ngFor="let item of debitComputationList;let i=index;">
+                                        {{item.display}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="direction">{{ 'CHANNEL_ONBOARDING.FORM.POSSIBLE_DUPLICATE' | translate }}</label>
+
+                                <ng-select #select [(ngModel)]="searchObj.possibleDuplicate" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.POSSIBLE_DUPLICATE' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item.code" *ngFor="let item of possibleDuplicatesList;let i=index;">
+                                        {{item.display}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="direction">{{ 'CHANNEL_ONBOARDING.FORM.ACCOUNTING' | translate }}</label>
+
+                                <ng-select #select [(ngModel)]="searchObj.accounting" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.ACCOUNTING' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item.code" *ngFor="let item of yesOrNo;let i=index;">
+                                        {{item.display}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="direction">{{ 'CHANNEL_ONBOARDING.FORM.SAN_CHK' | translate }}</label>
+
+                                <ng-select #select [(ngModel)]="searchObj.sanChk" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.SAN_CHK' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item.code" *ngFor="let item of yesOrNo;let i=index;">
+                                        {{item.display}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="form-group">
+                                <label for="status">{{ 'SECUSER.SEARCH.STATUS.LABEL' | translate }}</label>
+
+                                <ng-select #select [(ngModel)]="searchObj.status" bindValue="code" bindLabel="display" [placeholder]="'SECUSER.SEARCH.STATUS.LABEL' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item.code" *ngFor="let item of statusList;let i=index;">
+                                        {{item.display}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+                        <!-- /.col -->
+                    </div>
+
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                    <!-- <button type="button" class="btn btn-info float-right"><i class="fas fa-plus-square"></i> Add
+                                    item</button> -->
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                        {{ 'BUTTON.CLEAR' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+
+                        {{ 'BUTTON.SEARCH' | translate }}
+                    </button>
+
+
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+        <div class="col-md-12">
+
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'CHANNEL_ONBOARDING.LABEL.RESULT' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" (click)="addColumn()">
+                            <i class="fas fa-plus-square"></i>
+                            <div class="add-dropdown-menu"
+                                [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                                <div *ngFor="let head of initialHead;let i=index;">
+                                    <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                                        [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                                    <label for=id_{{i}}> {{get(head.name) | translate}}</label>
+                                </div>
+                                <div class="divider"></div>
+                                <div>
+                                    <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                                        (click)="saveChanges(0)">{{'BUTTON.OK' | translate}}</button>
+                    </div>
+                </div>
+                </button>
+                <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                            <i class="fas fa-save"></i>
+                        </button>
+            </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+            <div class="row mb-2">
+                <div class="col-md-12">
+                    <div class="bs-example">
+                        <ul class="nav nav-pills table-status-badge">
+                            <li class="nav-item">
+                                <a class="nav-link active" (click)="refreshByStatus('')">
+                          {{ 'GRIDSTATUS.ALL' | translate }}:{{ statusCountList.totalStatus }}
+                        </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" (click)="refreshByStatus('PROCESSD')">
+                          {{ 'GRIDSTATUS.PENDING' | translate }}
+                          <span class="badge badge-light ipsh-badge-pending">
+                            {{ statusCountList.processd }}
+                          </span>
+                        </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" (click)="refreshByStatus('VERIFIED')">
+                          {{ 'GRIDSTATUS.APPROVED' | translate }}
+                          <span class="badge badge-primary ipsh-badge-approve">
+                            {{ statusCountList.verified }}
+                          </span>
+                        </a>
+                                <!-- </li>
+                            <li class="nav-item">
+                                <a class="nav-link" (click)="refreshByStatus('REJECT')">
+                          {{ 'GRIDSTATUS.REJECTED' | translate }}
+                          <span class="badge badge-primary ipsh-badge-reject">
+                            {{ statusCountList.reject }}
+                          </span>
+                        </a>
+                            </li> -->
+                                <!-- <li class="nav-item">
+                                <a class="nav-link" (click)="refreshByStatus('REPAIR')">
+                          {{ 'GRIDSTATUS.REPAIR' | translate }}
+                          <span class="badge badge-primary ipsh-badge-repair">
+                            {{ statusCountList.repair }}
+                          </span>
+                        </a>
+                            </li> -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table id="idChaOnb" class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                    <thead id="id-table-head">
+                        <tr>
+
+                            <th *ngFor="let head of initialHead">{{get(head.name) | translate}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <!-- /.table-responsive -->
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+
+            <button type="button" class="btn btn-secondary action-btn float-right" (click)="delete()">
+
+                        {{ 'BUTTON.DELETE' | translate }}
+                    </button>
+            <button type="button" class="btn btn-secondary action-btn float-right" (click)="verify()">
+
+                        {{ 'BUTTON.VERIFY' | translate }}
+                    </button>
+
+            <button type="button" class="btn btn-secondary action-btn float-right" (click)="display()">
+
+                        {{ 'BUTTON.DISPLAY' | translate }}
+                    </button>
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="update()">
+
+                        {{ 'BUTTON.UPDATE' | translate }}
+                    </button>
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="create()">
+
+                        {{ 'BUTTON.CREATE' | translate }}
+                    </button>
+        </div>
+        <!-- /.card-footer -->
+    </div>
+    </div>
+    </div>
+
+    <div class="modal fade" data-backdrop="static" id="idDeleteModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ 'CHANNEL_ONBOARDING.MODAL.DELETE.LABEL' | translate }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p> {{ 'CHANNEL_ONBOARDING.MODAL.DELETE.CONFIRMATION' | translate }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelDelete()">{{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmDelete()">{{
+                        'BUTTON.YES' | translate }}</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+
+    <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+
+</section>

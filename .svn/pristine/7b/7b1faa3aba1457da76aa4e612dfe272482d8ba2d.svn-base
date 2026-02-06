@@ -1,0 +1,226 @@
+import { Component, OnInit } from '@angular/core';
+import { MqmDefinition } from '../../models/mqm-definition.model';
+import { MqmDefinitionService } from '../../services/mqm-definition.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { MqmDefinitionEntityPk } from '../../models/mqm-definition-pk.model';
+
+declare var $: any;
+@Component({
+  selector: 'app-mqm-verify',
+  templateUrl: './mqm-verify.component.html',
+  styleUrls: ['./mqm-verify.component.css']
+})
+export class MqmVerifyComponent implements OnInit {
+  tempObj1: any;
+  tempObj2: any;
+  mqmObject1: MqmDefinition = new MqmDefinition();
+  mqmOldObject: MqmDefinition = new MqmDefinition();
+  mqmNewObject: MqmDefinition = new MqmDefinition();
+  mqmNewObjectPk: MqmDefinitionEntityPk = new MqmDefinitionEntityPk();
+  mqmOldObjectPk: MqmDefinitionEntityPk = new MqmDefinitionEntityPk();
+  recordStatus: string;
+  selectedRowForDelete: any;
+  mqmObjPk1: any;
+  tabdata = { pageName: "MQM_DEFINITION.VERIFY.LABEL", url: "/home/parameter/mqmVerify", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  //newMqmObj: MqmDefinition = new MqmDefinition();
+
+  constructor(private mqmDefinitionService: MqmDefinitionService, private toastr: ToastrService, private router: Router,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+    this.tempObj1 = window.atob(this.route.snapshot.paramMap.get('id'));
+    this.tempObj2 = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('id') +"/"
+        +this.route.snapshot.paramMap.get('versionNumber');
+    //this.mqmObject1 = JSON.parse(this.tempObj);
+    //this.newMqmObj = Object.assign({}, this.mqmObject1);
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.mqmDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getDataToverify();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getDataToverify() {
+    this.mqmObjPk1 = {};
+    this.mqmObjPk1 = {
+      "connectionId": this.tempObj1,
+      "versionNumber": this.tempObj2
+    }
+    this.mqmDefinitionService.getUpdateDataById(this.mqmObjPk1).subscribe((item: any) => {
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('MQM', 'Verify', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.mqmOldObject = item.oldObj;
+
+          if (this.mqmOldObject.queueType == "R") {
+            this.mqmOldObject.queueType = "Remote Queue";
+          } else if (this.mqmOldObject.queueType == "A") {
+            this.mqmOldObject.queueType = "Alias Queue";
+          } else if (this.mqmOldObject.queueType == "L") {
+            this.mqmOldObject.queueType = "Local Queue";
+          }
+
+          if (item.oldObj.id) {
+            this.mqmOldObjectPk = item.oldObj.id;
+            this.mqmOldObject.mqmDefinitionEntityPk = this.mqmOldObjectPk;
+          }
+        }
+        if (item.newObj) {
+          this.mqmNewObject = item.newObj;
+
+          if (this.mqmNewObject.queueType == "R") {
+            this.mqmNewObject.queueType = "Remote Queue";
+          } else if (this.mqmNewObject.queueType == "A") {
+            this.mqmNewObject.queueType = "Alias Queue";
+          } else if (this.mqmNewObject.queueType == "L") {
+            this.mqmNewObject.queueType = "Local Queue";
+          }
+
+          if (item.newObj && item.newObj.status) {
+            this.recordStatus = item.newObj.status;
+          }
+          if (item.newObj.id) {
+            this.mqmNewObjectPk = item.newObj.id;
+            this.mqmNewObject.mqmDefinitionEntityPk = this.mqmNewObjectPk;
+          }
+        }
+      }
+    }, err => { })
+  }
+
+
+
+  backToMqm() {
+    this.router.navigate(['./home/parameter/mqmLanding']);
+  }
+
+  verifyModal() {
+    $("#idVerifyMqmModal").modal("show");
+  }
+
+  rejectModal() {
+    $("#idRejectMqmModal").modal("show");
+  }
+
+  cancelConfirmation() {
+    $("#idRejectMqmModal").modal("hide");
+    $("#idVerifyMqmModal").modal("hide");
+  }
+
+  verifyMqmDefinition() {
+
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.selectedRowForDelete = {};
+      this.selectedRowForDelete = {
+        "connectionId": this.tempObj1,
+        "versionNumber": this.tempObj2
+      }
+      this.mqmDefinitionService.deleteMqm(this.selectedRowForDelete).subscribe((item: any) => {
+        $("#idVerifyMqmModal").modal("hide");
+        this.router.navigate(['./home/parameter/mqmLanding']);
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('MQM', 'Verify', item.message, 'Success');
+          this.commonServiceProvider.sendMessage("refresh");
+        } else {
+          this.commonServiceProvider.ShowToasts('MQM', 'Verify', item.message, 'Danger');
+        }
+
+      }, e => {
+        console.log(e.message);
+        $("#idVerifyMqmModal").modal("hide");
+        this.commonServiceProvider.ShowToasts('MQM', 'Delete', "Error In Delete.", 'Danger');
+      }, () => {
+      });
+    } else {
+      var id = {
+        "connectionId": this.tempObj1,
+        "versionNumber": this.tempObj2
+      };
+      this.mqmDefinitionService.verifyMqmDefinition1(id).subscribe(data => {
+        $("#idVerifyMqmModal").modal("hide");
+        this.router.navigate(['./home/parameter/mqmLanding']);
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('MQM', 'Verify', data.message, 'Success');
+          this.commonServiceProvider.sendMessage("refresh");
+        } else {
+          this.commonServiceProvider.ShowToasts('MQM', 'Verify', data.message, 'Danger');
+        }
+      }, () => {
+        $("#idVerifyMqmModal").modal("hide");
+        console.log('some error')
+      })
+    }
+
+
+    //   $("#idVerifyMqmModal").modal("hide");
+    //   this.mqmDefinitionService.verifyMqmDefinition(this.mqmObject1).subscribe((item: any) => { //NOWWWWWWWWWWWWWWW
+    //     if(item.code =="SUCCESS"){
+    //       this.commonServiceProvider.ShowToasts('MQM Definition','Verify',item.message,'Success');
+    //     }else{
+    //       this.commonServiceProvider.ShowToasts('MQM Definition','Verify',item.message,'Danger');
+    //     }
+    // }, error => {
+    //   this.commonServiceProvider.ShowToasts('MQM Definition','Verify',error.message,'Danger');
+    // }, () => {
+    // });
+  }
+
+  rejectMqmDefinition() {
+    $("#idRejectMqmModal").modal("hide");
+    if (this.tempObj1) {
+      var id = {
+        "connectionId": this.tempObj1,
+        "versionNumber": this.tempObj2
+      };
+      this.mqmDefinitionService.rejectMqmDefinition(id).subscribe(data => {
+        $("#reject-confirmation-modal").modal("hide");
+        this.router.navigate(['./home/parameter/mqmLanding']);
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('MQM Definition', 'Reject', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('MQM Definition', 'Reject', data.message, 'Danger');
+        }
+      }, () => {
+        $("#idRejectMqmModal").modal("hide");
+        console.log('some error')
+      })
+    }
+  }
+
+}

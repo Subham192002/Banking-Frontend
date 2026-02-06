@@ -1,0 +1,144 @@
+<!-- <div class="login-page">
+    <div class="login-box">
+        <div class="text-center">
+
+            <form class="form-signin">
+                <img class="mb-2" src="assets/resources/img/Logosmall.png" alt=""
+                    style="padding: 13px;background: #4a5581;border-radius: 7px;">
+                <h1 class="h3 mb-3 font-weight-normal">IPSH</h1>
+                <label for="id-clientId" class="col-sm-6 control-label aw-custom-label text-left">User Name </label>
+                <label for="id-clientId" class="col-sm-6 control-label aw-custom-label pull-right text-right">اسم المستخدم</label>
+                <input type="text" id="id-clientId" class="form-control" placeholder="User ID" autocomplete="off" [(ngModel)]="loginObj.UserId" name="userid">
+                <label for="inputPassword" class="sr-only">Password</label>
+                <input type="password" id="id-password" class="form-control" placeholder="Password" autocomplete="off" [(ngModel)]="loginObj.Password" name="password">
+                <label for="id-password" class="col-sm-6 control-label aw-custom-label text-left">Password </label>
+                <label for="id-password" class="col-sm-6 control-label aw-custom-label text-right pull-right">كلمه السر</label>
+                <div class="checkbox mb-3 mt-3">
+                    <label>
+                        <input type="checkbox" value="remember-me"> Remember me
+                    </label>
+                </div>
+                <button class="btn btn-lg btn-primary btn-block" (click)="login()">Login / تسجيل الدخول</button>
+
+            </form>
+        </div>
+    </div>
+</div> -->
+<div class="area" >
+    <ul class="circles">
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+    </ul>
+</div >
+<div class="login-page">
+    <div class="login-box">
+
+        <!-- /.login-logo -->
+        <div class="card">
+            <div class="login-logo m-2">
+                <img class="" src="assets/resources/img/logo/ITS.png" alt=""
+                    style="border-radius: 7px;width: 90px;">
+                <h1 class="h3 mb-2 mt-1 font-weight-normal">IPSH</h1>
+            </div>
+            <div class="card-body login-card-body">
+                <p class="login-box-msg">Login to start your session</p>
+
+                <form>
+                    <label for="id-clientId" class="col-sm-6 control-label aw-custom-label text-left">User Name </label>
+                    <label for="id-clientId" class="col-sm-6 control-label aw-custom-label pull-right text-right">اسم
+                        المستخدم</label>
+                    <div class="input-group mb-3">
+                        <input type="text" id="id-clientId" class="form-control" placeholder="User ID"
+                            autocomplete="off" [(ngModel)]="loginObj.UserId" name="userid">
+                        <div class="input-group-append">
+                            <div class="input-group-text">
+                                <span class="fas fa-user"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <label for="id-password" class="col-sm-6 control-label aw-custom-label text-left">Password </label>
+                    <label for="id-password" class="col-sm-6 control-label aw-custom-label text-right pull-right">كلمه
+                        السر</label>
+                    <div class="input-group mb-3">
+                        <input type="password" id="id-password" class="form-control" placeholder="Password"
+                            autocomplete="off" [(ngModel)]="loginObj.Password" name="password">
+                        <div class="input-group-append">
+                            <div class="input-group-text">
+                                <span class="fas fa-lock"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+
+                        <!-- /.col -->
+                        <div class="col-12">
+                            <button class="btn btn-lg btn-primary btn-block login-btn" id="idLoginBtn" (click)="login()">Login / تسجيل الدخول</button>
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                </form>
+
+
+                <!-- /.social-auth-links -->
+
+
+            </div>
+            <!-- /.login-card-body -->
+        </div>
+    </div>
+
+</div>
+
+
+<!-- <title>Login</title>
+<div class="login-box curve_bg" style="margin-top: 150px;">
+    <div class="login-logo" style="background-color: #000;">
+
+        <h2 class="head_bg"><img style="width:35px;" src="assets/resources/img/Logosmall.png"><span
+                style="margin-left: 50px;">Back Office Login</span></h2>
+    </div>
+
+    <div class="login-box-body" style="margin-top: -24px;">
+
+        <p class="login-box-msg"><span id="dynamic-login-result-msg"></span></p>
+
+        <form id="login-form" autocomplete="off">
+            <label for="id-clientId" class="col-sm-6 control-label aw-custom-label">User Name </label>
+            <label for="id-clientId" class="col-sm-6 control-label aw-custom-label pull-right"
+                style="text-align:right;">اسم المستخدم</label>
+            <div class="form-group has-feedback">
+
+                <input id="login-user-id" type="text" class="aw-login-field" placeholder="User ID" autocomplete="off"
+                    [(ngModel)]="loginObj.UserId" name="userid" />
+
+            </div>
+            <label for="id-clientId" class="col-sm-6 control-label aw-custom-label">Password </label>
+            <label for="id-clientId" class="col-sm-6 control-label aw-custom-label pull-right"
+                style="text-align:right;">كلمه السر</label>
+            <div class="form-group has-feedback">
+                <input id="login-user-password" type="password" class="aw-login-field" placeholder="Password"
+                    autocomplete="off" [(ngModel)]="loginObj.Password" name="password" />
+
+            </div>
+
+            <div class="row" style="margin-top: 25px;">
+
+
+                <div class="col-xs-6">
+                    <button id="login-access" class="aw-custom-button" (click)="login()">Login / تسجيل الدخول</button>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+
+</div> -->

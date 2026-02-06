@@ -1,0 +1,89 @@
+export class OutgoingCustPay {
+
+	 pshReference: string;
+
+	 bankId: string;
+
+	 dep: string;
+
+	 currencyCode: string;
+
+	 valueDate:  string;
+
+	 debitDate:  string;
+
+	 customerReference: string;
+
+	 transactionReference: string;
+
+	 sbFlag: number;
+
+	 transactionAmount: number;
+
+	 orderingCustomerAccount:  string;
+
+	 orderingCustomerName: string;
+
+	 orderingCustomerDet1: string;
+
+	 orderingCustomerDet2: string;
+
+	 orderingCustomerDet3: string;
+
+	 orderingInstitutioBic: string;
+
+	 accountWithInstitutionBic: string;
+
+	 accountWithInstitutionId: string;
+
+	 accountWithInstitutionDet1: string;
+
+	 accountWithInstitutionDet2: string;
+
+	 accountWithInstitutionDet3: string;
+
+	 beneficiaryBankCode: string;
+
+	 beneficiaryCustomerAccount: string;
+
+	 beneficiaryCustomerName: string;
+
+	 beneficiaryCustomerAdd1: string;
+
+	 beneficiaryCustomerAdd2: string;
+
+	 beneficiaryCustomerAdd3: string;
+
+	 pop: string;
+
+	//  paymentDetail1: string;
+
+	 paymentDetail2: string;
+
+	 paymentDetail3: string;
+
+	 paymentDetail4: string;
+
+	 senderToReceiverInfo1: string;
+
+	 senderToReceiverInfo2: string;
+
+	 senderToReceiverInfo3: string;
+
+	 senderToReceiverInfo4: string;
+
+	 senderToReceiverInfo5: string;
+
+	 senderToReceiverInfo6: string;
+
+   accountWithInstitutionName: string;
+
+   accountWithInstitutionIdC: string;
+
+   repairReason: string;
+
+   status: string;
+
+   serviceCode: string;
+
+}

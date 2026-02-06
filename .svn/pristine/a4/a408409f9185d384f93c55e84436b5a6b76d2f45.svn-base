@@ -1,0 +1,514 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TableConfig } from '../../common/models/table-config.model';
+import { CurrencySpread } from '../models/currency-spread.model';
+import { CurrencySpreadPk } from '../models/currency-spread-pk.model';
+import {CurrencySpreadService} from '../services/currency-spread.service';
+import * as CryptoJS from 'crypto-js';
+
+declare var $: any;
+declare var jQuery: any;
+
+
+
+@Component({
+  selector: 'app-currency-spread',
+  templateUrl: './currency-spread.component.html',
+  styleUrls: ['./currency-spread.component.css']
+})
+export class CurrencySpreadComponent implements OnInit {
+
+  tabdata = { pageName: "TABNAME.CURRENCY_SPREAD", url: "/home/parameter/currency-spread", isPinned: false, isActive: true };
+  screenPermissions: any = {};
+  tableConfigOb: TableConfig = new TableConfig();
+  currencyTable: any;
+  static obj: CurrencySpreadComponent;
+  coloumDropdown: boolean = false;
+  selectedCurrSprd: any;
+  dropDwn: any[];
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  initialHead: HeaderConfig[] = [
+    { name: "CLIENT_ID", isSelected: false },
+    { name: "CHANNEL_ID", isSelected: false },
+    { name: "BUY_SPREAD", isSelected: false },
+    { name: "SELL_SPREAD", isSelected: false },
+    { name: "EXPIRY_DATE", isSelected: false },
+    { name: "CURRENCY_CODE", isSelected: false },
+    { name: "STATUS", isSelected: false }]
+
+    // token: any = {};
+  constructor(private currencySpreadService:CurrencySpreadService,private _app_config_service: AppConfigurationServiceProvider, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider)
+    {
+        this.tableConfigOb.columnOrder = "0,1,2,3,4,5";
+        this.tableConfigOb.columnVisibility = "0,1,2,3";
+        // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+    }
+
+  ngOnInit(): void {
+
+    CurrencySpreadComponent.obj = this;
+    this.checkAndGetScreenPermission();
+
+
+  }
+
+  ngAfterViewInit(){
+
+   $(".select2").select2();
+
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.currencySpread, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.currencySpread, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      $('#id_clientId').val(decryptedData.clientId);
+      $('#id_channelId').val(decryptedData.channelId).trigger("change");
+      $("#id_StatusSearch").val(decryptedData.status).trigger("change");
+    }
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      clientId: $('#id_clientId').val(),
+      channelId: $('#id_channelId').val(),
+      status: $('#id_StatusSearch').val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.currencySpread, "List");
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+        this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+            //this.screenPermissions = item
+
+            this.getscreenButtonsActions(item);
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    } else {
+        this.getscreenButtonsActions(userDetails)
+    }
+}
+getscreenButtonsActions(item) {
+
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.currencySpread).subscribe((item: any) => {
+        this.screenPermissions = item;
+        if (item.dspFl == "Y") {
+            setTimeout(() => {
+                this.getTableConfig();
+                this.getDropDownData();
+                $('[data-toggle="tooltip"]').tooltip();
+                $(".select2").select2();
+                $('[data-toggle="tooltip"]').tooltip();
+            }, 100);
+        }
+    }, error => {
+        console.log(error.message);
+
+    }, () => {
+    });
+}
+getTableConfig() {
+  this.commonServiceProvider.GetTableConfig("CURSPRD").subscribe((item: any) => {
+      if (item.code == undefined) {
+          this.tableConfigOb = item;
+      }
+      this.getCurrSpread();
+      $(".select2").select2();
+  }, error => {
+
+  }, () => {
+
+  });
+}
+
+getDropDownData() {
+  this.currencySpreadService.getAllVerifiedDropDwn().subscribe((item: any) => {
+       this.dropDwn = item.data;
+  }, e => {
+
+      console.log("error");
+  }, () => {
+      console.log("finally")
+  });
+  $(".select2").select2();
+  $("#id_channelId").val("0");
+
+  setTimeout(() => {
+    this.getPageDataFromLocal();
+  }, 150);
+
+}
+
+
+searchCurrencySprd(){
+  this.currencyTable.draw();
+
+}
+clear(){
+
+    $("#id_clientId").val("");
+    $("#id_channelId").val("0").trigger("change");
+    $("#id_StatusSearch").val("0").trigger("change");
+    this.currencyTable.draw();
+
+}
+
+getCurrSpread() {
+  // var token = this.token;
+  // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+  this.currencyTable = $('#id_CurrSprdList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": true,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+          realtime: false,
+          order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this._app_config_service.getRemoteServiceBaseUrl() + 'adapter-service/currencySpread/search',
+      "fnServerParams": function (aoData) {
+
+          var dataString = CurrencySpreadComponent.obj.getSearchInputs();
+          aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+          oSettings.jqXHR = $.ajax({
+              "dataType": 'json',
+              "type": "GET",
+              "url": sSource,
+              "data": aoData,
+              "beforeSend": (xhr) => {
+                let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+                  xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+              },
+              "success": fnCallback,
+              // "error": function (e) {
+              //     console.log(e.responseJSON);
+              //     CurrencySpreadComponent.obj.commonServiceProvider.ShowToasts('Currency Spread', 'Search', e.responseJSON.message, 'Danger');
+              // }
+              "error": (e) => {
+                if (e.status == "403" || e.status == "401") {
+                  this.commonServiceProvider.GoToErrorHandling(e);
+                }
+              }
+          });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+          { "mDataProp": "clientId", "bSortable": false },
+          { "mDataProp": "channelId", "bSortable": false },
+          { "mDataProp": "buySpread", "bSortable": false },
+          { "mDataProp": "sellSpread", "bSortable": false },
+          { "mDataProp": "expiryDate", "bSortable": false },
+          { "mDataProp": "currCode", "bSortable": false },
+          {
+              "mDataProp": "status", "bSortable": false,
+              "mRender": function (data) {
+                  if ( data.toLowerCase() == 'processd')
+                      return "Pending Approval";
+                  else if (data.toLowerCase() == 'verified')
+                      return "Approved";
+                  else if (data.toLowerCase() == 'delete')
+                         return "Delete Approval";
+              }
+          }
+
+      ]
+  });
+  this.getCheckBoxesModal();
+  $('#id_CurrSprdList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+  });
+}
+
+
+saveChanges(val) {
+  var newOrder = this.currencyTable.colReorder.order();
+  let visibilityValues = [];
+  for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+          visibilityValues.push(index);
+      }
+  }
+  if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+  }
+
+  let userInfo = this.commonServiceProvider.GetUserInfo();
+  this.tableConfigOb.id.screenId = "CURSPRD";
+  this.tableConfigOb.id.userId = userInfo.userId;
+  this.tableConfigOb.columnVisibility = visibilityValues.toString();
+  this.tableConfigOb.columnOrder = newOrder.toString();
+  this.commonServiceProvider.SaveTableConfig("CURSPRD", this.tableConfigOb).subscribe((item: any) => {
+
+      if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+      } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+  }, error => {
+
+  }, () => {
+
+  });
+}
+
+getCheckBoxesModal(){
+
+  let visibilityValues = [];
+  visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+  for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+  }
+  for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+          this.currencyTable.column(index).visible(false);
+      } else {
+          this.currencyTable.column(index).visible(true);
+      }
+  }
+
+}
+getSearchInputs() {
+  let currSprdForSearch: CurrencySpread = new CurrencySpread();
+  currSprdForSearch.id = new CurrencySpreadPk();
+  if ($("#id_clientId").val() !== undefined && $("#id_clientId").val() !== null && $("#id_clientId").val() !== "") {
+    currSprdForSearch.id.clientId = $("#id_clientId").val();
+  }
+
+
+  if($("#id_StatusSearch").val() != "0" ){
+    currSprdForSearch.status = $("#id_StatusSearch").val();
+
+   }
+
+
+ if($("#id_channelId").val() != "0" ){
+  currSprdForSearch.id.channelId = $("#id_channelId").val();
+
+ }
+
+  if (Object.keys(currSprdForSearch).length > 0) {
+      return JSON.stringify(currSprdForSearch);
+  }
+  return "";
+
+}
+
+
+addColumn() {
+  this.coloumDropdown = !this.coloumDropdown;
+}
+
+showHideColoum(values: any, data) {
+  //  console.log(data);
+  var newOrder = this.currencyTable.colReorder.order();
+  var col = parseInt(values.currentTarget.value);
+  var index = jQuery.inArray(col, newOrder);
+
+  if (data.isSelected == true) {
+      this.currencyTable.column(index).visible(true);
+  } else {
+      this.currencyTable.column(index).visible(false);
+  }
+
+}
+
+
+
+
+
+createCurrSpread(){
+  this.router.navigate(['./home/parameter/createCurrencySpread']);
+
+}
+
+
+verifyCurrSpread(){
+
+
+
+  var status: any;
+  var selectedCurrSprdClientId: any;
+  var selectedCurrSprdChannelId: any;
+  var selectedCurrSprdCurrCode: any;
+  var selectedversionNumber: any;
+  if (this.currencyTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+  } else if (this.currencyTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+  } else {
+    selectedCurrSprdClientId = this.currencyTable.rows('.selected').data()[0].clientId;
+    selectedCurrSprdChannelId = this.currencyTable.rows('.selected').data()[0].channelId;
+    selectedCurrSprdCurrCode = this.currencyTable.rows('.selected').data()[0].currCode;
+    selectedversionNumber = this.currencyTable.rows('.selected').data()[0].versionNumber;
+      status = this.currencyTable.rows('.selected').data()[0].status;
+  }
+  if (status && status.toLowerCase() == "verified") {
+      this.commonServiceProvider.ShowToasts('Currency Spread', 'Verify', 'Already Verified !', 'Info');
+      return;
+  }
+  if (selectedCurrSprdClientId && selectedCurrSprdChannelId) {
+       let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifyCurrencySpread");
+       if (isPinned) {
+          this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+        } else{
+          let slectedClientId = window.btoa(selectedCurrSprdClientId);
+          let selectedChannelId = window.btoa(selectedCurrSprdChannelId);
+          let selectedCurCode= window.btoa(selectedCurrSprdCurrCode);
+          let versionNumber=window.btoa(selectedversionNumber);
+
+          this.router.navigate(['./home/parameter/verifyCurrencySpread/' + slectedClientId + '/' + selectedChannelId + '/' + selectedCurCode +'/'+versionNumber]);
+        }
+      }
+
+
+
+}
+
+updateCurrSpread(){
+
+  if (this.currencyTable.rows('.selected').data().length == 0) {
+    // this.toastr.info("Please select a record to update.", 'Currency Spread', { positionClass: 'toast-bottom-right' });
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+} else if (this.currencyTable.rows('.selected').data().length > 1) {
+    // this.toastr.warning("Multiple record you can not update.", 'Currency Spread', { positionClass: 'toast-bottom-right' });
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+} else {
+  let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateCurrencySpread");
+  if (isPinned) {
+    this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+  } else{
+      let clientId: any = this.currencyTable.rows('.selected').data()[0].clientId;
+      let channelId: any = this.currencyTable.rows('.selected').data()[0].channelId;
+      let currCode: any = this.currencyTable.rows('.selected').data()[0].currCode;
+      let versionNumber: any = this.currencyTable.rows('.selected').data()[0].versionNumber;
+      let slectedClientId = window.btoa(clientId);
+      let selectedChannelId = window.btoa(channelId);
+      let selectedVersionNumber = window.btoa(versionNumber);
+      let selectedcurrCode = window.btoa(currCode);
+      this.router.navigate(['./home/parameter/updateCurrencySpread/' + slectedClientId + '/' + selectedChannelId + '/' + selectedcurrCode +'/'+ selectedVersionNumber]);
+    }
+  }
+
+
+}
+deleteCurrSpread(){
+
+  if (this.currencyTable.rows('.selected').data().length == 0) {
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+} else if (this.currencyTable.rows('.selected').data().length > 1) {
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+} else {
+    let status = this.currencyTable.rows('.selected').data()[0].status;
+    if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+        this.selectedCurrSprd = {
+            "versionNumber": this.currencyTable.rows('.selected').data()[0].versionNumber,
+            "clientId": this.currencyTable.rows('.selected').data()[0].clientId,
+            "channelId": this.currencyTable.rows('.selected').data()[0].channelId,
+            "currCode": this.currencyTable.rows('.selected').data()[0].currCode,
+        }
+        $("#delete-currSprd-modal").modal("show");
+    } else if (status && status.toLowerCase() == "delete") {
+        this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+    }
+
+}
+
+
+}
+confirmDeleteCurrSprd(){
+
+  this.currencySpreadService.deleteCurrencySprd(this.selectedCurrSprd).subscribe((item: any) => {
+    this.selectedCurrSprd = {};
+    $("#delete-currSprd-modal").modal("hide");
+    this.currencyTable.draw();
+    if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Currency Spread', 'Delete', item.message, 'Success');
+    } else {
+        this.commonServiceProvider.ShowToasts('Currency Spread', 'Delete', item.message, 'Danger');
+    }
+}, e => {
+    $("#delete-currSprd-modal").modal("hide");
+    this.commonServiceProvider.ShowToasts('Currency Spread', 'Delete', "Error In Delete.", 'Danger');
+}, () => {
+    console.log("finally")
+});
+}
+cancelDeleteCurrSprd(){
+
+        this.selectedCurrSprd = {};
+        $("#delete-currSprd-modal").modal("hide");
+}
+
+
+
+get(label) {
+  return 'CURRENCY-SPREAD.UPDATE.' + label;
+}
+
+
+
+
+
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

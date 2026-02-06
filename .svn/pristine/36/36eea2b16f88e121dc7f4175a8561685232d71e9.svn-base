@@ -1,0 +1,483 @@
+import { ReconciliationService } from './../services/reconciliation.service';
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { StatusCountModel } from '../../common/models/status-count-model';
+import { TableConfig } from '../../common/models/table-config.model';
+import { ReconSearchObj } from '../model/ReconSearchObj';
+import * as fileSaver from 'file-saver';
+declare var $: any;
+declare var jQuery: any;
+declare var require: any
+const FileSaver = require('file-saver');
+@Component({
+  selector: 'app-reconciliation',
+  templateUrl: './reconciliation.component.html',
+  styleUrls: ['./reconciliation.component.css']
+})
+export class ReconciliationComponent implements OnInit {
+  tabdata = {
+    pageName: "TABNAME.RECONCILIATION",
+    url: "/home/pshCore/reconciliation",
+    isPinned: false,
+    isActive: true,
+  };
+
+
+  screenPermissions: any = {};
+  // token: any = {};
+  tableConfigOb: TableConfig = new TableConfig();
+  reconciliation: any;
+  ReconSearchObj: ReconSearchObj = new ReconSearchObj();
+  coloumDropdown: boolean = false;
+  statusCountList: StatusCountModel = new StatusCountModel();
+  initialHead: HeaderConfig[] = [
+    { name: "ID", isSelected: false },
+    { name: "PROCESS_DATE", isSelected: false },
+    { name: "TOTAL_RECORDS", isSelected: false },
+    { name: "FAILED_RECORDS", isSelected: false },
+    { name: "REQUEST", isSelected: false },
+    { name: "RESPONSE", isSelected: false },
+    { name: "RECONCILATION_TYPE", isSelected: false },
+    { name: "STATUS", isSelected: false }
+
+  ];
+  reconTable: any;
+  valueDate: any;
+  searchObj: any;
+  datatable: any;
+  selectedRows: any[] = [];
+  isPreserve: boolean = false;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  statusList: any;
+  applicationList: any;
+
+
+  constructor(private _app_config_service: AppConfigurationServiceProvider,
+    private commonServiceProvider: CommonServiceProvider,
+    private toaster: ToastrService,
+    private router: Router,
+    private reconciliationService: ReconciliationService) {
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6,7";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    // this.valueDate = { startDate: moment(), endDate: moment() };
+  }
+
+  ngAfterViewInit() {
+    this.statusList = [
+      { code: "SUCCESS", display: "SUCCESS" },
+      { code: "FAILED", display: "FAILED" },
+      { code: "Completed", display: "COMPLETED" },
+    ];
+
+    this.applicationList = [
+      { code: "SARIE", display: "SARIE" },
+      { code: "RTGS", display: "RTGS" },
+      { code: "SADAD", display: "SADAD" },
+    ];
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab || this.isPreserve) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(
+        ScreenIdService.screen_list.reconciliation,
+        "List"
+      );
+    }
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => { }
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.reconciliation
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.dspFl == "Y") {
+            setTimeout(() => {
+              $('[data-toggle="tooltip"]').tooltip();
+              $(".select2").select2();
+              this.getPageDataFromLocal();
+              this.getTableConfig();
+            }, 100);
+          }
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => { }
+      );
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("RECON").subscribe(
+      (item: any) => {
+        if (item.code == undefined) {
+          this.tableConfigOb = item;
+
+        }
+        this.getDatatable();
+
+      },
+      (error) => { },
+      () => { }
+    );
+  }
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(
+      ScreenIdService.screen_list.reconciliation,
+      "List"
+    );
+
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.ReconSearchObj = decryptedData.SearchObj
+      $("#idValueDateRange").val(decryptedData.valueDateRange);
+
+    }
+  }
+
+  savePageDataToLocal() {
+    let saveData = {
+      SearchObj: this.ReconSearchObj,
+      valueDateRange: $("#idValueDateRange").val(),
+    };
+
+    this.commonServiceProvider.savePageDataWithencryption(
+      saveData,
+      ScreenIdService.screen_list.reconciliation,
+      "List"
+    );
+  }
+  getSearchInputs() {
+    let date =
+      $("#idValueDateRange").val() != ""
+        ? $("#idValueDateRange").val()
+        : "";
+    if (date != "") {
+      this.ReconSearchObj.datefrom = date.split("-")[0].trim();
+      this.ReconSearchObj.dateto = date.split("-")[1].trim();
+    }
+    return JSON.stringify(this.ReconSearchObj);
+  }
+  getDatatable() {
+    // var token = this.token;
+    this.datatable = $("#dataTable").DataTable({
+      bProcessing: true,
+      bDeferRender: true,
+      ordering: true,
+      bAutoWidth: false,
+      bServerSide: true,
+      autoWidth: false,
+      responsive: true,
+      colReorder: {
+        realtime: false,
+        order: this.tableConfigOb.columnOrder.split(",").map(Number),
+      },
+      sAjaxSource:
+        this._app_config_service.getRemoteServiceBaseUrl() +
+        this._app_config_service.getApiService("reconciliationTable"),
+      fnServerParams: (aoData) => {
+        var dataString = this.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      fnServerData: (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          dataType: "json",
+          type: "GET",
+          url: sSource,
+          data: aoData,
+          beforeSend: (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader(
+              "Authorization",
+              "Bearer " + token.access_token
+            );
+          },
+          success: (data) => {
+            this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+
+            fnCallback(data);
+          },
+          // error: (e) => {
+          //   console.log(e.responseJSON);
+          //   this.commonServiceProvider.ShowToasts(
+          //     "",
+          //     "",
+          //     e.responseJSON.message,
+          //     "Danger"
+          //   );
+          // },
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+        });
+      },
+      "bSort": true,
+      dom: "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      aoColumns: [
+        { mDataProp: "applicationId", bSortable: false },
+        { mDataProp: "processDate", bSortable: false },
+        { mDataProp: "totalRecords", bSortable: false },
+        { mDataProp: "failedRecords", bSortable: false },
+        { mDataProp: "request", bSortable: false, bSearchable: false, mRender: createBtn },
+        { mDataProp: "response", bSortable: false, bSearchable: false, mRender: createBtn1 },
+        { mDataProp: "reconcillationType", bSortable: false},
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data == 'SUCCESS') {
+              return '<span class="badge badge-primary ipsh-badge-success">Success</span>';
+            } else if (data.toUpperCase() == 'FAILED') {
+              return '<span class="badge badge-primary ipsh-badge-reject">Failed</span>'
+            } else if (data.toUpperCase() == 'COMPLETED') {
+              return '<span class="badge badge-primary ipsh-badge-completed">Completed</span>'
+            }
+            return data;
+          }
+        }
+      ],
+
+    });
+
+
+    this.getCheckBoxesModal();
+    $("#dataTable tbody").on("click", "tr", (event) => {
+      $("#dataTable tbody tr").removeClass("selected");
+      $(event.currentTarget).toggleClass("selected");
+    });
+    function createBtn(oObj) {
+      return '<button class="downloadFinal" style=" background-color: white;border: 2px solid #e7e7e7; padding: 7px 15px; " >Download</button>';
+    }
+    function createBtn1(oObj) {
+      return '<button class="downloadSub" style=" background-color: white;border: 2px solid #e7e7e7; padding: 7px 15px; " >Download</button>';
+    }
+
+
+    $("#dataTable tbody").on('click', '.downloadFinal', (event) => {
+      var $btn = $(event.target);
+      var $tr = $btn.closest('tr');
+      var dataTableRow = this.datatable.row($tr[0]);
+      var rowData = dataTableRow.data();
+      let id = rowData.request;
+      // let col = "final";
+      this.download(id);
+
+    });
+
+    $("#dataTable tbody").on('click', '.downloadSub', (event) => {
+      var $btn = $(event.target);
+      var $tr = $btn.closest('tr');
+      var dataTableRow = this.datatable.row($tr[0]);
+      var rowData = dataTableRow.data();
+      let id = rowData.response;
+      // let col = "sub";
+      this.download(id);
+
+    });
+
+
+    // $("#dataTable tbody").on("dblclick", "tr", (event) => {
+    //   $(event.currentTarget).addClass("selected");
+    //   if (this.datatable.rows(".selected").data().length > 1) {
+    //     this.toaster.warning("Multiple record you can not update.", "User", {
+    //       positionClass: "toast-bottom-right",
+    //     });
+    //   } else {
+    //     let id: any = this.datatable.rows(".selected").data()[0].id;
+    //     let isPinned = this.checkTabPinAndRedirectForUpdate(
+    //       "/home/pshCore/reconciliation"
+    //     );
+    //     if (isPinned) {
+    //       this.commonServiceProvider.ShowToasts(
+    //         "",
+    //         "",
+    //         "Cannot open multiple tab for update",
+    //         "Warning"
+    //       );
+    //     } else {
+    //       this.isPreserve = true;
+    //       let selectedId = window.btoa(id);
+    //       this.router.navigate([
+    //         "./home/pshCore/reconciliationDetail/" + selectedId,
+    //       ]);
+    //     }
+
+    //   }
+    // });
+
+  }
+  download(id) {
+    this.reconciliationService.downloadFile(id).subscribe((item: any) => {
+
+
+      this.saveToFileSystem(item);
+    }, (error) => {
+      if (error.status == 500) {
+        // this.toaster.warning("File not Found", "", {
+        //   positionClass: "toast-bottom-right",
+        // });
+        this.commonServiceProvider.ShowToasts('', '', "File Not Found.", 'Warning');
+      }
+    },
+    () => {})
+
+  }
+
+  private saveToFileSystem(response) {
+    let header = response.headers.get("Content-Disposition")
+    var filename = header.split(";")[1].split("=")[1]
+    fileSaver.saveAs(response.body, filename);
+  }
+
+
+
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+  showHideColoum(values: any, data) {
+    var newOrder = this.datatable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+    if (data.isSelected == true) {
+      this.datatable.column(index).visible(true);
+    } else {
+      this.datatable.column(index).visible(false);
+    }
+  }
+  get(label) {
+    return "RECONCILATION." + label;
+  }
+  search() {
+    this.datatable.draw();
+  }
+  clear() {
+    this.ReconSearchObj = new ReconSearchObj();
+    $("#reconId").val("")
+    $("#idValueDateRange").val(undefined);
+    this.datatable.draw();
+  }
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (!this.initialHead[index].isSelected) {
+        this.datatable.column(index).visible(false);
+      } else {
+        this.datatable.column(index).visible(true);
+      }
+    }
+    this.datatable.draw();
+  }
+  saveChanges(val) {
+    var newOrder = this.datatable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    let userInfo = this.commonServiceProvider.GetUserInfo();
+    this.tableConfigOb.id.screenId = ScreenIdService.screen_list.reconciliation;
+    this.tableConfigOb.id.userId = userInfo.userId;
+    this.tableConfigOb.columnVisibility = visibilityValues.toString();
+    this.tableConfigOb.columnOrder = newOrder.toString();
+    this.commonServiceProvider
+      .SaveTableConfig("RECON", this.tableConfigOb)
+      .subscribe(
+        (item: any) => {
+          if (item.code == "SUCCESS") {
+            this.commonServiceProvider.ShowToasts(
+              "",
+              "",
+              item.message,
+              "Success"
+            );
+          } else {
+            this.commonServiceProvider.ShowToasts(
+              "",
+              "",
+              item.message,
+              "Danger"
+            );
+          }
+        },
+        (error) => { },
+        () => { }
+      );
+  }
+  refreshByStatus(status: string) {
+    this.ReconSearchObj.status = status;
+    this.search();
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}
+

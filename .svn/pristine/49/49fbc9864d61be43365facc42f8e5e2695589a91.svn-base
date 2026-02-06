@@ -1,0 +1,130 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+      <div class="col-md-12">
+          <div class="card ipsh-card">
+              <div class="card-header">
+                  <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.LABEL.DISPLAY_BENEFICIARY_STANDARD_INSTRUCTION' | translate }}</h3>
+
+                  <div class="card-tools">
+                      <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                          <i class="fas fa-minus"></i>
+                      </button>
+                  </div>
+              </div>
+              <!-- /.card-header -->
+              <div class="card-body">
+                  <div class="row">
+                      <div class="col-md-6">
+                          <div class="form-group">
+                              <label for="nickName">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.NICK_NAME' | translate }}</label>
+                              <input type="text" class="form-control" [(ngModel)]="beneficiaryObj.benNickName" id="nickName"
+                                  [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.NICK_NAME' | translate" value="" readonly>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="form-group">
+                            <label for="userId">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.BEN_REF_NAME' | translate }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="beneficiaryObj.benReference" id="userId"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.BEN_REF_NAME' | translate" value="" readonly>
+                        </div>
+                    </div>
+                  <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userId">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.DEBIT_ACCOUNT_NUMBER' | translate }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="beneficiaryObj.accountNumber" id="userId"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.DEBIT_ACCOUNT_NUMBER' | translate" value="" readonly>
+                        </div>
+                    </div>
+                     <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userId"> {{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.AMOUNT' | translate }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="beneficiaryObj.ceilingAmount" id="userId"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.AMOUNT' | translate" value="" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userId"> {{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.FREQUENCY' | translate }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="beneficiaryObj.siFrequency" id="userId"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.FREQUENCY' | translate" value="" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userId"> {{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.START_DATE' | translate }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="beneficiaryObj.startDate" id="userId"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.START_DATE' | translate" value="" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userId"> {{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.END_DATE' | translate }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="beneficiaryObj.endDate" id="userId"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.END_DATE' | translate" value="" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userId"> {{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.NEXT_DEBIT_DATE' | translate }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="beneficiaryObj.nextDebitDate" id="userId"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.NEXT_DEBIT_DATE' | translate" value="" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userId"> {{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.RETRY_ENABLED' | translate }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="retryFlag" id="userId"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.RETRY_ENABLED' | translate" value="" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userId"> {{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.EMAIL_NOTI' | translate }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="emailFlag" id="userId"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.EMAIL_NOTI' | translate" value="" readonly>
+                        </div>
+                    </div>
+
+
+
+                          <!-- /.form-group -->
+
+                      <!-- /.col -->
+                  </div>
+              </div>
+              <!-- /.card-body -->
+              <div class="card-footer clearfix">
+
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                    {{ 'BUTTON.LIST' | translate }}
+                  </button>
+
+
+              </div>
+              <!-- /.card-footer-->
+          </div>
+      </div>
+
+
+
+
+  </div>
+  <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+
+
+  </section>
+
+
+
+
+
+
+
+
+

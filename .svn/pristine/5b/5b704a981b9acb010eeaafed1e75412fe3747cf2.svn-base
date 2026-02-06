@@ -1,0 +1,181 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { SadadBiller } from '../../model/sadad.biller.model';
+import { SadadBillerService } from '../../services/sadad.biller.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-create-sadad-biller',
+  templateUrl: './create-sadad-biller.component.html',
+  styleUrls: ['./create-sadad-biller.component.css']
+})
+export class CreateSadadBillerComponent implements OnInit {
+
+  tabdata = { pageName: "SADAD_BILLER.LABEL.BILLER_REGISTRATION", url: "/home/sadad/registerBiller", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  sadadBillerObj: SadadBiller = new SadadBiller();
+  billerName: any = [];
+
+  validationMessage: any = {};
+  screenPermissions: any = {};
+
+  billTypeFlag:boolean = false;
+  partialAllowedFlag : boolean = false;
+  billReferenceLabel: any = "Biller Reference Number";
+
+  constructor(private toastr: ToastrService, private router: Router, private sadadBillerService: SadadBillerService,
+    private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) { }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.billMaintenance, "CREATE");
+    }
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.billMaintenance).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          // $('#user_resistration_user_group_id').val('0');
+          // $('#user_resistration_user_group_id').trigger('change');
+          // $(".select2").select2();
+          this.setNgAfterViewOnItCustom();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  savePageDataToLocal() {
+    let data = {
+     //data you want to preserve
+     sadadBillerObj: this.sadadBillerObj,
+     billTypeFlag: this.billTypeFlag
+    }
+    this.commonServiceProvider.savePageDataWithencryption(data, ScreenIdService.screen_list.billMaintenance, "CREATE");
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.billMaintenance, "CREATE");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+	    //get preserved data
+      this.sadadBillerObj = decryptedData.sadadBillerObj;
+      this.billTypeFlag = decryptedData.billTypeFlag;
+    }
+  }
+
+  setNgAfterViewOnItCustom() {
+    this.sadadBillerService.getBillerName().subscribe(data => {
+      this.billerName = data;
+    });
+    this.getPageDataFromLocal();
+  }
+
+  onBillerNameChange(event) {
+    if(event && event.refName){
+      this.billReferenceLabel = event.refName;
+    }
+  }
+
+  backToList() {
+    this.router.navigate(['./home/sadad/billMaintenance']);
+  }
+
+  clearForm() {
+    this.validationMessage = {};
+    this.billTypeFlag = false;
+    this.sadadBillerObj = new SadadBiller();
+  }
+
+  validateBiller() {
+    this.validationMessage = {};
+    this.sadadBillerObj.partialAllowed = this.partialAllowedFlag ? 1 : 0;
+    this.sadadBillerObj.billType = this.billTypeFlag ? "personal" : "public";
+    this.sadadBillerService.validateBiller(this.sadadBillerObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        // this.billerMoreDetails = item.details[0];
+       // this.billerMoreDetails.dueDate = moment(item.details[0].dueDate).format("DD-MM-YYYY");
+        // this.wiardNo = 2;
+        // this.setProgress(2);
+        this.createBiller();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error")
+    }, () => {
+    });
+  }
+
+  // transactionStatus: any;
+  createBiller() {
+    // this.transactionStatus = 'Failed';
+    this.sadadBillerService.createBiller(this.sadadBillerObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        // this.finalStatus = item;
+        this.commonServiceProvider.ShowToasts('', 'Create', item.message, 'Success');
+        this.backToList()
+        // this.transactionStatus = 'Pending'
+        //this.commonServiceProvider.sendMessage("refresh");
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error")
+    }, () => {
+    });
+  }
+
+}

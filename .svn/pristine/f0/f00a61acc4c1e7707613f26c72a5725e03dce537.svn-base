@@ -1,0 +1,29 @@
+
+
+export class BicDetail {
+
+  id: {
+    bic: string;
+    domesticId: string;
+    alternateId: string;
+  }
+  bankNameL1: string;
+  bankNameL2: string;
+  bankNameL3: string;
+  city: string;
+  address1: string;
+  address2: string;
+  zip: string;
+  phone: string;
+  countryCode: string;
+  ibanCode: string;
+  ver3Time: string;
+  domesticService: string;
+  ipsService: string;
+  status: string;
+  avService: string;
+  afService: string;
+
+
+
+}

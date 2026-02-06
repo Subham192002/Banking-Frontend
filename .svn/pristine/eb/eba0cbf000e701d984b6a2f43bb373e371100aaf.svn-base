@@ -1,0 +1,277 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import * as moment from 'moment';
+import { ToastrService } from 'ngx-toastr';
+import { BicDetail } from 'src/app/admin/parameter/models/bic-detail.model';
+import { CountryDetail } from 'src/app/admin/parameter/models/country-detail.model';
+import { BicDetailService } from 'src/app/admin/parameter/services/bic-detail.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ProxyDetails } from '../../models/proxy-details.model';
+import { OutgoingCreditTransferService } from '../../services/outgoing-credit-transfer.service';
+import { ProxyDetailsService } from '../../services/proxy-details-service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-create-proxy-details',
+  templateUrl: './create-proxy-details.component.html',
+  styleUrls: ['./create-proxy-details.component.css']
+})
+export class CreateProxyDetailsComponent implements OnInit {
+
+  proxyDetailsObj: ProxyDetails = new ProxyDetails();
+  validationMessage: ProxyDetails = new ProxyDetails();
+  bicplusData: BicDetail[];
+  countryDetails: CountryDetail[];
+  proxyVal: any = "Phone";
+  today: string;
+  debitAccNoArr: any = {};
+  status: boolean = false;
+  message: string = "Account Number Is Not Found.";
+  dataExist: boolean = false;
+  tabdata = { pageName: "PROXY_DETAIL.CREATE.LABEL", url: "/home/instantPayment/createProxyDetails", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  accHolderTypeSlider = false;
+  constructor(private outgoingCreditTransferService: OutgoingCreditTransferService, private proxyDetailsService: ProxyDetailsService, private bicDetailService: BicDetailService, private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) { }
+
+  ngOnInit(): void {
+    // this.getBicPlusData();
+    this.today = moment().format("DD-MM-YYYY");
+    this.proxyDetailsObj.proxyType = "MN";
+    this.getCountryDetails();
+    this.checkAndGetScreenPermission();
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.proxyDetails).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $(".select2").select2();
+          $("#idBicDropdown").val("0");
+          $("#idBicDropdown").trigger('change');
+          $("#idCountryOfBirth").val("0");
+          $("#idCountryOfBirth").trigger('change');
+          this.getPageDataFromLocal();
+          //  this.getTableConfig();
+        }, 200);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.proxyDetails, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.proxyDetailsObj = decryptedData;
+      $("#idCountryOfBirth").val(this.proxyDetailsObj.countryOfBirth).trigger("change");
+      this.accHolderTypeSlider = this.proxyDetailsObj.accountHolderType == 'B' ? true : false;
+      this.getDebitAccounts(this.proxyDetailsObj.customerAccount);
+
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.proxyDetails, "Create");
+      // localStorage.setItem(ScreenIdService.screen_list.proxyDetails + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    this.proxyDetailsObj.bic = $("#idBicDropdown").val() != "0" ? $("#idBicDropdown").val() : "";
+    this.proxyDetailsObj.countryOfBirth = $("#idCountryOfBirth").val();
+    this.proxyDetailsObj.dateOfBirth = $('#idDateOfBirth').val();
+    this.proxyDetailsObj.businessRegistrationDate = $('#idbBusinessRegistrationDate').val();
+    this.proxyDetailsObj.proxyType = $('input[name="connType"]:checked').val();
+    this.proxyDetailsObj.accountHolderType = this.accHolderTypeSlider ? 'B' : 'P';
+    let saveData = this.proxyDetailsObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.proxyDetails, "Create");
+  }
+
+  ngAfterViewInit() {
+    $('#idDateOfBirth').on('change', (event) => {
+      this.proxyDetailsObj.dateOfBirth = $(event.currentTarget).val()
+    });
+    $('#idbBusinessRegistrationDate').on('change', (event) => {
+      this.proxyDetailsObj.businessRegistrationDate = $(event.currentTarget).val()
+    });
+  }
+
+  getBicPlusData() {
+    this.bicDetailService.getAllVerifiedAndIpsBic().subscribe((item: any) => {
+      this.bicplusData = item;
+    }, e => {
+      this.commonServiceProvider.ShowToasts('CreateProxyDetails', 'Fetch', "Swift Code Fetch Error.", 'Danger');
+    }, () => {
+      //console.log("finally")
+    });
+  }
+
+  getCountryDetails() {
+    this.proxyDetailsService.getCountryDetails().subscribe((item: any) => {
+      this.countryDetails = item;
+    }, e => {
+      this.commonServiceProvider.ShowToasts('CreateProxyDetails', 'Fetch', "Country Details Fetch Error.", 'Danger');
+    }, () => {
+      //console.log("finally")
+    });
+  }
+
+  addProxyDetails() {
+
+    this.validationMessage = new ProxyDetails();
+    this.proxyDetailsObj.bic = $("#idBicDropdown").val() != "0" ? $("#idBicDropdown").val() : "";
+    this.proxyDetailsObj.countryOfBirth = $("#idCountryOfBirth").val() != "0" ? $("#idCountryOfBirth").val() : "";
+    this.proxyDetailsObj.proxyType = $('input[name="connType"]:checked').val();
+    this.proxyDetailsObj.businessRegistrationDate = $('#idbBusinessRegistrationDate').val();
+    this.proxyDetailsObj.dateOfBirth = $('#idDateOfBirth').val();
+    this.proxyDetailsObj.accountHolderType = this.accHolderTypeSlider ? 'B' : 'P';
+    if (!this.debitAccNoArr) {
+      this.commonServiceProvider.ShowToasts('CreateProxyDetails', 'Create', this.message, 'Danger');
+    } else {
+      this.proxyDetailsService.createProxyDetails(this.proxyDetailsObj).subscribe((item: any) => {
+        if (item.code.toLowerCase() == "success") {
+          this.clear();
+          this.commonServiceProvider.ShowToasts('CreateProxyDetails', 'Create', item.message, 'Success');
+        } else {
+          if (item.details) {
+            item.details.forEach(element => {
+              var key = Object.keys(element)[0];
+              this.validationMessage[key] = element[key];
+            });
+          }
+          this.commonServiceProvider.ShowToasts('CreateProxyDetails', 'Create', item.message, 'Danger');
+        }
+      }, e => {
+        this.commonServiceProvider.ShowToasts('CreateProxyDetails', 'Create', e.message, 'Danger');
+      }, () => {
+        // console.log("finally")
+      });
+    }
+  }
+
+  backToList() {
+    this.router.navigate(['./home/instantPayment/proxyDetail']);
+  }
+  clear() {
+    this.proxyDetailsObj = new ProxyDetails();
+    $("#idBicDropdown").val("0");
+    $("#idBicDropdown").trigger('change');
+    $("#idCountryOfBirth").val("0");
+    $("#idCountryOfBirth").trigger('change');
+    this.accHolderTypeSlider = false;
+    this.validationMessage = new ProxyDetails();
+  }
+
+  onProxyType() {
+    this.proxyDetailsObj.proxyType = $('input[name="connType"]:checked').val();
+    switch (this.proxyDetailsObj.proxyType) {
+      case "MN": {
+        this.proxyVal = "Phone";
+        this.proxyDetailsObj.proxyValue = this.proxyDetailsObj.telephone;
+        break;
+      }
+      case "EM": {
+        this.proxyDetailsObj.proxyValue = '';
+        this.proxyVal = "Email";
+        break;
+      }
+      case "NI": {
+        this.proxyVal = "National ID";
+        this.proxyDetailsObj.proxyValue = '';
+        break;
+      }
+
+      case "II": {
+        this.proxyVal = "Iqama ID";
+        this.proxyDetailsObj.proxyValue = '';
+        break;
+      }
+
+      case "CR": {
+        this.proxyVal = "Commercial Registration";
+        this.proxyDetailsObj.proxyValue = '';
+        break;
+      }
+    }
+  }
+
+
+
+
+  getDebitAccounts(event) {
+    this.proxyDetailsService.proxycallDebitorAccount(event).subscribe((item: any) => {
+      this.dataExist = false;
+      this.debitAccNoArr = item;
+
+      if (this.debitAccNoArr.code != "VALERRCOD") {
+        let data = this.debitAccNoArr;
+        // this.status = data.status;
+        // this.message = data.message;
+        if (data) {
+          this.dataExist = true;
+          // this.proxyDetailsObj.customerId = data.customerId;
+          // this.proxyDetailsObj.accountCcy = data.curCode;
+          // this.proxyDetailsObj.customerName = data.customerName;
+
+          this.proxyDetailsObj.accountCcy = data.currencyCode;
+          this.proxyDetailsObj.customerName = data.accountHolderName;
+          this.proxyDetailsObj.customerAddr1 = data.orderingInstiDet1;
+          this.proxyDetailsObj.customerAddr2 = data.orderingInstiDet2;
+          this.proxyDetailsObj.customerAddr3 = data.orderingInstiDet3;
+
+
+        }
+        else {
+          this.proxyDetailsObj.customerId = null;
+          this.commonServiceProvider.ShowToasts('CreateProxyDetails', 'Create', data.message, 'Danger');
+        }
+      } else {
+        this.status = false;
+        this.message = "Account Number Is Not Found.";
+        this.commonServiceProvider.ShowToasts('CreateProxyDetails', 'Create', this.message, 'Danger');
+        this.proxyDetailsObj.customerId = null;
+      }
+    }, e => {
+      this.status = false;
+      this.message = "Account Number Is Not Found.";
+
+    }, () => {
+    });
+  }
+
+}

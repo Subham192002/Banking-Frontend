@@ -1,0 +1,201 @@
+import { ToastrService } from 'ngx-toastr';
+import { ActivatedRoute, Router, NavigationEnd } from '@angular/router';
+import { CommonServiceProvider } from './../../../../shared/services/common.service';
+import { CountryHeaderService } from './../../services/country-header.service';
+import { ProductCodeService } from './../../services/product-code.service';
+import { productCodePk } from '../../models/product-code-pk.model';
+import { Component, OnInit } from '@angular/core';
+import { ProductCode } from 'src/app/admin/parameter/models/product-code.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-verify-product-code',
+  templateUrl: './verify-product-code.component.html',
+  styleUrls: ['./verify-product-code.component.css']
+})
+export class VerifyProductCodeComponent implements OnInit {
+
+  productCodeOldObj: ProductCode = new ProductCode();
+  productCodeIdOldObj: productCodePk = new productCodePk();
+  productCodeNewObj: ProductCode = new ProductCode();
+  productCodeIdNewObj: productCodePk = new productCodePk();
+
+  selectedCountryCode: string;
+  selectedProductCode: string;
+  slectedRecordVersion: string;
+
+  recordStatus: string;
+  selectedRowForDelete: any;
+  navigationSubscription: any;
+  tabdata = { pageName: "PRODUCT_CODE.VERIFY.LABEL", url: "/home/parameter/verifyProductCodeDetail", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+
+  constructor(private productCodeService: ProductCodeService, private countryHeaderService: CountryHeaderService,
+    private toastr: ToastrService, private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+
+    this.navigationSubscription = this.router.events.subscribe((e: any) => {
+      // If it is a NavigationEnd event re-initalise the component
+      if (e instanceof NavigationEnd) {
+        this.selectedCountryCode = window.atob(this.route.snapshot.paramMap.get('countryCode'));
+        this.selectedProductCode = window.atob(this.route.snapshot.paramMap.get('productCode'));
+        this.slectedRecordVersion = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+        this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('countryCode')+ "/"+
+          this.route.snapshot.paramMap.get('productCode')+"/"+this.route.snapshot.paramMap.get('versionNumber');
+        this.router.navigated = false;
+        this.checkAndGetScreenPermission();
+      }
+    });
+  }
+
+  ngOnInit(): void {
+  this.checkAndGetScreenPermission();
+  }
+  ngOnDestroy() {
+    if (this.navigationSubscription) {
+      this.navigationSubscription.unsubscribe();
+    }
+  }
+  getData() {
+
+    this.productCodeService.getToBeVerifiedProductCodeData(this.selectedCountryCode, this.selectedProductCode).subscribe(item => {
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('Product Code Detail', 'Verify', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.productCodeOldObj = item.oldObj;
+          if (item.oldObj.id) {
+            this.productCodeIdOldObj = item.oldObj.id;
+            this.productCodeOldObj.id = this.productCodeIdOldObj;
+          }
+        }
+        if (item.newObj) {
+          this.productCodeNewObj = item.newObj;
+          if (item.newObj && item.newObj.status) {
+            this.recordStatus = item.newObj.status;
+          }
+          if (item.newObj.id) {
+            this.productCodeIdNewObj = item.newObj.id;
+            this.productCodeNewObj.id = this.productCodeIdNewObj;
+          }
+        }
+      }
+    }, err => { })
+
+  }
+
+  backToList() {
+    this.router.navigate(['./home/parameter/productCode']);
+  }
+  cancelConfirmation() {
+    this.selectedRowForDelete = {};
+    $("#verify-confirmation-modal").modal("hide");
+    $("#reject-confirmation-modal").modal("hide");
+  }
+  rejectModal() {
+    $("#reject-confirmation-modal").modal("show");
+  }
+  verifyModal() {
+    $("#verify-confirmation-modal").modal("show");
+  }
+
+
+  verifyProductCodeDetail() {
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.selectedRowForDelete = {};
+      this.selectedRowForDelete = {
+        "countryCode": this.selectedCountryCode,
+        "productCode": this.selectedProductCode,
+        "versionNumber": this.slectedRecordVersion
+      }
+      this.productCodeService.deleteProductCodeDetail(this.selectedRowForDelete).subscribe((item: any) => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Product Code Detail', 'Verify', item.message, 'Success');
+          this.backToList();
+        } else {
+          this.commonServiceProvider.ShowToasts('Product Code Detail', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#verify-confirmation-modal").modal("hide");
+        this.commonServiceProvider.ShowToasts('Product Code Detail', 'Delete', "Error In Delete.", 'Danger');
+      }, () => {
+        console.log("finally")
+      });
+    } else {
+      var id = {
+        "countryCode": this.selectedCountryCode,
+        "productCode": this.selectedProductCode,
+        "versionNumber": this.slectedRecordVersion
+      };
+
+      this.productCodeService.verifyProductCodeDetails(id).subscribe(data => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Product Code Detail', 'Verify', data.message, 'Success');
+          this.backToList();
+        } else {
+          this.commonServiceProvider.ShowToasts('Product Code Detail', 'Verify', data.message, 'Danger');
+        }
+      }, () => {
+        $("#verify-confirmation-modal").modal("hide");
+        console.log('some error')
+      })
+    }
+  }
+
+  rejectProductCodeDetail() {
+    if (this.selectedCountryCode && this.selectedProductCode) {
+      var id = {
+        "countryCode": this.selectedCountryCode,
+        "productCode": this.selectedProductCode,
+        "versionNumber": this.slectedRecordVersion
+      };
+      this.productCodeService.rejectProductCodeDetail(id).subscribe(data => {
+        $("#reject-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Product Code Detail', 'Reject', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Product Code Detail', 'Reject', data.message, 'Danger');
+        }
+      }, () => {
+        $("#reject-confirmation-modal").modal("hide");
+        console.log('some error')
+      })
+    }
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        //this.screenPermissions = item
+        console.log(item)
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.productDetails).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+}

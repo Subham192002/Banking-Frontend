@@ -1,0 +1,35 @@
+import { NgModule } from '@angular/core';
+import { CommonModule, DatePipe } from '@angular/common';
+
+import { SarieRoutingModule } from './sarie-routing.module';
+import { SarieComponent } from './sarie.component';
+import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { SarieStreamDefinitionComponent } from './sarie-stream-definition/sarie-stream-definition.component';
+import { OutgoingCustomerPaymentComponent } from './outgoing-customer-payment/outgoing-customer-payment.component';
+import { CreateOutgoingPaymentComponent } from './outgoing-customer-payment/create-outgoing-payment/create-outgoing-payment.component';
+import { UpdateOutgoingCstPayComponent } from './outgoing-customer-payment/update-outgoing-cst-pay/update-outgoing-cst-pay.component';
+import { VerifyOutCstPayComponent } from './outgoing-customer-payment/verify-out-cst-pay/verify-out-cst-pay.component';
+import { InterbankPayComponent } from './interbank-pay/interbank-pay.component';
+import { InterbankPayCreateComponent } from './interbank-pay/interbank-pay-create/interbank-pay-create.component';
+import { InterbankPayUpdateComponent } from './interbank-pay/interbank-pay-update/interbank-pay-update.component';
+import { InterbankPayVerifyComponent } from './interbank-pay/interbank-pay-verify/interbank-pay-verify.component';
+import { AuthGuard } from 'src/app/shared/services/auth.guard.service';
+import { TsmMessageComponent } from './tsm-message/tsm-message.component';
+import { CreateTsmMessageComponent } from './tsm-message/create-tsm-message/create-tsm-message.component';
+import { VerifyTsmMessageComponent } from './tsm-message/verify-tsm-message/verify-tsm-message.component';
+import { DisplayTsmMessageComponent } from './tsm-message/display-tsm-message/display-tsm-message.component';
+import { ReconciliationDifferenceComponent } from './reconciliation-difference/reconciliation-difference.component';
+
+
+@NgModule({
+  declarations: [SarieComponent, SarieStreamDefinitionComponent, OutgoingCustomerPaymentComponent, CreateOutgoingPaymentComponent, UpdateOutgoingCstPayComponent, VerifyOutCstPayComponent, InterbankPayComponent, InterbankPayCreateComponent, InterbankPayUpdateComponent, InterbankPayVerifyComponent, TsmMessageComponent, CreateTsmMessageComponent, VerifyTsmMessageComponent, DisplayTsmMessageComponent, ReconciliationDifferenceComponent],
+  imports: [
+    CommonModule,
+    SarieRoutingModule,
+    SharedModule.forRoot(),
+    NgxDaterangepickerMd.forRoot(),
+  ],
+  providers: [DatePipe, AuthGuard]
+})
+export class SarieModule { }

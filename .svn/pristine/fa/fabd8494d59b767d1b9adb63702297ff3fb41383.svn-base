@@ -1,0 +1,557 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'BENEFICIARY.LABEL.UPDATE_BENEFICIARY_DETAILS' | translate }}</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="form-group">
+                                    <label for="idNickName" class="cib-float-left">{{ 'BENEFICIARY.FORM.NICK_NAME' | translate }} <a class="psh-label-requried">*</a></label>
+
+                                    <span class="error-msg-span cib-float-right">{{validationMessage.nickName}}</span>
+                                    <input type="text" class="form-control" id="idNickName" name="nickName" [(ngModel)]="benObj.nickName" [placeholder]="'BENEFICIARY.FORM.NICK_NAME' | translate " value="" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6" *ngIf="charityFlag">
+                        <div class="form-group">
+                            <label for="idbenName" class="cib-float-left">{{ 'BENEFICIARY.FORM.BENEFICIARY_NAME' | translate }} <a class="psh-label-requried">*</a></label>
+                            <span class="error-msg-span cib-float-right">{{validationMessage.benName}}</span>
+                            <ng-select #benNames [(ngModel)]="benObj.benName" bindValue="code" bindLabel="display" [placeholder]="'BENEFICIARY.FORM.BENEFICIARY_NAME' | translate" [searchable]="true">
+                                <ng-option [value]="item" *ngFor="let item of charityBenNameList;let i=index;">
+                                    {{item}}
+                                </ng-option>
+                                <ng-template ng-header-tmp>
+                                    <input class="select-filter-input" type="text" (input)="benNames.filter($event.target.value)">
+                                </ng-template>
+                            </ng-select>
+                        </div>
+                        </div>
+                        <div class="col-md-6" *ngIf="!charityFlag">
+                            <div class="form-group">
+                                <label for="idbenName" class="cib-float-left">{{ 'BENEFICIARY.FORM.BENEFICIARY_NAME' | translate }} <a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.benName}}</span>
+                                <input type="text" class="form-control" id="idbenName" name="benName" [(ngModel)]="benObj.benName" [placeholder]="'BENEFICIARY.FORM.BENEFICIARY_NAME' | translate " value="">
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6  my-auto" >
+
+                                <label class="pr-2" for="">{{ 'BENEFICIARY.FORM.CHARITY' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.charity}}</span>
+
+                                <div>
+                                    <div class="icheck-primary icheck-inline">
+                                        <input type="radio" id="chb1" value="1" name="charity" [(ngModel)]="benObj.charity" (change)="charityChange('1')" />
+                                        <label for="chb1">{{ 'BENEFICIARY.FORM.YES' | translate}}</label>
+                                    </div>
+                                    <div class="icheck-primary icheck-inline">
+                                        <input type="radio" id="chb2" [(ngModel)]="benObj.charity" value="0" name="charity" (change)="charityChange('0')" />
+                                        <label for="chb2">{{ 'BENEFICIARY.FORM.NO' | translate}}</label>
+                                    </div>
+                                </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idAddress1" class="cib-float-left">
+                                    {{ 'BENEFICIARY.FORM.ADDRESS1' | translate }} <a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.address1}}</span>
+                                <input type="text" class="form-control" id="idAddress1" name="address1" [(ngModel)]="benObj.address1" [placeholder]="'BENEFICIARY.FORM.ADDRESS1' | translate " value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idAddress2" class="cib-float-left">
+                                    {{ 'BENEFICIARY.FORM.ADDRESS2' | translate }}</label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.address2}}</span>
+                                <input type="text" class="form-control" id="idAddress2" name="address2" [(ngModel)]="benObj.address2" [placeholder]="'BENEFICIARY.FORM.ADDRESS2' | translate " value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idAddress3" class="cib-float-left">
+                                    {{ 'BENEFICIARY.FORM.ADDRESS3' | translate }}</label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.address3}}</span>
+                                <input type="text" class="form-control" id="idAddress3" name="address3" [(ngModel)]="benObj.address3" [placeholder]="'BENEFICIARY.FORM.ADDRESS3' | translate " value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idCity" class="cib-float-left">{{ 'BENEFICIARY.FORM.CITY' | translate }}</label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.city}}</span>
+                                <input type="text" class="form-control" id="idCity" name="city" [(ngModel)]="benObj.city" [placeholder]="'BENEFICIARY.FORM.CITY' | translate " value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idState" class="cib-float-left">{{ 'BENEFICIARY.FORM.STATE' | translate }}</label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.state}}</span>
+                                <input type="text" class="form-control" id="idState" name="state" [(ngModel)]="benObj.state" [placeholder]="'BENEFICIARY.FORM.STATE' | translate " value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="cib-float-left">
+                                    {{'BENEFICIARY.FORM.COUNTRY' | translate }}
+                                </label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.country}}</span>
+                                <ng-select #country [(ngModel)]="benObj.country" bindValue="code" bindLabel="display" [placeholder]="'BENEFICIARY.FORM.COUNTRY' | translate" [searchable]="true" (change)="onChange($event)">
+                                    <ng-option [value]="item.code" *ngFor="let item of countryListArr;let i=index;">
+                                        {{item.display}}
+                                    </ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="country.filter($event.target.value)">
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idBenefZipCode" class="cib-float-left">{{ 'BENEFICIARY.FORM.ZIP' | translate }}</label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.zip}}</span>
+                                <input type="text" class="form-control" id="idBenefZipCode" name="zip" [(ngModel)]="benObj.zip" [placeholder]="'BENEFICIARY.FORM.ZIP' | translate " value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idTelephone" class="cib-float-left">{{ 'BENEFICIARY.FORM.TELEPHONE' | translate }}</label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.tele}}</span>
+                                <input type="text" class="form-control" id="idTelephone" name="tele" [(ngModel)]="benObj.tele" [placeholder]="'BENEFICIARY.FORM.TELEPHONE' | translate " value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idMobNo" class="cib-float-left">{{ 'BENEFICIARY.FORM.MOBILE' | translate }}</label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.mobNo}}</span>
+                                <input type="text" class="form-control" id="idMobNo" name="state" [(ngModel)]="benObj.mobNo" [placeholder]="'BENEFICIARY.FORM.MOBILE' | translate " value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idFax" class="cib-float-left">{{ 'BENEFICIARY.FORM.FAX' | translate }}</label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.fax}}</span>
+                                <input type="text" class="form-control" id="idFax" name="fax" [(ngModel)]="benObj.fax" [placeholder]="'BENEFICIARY.FORM.FAX' | translate " value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idEmail" class="cib-float-left">{{ 'BENEFICIARY.FORM.EMAIL' | translate }}</label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.email}}</span>
+                                <input type="text" class="form-control" id="idEmail" name="state" [(ngModel)]="benObj.email" [placeholder]="'BENEFICIARY.FORM.EMAIL' | translate " value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="cib-float-left">
+                                    {{'BENEFICIARY.FORM.ACCESS_TYPE' | translate }}
+                                </label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.accessType}}</span>
+                                <ng-select #accessType [(ngModel)]="benObj.accessType" bindValue="code" bindLabel="display" [placeholder]="'BENEFICIARY.FORM.ACCESS_TYPE' | translate" [searchable]="true" (change)="onChange($event)">
+                                    <ng-option [value]="item.code" *ngFor="let item of accessTypeArr;let i=index;">
+                                        {{item.display}}
+                                    </ng-option>
+                                    <ng-template ng-header-tmp>
+                                      <input class="select-filter-input" type="text" (input)="accessType.filter($event.target.value)">
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <input type="checkbox" class="form-check-input" id="idLimit" (click)="enableLimit()" style="margin-left: 5px;">
+                                <label for="idMaxLimit" class="cib-float-left" style="margin-left: 25px;">{{ 'BENEFICIARY.FORM.MAX_LIMIT' | translate }}</label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.limit}}</span>
+                                <input type="number" class="form-control" id="idMaxLimit" name="limit" [(ngModel)]="benObj.limit" (keypress)="isAmount($event)" [placeholder]="'BENEFICIARY.FORM.MAX_LIMIT' | translate " value="" [readonly]="!makeEnable">
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6 my-3" >
+                          <label class="pr-2" for="">
+                            {{ 'BENEFICIARY.FORM.MASKINGFLAG' | translate}} <a class="psh-label-requried">*</a>
+                          </label>
+                          <span class="error-msg-span">{{validationMessage.maskingFlag}}</span>
+                          <div>
+                            <div class="icheck-primary icheck-inline">
+                              <input type="radio" id="maskingFlagY" value="Y" name="maskingFlag" [(ngModel)]="benObj.maskingFlag"/>
+                              <label for="maskingFlagY">{{ 'BENEFICIARY.FORM.YES' | translate}}</label>
+                            </div>
+                            <div class="icheck-primary icheck-inline">
+                              <input type="radio" id="maskingFlagN" value="N" name="maskingFlag" [(ngModel)]="benObj.maskingFlag"/>
+                              <label for="maskingFlagN">{{ 'BENEFICIARY.FORM.NO' | translate}}</label>
+                            </div>
+                          </div>
+                        </div>
+                        <br>
+
+
+                    </div>
+                    <div class="row m-auto">
+                        <div class="bg_head">
+                        <h5>{{'BENEFICIARY.LABEL.ACCOUNT_DETAILS' | translate}}</h5>
+                    </div>
+                </div>
+                    <br>
+                    <div class="row">
+                        <div class="col-md-6" *ngIf="charityFlag">
+                            <div class="form-group">
+                                <label class="cib-float-left">
+                            {{'BENEFICIARY.FORM.BANK_IDENTIFIER' | translate }} <a class="psh-label-requried">*</a>
+                        </label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.paymentType}}</span>
+                                <input type="text" class="form-control" id="idPayType" name="payType" [(ngModel)]="sariePayment" [placeholder]="'BENEFICIARY.FORM.BANK_IDENTIFIER' | translate " readonly value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6" *ngIf="!charityFlag">
+                            <div class="form-group">
+                                <label class="cib-float-left">
+                                    {{'BENEFICIARY.FORM.BANK_IDENTIFIER' | translate }} <a class="psh-label-requried">*</a>
+                                </label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.paymentType}}</span>
+                                <ng-select #paymentType [(ngModel)]="benObj.paymentType" bindValue="code" bindLabel="display" [placeholder]="'BENEFICIARY.FORM.BANK_IDENTIFIER' | translate" [searchable]="true" (change)="payTypeChange()">
+                                    <ng-option [value]="item.code" *ngFor="let item of bankIdentifierArr;let i=index;">
+                                        {{item.display}}
+                                    </ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="paymentType.filter($event.target.value)">
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="form-group">
+                              <label for="idAccountNumber" class="cib-float-left">{{ 'BENEFICIARY.FORM.ACCOUNT_NUMBER' | translate }} <a class="psh-label-requried">*</a></label>
+                              <span class="error-msg-span cib-float-right">{{validationMessage.accountNumber}}</span>
+                              <input type="text" class="form-control" id="idAccountNumber" name="accountNumber" [(ngModel)]="benObj.accountNumber" [placeholder]="'BENEFICIARY.FORM.ACCOUNT_NUMBER' | translate " value=""
+                              (change)="validateAccountNumber(0)">
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idConfirmAccountNumber" class="cib-float-left">{{ 'BENEFICIARY.FORM.CONFIRM_ACC' | translate }} <a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.confirmAccountNumber}}</span>
+                                <input type="text" class="form-control" id="idConfirmAccountNumber" name="confirmAccountNumber" [(ngModel)]="benObj.confirmAccountNumber" [placeholder]="'BENEFICIARY.FORM.CONFIRM_ACC' | translate " value=""
+                                (change)="validateAccountNumber(1)">
+                            </div>
+                        </div>
+                        <div class="col-md-6" *ngIf="!disableBankDetails && benObj.paymentType=='4'">
+                            <div class="form-group">
+                                <label for="idBenefBic" class="cib-float-left">{{ 'BENEFICIARY.FORM.BEN_BIC' | translate }} <a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.benBic}}</span>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="idBenefBic" name="benBic" [(ngModel)]="benObj.benBic" [placeholder]="'BENEFICIARY.FORM.BEN_BIC' | translate " value="">
+                                    <span class="input-group-btn">
+                                        <button
+                                            class="btn btn-primary cib-btn-position btn-sm cib-button cib-btn-primary"
+                                            type="button" id="idLookup" (click)="getBic()">
+                                            <i class="fas fa-plus ltr-card-fa"></i>
+                                            {{ 'BENEFICIARY.FORM.LOOKUP' | translate }}</button>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6" *ngIf="!disableBankDetails && benObj.paymentType=='2'">
+                          <div class="form-group">
+                              <label for="idBenefBic" class="cib-float-left">{{ 'BENEFICIARY.FORM.PAY_BANK' | translate }}  <a class="psh-label-requried">*</a></label>
+                              <span class="error-msg-span cib-float-right">{{validationMessage.bnkName}}</span>
+                              <input type="text" class="form-control" id="idBenefBic" name="BenefBic" [(ngModel)]="benObj.bnkName" [placeholder]="'BENEFICIARY.FORM.PAY_BANK' | translate " value="" readonly>
+                          </div>
+                        </div>
+                        <!-- <div class="col-md-6" *ngIf="!disableBankDetails && benObj.paymentType=='2'">
+                            <div class="form-group">
+                                <label for="idBenefBic" class="cib-float-left">{{ 'BENEFICIARY.FORM.PAY_BANK' | translate }} <a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.benBic}}</span>
+                                <ng-select #benBic [(ngModel)]="benObj.benBic" bindValue="bic" bindLabel="bankName" [placeholder]="'BENEFICIARY.FORM.PAY_BANK' | translate" [searchable]="true" (change)="sarieDropdownChange($event)">
+                                    <ng-option [value]="item.bic" *ngFor="let item of sarieDropdown;let i=index;">
+                                        {{item.bankName}}
+                                    </ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="benBic.filter($event.target.value)">
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div> -->
+                        <!-- <div class="col-md-6" *ngIf="showProxyId">
+                            <div class="form-group">
+                                <label for="idBnkName" class="cib-float-left">{{ 'BENEFICIARY.FORM.PROXY_ID' | translate }} <a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.proxyId}}</span>
+                                <input type="text" class="form-control" id="idproxyId" name="proxyId" [(ngModel)]="benObj.proxyId" [placeholder]="'BENEFICIARY.FORM.PROXY_ID' | translate " value="">
+                            </div>
+                        </div> -->
+                        <ng-container *ngIf="!disableBankDetails && benObj.paymentType=='4'">
+                            <div class="row m-auto">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="idBnkName" class="cib-float-left">{{ 'BENEFICIARY.FORM.PAY_BANK' | translate }}</label>
+                                        <span class="error-msg-span cib-float-right">{{validationMessage.bnkName}}</span>
+                                        <input type="text" class="form-control" id="idBnkName" name="bnkName" [(ngModel)]="benObj.bnkName" [placeholder]="'BENEFICIARY.FORM.PAY_BANK' | translate " value="">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="idBnkBranch" class="cib-float-left">{{ 'BENEFICIARY.FORM.BRANCH' | translate }}</label>
+                                        <span class="error-msg-span cib-float-right">{{validationMessage.bnkBranch}}</span>
+                                        <input type="text" class="form-control" id="idBnkBranch" name="bnkBranch" [(ngModel)]="benObj.bnkBranch" [placeholder]="'BENEFICIARY.FORM.BRANCH' | translate " value="">
+                                    </div>
+                                </div>
+                                <!-- </div>
+
+                            <div class="row mt-1"> -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="idBnkAddress" class="cib-float-left">{{ 'BENEFICIARY.FORM.ADDRESS' | translate }}</label>
+                                        <span class="error-msg-span cib-float-right">{{validationMessage.bnkAddress}}</span>
+                                        <input type="text" class="form-control" id="idBnkAddress" name="bnkAddress" [(ngModel)]="benObj.bnkAddress" [placeholder]="'BENEFICIARY.FORM.ADDRESS' | translate " value="">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="idBnkCity" class="cib-float-left">{{ 'BENEFICIARY.FORM.CITY' | translate }}</label>
+                                        <span class="error-msg-span cib-float-right">{{validationMessage.bnkCity}}</span>
+                                        <input type="text" class="form-control" id="idBnkCity" name="bnkCity" [(ngModel)]="benObj.bnkCity" [placeholder]="'BENEFICIARY.FORM.BRANCH' | translate " value="">
+                                    </div>
+                                </div>
+
+                                <!-- </div>
+                            <div class="row mt-1"> -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="idBnkZip" class="cib-float-left">{{ 'BENEFICIARY.FORM.ZIP' | translate }}</label>
+                                        <span class="error-msg-span cib-float-right">{{validationMessage.bnkZip}}</span>
+                                        <input type="text" class="form-control" id="idBnkZip" name="bnkZip" [(ngModel)]="benObj.bnkZip" [placeholder]="'BENEFICIARY.FORM.ZIP' | translate " value="">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="idBnkCntry" class="cib-float-left">{{ 'BENEFICIARY.FORM.COUNTRY' | translate }}</label>
+                                        <span class="error-msg-span cib-float-right">{{validationMessage.bnkCountry}}</span>
+                                       <!--  <input type="text" class="form-control" id="idBnkCntry" name="bnkCountry" [(ngModel)]="benObj.bnkCountry" [placeholder]="'BENEFICIARY.FORM.COUNTRY' | translate " value=""> -->
+                                        <ng-select #bnkCountry id="idBnkCntry" name="bnkCountry" [(ngModel)]="benObj.bnkCountry" bindValue="code" bindLabel="display" [placeholder]="'BENEFICIARY.FORM.COUNTRY' | translate" [searchable]="true" (change)="onChange($event)">
+                                          <ng-option [value]="item.code" *ngFor="let item of countryListArr;let i=index;">
+                                              {{item.display}}
+                                          </ng-option>
+                                          <ng-template ng-header-tmp>
+                                              <input class="select-filter-input" type="text" (input)="country.filter($event.target.value)">
+                                          </ng-template>
+                                      </ng-select>
+                                    </div>
+                                </div>
+                                <!-- </div>
+                            <div class="row mt-1" > -->
+                                <div class="col-md-6" *ngIf="showSwift">
+                                    <div class="form-group">
+                                        <label for="idBnkZip" class="cib-float-left">{{ 'BENEFICIARY.FORM.COMMISSION_INDICATOR' | translate }} <a class="psh-label-requried">*</a></label>
+                                        <span class="error-msg-span cib-float-right">{{validationMessage.commissionType}}</span>
+                                        <ng-select #select [(ngModel)]="benObj.commissionType" bindValue="code" bindLabel="display" [placeholder]="'BENEFICIARY.FORM.COMMISSION_INDICATOR' | translate " [searchable]="true">
+                                            <ng-option [value]="item.code" *ngFor="let item of commissionTypeArray;let i=index;">
+                                                {{item.display}}
+                                            </ng-option>
+                                            <ng-template ng-header-tmp>
+                                                <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)">
+                                            </ng-template>
+                                        </ng-select>
+
+                                    </div>
+                                </div>
+                                <div class="col-md-6" *ngIf="showSwift">
+                                    <div class="form-group">
+                                        <label for="idBnkCntry" class="cib-float-left">{{ 'BENEFICIARY.FORM.ROUTING_CODE' | translate }} <a class="psh-label-requried">*</a></label>
+                                        <span class="error-msg-span cib-float-right">{{validationMessage.routingCode}}</span>
+                                        <input type="text" class="form-control" id="idBnkCntry" name="bnkCountry" [(ngModel)]="benObj.routingCode" [placeholder]="'BENEFICIARY.FORM.ROUTING_CODE' | translate " value="">
+                                    </div>
+                                </div>
+                            </div>
+                        </ng-container>
+                    </div>
+
+
+
+
+
+                    <!-- <div class="row">
+                        <div class="bg_head">
+                        <h5>{{'BENEFICIARY.LABEL.ACCOUNT_DETAILS' | translate}}</h5>
+                    </div>
+                    <br>
+                    </div> -->
+
+                    <!-- <div class="row mt-1">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idAccountNumber" class="cib-float-left">{{ 'BENEFICIARY.FORM.ACCOUNT_NUMBER' | translate }} <a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.accountNumber}}</span>
+                                <input type="text" class="form-control" id="idAccountNumber" name="accountNumber" [(ngModel)]="benObj.accountNumber" [placeholder]="'BENEFICIARY.FORM.ACCOUNT_NUMBER' | translate " value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idConfirmAccountNumber" class="cib-float-left">{{ 'BENEFICIARY.FORM.CONFIRM_ACC' | translate }} <a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.confirmAccountNumber}}</span>
+                                <input type="text" class="form-control" id="idConfirmAccountNumber" name="confirmAccountNumber" [(ngModel)]="benObj.confirmAccountNumber" [placeholder]="'BENEFICIARY.FORM.CONFIRM_ACC' | translate " value="">
+                            </div>
+                        </div>
+                    </div> -->
+                    <div class="row mt-1">
+                        <!-- <div class="col-md-6" *ngIf="charityFlag">
+                            <div class="form-group">
+                                <label class="cib-float-left">
+                                    {{'BENEFICIARY.FORM.CURRENCY' | translate }} <a class="psh-label-requried">*</a>
+                                </label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.accountCCY}}</span>
+                                <input type="text" class="form-control" id="idAccountCCY" name="accountCCYId" [ngClass]="{'warring-input': validationMessage.accountCCY != undefined}" [(ngModel)]="benObj.accountCCY" [placeholder]="'BENEFICIARY.FORM.CURRENCY' | translate" readonly value="">
+
+                            </div>
+                        </div>-->
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="cib-float-left">
+                                  {{'BENEFICIARY.FORM.CURRENCY' | translate }} <a class="psh-label-requried">*</a>
+                              </label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.accountCCY}}</span>
+                                <ng-select #accountCCY [disabled]="benObj.paymentType=='2'||benObj.paymentType=='3'" [(ngModel)]="benObj.accountCCY" bindValue="code" bindLabel="display" [placeholder]="'BENEFICIARY.FORM.CURRENCY' | translate" [searchable]="true" (change)="onChange($event)">
+                                    <ng-option [value]="item.code" *ngFor="let item of currencyTypeArr;let i=index;">
+                                        {{item.display}}
+                                    </ng-option>
+                                    <ng-template ng-header-tmp>
+                                      <input class="select-filter-input" type="text" (input)="accountCCY.filter($event.target.value)">
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="cib-float-left">
+                                    {{'BENEFICIARY.FORM.PURPOSE_PAYMENT' | translate }} <a class="psh-label-requried">*</a>
+                                </label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.pop}}</span>
+                                <ng-select #pop [(ngModel)]="benObj.pop" bindValue="code" bindLabel="display" [placeholder]="'BENEFICIARY.FORM.PURPOSE_PAYMENT' | translate" [searchable]="true" (change)="onChange($event)">
+                                    <ng-option [value]="item.code" *ngFor="let item of purposePayArr;let i=index;">
+                                        {{item.display}}
+                                    </ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="pop.filter($event.target.value)">
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="card-footer clearfix">
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="validate()">
+                      {{ 'BUTTON.UPDATE' | translate}}
+                    </button>
+
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="clearForm()">
+                      {{ 'BUTTON.CLEAR' | translate}}
+                    </button>
+
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                      {{ 'BUTTON.LIST' | translate}}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+        <div class="col-md-12">
+          <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+      </div>
+
+
+
+
+      <div class="cib-modal modal fade" id="bic-bank-modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <div class="col-md-12">
+                        <div class="card ipsh-card">
+                            <div class="card-header">
+                                <h5 class="card-title">
+                                  <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'BENEFICIARY.LABEL.BIC_SEARCH' | translate }}
+                                </h5>
+                            </div>
+                            <!-- /.card-header -->
+                            <div class="card-body pt-2">
+                                <div class="row mt-1">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="idMBic" class="cib-float-left">
+                                                {{'BENEFICIARY.BENBIC.BIC' | translate }}
+                                            </label>
+                                            <input type="text" class="form-control" id="idMBic" name="mbic" [(ngModel)]="bicObj.bic" [placeholder]="'BENEFICIARY.BENBIC.BIC' | translate" value>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="idMBankName" class="cib-float-left">
+                                                {{'BENEFICIARY.BENBIC.BANK_NAME' | translate }}
+                                            </label>
+                                            <input type="text" class="form-control" id="idMBankName" name="bankName" [(ngModel)]="bicObj.bankName" [placeholder]="'BENEFICIARY.BENBIC.BANK_NAME' | translate" value>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- <div class="row">
+                                    <div class="col-md-12">
+                                        <button type="button" class="btn btn-secondary cib-btn-position btn-sm cib-button cib-btn-secondary" (click)="clearSearch()"><i class="fas fa-broom"></i>
+                                            {{ 'BUTTON.CLEAR' | translate }}</button>
+                                        <button type="button" class="btn btn-primary cib-btn-position btn-sm cib-button cib-btn-primary" (click)="tableSearch()"><i class="fas fa-search"></i>
+                                            {{ 'BUTTON.SEARCH' | translate }}</button>
+                                    </div>
+                                </div> -->
+                            </div>
+                            <!-- card-body -->
+                            <div class="card-footer clearfix">
+                              <div class="col-md-12">
+                                <button type="button" class="btn btn-primary action-btn float-right" (click)="clearSearch()">
+                                  {{ 'BUTTON.CLEAR' | translate }}
+                                </button>
+                                <button type="button" class="btn btn-primary action-btn float-right" (click)="tableSearch()">
+                                  {{ 'BUTTON.SEARCH' | translate }}
+                                </button>
+                              </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="card ipsh-card">
+                            <div class="card-header">
+                                <h5 class="card-title">
+                                  <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i> {{ 'BENEFICIARY.LABEL.BIC_SEARCH_RESULT' | translate }}
+                                </h5>
+                            </div>
+                            <!-- /.card-header -->
+                            <div class="card-body pt-2">
+                                <div class="table-responsive mt-1">
+                                    <table id="idTable" class="table dtr-inline">
+                                        <thead id="id-table-bic">
+                                            <tr>
+                                                <th *ngFor="let head of initialBicHead">{{ get(head.name) | translate }}
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <!-- ./card-body -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

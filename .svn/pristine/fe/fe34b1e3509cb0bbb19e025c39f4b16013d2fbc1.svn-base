@@ -1,0 +1,123 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'NWDEFN_DETAIL.CREATE.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+
+              <div class="form-group">
+                <label for="bankName">{{ 'NWDEFN_DETAIL.CREATE.NETWORK_ID' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage['pshNetSrvPk.networkId']}}</span>
+
+                <input type="text" class="form-control required-input" [(ngModel)]="nWDeftnDetailObjPk.networkId"
+                  [ngClass]="{'warring-input': validationMessage['pshNetSrvPk.networkId'] != undefined}" id="idNetworkId"
+                  [placeholder]="'NWDEFN_DETAIL.CREATE.NETWORK_ID' | translate" value="">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="bankName">{{ 'NWDEFN_DETAIL.CREATE.BANK_ID' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.bankId}}</span>
+                <select class="form-control select2" id="bank_Id" name="countryCode"
+                  [ngClass]="{'warring-input': validationMessage.bankId != undefined}">
+                  <option value=''>Select</option>
+                  <option *ngFor="let cd of bankIdCodeList" [value]="cd.bankCodeName">{{cd.bankCodeName}}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="domesticId">{{ 'NWDEFN_DETAIL.CREATE.SERVICE' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.service}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="nWDeftnDetailObj.service"
+                  [ngClass]="{'warring-input': validationMessage.service != undefined}" id="service"
+                  [placeholder]="'NWDEFN_DETAIL.CREATE.SERVICE' | translate" value="">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="primaryCountry">{{ 'NWDEFN_DETAIL.CREATE.PROTOCOL' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.protocol}}</span>
+                <select class="form-control select2"
+                  [ngClass]="{'warring-input': validationMessage.protocol != undefined}" id="idProtocol">
+                  <option value="" selected="selected">Select</option>
+                  <option value="F">FILE</option>
+                  <option value="M">MQM</option>
+                  <option value="T">TCP/IP</option>
+                  <option value="W">WEB</option>
+                  <option value="SOAP">SOAP</option>
+                  <option value="REST">REST</option>
+                  <!-- <option value="W">WEB</option> -->
+                </select>
+              </div>
+
+
+            </div>
+          </div>
+          <!-- /.col -->
+          <div class="row">
+            <div class="col-md-6">
+
+              <div class="form-group">
+                <label>{{ 'NWDEFN_DETAIL.CREATE.ADAPTER_ID' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.adapterId}}</span>
+                <select class="form-control select2"
+                  [ngClass]="{'warring-input': validationMessage.protocol != undefined}" id="idAdapterId">
+                  <option value="" selected="selected">Select</option>
+                  <option *ngFor="let adapterId of adapterIds">{{adapterId}}</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="domesticId">{{'NWDEFN_DETAIL.CREATE.ADAPTER_TYPE' | translate}}</label>
+                <span class="error-msg-span">{{validationMessage.adapterType}}</span>
+                <select class="form-control select2"
+                  [ngClass]="{'warring-input': validationMessage.adapterType != undefined}" id="adapterType">
+                  <option value="I" selected="selected">Internal</option>
+                  <option value="R">Receive</option>
+                  <option value="E">External</option>
+                </select>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- /.col -->
+
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="addNwDefnDetail()">
+            {{ 'BUTTON.ADD' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+</section>

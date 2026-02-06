@@ -1,0 +1,307 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{
+                        'ALMSYS.LABEL.VERIFY_ALMSYSTEM' | translate }}
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="channelId">{{ 'ALMSYS.CREATE.CHNID' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.channelId}}</span>
+                                <input readonly type="text" class="form-control required-input" [(ngModel)]="almCreateObj.channelId"
+                                     [ngClass]="{'warring-input': validationMessage.channelId != undefined}" id="channelId" [placeholder]="'ALMSYS.CREATE.CHNID' | translate" value="">
+                              </div>
+
+
+                            <div class="form-group">
+                                <label for="status">{{ 'ALMSYS.CREATE.PROID' | translate
+                                    }}</label>
+                                <!-- <ng-select #service [placeholder]="'OUT_TRN_ENQ.SEARCH.SERVICE_ID' | translate"
+                                    id="service_id_dropdown" name="service" [(ngModel)]="almCreateObj.serviceId"
+                                    [items]="serviceIds">
+                                    <ng-template ng-header-tmp>
+                                        <input readonly type="text" class="select-filter-input" type="text"
+                                            (input)="service.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select> -->
+                                <input readonly type="text" class="form-control required-input" [(ngModel)]="almCreateObj.serviceId"
+                                [ngClass]="{'warring-input': validationMessage.serviceId != undefined}" id="service_id_dropdown" [placeholder]="'ALMSYS.CREATE.SERID' | translate" value="">
+
+                            </div>
+
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="status">{{ 'ALMSYS.CREATE.SERID' | translate
+                                    }}</label>
+                                <!-- <ng-select #service [placeholder]="'OUT_TRN_ENQ.SEARCH.SERVICE_ID' | translate"
+                                    id="service_id_dropdown" name="service" [(ngModel)]="almCreateObj.productId"
+                                    [items]="serviceIds">
+                                    <ng-template ng-header-tmp>
+                                        <input readonly type="text" class="select-filter-input" type="text"
+                                            (input)="service.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select> -->
+                                <input readonly type="text" class="form-control required-input" [(ngModel)]="almCreateObj.productId"
+                                [ngClass]="{'warring-input': validationMessage.serviceId != undefined}" id="service_id_dropdown" [placeholder]="'ALMSYS.CREATE.PROID' | translate" value="">
+                            </div>
+
+
+                            <label for="direction">{{ 'ALMSYS.CREATE.CURR_CODE' | translate }}</label>
+                            <!-- <div class="form-group">
+                                <span class="error-msg-span">{{validationMessage['id.direction']}}</span>
+                                <label class="switch"><input type="checkbox" [(ngModel)]="currencyCode" id="togBtn">
+                                    <div class="slider round">
+                                        <span class="slideon" style="left: 32px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.YES' | translate }}</span>
+                                        <span class="slideoff" style="left: 64px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.NO' | translate }}</span>
+                                    </div>
+                                </label>
+                            </div> -->
+                            <div class="form-group" *ngIf="almCreateObj.curCode">
+                                <input type="text" class="form-control " [(ngModel)]="currencyCode"
+                                [ngClass]="{'changed-record':almCreateObj.curCode}" placeholder="Currency Code" value="" readonly>
+                            </div>
+
+
+                        </div>
+
+
+                    </div>
+                   
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="direction">{{ 'ALMSYS.CREATE.AMNT' | translate }}</label>
+                            <!-- <div class="form-group">
+                                <span class="error-msg-span">{{validationMessage['id.direction']}}</span>
+                                <label class="switch"><input type="checkbox" [(ngModel)]="amount" id="togBtn">
+                                    <div class="slider round">
+                                        <span class="slideon" style="left: 32px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.YES' | translate }}</span>
+                                        <span class="slideoff" style="left: 64px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.NO' | translate }}</span>
+                                    </div>
+                                </label>
+                            </div> -->
+                            <div class="form-group" *ngIf="almCreateObj.transactionAmount">
+                                <input type="text" class="form-control " [(ngModel)]="amount"
+                                [ngClass]="{'changed-record':almCreateObj.transactionAmount}" placeholder="Value Date" value="" readonly>
+                            </div>
+
+
+                        </div>
+                        <div class="col-md-6">
+                            <label for="direction">{{ 'ALMSYS.CREATE.VD' | translate }}</label>
+                            <!-- <div class="form-group">
+                                <span class="error-msg-span">{{validationMessage['id.direction']}}</span>
+                                <label class="switch"><input type="checkbox" [(ngModel)]="valueDate" id="togBtn">
+                                    <div class="slider round">
+                                        <span class="slideon" style="left: 32px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.YES' | translate }}</span>
+                                        <span class="slideoff" style="left: 64px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.NO' | translate }}</span>
+                                    </div>
+                                </label>
+                            </div> -->
+                            <div class="form-group" *ngIf="almCreateObj.valueDate">
+                                <input type="text" class="form-control " [(ngModel)]="valueDate"
+                                [ngClass]="{'changed-record':almCreateObj.valueDate}" placeholder="Value Date" value="" readonly>
+                            </div>
+
+                        </div>
+
+
+                    </div>
+                   
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="direction">{{ 'ALMSYS.CREATE.TR' | translate }}</label>
+                            <!-- <div class="form-group">
+                                <span class="error-msg-span">{{validationMessage['id.direction']}}</span>
+                                <label class="switch"><input type="checkbox" [(ngModel)]="transactionReference" id="togBtn">
+                                    <div class="slider round">
+                                        <span class="slideon" style="left: 32px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.YES' | translate }}</span>
+                                        <span class="slideoff" style="left: 64px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.NO' | translate }}</span>
+                                    </div>
+                                </label>
+                            </div> -->
+                            <div class="form-group" *ngIf="almCreateObj.transactionReference">
+                                <input type="text" class="form-control " [(ngModel)]="transactionReference"
+                                [ngClass]="{'changed-record':almCreateObj.transactionReference}" placeholder="Transaction Reference" value="" readonly>
+                            </div>
+
+
+
+                        </div>
+                        <div class="col-md-6">
+                            <label for="direction">{{ 'ALMSYS.CREATE.OCA' | translate }}</label>
+                            <!-- <div class="form-group">
+                                <span class="error-msg-span">{{validationMessage['id.direction']}}</span>
+                                <label class="switch"><input type="checkbox" [(ngModel)]="orderingCustomerAccount" id="togBtn">
+                                    <div class="slider round">
+                                        <span class="slideon" style="left: 32px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.YES' | translate }}</span>
+                                        <span class="slideoff" style="left: 64px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.NO' | translate }}</span>
+                                    </div>
+                                </label>
+                            </div> -->
+                            <div class="form-group" *ngIf="almCreateObj.orderingAccount">
+                                <input type="text" class="form-control " [(ngModel)]="orderingCustomerAccount"
+                                [ngClass]="{'changed-record':almCreateObj.orderingAccount}" placeholder="Ordering Account" value="" readonly>
+                            </div>
+
+
+                        </div>
+
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="direction">{{ 'ALMSYS.CREATE.BCA' | translate }}</label>
+                            <!-- <div class="form-group">
+                                <span class="error-msg-span">{{validationMessage['id.direction']}}</span>
+                                <label class="switch"><input type="checkbox" [(ngModel)]="benificiaryCustomerAccount" id="togBtn">
+                                    <div class="slider round">
+                                        <span class="slideon" style="left: 32px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.YES' | translate }}</span>
+                                        <span class="slideoff" style="left: 64px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.NO' | translate }}</span>
+                                    </div>
+                                </label>
+                            </div> -->
+                            <div class="form-group" *ngIf="almCreateObj.benificieryAccount">
+                                <input type="text" class="form-control " [(ngModel)]="benificiaryCustomerAccount"
+                                [ngClass]="{'changed-record':almCreateObj.benificieryAccount}" placeholder="Beneficiery Account" value="" readonly>
+                            </div>
+
+
+
+                        </div>
+                        <div class="col-md-6">
+                            <label for="direction">{{ 'ALMSYS.CREATE.PD' | translate }}</label>
+                            <!-- <div class="form-group">
+                                <span class="error-msg-span">{{validationMessage['id.direction']}}</span>
+                                <label class="switch"><input type="checkbox" [(ngModel)]="paymentDetails" id="togBtn">
+                                    <div class="slider round">
+                                        <span class="slideon" style="left: 32px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.YES' | translate }}</span>
+                                        <span class="slideoff" style="left: 64px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.NO' | translate }}</span>
+                                    </div>
+                                </label>
+                            </div> -->
+                            <div class="form-group" *ngIf="almCreateObj.paymentDetail">
+                                <input type="text" class="form-control " [(ngModel)]="paymentDetails"
+                                [ngClass]="{'changed-record':almCreateObj.paymentDetail}" placeholder="Payment Details" value="" readonly>
+                            </div>
+
+
+                        </div>
+
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="direction">{{ 'ALMSYS.CREATE.BENB' | translate }}</label>
+                            <!-- <div class="form-group">
+                                <span class="error-msg-span">{{validationMessage['id.direction']}}</span>
+                                <label class="switch"><input type="checkbox" [(ngModel)]="benBank" id="togBtn">
+                                    <div class="slider round">
+                                        <span class="slideon" style="left: 32px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.YES' | translate }}</span>
+                                        <span class="slideoff" style="left: 64px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.NO' | translate }}</span>
+                                    </div>
+                                </label>
+                            </div> -->
+                            <div class="form-group" *ngIf="almCreateObj.benBankId">
+                                <input type="text" class="form-control " [(ngModel)]="benBank"
+                                [ngClass]="{'changed-record':almCreateObj.benBankId}" placeholder="Ben Bank" value="" readonly>
+                            </div>
+
+
+
+                        </div>
+                        <div class="col-md-6">
+                            <label for="direction">{{ 'ALMSYS.CREATE.RES' | translate }}</label>
+                            <!-- <div class="form-group">
+                                <span class="error-msg-span">{{validationMessage['id.direction']}}</span>
+                                <label class="switch"><input type="checkbox" [(ngModel)]="result" id="togBtn">
+                                    <div class="slider round">
+                                        <span class="slideon" style="left: 32px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.P' | translate }}</span>
+                                        <span class="slideoff" style="left: 64px;">{{
+                                            'ALMSYS.CREATE.DIRECTION.R' | translate }}</span>
+                                    </div>
+                                </label>
+                            </div> -->
+                            <div class="form-group" *ngIf="almCreateObj.actionCode">
+                                <input type="text" class="form-control " [(ngModel)]="result"
+                                [ngClass]="{'changed-record':almCreateObj.actionCode}" placeholder="RESULT" value="" readonly>
+                            </div>
+
+
+                        </div>
+
+
+                    </div>
+                   
+
+
+                   
+                </div>
+                <div class="card-footer clearfix">
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="verifyModal()">
+                        {{ 'BUTTON.VERIFY' | translate}}
+                    </button>
+
+                   
+
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                        {{ 'BUTTON.LIST' | translate}}
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+    <div class="modal fade" data-backdrop="static" id="verify-instruction-modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ 'ALMSYS.MODAL.VERIFY.LABEL' | translate }}</h4><button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p> {{ 'ALMSYS.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)=cancelVerify()>{{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)=verify()> {{ 'BUTTON.YES' | translate }}</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+</section>

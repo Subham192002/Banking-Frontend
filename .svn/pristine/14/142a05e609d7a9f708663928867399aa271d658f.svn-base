@@ -1,0 +1,79 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.updFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+            {{ 'SADAD_BILLER.LABEL.UPDATE_BILLER_REGISTRATION' | translate }}
+          </h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body pt-2">
+          <div class="row">
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="billerId">{{ 'SADAD_BILLER.FORM.BILLER_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.billerId}}</span>
+                <input type="text" class="form-control" id="billerId" [(ngModel)]="billerNameObject.text" placeholder="{{ 'SADAD_BILLER.FORM.BILLER_NAME' | translate }}"
+                [ngClass]="{'warring-input': validationMessage.billerId != undefined}" value="" readonly>
+              </div>
+            </div>
+            <!-- /.col -->
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="billReference">{{ 'SADAD_BILLER.FORM.BILLER_REFERENCE_NUMBER' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.billReference}}</span>
+                <input type="text" class="form-control" id="billReference" [ngClass]="{'warring-input': validationMessage.billReference != undefined}"
+                  [(ngModel)]="sadadBillerObj.billReference" [placeholder]="'SADAD_BILLER.FORM.BILLER_REFERENCE_NUMBER' | translate " value="" readonly>
+              </div>
+            </div>
+            <!-- /.col -->
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="nickName">{{ 'SADAD_BILLER.FORM.NICK_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{ validationMessage.nickName }}</span>
+                <input type="text" class="form-control" id="nickName" [ngClass]="{'warring-input': validationMessage.nickName != undefined}"
+                  [(ngModel)]="sadadBillerObj.nickName" placeholder="{{ 'SADAD_BILLER.FORM.NICK_NAME' | translate }}" value="">
+              </div>
+            </div>
+            <!-- /.col -->
+
+          </div>
+          <!-- /.row -->
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="validateBiller()" >
+            {{ 'BUTTON.UPDATE' | translate}}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clearForm()" >
+            {{ 'BUTTON.CLEAR' | translate}}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()" >
+            {{ 'BUTTON.LIST' | translate}}
+          </button>
+        </div>
+        <!-- /.card-footer -->
+      </div>
+      <!-- /.card -->
+    </div>
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.updFl == 'N'">
+    <div class="col-md-12">
+      <img style="width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+</section>

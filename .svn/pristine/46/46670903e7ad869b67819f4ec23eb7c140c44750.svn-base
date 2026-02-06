@@ -1,0 +1,483 @@
+import { Component, OnInit } from "@angular/core";
+import { Router } from "@angular/router";
+import { CommonServiceProvider } from "src/app/shared/services/common.service";
+import { ScreenIdService } from "src/app/shared/handler/screen.constant";
+import { HttpResponse } from "@angular/common/http";
+import { SadadBillerService } from "../../services/sadad.biller.service";
+import { SadadMOIService } from "../../services/sadad.moi.service";
+import { SadadMoi } from "../../model/sadad.moi.model";
+import { AppConfigurationServiceProvider } from "src/app/shared/services/app.configuration.service";
+import * as moment from "moment";
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: "app-sadad-create",
+  templateUrl: "./sadad-create.component.html",
+  styleUrls: ["./sadad-create.component.css"],
+})
+export class SadadCreateComponent implements OnInit {
+  tabdata = {
+    pageName: "SADAD_MOI.LABEL.MOI_PAYMENT",
+    url: "/home/sadad/createSadadMoi",
+    isPinned: false,
+    isActive: true,
+  };
+  sadadMoiObj: SadadMoi = new SadadMoi();
+  serviceListForUser: any = [];
+  subServiceListForUser: any = [];
+  validationMessage: any = {};
+  dynamicFieldValidationMessage: any[] = [];
+  dynamicFieldData: any = [];
+  dynamicFieldValue: any[] = [];
+  selectedApplicationType: any = "";
+  selectedServiceType: any = "";
+  debitAccNoArr: any = [];
+  paymentStatus: any;
+  moiResList: any = [];
+  finalStatus: any = {};
+  minDate = "01-01-2000";
+  serviceType: any = [
+    { serviceType: "090", serviceName: "Alien Control" },
+    { serviceType: "091", serviceName: "Driving License" },
+    { serviceType: "094", serviceName: "Motor Vehicles" },
+    { serviceType: "092", serviceName: "Saudi Passports" },
+  ];
+  beneficiaryIdTypeList: any = [
+    { value: "NAT", name: "National ID" },
+    { value: "IQA", name: "Iqama ID" },
+    { value: "BIS", name: "Business ID" },
+    { value: "ACT", name: "Account ID" },
+    { value: "SID", name: "SADAD ID" },
+    { value: "BTL", name: "Bank Teller Number" },
+    { value: "BED", name: "Bank Employee Number" },
+    { value: "BIE", name: "Biller Employee Number" },
+    { value: "SED", name: "SADAD Employee Number" },
+    { value: "PAS", name: "GCC Passport" },
+  ];
+  currentTab: boolean = false;
+  currentTabbedMenu: any = [];
+  isEqnuiry: boolean = true;
+  moiEnquiryData: any;
+  constructor(
+    private router: Router,
+    private _app_config_service: AppConfigurationServiceProvider,
+    private sadadBillerService: SadadBillerService,
+    private sadadMOIService: SadadMOIService,
+    private commonServiceProvider: CommonServiceProvider
+  ) {}
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          //this.screenPermissions = item
+          //  console.log(item)
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.sadadMOIsummary
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          //  console.log(item);
+          if (item.dspFl == "Y") {
+            setTimeout(() => {
+              //  console.log("inside time out");
+              this.setNgAfterViewOnItCustom();
+            }, 100);
+          }
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+  }
+
+  setNgAfterViewOnItCustom() {
+    this.getPageDataFromLocal();
+    this.GetFileReference();
+    this.getServiceTypesList();
+    window.scrollTo(0, 0);
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(
+        ScreenIdService.screen_list.sadadMOIsummary,
+        "Create"
+      );
+    }
+  }
+  savePageDataToLocal() {
+    let data = {
+      //data you want to preserve
+      sadadMoiObj: this.sadadMoiObj,
+      dynamicFieldData: this.dynamicFieldData,
+      dynamicFieldValue: this.dynamicFieldValue,
+      subServiceListForUser: this.subServiceListForUser,
+    };
+    this.commonServiceProvider.savePageDataWithencryption(
+      data,
+      ScreenIdService.screen_list.sadadMOIsummary,
+      "Create"
+    );
+  }
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(
+      ScreenIdService.screen_list.sadadMOIsummary,
+      "Create"
+    );
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      //get preserved data
+      this.sadadMoiObj = decryptedData.sadadMoiObj;
+      this.dynamicFieldData = decryptedData.dynamicFieldData;
+      this.dynamicFieldValue = decryptedData.dynamicFieldValue;
+      this.subServiceListForUser = decryptedData.subServiceListForUser;
+    }
+  }
+
+  GetFileReference() {
+    this.sadadMOIService.GetFileReference().subscribe((data) => {
+      this.sadadMoiObj.uniqueRefernce = data;
+      //this.sadadMOIService.getServiceListForUSer().subscribe(item => {
+      // this.serviceListForUser = this.serviceType; //item;
+      // });
+    });
+  }
+
+  getServiceTypesList() {
+    this.sadadMOIService.getServiceTypesList().subscribe((data) => {
+      this.serviceListForUser = data;
+    });
+  }
+
+  onServiceTypeChange(event) {
+    this.sadadMoiObj.applicationType = null;
+    this.selectedServiceType = event.serviceName;
+    this.dynamicFieldData = [];
+    this.sadadMOIService
+      .getMoiSubService(this.sadadMoiObj.serviceType)
+      .subscribe((data) => {
+        this.subServiceListForUser = data;
+      });
+
+    //this.getAccountList(this.sadadMoiObj.serviceType);
+  }
+
+  getAccountList(serviceType) {
+    this.sadadMOIService.getAccountList(serviceType).subscribe((data) => {
+      this.debitAccNoArr = data;
+    });
+  }
+  onApplicationTypeChange(event) {
+    this.selectedApplicationType = event.applicationName;
+    this.sadadMOIService
+      .loadDynamicFields(
+        this.sadadMoiObj.serviceType,
+        this.sadadMoiObj.applicationType
+      )
+      .subscribe((data) => {
+        this.dynamicFieldValue = []
+        this.dynamicFieldData = data;
+        //  console.log(data);
+      });
+  }
+
+  paymentValidate() {
+    for (let index = 1; index <= this.dynamicFieldValue.length; index++) {
+      switch (index) {
+        case 1:
+          this.sadadMoiObj.field1 = this.dynamicFieldValue[index];
+          break;
+        case 2:
+          this.sadadMoiObj.field2 = this.dynamicFieldValue[index];
+          break;
+        case 3:
+          this.sadadMoiObj.field3 = this.dynamicFieldValue[index];
+          break;
+        case 4:
+          this.sadadMoiObj.field4 = this.dynamicFieldValue[index];
+          break;
+
+        default:
+          break;
+      }
+    }
+
+    this.validationMessage = {};
+    this.dynamicFieldValidationMessage = [];
+    this.sadadMOIService.moiPaymentValidate(this.sadadMoiObj).subscribe(
+      (item: any) => {
+        //  console.log(item);
+        if (item.code.toLowerCase() == "success") {
+          //this.getDueAmount();
+          this.getMoiEnquiry();
+        } else {
+          if (item.details) {
+            item.details.forEach((element) => {
+              var key = Object.keys(element)[0];
+              if (key.includes("field")) {
+                var index = Number(key.substr(key.length - 1));
+                this.dynamicFieldValidationMessage[index - 1] = element[key];
+              } else {
+                this.validationMessage[key] = element[key];
+              }
+            });
+            //  console.log(this.validationMessage);
+          }
+          this.commonServiceProvider.ShowToasts("", "", item.message, "Danger");
+        }
+      },
+      (e) => {
+        console.log("error");
+      },
+      () => {
+        //  console.log("finally")
+      }
+    );
+  }
+  getMoiEnquiry() {
+    this.sadadMOIService.getMoiEnquiry(this.sadadMoiObj).subscribe(
+      (item: any) => {
+        console.log(item);
+        if (item.status.toLowerCase() == "success") {
+          this.isEqnuiry = false;
+          this.moiEnquiryData = item.data;
+          this.sadadMoiObj.dueAmount = item.data.feesAmount;
+          this.sadadMoiObj.sadadGroupPaymentId = item.data.sadadGroupPaymentId;
+          this.sadadMoiObj.sadadTransactionId = item.data.sadadTransactionId;
+          this.sadadMoiObj.feesDetails = item.data.feesDetails;
+        } else {
+          this.commonServiceProvider.ShowToasts(
+            "",
+            "",
+            item.statusDesc,
+            "Danger"
+          );
+        }
+      },
+      (e) => {
+        console.log("error");
+      },
+      () => {
+        //  console.log("finally")
+      }
+    );
+  }
+
+  getDueAmount() {
+    this.sadadMOIService.getDueAmount(this.sadadMoiObj).subscribe(
+      (item: any) => {
+        //console.log(item);
+        if (item.status.toLowerCase() == "success") {
+          this.moiResList = item.moiResList;
+          this.moiResList.forEach((element) => {
+            element.isSelected = true;
+          });
+          this.sadadMoiObj.dueAmount = item.grandTotal;
+          this.validateBalanceAndPay();
+        } else {
+          this.commonServiceProvider.ShowToasts("", "", item.message, "Danger");
+        }
+      },
+      (e) => {
+        console.log("error");
+      },
+      () => {
+        //  console.log("finally")
+      }
+    );
+  }
+
+  validateBalanceAndPay() {
+    this.getSelectedBills();
+    this.sadadMOIService.validateBalance(this.sadadMoiObj).subscribe(
+      (item: any) => {
+        if (item.code.toLowerCase() == "success") {
+          this.moiPayment();
+        } else {
+          this.commonServiceProvider.ShowToasts("", "", item.message, "Danger");
+        }
+      },
+      (e) => {
+        console.log("error");
+      },
+      () => {
+        // console.log("finally")
+      }
+    );
+  }
+  moiPayment() {
+    this.validationMessage = {};
+    this.sadadMOIService.moiPayment(this.sadadMoiObj).subscribe(
+      (item: any) => {
+        // console.log(item);
+        if (item.status.toLowerCase() == "success") {
+          //  console.log("toasttttt")
+          this.commonServiceProvider.ShowToasts(
+            "",
+            "Create",
+            item.message,
+            "Success"
+          );
+          this.paymentStatus = item;
+          this.finalStatus.code = item.status.toLowerCase();
+          this.finalStatus.message = item.message;
+          this.backToList();
+          //this.commonServiceProvider.sendMessage("refresh");
+        } else {
+          if (item.details) {
+            item.details.forEach((element) => {
+              var key = Object.keys(element)[0];
+              this.validationMessage[key] = element[key];
+            });
+            // console.log(this.validationMessage);
+          }
+          this.commonServiceProvider.ShowToasts(
+            "",
+            "Create",
+            item.message,
+            "Danger"
+          );
+        }
+      },
+      (e) => {
+        console.log("error");
+      },
+      () => {
+        // console.log("finally")
+      }
+    );
+  }
+
+  createPayment() {
+    this.validationMessage = {};
+    this.sadadMOIService.makePayment(this.sadadMoiObj).subscribe(
+      (item: any) => {
+        // console.log(item);
+        if (item.code.toLowerCase() == "success") {
+          //  console.log("toasttttt")
+          this.commonServiceProvider.ShowToasts(
+            "",
+            "Create",
+            item.message,
+            "Success"
+          );
+          this.paymentStatus = item;
+          this.finalStatus.code = item.code.toLowerCase();
+          this.finalStatus.message = item.message;
+          this.backToList();
+          //this.commonServiceProvider.sendMessage("refresh");
+        } else {
+          if (item.details) {
+            item.details.forEach((element) => {
+              var key = Object.keys(element)[0];
+              this.validationMessage[key] = element[key];
+            });
+            // console.log(this.validationMessage);
+          }
+          this.commonServiceProvider.ShowToasts(
+            "",
+            "Create",
+            item.message,
+            "Danger"
+          );
+        }
+      },
+      (e) => {
+        console.log("error");
+      },
+      () => {
+        // console.log("finally")
+      }
+    );
+  }
+
+  getSelectedBills() {
+    var successfulBenef = "";
+    var cnt = 0;
+    //this.moiResList = [];
+    this.moiResList.forEach((data) => {
+      if (data.status == "SUCCESS" && data.isSelected) {
+        var feeDetails = data.feeDetails;
+        cnt++;
+        var idamt = "";
+        idamt = data.beneficiaryId;
+        var tmpTotal = 0;
+        var count;
+        for (let index = 0; index < feeDetails.length; index++) {
+          const value = feeDetails[index];
+          count = index + 1;
+          var feeAmount = value.feeAmount;
+          tmpTotal = tmpTotal + Number(feeAmount);
+        }
+        idamt = idamt + ":" + tmpTotal;
+        if (successfulBenef == "") successfulBenef = idamt;
+        else successfulBenef = successfulBenef + "," + idamt;
+
+        if (Number(data.previousFee) > 0) {
+          count = count + 1;
+        }
+      }
+    });
+    this.sadadMoiObj.succList = successfulBenef;
+  }
+
+  backToList() {
+    this.router.navigate(["./home/sadad/MOISummary"]);
+  }
+  clearForm() {
+    this.validationMessage = {};
+    this.dynamicFieldValidationMessage = [];
+    this.sadadMoiObj = new SadadMoi();
+    this.subServiceListForUser = [];
+    this.dynamicFieldData = [];
+    this.selectedApplicationType = "";
+    this.paymentStatus = {};
+    this.dynamicFieldValue = [];
+    this.isEqnuiry = true;
+  }
+
+  amountFormat(data) {
+    return Number(parseFloat(data).toFixed(2)).toLocaleString("en", {
+      minimumFractionDigits: 2,
+    });
+  }
+
+  dateFormat(data) {
+    return data != undefined ? moment(data, "DDMMYYYY").format("DD-MM-YYYY") : "";
+  }
+}

@@ -1,0 +1,157 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h5 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'PAYMENT_MANAGEMNET_PARAMETER.LABEL.VERIFY' | translate  }}
+          </h5>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body pt-2">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="name">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.NAME' | translate }}
+                </label>
+                <input type="text" class="form-control" id="name" [ngModel]="dataObj.name" readonly
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.NAME'| translate " value="">
+              </div>
+              <div class="form-group">
+                <label for="transactionId">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.TRANSACTION_ID' | translate }} <a class="psh-label-requried">*</a>
+                </label>
+                <input type="text" class="form-control" id="transactionId" [ngModel]="dataObj.transactionId" readonly
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.TRANSACTION_ID' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="customerId">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.CUSTOMER_ID' | translate }}
+                </label>
+                <input type="text" class="form-control" id="customerId" [ngModel]="dataObj.customerId" readonly
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.CUSTOMER_ID' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="accountId">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.ACCOUNT_ID' | translate }}
+                  <a class="psh-label-requried">*</a>
+                </label>
+                <input type="text" class="form-control" id="accountId" [(ngModel)]="dataObj.accountId" readonly
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.ACCOUNT_ID' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="amount">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.AMOUNT' | translate }}
+                </label>
+                <input type="number" class="form-control" id="amount" [ngModel]="dataObj.amount" readonly
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.AMOUNT' | translate " value="">
+              </div>
+
+              
+             
+            </div>
+            <!-- /.col-md-6 -->
+            <div class="col-md-6">
+
+              <div class="form-group">
+                <label for="referenceNumber">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.REFERENCE_NUMBER' | translate }} <a class="psh-label-requried">*</a>
+                </label>
+                <input type="text" class="form-control" id="referenceNumber" [ngModel]="dataObj.referenceNumber" readonly
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.REFERENCE_NUMBER' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="transactionDate">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.TRANSACTION_DATE' | translate }} <a class="psh-label-requried">*</a>
+                </label>
+                <input type="date" class="form-control" id="transactionDate" [ngModel]="dataObj.transactionDate" readonly
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.TRANSACTION_DATE' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="transactionType">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.TRANSACTION_TYPE' | translate }}
+                </label>
+                <input type="text" class="form-control" id="transactionType" [ngModel]="dataObj.transactionType" readonly
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.TRANSACTION_TYPE' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="paymentMethod">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.PAYMENT_METHOD' | translate }}
+                </label>
+                <input type="text" class="form-control" id="paymentMethod" [ngModel]="dataObj.paymentMethod" readonly
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.PAYMENT_METHOD' | translate " value="">
+              </div>
+
+
+
+             
+            </div>
+            <!-- /.col-md-6 -->
+          </div>
+        </div>
+        <!-- ./card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="verifyModal()" >
+            {{ 'BUTTON.VERIFY' | translate}}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()" >
+            {{ 'BUTTON.LIST' | translate}}
+          </button>
+        </div>
+        <!-- /.card-footer -->
+      </div>
+      <!-- ./card -->
+    </div>
+    <!-- ./col-md-12 -->
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+    <div class="col-md-12">
+      <img style="width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+  <div class="modal fade" data-backdrop="static" id="verify-LiqManParam-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">
+            {{ 'PAYMENT_MANAGEMNET_PARAMETER.MODAL.VERIFY.LABEL' | translate }}
+          </h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <!-- ./modal-header -->
+        <div class="modal-body">
+          <p>{{ 'PAYMENT_MANAGEMNET_PARAMETER.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+        </div>
+        <!-- ./modal-body -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)=verifyCancel()>
+            {{ 'BUTTON.NO' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)=verifyConfirm()>
+            {{ 'BUTTON.YES' | translate }}
+          </button>
+        </div>
+        <!-- ./modal-footer -->
+      </div>
+      <!-- ./modal-content -->
+    </div>
+  </div>
+</section>

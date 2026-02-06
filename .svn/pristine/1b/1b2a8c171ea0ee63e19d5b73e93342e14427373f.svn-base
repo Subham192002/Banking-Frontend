@@ -1,0 +1,245 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"> </app-tab>
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+            {{ 'SADAD_BILLER.LABEL.VERIFY_BILLER' | translate }}
+          </h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.BILLER_NAME' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.BILLER_NAME' | translate }}"
+                  value="{{ selectedBillerName }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.NICK_NAME' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.NICK_NAME' | translate }}"
+                  value="{{ sadadBillerObj.nickName }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group" *ngIf="sadadBillerObj.paymentStatus == 'PAID'">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.PAID_AMOUNT' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.PAID_AMOUNT' | translate }}"
+                  value="{{ sadadBillerObj.paidAmount }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.DUE_AMOUNT' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.DUE_AMOUNT' | translate }}"
+                  value="{{ sadadBillerObj.dueAmount }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.DUE_TODAY' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.DUE_TODAY' | translate }}"
+                  *ngIf="!sadadBillerObj.dueToday" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.DUE_TODAY' | translate }}"
+                  *ngIf="sadadBillerObj.dueToday == 'N'" value="No" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.DUE_TODAY' | translate }}"
+                  *ngIf="sadadBillerObj.dueToday == 'Y'" value="Yes" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.STATUS' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS' | translate }}"
+                  *ngIf="!sadadBillerObj.status" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS' | translate }}"
+                  *ngIf="sadadBillerObj.status == 'PROCESSD'" value="Pending Approval" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS' | translate }}"
+                  *ngIf="sadadBillerObj.status == 'DELETE'" value="Pending Approval" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS' | translate }}"
+                  *ngIf="sadadBillerObj.status == 'VERIFIED'" value="Approved" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS' | translate }}"
+                  *ngIf="sadadBillerObj.status == 'REJECT'" value="Rejected" required="required" readonly="readonly" />
+                  <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS' | translate }}"
+                  *ngIf="sadadBillerObj.status == 'REPAIR'" value="Repair" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS' | translate }}"
+                  *ngIf="sadadBillerObj.status == 'DELETED'" value="Deleted" required="required" readonly="readonly" />
+              </div>
+
+            </div>
+            <!-- /.col -->
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.BILLER_REFERENCE_NUMBER' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.BILLER_REFERENCE_NUMBER' | translate }}"
+                  value="{{ sadadBillerObj.billReference }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.PAY_STATUS' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.PAY_STATUS' | translate }}"
+                  value="{{ sadadBillerObj.paymentStatus }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.DUE_DATE' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.DUE_DATE' | translate }}"
+                  value="{{ sadadBillerObj.dueDate }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.PARTIAL_ALLOWED' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.PARTIAL_ALLOWED' | translate }}"
+                  *ngIf="sadadBillerObj.partialAllowed != 0 && sadadBillerObj.partialAllowed != 1" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.PARTIAL_ALLOWED' | translate }}"
+                  *ngIf="sadadBillerObj.partialAllowed == 0" value="No" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.PARTIAL_ALLOWED' | translate }}"
+                  *ngIf="sadadBillerObj.partialAllowed == 1" value="Yes" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ "SADAD_BILLER.FORM.STATUS_DESCRIPTION" | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS_DESCRIPTION' | translate }}"
+                  value="{{ sadadBillerObj.statusDcr }}" required="required" readonly="readonly" />
+              </div>
+
+            </div>
+            <!-- /.col -->
+
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="rejectTransaction()" >
+            {{ "BUTTON.REJECT" | translate }}
+          </button>
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="verifyTransaction()" >
+            {{ "BUTTON.VERIFY" | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="repairTransaction()" >
+            {{ "BUTTON.REPAIR" | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()" >
+            {{ "BUTTON.LIST" | translate }}
+          </button>
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+    <div class="col-md-12">
+      <img style="width: 100%" src="assets\resources\img\access_denied.jpg" />
+    </div>
+  </div>
+
+
+  <div class="modal fade" data-backdrop="static" id="verify-instruction-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'SADAD_BILLER.MODAL.VERIFY.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p> {{ 'SADAD_BILLER.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+            (click)="cancelVerify()"> {{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmVerify()">
+            {{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+
+  <div class="modal fade" data-backdrop="static" id="reject-instruction-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'SADAD_BILLER.MODAL.REJECT.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p> {{ 'SADAD_BILLER.MODAL.REJECT.CONFIRMATION' | translate }}</p>
+          <div class="form-group">
+            <textarea class="form-control" [(ngModel)]="rejectmessage" [placeholder]="'SADAD_BILLER.MODAL.REJECT.USER_COMMENT' | translate" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+            (click)="cancelReject()"> {{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmReject()">
+            {{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+
+  <div class="modal fade" data-backdrop="static" id="repair-instruction-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'SADAD_BILLER.MODAL.REPAIR.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p> {{ 'SADAD_BILLER.MODAL.REPAIR.CONFIRMATION' | translate }}</p>
+          <div class="form-group">
+            <textarea class="form-control" [(ngModel)]="repairmessage" [placeholder]="'SADAD_BILLER.MODAL.REPAIR.USER_COMMENT' | translate" rows="3"></textarea>
+        </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+            (click)="cancelRepair()"> {{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmRepair()">
+            {{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+
+</section>

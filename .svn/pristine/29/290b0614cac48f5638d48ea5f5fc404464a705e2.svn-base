@@ -1,0 +1,183 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'" ></app-tab>
+<input type="hidden" id="id-order" value="0,1,2,3,4,5">
+<input type="hidden" id="id-visibility" value="1,2,3,4,5,6">
+<input type="hidden" id="id-screen" value="SECACUSR">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+
+<input type="hidden" id="id-sessionUser">
+
+<section class="content" id="id-enter">
+<div class="row" *ngIf="screenPermissions.dspFl == 'Y'" >
+    <div class="col-md-12">
+        <div class="grid">
+            <div class="grid-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card ipsh-card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'NOTIFY_DEF.SEARCH.LABEL' | translate }}</h3>
+
+                                <div class="card-tools">
+                                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- /.card-header -->
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+
+                                        <div class="form-group">
+                                            <label for="bankId">{{ 'NOTIFY_DEF.SEARCH.BANK_ID' | translate }}</label>
+                                            <select class="form-control select2" id="bankId_search" name="bankId">
+                                                    <option value="0">-Select-</option>
+                                                    <option *ngFor="let bicObj of bankIds" [value]="bicObj">{{bicObj}}
+                                                    </option>
+                                                </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="serviceId">{{ 'NOTIFY_DEF.SEARCH.SERVICE_ID' | translate }}</label>
+                                            <select class="form-control select2" id="serviceId_search" name="serviceId">
+                                                    <option value="0">-Select-</option>
+                                                    <option *ngFor="let srvObj of serviceIds" [value]="srvObj">{{srvObj}}
+                                                    </option>
+                                                </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="errorValue">{{ 'NOTIFY_DEF.SEARCH.ERR_VAL' | translate }}</label>
+                                            <input type="text" class="form-control" id="errorValue_search" placeholder="Error Value"
+                                             value="">
+                                        </div>
+                                    </div>
+                                    <!-- /.col -->
+                                    <div class="col-md-6">
+
+                                        <div class="form-group">
+                                            <label for="productId">{{ 'NOTIFY_DEF.SEARCH.PROD_ID' | translate }}</label>
+                                            <select class="form-control select2" id="productId_search" name="productId">
+                                                    <option value="0">-Select-</option>
+                                                    <option *ngFor="let prdObj of productIds" [value]="prdObj">{{prdObj}}
+                                                    </option>
+                                                </select>
+                                        </div>
+
+
+
+                                        <div class="form-group">
+                                            <label for="errorTag">{{ 'NOTIFY_DEF.SEARCH.ERR_TAG' | translate }}</label>
+                                            <input type="text" class="form-control" id="errorTag_search" placeholder="Error Tag"
+                                             value="">
+                                        </div>
+
+
+
+                                    </div>
+                                    <!-- /.col -->
+                                </div>
+                            </div>
+                            <div class="card-footer clearfix">
+                                    <button type="button" class="btn btn-primary action-btn float-right" (click) = "getSearch()">
+                                        {{ 'BUTTON.SEARCH' | translate }}
+                                    </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="card ipsh-card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'NOTIFY_DEF.RESULT.LABEL' | translate }}</h3>
+
+                                 <div class="card-tools">
+                                    <button type="button" class="btn btn-tool" (click)="addColumn()">
+                                        <i class="fas fa-plus-square"></i>
+                                        <div class="add-dropdown-menu" [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                                            <div *ngFor="let head of initialHead;let i=index;">
+                                                <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                                                [(ngModel)]="head.isSelected"  (change)="showHideColoum($event,head)">
+                                                <label for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                                            </div>
+                                            <div class="divider"></div>
+                                            <div>
+                                                <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                                                    (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                                            </div>
+                                          </div>
+                                    </button>
+                                    <button type="button" class="btn btn-tool">
+                                        <i class="fas fa-save"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- /.card-header -->
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table id="notificationDefTable"
+                                        class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                                        <thead id="id-table-head">
+                                            <tr>
+                                                <th *ngFor="let head of initialHead">{{ get(head.name) | translate }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                            </div>
+                            <!-- /.card-body -->
+                             <div class="card-footer clearfix">
+                                    <button *ngIf="screenPermissions.delFl == 'Y'" type="button" class="btn btn-secondary action-btn float-right" (click)="deleteNotificationDefDetail()">
+                                        {{ 'BUTTON.DELETE' | translate }}
+                                    </button>
+                                    <button  *ngIf="screenPermissions.updFl == 'Y'" type="button" class="btn btn-primary action-btn float-right" (click)="updateNotificationDefinition()">
+                                        {{ 'BUTTON.UPDATE' | translate }}
+                                    </button>
+                                    <button *ngIf="screenPermissions.addFl == 'Y'" type="button" class="btn btn-primary action-btn float-right" (click)="createNotificationDefinition()">
+                                        {{ 'BUTTON.CREATE' | translate }}
+                                    </button>
+                                    <button *ngIf="screenPermissions.verFl == 'Y'" type="button" class="btn btn-secondary action-btn float-right" (click)="verifyNotificationDefinition()">
+                                        {{ 'BUTTON.VERIFY' | translate }}
+                                    </button>
+                            </div>
+                            <!-- /.card-footer -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+        <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+</div>
+<div class="modal fade" data-backdrop="static" id="delete-notification-definition-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'COUNTRY_DETAIL.MODAL.DELETE.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <p> {{ 'COUNTRY_DETAIL.MODAL.DELETE.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+           <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelDeleteCountryDetail()"> {{ 'BUTTON.NO' | translate }}</button>
+         <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmNotificationDefDelete()"> {{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+
+</section>

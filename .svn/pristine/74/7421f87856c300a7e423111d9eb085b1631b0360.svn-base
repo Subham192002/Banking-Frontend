@@ -1,0 +1,17 @@
+import { Time } from "@angular/common";
+import { businessDatePk } from "./businessDatePk.model";
+
+export class BusinessDate {
+  id: businessDatePk=new businessDatePk();
+  julDate: string;
+  cutOverTime: Time;
+  cutOffTime: Time;
+  boCutOffTime: Time;
+  cutOverRef: string;
+  cutOffRef: string;
+
+
+
+
+
+}

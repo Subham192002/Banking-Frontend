@@ -1,0 +1,497 @@
+import { Component, OnInit } from '@angular/core';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TableConfig } from '../../common/models/table-config.model';
+import { NotificationDefinitionService } from '../services/notification-definition.service';
+import { NotificationDefinitionSearch } from '../models/notification-definition-search';
+import { NotificationDefinitionPk } from '../models/notification-definition-pk';
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-notification-definition',
+  templateUrl: './notification-definition.component.html',
+  styleUrls: ['./notification-definition.component.css']
+})
+export class NotificationDefinitionComponent implements OnInit {
+  selectedIdForDelete: any;
+  notTable: any;
+  coloumDropdown: boolean = false;
+  statusList: any;
+  bankIdList: any;
+  dataTableUrl: string;
+  validationMessage: any = {}
+  static obj: NotificationDefinitionComponent;
+
+  notPkObject: NotificationDefinitionPk = new NotificationDefinitionPk();
+  slect2: string = "";
+  initialHead: HeaderConfig[] = [
+    { name: "MAPPER_ID", isSelected: false },
+    { name: "MESSAGE", isSelected: false },
+    { name: "TYPE", isSelected: false },
+    { name: "MAPPING_ELEMENT", isSelected: false },
+    { name: "MAPPING_VALUE", isSelected: false },
+    { name: "SNMP_IP", isSelected: false },
+    { name: "STATUS", isSelected: false },
+  ];
+
+  tabdata = { pageName: "TABNAME.NOTIFICATION_DEFINITION", url: "/home/parameter/notificationDefinition", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  // token: any = {};
+  constructor(private _app_config_service: AppConfigurationServiceProvider, private notDefinitionService: NotificationDefinitionService, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("notifDefSearchDataTableUrl").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+  ngOnInit(): void {
+    NotificationDefinitionComponent.obj = this;
+        this.checkAndGetScreenPermission();
+  }
+  get(label) {
+    return "NOTIFICATION_DEFINITION.DETAILS." + label;
+  }
+
+  ngAfterViewInit() {
+
+    this.statusList = [
+      { code: "VERIFIED", display: "VERIFIED" },
+      { code: "PROCESSD", display: "PROCESSED" },
+      { code: "DELETE", display: "DELETE" }];
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.notifDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+          //this.getBankIdData();
+          this.getPageDataFromLocal();
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.notifDefinition, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      $('#idMsgType').val(decryptedData.idMsgType);
+      $("#idUserType").val(decryptedData.idUserType);
+      $('#idUserType').trigger('change');
+      $("#idEmail").val(decryptedData.idEmail);
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.notifDefinition, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.notifDefinition + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      idMsgType: $('#idMsgType').val(),
+      idUserType: $("#idUserType").val(),
+      idEmail: $("#idEmail").val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.notifDefinition, "List");
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("NTYDEF").subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getNotDefinition();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+
+
+  getNotDefinition() {
+    // var token = this.token;
+    this.notTable = $('#notList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": function (aoData) {
+        var dataString = NotificationDefinitionComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": fnCallback,
+          // "error": function (e) {
+          //   //console.log(e.responseJSON);
+          //   NotificationDefinitionComponent.obj.commonServiceProvider.ShowToasts('Notification', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "mappingId", "bSortable": false },
+        { "mDataProp": "message", "bSortable": false },
+        { "mDataProp": "nType", "bSortable": false },
+        { "mDataProp": "mappingElement", "bSortable": false },
+        { "mDataProp": "mappingValue", "bSortable": false },
+        { "mDataProp": "snmpIp", "bSortable": false },
+        //   { "mDataProp": "nType", "bSortable": false },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'processd')
+              return "Pending Approval";
+            else if (data.toLowerCase() == 'verified')
+              return "Approved";
+            else if (data.toLowerCase() == 'delete')
+              return "Delete Approval";
+            else if (data.toLowerCase() == 'deleted')
+              return "Deleted";
+          }
+        }
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#notList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.notTable.column(index).visible(false);
+      } else {
+        this.notTable.column(index).visible(true);
+      }
+    }
+  }
+
+  getSearchInputs() {
+    let searchObj: NotificationDefinitionSearch = new NotificationDefinitionSearch();
+    searchObj.message = $('#idMsgType').val();
+    //searchObj.status = $('#idStatus').val();
+    searchObj.nType = $('#idUserType').val();
+    //console.log($('#idUserType').val())
+    searchObj.email = $('#idEmail').val();
+    if (searchObj.message == null || searchObj.message == undefined) {
+      searchObj.message = '';
+    }
+
+    if (searchObj.nType == null || searchObj.nType == undefined) {
+      searchObj.nType = '';
+    }
+    if (searchObj.email == null || searchObj.email == undefined) {
+      searchObj.email = '';
+    }
+    if (Object.keys(searchObj).length > 0) {
+      return JSON.stringify(searchObj);
+    }
+    return "";
+  }
+
+
+  search() {
+    this.slect2 = $("#id-msgType").val();
+    this.notTable.draw();
+  }
+  clear() {
+    $('#idMsgType').val('');
+    $('#idUserType').val('');
+    $('#idEmail').val('');
+    //$('#idUserName').val('');
+    //$("#status").val("").trigger("change");
+    $("#idUserType").val("").trigger("change");
+    this.notTable.draw();
+
+  }
+
+  createNotification() {
+    this.router.navigate(['./home/parameter/notifDefCreate']);
+  }
+  updateNotification() {
+    if (this.notTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+      // this.toastr.info("Please select a record to update.", 'Notification', { positionClass: 'toast-bottom-right' });
+    } else if (this.notTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+      // this.toastr.warning("Multiple record you can not update.", 'Notification', { positionClass: 'toast-bottom-right' });
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateNotifDef");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+      } else {
+        //let slectedIdForUpdate = window.btoa(this.notTable.rows('.selected').data()[0].mappingId);
+        //console.log(slectedIdForUpdate);
+        var mappingId = this.notTable.rows('.selected').data()[0].mappingId;
+        let versionNumber: any = this.notTable.rows('.selected').data()[0].versionNumber;
+        this.notPkObject.mappingId = mappingId;
+        this.notPkObject.versionNumber = versionNumber;
+        let notifUpdateId = window.btoa(JSON.stringify(this.notPkObject));
+
+        this.router.navigate(['./home/parameter/updateNotifDef', notifUpdateId]);
+      }
+    }
+
+
+  }
+  Display() {
+
+
+    if (this.notTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Display.", 'Warning');
+      // this.toastr.info("Please select a record to display.", 'Notification', { positionClass: 'toast-bottom-right' });
+    } else if (this.notTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Display.", 'Warning');
+      // this.toastr.warning("Multiple record you can not update.", 'Notification', { positionClass: 'toast-bottom-right' });
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/displayNotifDef");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Display.", 'Warning');
+      } else {
+        //let slectedIdForUpdate = window.btoa(this.notTable.rows('.selected').data()[0].mappingId);
+        //console.log(slectedIdForUpdate);
+        var mappingId = this.notTable.rows('.selected').data()[0].mappingId;
+        let versionNumber: any = this.notTable.rows('.selected').data()[0].versionNumber;
+        this.notPkObject.mappingId = mappingId;
+        this.notPkObject.versionNumber = versionNumber;
+        let notifUpdateId = window.btoa(JSON.stringify(this.notPkObject));
+
+        this.router.navigate(['./home/parameter/displayNotifDef', notifUpdateId]);
+      }
+    }
+
+  }
+
+  deleteNotifDef() {
+    if (this.notTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+      // this.toastr.info("Please select a record to delete.", 'Notification', { positionClass: 'toast-bottom-right' });
+    } else if (this.notTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+      // this.toastr.warning("Multiple record you can not delete.", 'User', { positionClass: 'toast-bottom-right' });
+    } else {
+      //notPkObject
+      let status = this.notTable.rows('.selected').data()[0].status;
+      //console.log(this.selectedUserIdForDelete);
+      // $("#delete-user-modal").modal("show");
+      if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+        this.notPkObject.mappingId = this.notTable.rows('.selected').data()[0].mappingId;
+        this.notPkObject.versionNumber = this.notTable.rows('.selected').data()[0].versionNumber;
+        // this.selectedDataForDelete = {
+        //     "versionNumber": this.mqmDefinitionTable.rows('.selected').data()[0].versionNumber,
+        //     "connectionId": this.mqmDefinitionTable.rows('.selected').data()[0].connectionId
+        // }
+        $("#delete-user-modal").modal("show");
+      } else if (status && status.toLowerCase() == "deleted") {
+        this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+      }
+
+    }
+
+  }
+
+  confirmDeleteNotDef() {
+    this.notDefinitionService.DeleteNotifDef(this.notPkObject).subscribe((item: any) => {
+      this.selectedIdForDelete = "";
+      $("#delete-user-modal").modal("hide");
+      console.log(item);
+      //this.commonServiceProvider.ShowToasts('Notification', '', item.message, 'Success');
+      // this.toastr.success(item.message, 'User', { positionClass: 'toast-bottom-right' });
+      if (item.code == "SUCCESS") {
+        this.commonServiceProvider.ShowToasts('Notification', 'Sub', item.message, 'Success');
+        this.notTable.draw();
+      } else {
+        this.commonServiceProvider.ShowToasts('Notification', 'Sub', item.message, 'Danger');
+        this.notTable.draw();
+      }
+    }, error => {
+      console.log("error")
+    }, () => {
+      console.log("finally")
+    });
+  }
+
+  cancelDeleteNotDef() {
+    this.selectedIdForDelete = "";
+    $("#delete-user-modal").modal("hide");
+  }
+  showHideColoum(values: any, data) {
+    var newOrder = this.notTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.notTable.column(index).visible(true);
+    } else {
+      this.notTable.column(index).visible(false);
+    }
+
+  }
+  saveChanges(val) {
+    var newOrder = this.notTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "NTYDEF";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig("NTYDEF", this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+
+  Verify() {
+    var mappingId: any;
+    var selectedNotVersion: any;
+    if (this.notTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+      // this.toastr.info("Please select a record to Verify.", 'Notification', { positionClass: 'toast-bottom-right' });
+    } else if (this.notTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+      // this.toastr.warning("Multiple record  can not verified.", 'Notification', { positionClass: 'toast-bottom-right' });
+    } else {
+      var status: any;
+      var userId: any;
+      selectedNotVersion = this.notTable.rows('.selected').data()[0].versionNumber;
+      mappingId = this.notTable.rows('.selected').data()[0].mappingId;
+      if (status == "VERIFIED") {
+        this.commonServiceProvider.ShowToasts('Notification Definition', 'Verify', 'Notification Already Verified !', 'Info');
+      } else {
+        let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifyNotDef");
+        if (isPinned) {
+          this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+        } else {
+          //let id = window.btoa(mappingId);
+          let mapId = window.btoa(mappingId);
+          let version = window.btoa(selectedNotVersion);
+          this.router.navigate(['./home/parameter/verifyNotDef/' + mapId + '/' + version]);
+        }
+      }
+    }
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

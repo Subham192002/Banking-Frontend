@@ -1,0 +1,17 @@
+.status-div {    
+    margin: 3%;
+    border: 1px solid #dddcdc;
+    box-shadow: 1px 1px 1px 1px #dddcdc;
+}
+.status-div-lable {
+    padding: 1%;
+    background-color: #dfe8ef;
+}
+.status-div td {
+    padding: 0.75rem 0.55rem 0.55rem 0.55rem !important;
+}
+.status-div img{
+    width: 30px;
+    position: absolute;   
+    margin-left: 1%;
+}

@@ -1,0 +1,7 @@
+export class almSystemSearchObj{
+    channelId:string;
+    productId:string;
+    serviceId:string;
+
+
+}

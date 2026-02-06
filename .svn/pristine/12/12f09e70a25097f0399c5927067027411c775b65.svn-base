@@ -1,0 +1,88 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+  <div class="card ipsh-card"  *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="card-header">
+      <h3 class="card-title">
+        <i class="fas fa-clipboard-list mr-2 fa-icon-gradient-default"></i>{{'AUDIT_LOG.VIEW.LABEL' | translate}}</h3>
+      <div class="card-tools">
+        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+          <i class="fas fa-minus"></i>
+        </button>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="row">
+        <div class="col-sm-2 col-6 width-14">
+          <div class="description-block border-right">
+            <h5 class="description-header">{{'AUDIT_LOG.VIEW.DATE_TIME' | translate}}</h5>
+            <span class="description-text">{{auditLogObj.id.dateTime}}</span>
+          </div>
+        </div>
+        <div class="col-sm-2 col-6 width-14">
+          <div class="description-block border-right">
+            <h5 class="description-header">{{'AUDIT_LOG.VIEW.USER_ID' | translate}}</h5>
+            <span class="description-text">{{auditLogObj.id.userId}}</span>
+          </div>
+        </div>
+        <div class="col-sm-2 col-6 width-14">
+          <div class="description-block border-right">
+            <h5 class="description-header">{{'AUDIT_LOG.VIEW.SCREEN_ID' | translate}}</h5>
+            <span class="description-text">{{auditLogObj.id.screenId}}</span>
+          </div>
+        </div>
+        <div class="col-sm-2 col-6 width-14">
+          <div class="description-block border-right">
+            <h5 class="description-header">{{'AUDIT_LOG.VIEW.FUNCTION_ID' | translate}}</h5>
+            <span class="description-text">{{auditLogObj.id.functionId}}</span>
+          </div>
+        </div>
+        <div class="col-sm-2 col-6 width-14">
+          <div class="description-block border-right">
+            <h5 class="description-header">{{'AUDIT_LOG.VIEW.CODE' | translate}}</h5>
+            <span class="description-text">{{auditLogObj.actionStatus}}</span>
+          </div>
+        </div>
+        <div class="col-sm-2 col-6 width-30">
+          <div class="description-block ">
+            <h5 class="description-header">{{'AUDIT_LOG.VIEW.DESCRIPTION' | translate}}</h5>
+            <span class="description-text">{{auditLogObj.actionDescription}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body" *ngIf="dataExist">
+      <div class="table-responsive">
+        <table class="table table-bordered ipsh-grid">
+          <thead>
+            <tr>
+              <th scope="col" class="text-center">{{'AUDIT_LOG.VIEW.FIELD_NAME' | translate}}</th>
+              <th scope="col" class="text-center">{{'AUDIT_LOG.VIEW.PREVIOUS' | translate}}</th>
+              <th scope="col" class="text-center">{{'AUDIT_LOG.VIEW.CURRENT' | translate}}</th>
+
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let key of objectKeys(auditLogObj.curData);let i =index;"
+              [ngClass]="{'hide' : key=='id','cop-back':auditLogObj.prevData[key] != auditLogObj.curData[key]}">
+              <td scope="row" width="20%" class="">{{key}}</td>
+              <td width="40%" class="" *ngIf="(auditLogObj.prevData | json) == '{}'"></td>
+              <td width="40%" class="" *ngIf="(auditLogObj.prevData | json) != '{}'">{{auditLogObj.prevData[key]}}</td>
+              <td width="40%" class="">{{auditLogObj.curData[key]}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer clearfix">
+      <button type="button" class="btn btn-primary action-btn float-right" (click)="goBack()">
+        {{'BUTTON.BACK' | translate}}
+      </button>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

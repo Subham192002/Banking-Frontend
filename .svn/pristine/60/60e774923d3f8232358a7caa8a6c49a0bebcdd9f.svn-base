@@ -1,0 +1,523 @@
+import { Component, OnInit } from '@angular/core';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { EventCodeService } from '../../services/event-code.service';
+import { EventPk } from '../../models/event-pk';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { EventCode } from '../../models/event-code';
+import { TableConfig } from 'src/app/admin/common/models/table-config.model';
+import * as CryptoJS from 'crypto-js';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-event-code-landing',
+  templateUrl: './event-code-landing.component.html',
+  styleUrls: ['./event-code-landing.component.css']
+})
+export class EventCodeLandingComponent implements OnInit {
+
+  static obj: EventCodeLandingComponent;
+
+  selectedUserIdForDelete: any;
+  coloumDropdown: boolean = false;
+  eventCodeTable: any;
+  serviceIds: any;
+  eventPkObj: EventPk = new EventPk();
+  productIds: any;
+  dataTableUrl: String;
+  screenPermissions: any = {};
+  tableConfigOb: TableConfig = new TableConfig();
+  initialHead: HeaderConfig[] = [
+    { name: 'BIC', isSelected: false },
+    { name: 'PRODUCT_ID', isSelected: false },
+    { name: 'SERVICE_ID', isSelected: false },
+    { name: 'EVENT_CODE', isSelected: false },
+    { name: 'EVENT_SHORT_NAME', isSelected: false},
+    { name: 'SERVICE_NAME', isSelected: false},
+    { name: 'EXTERNAL_SERVICE', isSelected: false },
+    { name: 'STATUS', isSelected: false }
+  ];
+
+  tabdata = {pageName: "TABNAME.EVENT_CODE", url: "/home/parameter/eventCodeLanding", isPinned: false, isActive: true};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  // token: any = {};
+  constructor(private _app_config_service: AppConfigurationServiceProvider, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider, private eventCodeSevice: EventCodeService) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("getEventCodeTable").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6,7";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+  ngOnInit(): void {
+    EventCodeLandingComponent.obj = this;
+    this.checkAndGetScreenPermission();
+  }
+
+  ngAfterViewInit() {
+
+
+    $('[data-toggle="tooltip"]').tooltip();
+    $(".select2").select2();
+}
+getCheckBoxesModal() {
+  let visibilityValues = [];
+  visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+  for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+  }
+  for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+          this.eventCodeTable.column(index).visible(false);
+      } else {
+          this.eventCodeTable.column(index).visible(true);
+      }
+  }
+}
+
+public ngOnDestroy() {
+  this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+  if (this.currentTabbedMenu != null) {
+    for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+      if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+        this.currentTab = true;
+        break;
+      }
+    }
+  }
+  if (this.currentTab) {
+    this.savePageDataToLocal();
+  } else {
+    this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.eventCodeDefinition, "List");
+    // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+  }
+
+}
+
+getPageDataFromLocal() {
+  // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+  let decryptedData: any = {};
+  decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.eventCodeDefinition, "List");
+  if (!jQuery.isEmptyObject(decryptedData)) {
+    $('#idBic').val(decryptedData.bic);
+    $('#idProductId').val(decryptedData.productId).trigger("change");
+    $("#idServiceId").val(decryptedData.serviceId).trigger("change");
+    $("#idEventCode").val(decryptedData.eventCode)
+    $("#idStatus").val(decryptedData.status).trigger("change");
+  }
+
+}
+
+savePageDataToLocal() {
+  let saveData =
+  {
+    bic: $('#idBic').val(),
+    productId: $('#idProductId').val(),
+    serviceId: $('#idServiceId').val(),
+    eventCode: $('#idEventCode').val(),
+    status: $('#idStatus').val()
+  }
+  this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.eventCodeDefinition, "List");
+}
+
+checkTabPinAndRedirectForUpdate(url) {
+  let flag = false;
+  let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+  if (currentTabbedMenu != null) {
+    for (let index = 0; index < currentTabbedMenu.length; index++) {
+      if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+        flag = true;
+        break;
+      } else {
+        flag = false;
+      }
+    }
+  }
+  return flag;
+}
+
+checkAndGetScreenPermission() {
+  let userDetails = this.commonServiceProvider.userInfo;
+  if (Object.keys(userDetails).length === 0) {
+    this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+      this.getscreenButtonsActions(item);
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  } else {
+    this.getscreenButtonsActions(userDetails)
+  }
+}
+
+getscreenButtonsActions(item) {
+  this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.eventCodeDefinition).subscribe((item: any) => {
+    this.screenPermissions = item;
+    if (item.dspFl == "Y") {
+      setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+          this.getServiceId();
+          this.getProductIds();
+          this.getTableConfig();
+      }, 100);
+    }
+  }, error => {
+    console.log(error.message);
+
+  }, () => {
+  });
+}
+
+getTableConfig() {
+  this.commonServiceProvider.GetTableConfig("EVECDEDF").subscribe((item: any) => {
+      if (item.code == undefined) {
+          this.tableConfigOb = item;
+      }
+      this.getEventCodeDefinition();
+  }, error => {
+
+  }, () => {
+
+  });
+}
+
+getEventCodeDefinition(){
+  // var token = this.token;
+  // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+  this.eventCodeTable = $('#eventCodeTable').DataTable({
+     'bProcessing': true,
+      'bDeferRender': true,
+     'ordering': false,
+     colReorder: {
+      realtime: false,
+      order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+       },
+       bAutoWidth: false,
+      bServerSide: true,
+      sAjaxSource: this.dataTableUrl,
+      "iDisplayLength": 10,
+      "aLengthMenu": [[10, 25, 50, 100], [10, 25, 50, 100]],
+      "sPaginationType": "full_numbers",
+      "paging": true,
+      'fnServerParams': function (aoData) {
+
+        var dataString = EventCodeLandingComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+
+    },
+      'fnServerData': (sSource, aoData, fnCallback, oSettings) => {
+          oSettings.jqXHR = $.ajax({
+              'dataType': 'json',
+              'type': 'GET',
+              'url': sSource,
+              'data': aoData,
+              'beforeSend': (xhr) => {
+                let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+                  xhr.setRequestHeader('Authorization', 'Bearer ' + token.access_token)
+              },
+              'success': fnCallback,
+              // 'error': function (e) {
+              //   EventCodeLandingComponent.obj.commonServiceProvider.ShowToasts('Event Code', 'Search', e.responseJSON.message, 'Danger');
+              // }
+              "error": (e) => {
+                if (e.status == "403" || e.status == "401") {
+                  this.commonServiceProvider.GoToErrorHandling(e);
+                }
+              }
+          });
+      },
+       'sDom': "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+       'buttons': [
+         'excel', 'pdf'
+    ],
+      'aoColumns': [
+          { 'mDataProp': 'bic', 'bSortable': true },
+          { 'mDataProp': 'productId', 'bSortable': false },
+          { 'mDataProp': 'serviceId', 'bSortable': false },
+          { 'mDataProp': 'eventCode', 'bSortable': false },
+          { 'mDataProp': 'eventShortName', 'bSortable': false },
+          { 'mDataProp': 'serviceName', 'bSortable': false },
+          { 'mDataProp': 'externalService', 'bSortable': false },
+          { 'mDataProp': 'status', 'bSortable': false,
+            "mRender": function (data) {
+              if (data.toLowerCase() == 'processd') {
+                return  "Pending Approval"; }
+              else if (data.toLowerCase() == 'delete') {
+                return "Delete Approval"; }
+              else if (data.toLowerCase() == 'verified') {
+                return "Approved"; }
+              else if (data.toLowerCase() == 'deleted') {
+                return "Deleted"; }
+            },
+          }
+         ]
+  });
+
+
+  this.getCheckBoxesModal();
+  $('#eventCodeTable tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+  });
+
+}
+
+getSearchInputs() {
+  let eventForSearch: EventCode = new EventCode();
+  eventForSearch.bic = $('#idBic').val();
+  eventForSearch.status = $('#idStatus').val();
+  eventForSearch.productId = $('#idProductId').val();
+  eventForSearch.serviceId = $('#idServiceId').val();
+  eventForSearch.eventCode = $('#idEventCode').val();
+  if (eventForSearch.bic == null || eventForSearch.bic == undefined) {
+    eventForSearch.bic = '';
+  }
+  if (eventForSearch.status == null || eventForSearch.status == undefined) {
+    eventForSearch.status = '';
+  }
+  if (eventForSearch.productId == null || eventForSearch.productId == undefined) {
+    eventForSearch.productId = '';
+  }
+  if (eventForSearch.serviceId == null || eventForSearch.serviceId == undefined) {
+    eventForSearch.serviceId = '';
+  }
+  if (eventForSearch.eventCode == null || eventForSearch.eventCode == undefined) {
+    eventForSearch.eventCode = '';
+  }
+  if (Object.keys(eventForSearch).length > 0) {
+    return JSON.stringify(eventForSearch);
+  }
+  return "";
+}
+
+getServiceId(){
+  this.serviceIds = [];
+  this.eventCodeSevice.getServiceIdDropDown().subscribe((item: any) => {
+    this.serviceIds= item.serviceIds;
+
+
+  }, e => {
+    console.log("error")
+
+  }, () => {
+  });
+
+}
+
+getProductIds() {
+  this.productIds = [];
+  this.eventCodeSevice.getProductIdDropDown().subscribe((item: any) => {
+    this.productIds = item.productIds;
+    setTimeout(() => {
+      this.getPageDataFromLocal();
+    }, 50);
+
+  }, e => {
+    console.log("error")
+
+  }, () => {
+  });
+
+}
+
+createEventCode() {
+  this.router.navigate(['./home/parameter/eventCodeCrete']);
+}
+
+clear(){
+  $('#idBic').val('');
+  $('#idProductId').val('');
+  $('#idServiceId').val('');
+  $('#idEventCode').val('');
+  $('#idStatus').val('');
+  $(".select2").select2();
+  this.eventCodeTable.draw();
+
+}
+search(){
+  this.eventCodeTable.draw();
+}
+addColumn(){
+  this.coloumDropdown = !this.coloumDropdown;
+}
+
+showHideColoum(values: any, data) {
+  var newOrder = this.eventCodeTable.colReorder.order();
+  var col = parseInt(values.currentTarget.value);
+  var index = jQuery.inArray(col, newOrder);
+
+  if (data.isSelected == true) {
+      this.eventCodeTable.column(index).visible(true);
+  } else {
+      this.eventCodeTable.column(index).visible(false);
+  }
+
+}
+
+saveChanges(val) {
+  var newOrder = this.eventCodeTable.colReorder.order();
+  let visibilityValues = [];
+  for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+          visibilityValues.push(index);
+      }
+  }
+
+  if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+  }
+  if(visibilityValues.length == 0){
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+  }
+  else{
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "EVECDEDF";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig("EVECDEDF", this.tableConfigOb).subscribe((item: any) => {
+
+          if (item.code == "SUCCESS") {
+              this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+          } else {
+              this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+          }
+      }, error => {
+
+      }, () => {
+
+      });
+  }
+
+}
+
+omitSpecialChar(event) {
+    var k;
+    k = event.charCode;
+    return((k > 64 && k < 91) || (k > 96 && k < 123) || k == 8 || k == 32 || (k >= 48 && k <= 57));
+  }
+
+deleteEventCode(){
+  var status: any;
+  if (this.eventCodeTable.rows('.selected').data().length == 0) {
+    // this.toastr.info("Please select a record to delete.", 'Event Code Definition', { positionClass: 'toast-bottom-right' });
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+} else if (this.eventCodeTable.rows('.selected').data().length > 1) {
+    // this.toastr.warning("Multiple record you can not delete.", 'Event Code Definition', { positionClass: 'toast-bottom-right' });
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+} else {
+
+    this.eventPkObj.version = this.eventCodeTable.rows('.selected').data()[0].version;
+    this.eventPkObj.bic = this.eventCodeTable.rows('.selected').data()[0].bic;
+    this.eventPkObj.productId = this.eventCodeTable.rows('.selected').data()[0].productId;
+    this.eventPkObj.serviceId = this.eventCodeTable.rows('.selected').data()[0].serviceId;
+    this.eventPkObj.eventCode = this.eventCodeTable.rows('.selected').data()[0].eventCode;
+
+    status =  this.eventCodeTable.rows('.selected').data()[0].status;
+    if(status== "DELETED"){
+      this.commonServiceProvider.ShowToasts('Event Code', 'Verify', 'Event Code Definition Already Deleted !', 'Info');
+    }
+    else{
+      $("#idDeleteGroupModal").modal("show");
+    }
+}
+
+}
+Verify(){
+
+    if (this.eventCodeTable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please select a record to Verify.", 'Event Code Definition', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.eventCodeTable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple record  can not verified.", 'Event Code Definition', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+    } else {
+        let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/eventCodeVerify");
+        if (isPinned) {
+          this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+        }else{
+          var status: any;
+          status = this.eventCodeTable.rows('.selected').data()[0].status;
+          this.eventPkObj.version = this.eventCodeTable.rows('.selected').data()[0].version;
+          this.eventPkObj.bic = this.eventCodeTable.rows('.selected').data()[0].bic;
+          this.eventPkObj.productId = this.eventCodeTable.rows('.selected').data()[0].productId;
+          this.eventPkObj.serviceId = this.eventCodeTable.rows('.selected').data()[0].serviceId;
+          this.eventPkObj.eventCode = this.eventCodeTable.rows('.selected').data()[0].eventCode;
+
+          if(status == "VERIFIED"){
+            this.commonServiceProvider.ShowToasts('Event Code', 'Verify', 'Event Code Definition Already Verified !', 'Info');
+          }else{
+            let event = window.btoa(JSON.stringify(this.eventPkObj));
+            this.router.navigate(['./home/parameter/eventCodeVerify', event]);
+          }
+        }
+    }
+
+
+}
+updateEventCode(){
+
+
+  if (this.eventCodeTable.rows('.selected').data().length == 0) {
+    // this.toastr.info("Please select a record to update.", 'Event Code Definition', { positionClass: 'toast-bottom-right' });
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+} else if (this.eventCodeTable.rows('.selected').data().length > 1) {
+    // this.toastr.warning("Multiple record you can not update.", 'Event Code Definition', { positionClass: 'toast-bottom-right' });
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+} else {
+  let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/eventCodeUpdate");
+  if (isPinned) {
+    this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update", 'Warning');
+  }else{
+    this.eventPkObj.version = this.eventCodeTable.rows('.selected').data()[0].version;
+    this.eventPkObj.bic = this.eventCodeTable.rows('.selected').data()[0].bic;
+    this.eventPkObj.productId = this.eventCodeTable.rows('.selected').data()[0].productId;
+    this.eventPkObj.serviceId = this.eventCodeTable.rows('.selected').data()[0].serviceId;
+    this.eventPkObj.eventCode = this.eventCodeTable.rows('.selected').data()[0].eventCode;
+    let event = window.btoa(JSON.stringify(this.eventPkObj));
+    this.router.navigate(['./home/parameter/eventCodeUpdate', event]);
+    }
+  }
+
+}
+cancelDeleteEventCode(){
+  this.selectedUserIdForDelete = "";
+  $("#idDeleteGroupModal").modal("hide");
+
+}
+confirmDeleteEventCode(){
+
+  this.eventCodeSevice.deleteEventCode(this.eventPkObj).subscribe((item: any) => {
+    this.selectedUserIdForDelete = "";
+    $("#idDeleteGroupModal").modal("hide");
+    if (item.code == "True"){
+      this.commonServiceProvider.ShowToasts('Event Code', 'Sub', item.message, 'Success');
+    } else {
+      this.commonServiceProvider.ShowToasts('Event Code', 'Sub', item.message, 'Danger');
+    }
+
+    this.eventCodeTable.draw();
+   // this.toastr.success(item.message, 'User', { positionClass: 'toast-bottom-right' });
+}, error => {
+  this.commonServiceProvider.ShowToasts('Event Code', '', error.message, 'Danger');
+}, () => {
+
+});
+
+}
+
+get(label) {
+  return 'EVENT_CODE.CREATE.' + label;
+}
+}
+export class HeaderConfig {
+    name: string;
+    isSelected: boolean;
+}

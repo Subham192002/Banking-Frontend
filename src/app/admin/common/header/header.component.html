@@ -1,0 +1,90 @@
+<div class="ipsh-topbar">
+  <nav class="navbar navbar-expand navbar-white navbar-light">
+      <!-- Left navbar links -->
+      <ul class="navbar-nav">
+          <li class="nav-item openmenu" (click)="openmenu()">
+              <a class="nav-link  cursor-p"><i class="fas fa-bars"></i></a>
+
+          </li>
+          <li class="nav-item closemenu" (click)="closemenu()">
+              <a class="nav-link closemenu cursor-p"><i class="fas fa-bars"></i></a>
+          </li>
+          <li class="nav-item">
+              <a class="nav-link p-0 logotext">D360</a>
+          </li>
+      </ul>
+
+      <!-- Right navbar links -->
+      <ul class="navbar-nav extra-menu">
+          <!-- Messages Dropdown Menu -->
+          <li class="nav-item dropdown">
+              <a class="nav-link" data-toggle="dropdown" href="#">
+                  <i class="fas fa-question-circle"></i>
+
+              </a>
+          </li>
+          <!-- Notifications Dropdown Menu -->
+          <li class="nav-item dropdown">
+              <a class="nav-link" data-toggle="dropdown" href="#">
+                  <i class="fas fa-language"></i>
+              </a>
+              <div class="dropdown-menu dropdown-menu-lg dropdown-menu dropdown-menu-right">
+                  <ng-container *ngFor="let lang of translate.getLangs()">
+                      <a class="dropdown-item" (click)="translate.use(lang); open(lang)" style="cursor: pointer;">
+                          <i class="nav-icon far fa-dot-circle" [ngClass]="{'text-success': lang === translate.currentLang}"></i>
+                          <a [text]="lang == 'en' ? 'English' : lang == 'fr' ? 'French' : 'Arabic'" style="padding-left: 10%; " [ngClass]="{'text-success': lang === translate.currentLang}"></a>
+
+                      </a>
+                      <div class="dropdown-divider"></div>
+                      <!-- <a href="#" class="dropdown-item">
+                    <span class="text-muted text-sm">Arabic</span>
+                </a> -->
+                  </ng-container>
+              </div>
+
+              <!-- <div class="dropdown-menu dropdown-menu dropdown-menu-right">
+              <a >
+                <i class="nav-icon far fa-dot-circle" [ngClass]="{'text-success': lang === translate.currentLang}"></i>
+                <a [text]="lang == 'en' ? 'English' : 'Arabic'" style="padding-left: 10%; "
+                  [ngClass]="{'text-success': lang === translate.currentLang}"></a>
+              </a>
+            </div> -->
+          </li>
+
+          <li class="nav-item leftarrow">
+              <a class="nav-link pl-0 pr-0 cursor-p" (click)="openRightSidebar()">
+                  <i class="fas fa-angle-double-right arrow-right"></i>
+                  <i class="fas fa-angle-double-left arrow-left"></i>
+              </a>
+          </li>
+          <!-- <li class="nav-item leftarrow">
+          <a class="nav-link" (click)="openRightSidebar()">
+            <i class="fas fa-angle-double-left xxxx"></i>
+          </a>
+        </li> -->
+      </ul>
+  </nav>
+
+</div>
+
+
+<div class="modal fade" data-backdrop="static" id="timeout" tabindex="-1" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Your Session is About to Expire!</h4>
+      </div>
+      <div class="modal-body">
+        <p> Your Session is about to expire in {{seconds}} seconds.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+          (click)="logout()">Logout</button>
+        <button type="button" class="btn btn-primary action-btn float-right" (click)="stayConnected()">Stay
+          Connected</button>
+      </div>
+    </div>
+    <!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>

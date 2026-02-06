@@ -1,0 +1,145 @@
+import { Injectable } from '@angular/core';
+import { HttpService } from 'src/app/shared/services/http.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ProductCodeService {
+
+  constructor(private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) {
+
+   }
+
+   public getProductCode(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getProductCode").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+
+  public createProductCodeDetail(productCodeObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createProductCodeHeader").toString(),productCodeObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+
+  }
+    public getProductCodeDetailById(id1:any,id2:any,id3: any): Observable<any> {
+      return Observable.create((observer) => {
+        this._httpService.getByCompositeId<any>(this._app_config_service.getApiService("getProductCodeDetailById").toString()+'/'+id1+'/'+id2+'/'+id3)
+          .subscribe((tokenData: any) => {
+            observer.next(tokenData);
+          }, (error) => {
+            observer.error(error)
+          },
+            () => {
+              observer.complete()
+            });
+      });
+  }
+  public updateProductCodeDetail(productCodeOnj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.update<any>(this._app_config_service.getApiService("updateProductCodeDetail").toString(),productCodeOnj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public getToBeVerifiedProductCodeData(item: any,item2: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getToBeVerifyProductCodeData").toString()+"?countryCode="+item+"&productCode="+item2)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public verifyProductCodeDetails(obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("verifyProductCodeDetails").toString(),obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error);console.log(error);
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public deleteProductCodeDetail(param:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.deleteBYBody<any>(this._app_config_service.getApiService("deleteProductCodeDetail").toString(),param)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public rejectProductCodeDetail(obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("rejectProductCodeDetail").toString(),obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+  public deleteProductDetail(param:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.deleteBYBody<any>(this._app_config_service.getApiService("deleteProductDetail").toString(),param)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+}

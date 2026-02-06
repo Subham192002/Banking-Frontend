@@ -1,0 +1,11 @@
+export class OutgoingCustPaySearch {
+    accountNumber: string;
+    toBank: string;
+    status: string;
+    dateRange: string;
+    uti: string;
+    fromDept: string;
+    transRef: string;
+    amount: string;
+    sortBy: string;
+}

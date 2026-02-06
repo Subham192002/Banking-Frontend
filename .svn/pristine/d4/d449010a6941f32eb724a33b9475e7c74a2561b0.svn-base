@@ -1,0 +1,140 @@
+import { Component, OnInit } from '@angular/core';
+import { FileSystem } from '../../models/file-system';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { FileSystemService } from '../../services/file-system.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-file-system-create',
+  templateUrl: './file-system-create.component.html',
+  styleUrls: ['./file-system-create.component.css']
+})
+export class FileSystemCreateComponent implements OnInit {
+
+  tabdata = { pageName: "FILE_SYSTEM.CREATE.LABEL", url: "/home/parameter/fileSystemCreate", isPinned: false, isActive: true };
+  conObj: FileSystem = new FileSystem();
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  constructor(private router: Router, private toastr: ToastrService, private commonServiceProvider: CommonServiceProvider, private fileSystemService: FileSystemService
+    , private _app_config_service: AppConfigurationServiceProvider) { }
+  validationMessage: any;
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.fileSystemService, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.fileSystemService, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.conObj = decryptedData;
+      if(this.conObj.connectionType=="S"){
+        $('#chb1').prop('checked', true);
+      }else if(this.conObj.connectionType=="R"){
+        $('#chb2').prop('checked', true);
+      }else{
+        $('#chb3').prop('checked', true);
+      }
+      // $("#user_resistration_user_group_id").val(decryptedData.group.groupId).trigger("change");
+    }
+  }
+
+  savePageDataToLocal() {
+    // this.userObj.group.groupId = $("#user_resistration_user_group_id").val();
+    this.conObj.connectionType = $('input[name="connType"]:checked').val();
+    let saveData = this.conObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.fileSystemService, "Create");
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.fileSystemService).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+  add() {
+    this.validationMessage = {};
+    this.conObj.connectionType = $('input[name="connType"]:checked').val();
+    this.fileSystemService.createFileSystem(this.conObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == 'success') {
+
+        this.commonServiceProvider.ShowToasts('File System', 'Create', item.message, 'Success');
+        this.clear();
+      } else {
+
+        this.commonServiceProvider.ShowToasts('File System', 'Create', item.message, 'Danger');
+      }
+
+      item.details.forEach(element => {
+        var key = Object.keys(element)[0];
+        this.validationMessage[key] = element[key];
+      });
+
+    }, e => {
+      console.log(e.message)
+
+    }, () => {
+    });
+
+  }
+
+  back() {
+    this.router.navigate(['./home/parameter/fileSystem']);
+    this.validationMessage = {};
+  }
+  clear() {
+    this.validationMessage = {};
+    this.conObj = new FileSystem();
+    $('#chb1').prop('checked', true);
+  }
+
+}

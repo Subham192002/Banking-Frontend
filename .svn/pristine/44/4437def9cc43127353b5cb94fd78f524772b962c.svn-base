@@ -1,0 +1,29 @@
+
+
+export class CountryDetail {
+    id: {
+        bic: string;
+        versionNumber: number;
+    }
+    countryCode: string;
+    domesticId: string;
+    alternativeId: string;
+    bankNameL1: string;
+    bankNameL2: string;
+    bankNameL3: string;
+    primaryBk: string;
+    currencyCode: string;
+    ibanCode: string;
+    proId: string;
+    verId1: string;
+    verId2: string;
+    verId3: string;
+    proTime: string;
+    ver1Time: string;
+    ver2Time: string;
+    ver3Time: string;
+    modifiedBy: string;
+    modifiedTime: string;
+    status: string;
+    statusMessage: string;
+}

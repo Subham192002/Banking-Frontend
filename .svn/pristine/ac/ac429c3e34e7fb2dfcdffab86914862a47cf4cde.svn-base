@@ -1,0 +1,147 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"> </app-tab>
+
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h5 class="card-title">
+                        <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'SADAD_MOI.LABEL.SADAD_BULK_UPLOAD' | translate }}
+
+                    </h5>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="maximize">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- /.card-header -->
+                <div class="card-body pt-2">
+
+                    <form *ngIf="!uploadedFlg" action="fileUpload" method="post" enctype="multipart/form-data" id="id_payroll_file_upload">
+                        <div class="row mt-1">
+
+                            <!-- <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="nickname"
+                                        class="cib-float-left">{{ 'SADAD_BILLER.FORM.PRODUCT_TYPE' | translate }}</label>
+
+                                        <span
+                                        class="error-msg-span cib-float-right">{{payrollValidationMessage.fileType}}</span>
+                                    <ng-select #benNickName [items]="productTypeList" name="type" [(ngModel)]="payrollTye"
+                                        [placeholder]="'SADAD_BILLER.FORM.PRODUCT_TYPE' | translate"
+                                        [searchable]="true" bindLabel="value" bindValue="id" (change)=onchange($event)>
+
+                                        <ng-template ng-header-tmp>
+                                            <input class="select-filter-input" type="text"
+                                                (input)="benNickName.filter($event.target.value)" />
+                                        </ng-template>
+                                    </ng-select>
+
+                                    <input type="hidden" name="type" id="type" value="">
+                                </div>
+                            </div> -->
+                            <input type="hidden" name="type" id="type" value="XLS">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="benefrefnum" class="cib-float-left">{{
+                                        'SADAD_MOI.FORM.FILE_PATH' | translate }}</label>
+
+                                    <span class="error-msg-span cib-float-right">{{payrollValidationMessage.filePath}}</span>
+                                    <div class="custom-file">
+                                        <input type="file" name="file" class="custom-file-input" id="payrollFile"
+                                            aria-describedby="inputGroupFileAddon01" (change)="onFileChange($event)">
+                                        <label class="custom-file-label originalFileLabel" for="payrollFile">{{'PAYROLL.FORM.CHOOSE_FILE'
+                                            | translate }}</label>
+                                        <label class="custom-file-label tempFileLabel" for="payrollFile"></label>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                        </div>
+                    </form>
+                    <div *ngIf="uploadedFlg" class="row mt-1">
+                        <div class="col-md-12">
+
+                            <table class="table table-bordered display-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">
+                                            {{ 'SADAD_MOI.FORM.SERVICE_TYPE' | translate }}
+                                        </th>
+                                        <th scope="col">
+                                            {{ 'SADAD_MOI.FORM.BENEF_REF_NUMBER' | translate }}
+                                        </th>
+                                        <th scope="col">
+                                            {{ 'SADAD_MOI.FORM.STATUS' | translate }}
+                                        </th>
+                                        <th scope="col">
+                                            {{ 'SADAD_PAYMENT.FORM.MESSAGE' | translate }}
+                                        </th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of finalStatus.details;let j=index;">
+                                        <td>{{item.serviceType}}</td>
+                                        <td>{{item.benefRefNumber}}</td>
+                                        <td>
+                                            <ng-container *ngIf="item.status != 'SUCCESS'">
+                                                <span class="badge badge-primary ipsh-badge-reject">{{item.status}}</span>
+                                            </ng-container>
+                                            <ng-container *ngIf="item.status == 'SUCCESS'">
+                                                <span class="badge badge-primary ipsh-badge-success">{{item.status}}</span>
+                                            </ng-container>
+
+
+                                        </td>
+                                        <td>{{item.message}}</td>
+
+                                    </tr>
+                                </tbody>
+                            </table>
+
+
+                        </div>
+                    </div>
+
+                </div>
+                <!-- ./card-body -->
+                <div class="card-footer clearfix">
+                  <!-- <div class="col-md-12"> -->
+                      <button *ngIf="!uploadedFlg" type="button" class="btn btn-secondary action-btn float-right"
+                          (click)="fileUpload()">
+
+                          <!-- <i class="fas fa-arrow-left rtl-card-fa"></i> -->
+                          {{ 'BUTTON.UPLOAD' | translate }}</button>
+                      <button *ngIf="!uploadedFlg" type="button" (click)="clear()" class="btn btn-primary action-btn float-right">
+
+                          {{ 'BUTTON.CLEAR' | translate }}</button>
+                      <button type="button" (click)="backToLIst()" class="btn btn-primary action-btn float-right">
+
+                          {{ 'BUTTON.LIST' | translate }}</button>
+                  <!-- </div> -->
+              </div>
+
+            </div>
+
+
+        </div>
+
+
+
+
+
+
+    </div>
+
+
+
+</section>

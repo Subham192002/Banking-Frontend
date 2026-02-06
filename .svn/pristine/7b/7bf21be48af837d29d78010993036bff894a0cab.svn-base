@@ -1,0 +1,10 @@
+
+export class AccountDefinitionPk{
+  bankId: string;
+  productId: string;
+  direction: string;
+  accountType: number;
+  versionNumber: number;
+  serviceId:string;
+
+}

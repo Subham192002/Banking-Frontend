@@ -1,0 +1,303 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.LABEL.UPDATE_BENEFICIARY_STANDARD_INSTRUCTION' | translate  }}</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <!-- <button type="button" class="btn btn-tool" data-card-widget="maximize">
+                            <i class="fas fa-expand"></i>
+                          </button> -->
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                              <label for="nickname"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.NICK_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                              <span class="error-msg-span cib-float-right">{{validationMessage.benNickName}}</span>
+
+                              <ng-select #benNickName [(ngModel)]="beneficiaryObj.benNickName"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.NICK_NAME' | translate"
+                                [searchable]="true">
+                                <ng-option [value]="item.nickName" *ngFor="let item of nicknameArr">
+                                  {{item.nickName}}</ng-option>
+                                <ng-template ng-header-tmp>
+                                  <input class="select-filter-input" type="text"
+                                    (input)="benNickName.filter($event.target.value)" />
+                                </ng-template>
+                              </ng-select>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-group">
+                              <label for="benefrefnum"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.BEN_REF_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                              <span class="error-msg-span cib-float-right">{{validationMessage.benReference}}</span>
+                              <input type="text" class="form-control" id="userName" name=""
+                                [(ngModel)]="beneficiaryObj.benReference"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.BEN_REF_NAME' | translate " value="">
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-group">
+                              <label for="DebitAccountNumber"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.DEBIT_ACCOUNT_NUMBER' | translate }}<a class="psh-label-requried">*</a></label>
+                              <span class="error-msg-span cib-float-right">{{validationMessage.accountNumber}}</span>
+                              <ng-select #accountNumber [items]="debitAccNoArr" [(ngModel)]="beneficiaryObj.accountNumber"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.DEBIT_ACCOUNT_NUMBER' | translate"
+                                [searchable]="true" bindLabel="value" bindValue="value" class="accountno">
+
+                                <ng-template ng-header-tmp>
+                                  <input class="select-filter-input" type="text"
+                                    (input)="accountNumber.filter($event.target.value)" />
+                                </ng-template>
+                                <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+
+                                  <div class=" shadow-none m-0 rounded-0 border-0">
+                                    <div class="card-body p-1">
+                                      <div class="row">
+                                        <div class="col-md-8">
+                                          <p class="m-0 text-capitalize">{{item.name}}</p>
+                                          <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                                            {{item.value}}</p>
+                                        </div>
+                                        <div class="col-md-4">
+                                          <p class="m-0 text-capitalize text-muted">Available
+                                            Balance</p>
+                                          <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                                            {{amountFormat(item.balance)}} SAR</p>
+                                        </div>
+                                      </div>
+
+                                    </div>
+                                  </div>
+                                </ng-template>
+                              </ng-select>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-group">
+                              <label for="Amount"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.AMOUNT' | translate }}<a class="psh-label-requried">*</a></label>
+                              <span class="error-msg-span cib-float-right">{{validationMessage.ceilingAmount}}</span>
+                              <input type="number" class="form-control" id="amount-id" name=""
+                                [(ngModel)]="beneficiaryObj.ceilingAmount"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.AMOUNT' | translate" value="">
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-group">
+                              <label for="frequency"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.FREQUENCY' | translate }}<a class="psh-label-requried">*</a></label>
+                              <span class="error-msg-span cib-float-right">{{validationMessage.siFrequency}}</span>
+                              <!-- <select class="form-control select2" id="frequency-id" name=""
+                                                        [(ngModel)]="beneficiaryObj.siFrequency">
+                                                        <option value="" selected>{{ get('SELECT') | translate }}</option>
+                                                        <option value="{{item.id}}"
+                                                            *ngFor="let item of freqencyArr;let i=index;">
+                                                            {{item.value}}</option>
+                                                    </select> -->
+                              <ng-select #siFrequency [(ngModel)]="beneficiaryObj.siFrequency" [items]="freqencyArr"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.FREQUENCY' | translate"
+                                [searchable]="true" bindLabel="value" bindValue="id">
+
+                                <ng-template ng-header-tmp>
+                                  <input class="select-filter-input" type="text"
+                                    (input)="siFrequency.filter($event.target.value)" />
+                                </ng-template>
+                              </ng-select>
+                            </div>
+                          </div>
+                          <div class="col-md-6" *ngIf="beneficiaryObj.siFrequency=='2'">
+                            <div class="form-group">
+                              <label for="startdate"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.SPECIFY_DAY' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.spcficDate}}</span>
+                                <input type="number" class="form-control" id="specifyDay" name="" [(ngModel)]="beneficiaryObj.spcficDate"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.AMOUNT_VALID' | translate" value="">
+                            </div>
+                          </div>
+
+                          <div class="col-md-6" *ngIf="beneficiaryObj.siFrequency=='3'">
+                            <div class="row">
+                              <div class="col-md-12">
+                                <div class="form-group">
+                                  <label class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.SPECIFY_MONTH_DAY' | translate }}<a class="psh-label-requried">*</a></label>
+                                  <span class="error-msg-span cib-float-right">{{validationMessage.month}}</span>
+                                  <span class="error-msg-span cib-float-right">{{validationMessage.spcficDate}}</span>
+                                  <div class="input-group">
+                                    <div class="col-md-6 pl-0">
+                                      <ng-select #specifyMonth [(ngModel)]="beneficiaryObj.month" [items]="months"
+                                        [placeholder]="'COMMONFIELD.SELECT' | translate" [searchable]="true" bindLabel="value"
+                                        bindValue="id" (change)="onMonthChange()">
+                                        <ng-template ng-header-tmp>
+                                          <input class="select-filter-input" type="text" (input)="specifyMonth.filter($event.target.value)" />
+                                        </ng-template>
+                                      </ng-select>
+                                    </div>
+                                    <div class="col-md-6 pr-0">
+                                      <ng-select #specifydd [(ngModel)]="beneficiaryObj.spcficDate" [items]="dayArr"
+                                        [placeholder]="'COMMONFIELD.SELECT' | translate" [searchable]="true" bindLabel="value" bindValue="value">
+                                        <ng-template ng-header-tmp>
+                                          <input class="select-filter-input" type="text" (input)="specifydd.filter($event.target.value)" />
+                                        </ng-template>
+                                      </ng-select>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- <div class="col-md-6" *ngIf="beneficiaryObj.siFrequency=='3'">
+                            <div class="form-group">
+                              <label for="specifyMonth"
+                                class="cib-float-left col-md-12 pl-0">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.SPECIFY_MONTH_DAY' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.month}}</span>
+                                <span class="error-msg-span cib-float-right">{{validationMessage.spcficDate}}</span>
+                                <div class="col-md-12">
+                                <div class="row">
+                                  <div class="col-md-6 p-0">
+                                    <!- <select class="form-control select2" id="specifyMonth" name="">
+                                                                    <option value="" selected>{{ get('SELECT') | translate }}
+                                                                    </option>
+                                                                    <option value="{{i}}"
+                                                                        *ngFor="let item of months;let i=index;">{{item}}
+                                                                    </option>
+                                                                </select> ->
+                                    <ng-select #specifyMonth [(ngModel)]="beneficiaryObj.month" [items]="months"
+                                      [placeholder]="'COMMONFIELD.SELECT' | translate" [searchable]="true" bindLabel="value"
+                                      bindValue="id" (change)="onMonthChange()">
+
+                                      <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text"
+                                          (input)="specifyMonth.filter($event.target.value)" />
+                                      </ng-template>
+                                    </ng-select>
+                                  </div>
+                                  <div class="col-md-6 p-0">
+                                    <!- <select class="form-control select2" id="specifydd" name="">
+                                                                    <option value="" selected>{{ get('SELECT') | translate }}
+                                                                    </option>
+                                                                    <option value="{{i}}"
+                                                                        *ngFor="let item of dayArr;let i=index;">{{item}}
+                                                                    </option>
+                                                                </select> ->
+                                    <ng-select #specifydd [(ngModel)]="beneficiaryObj.spcficDate" [items]="dayArr"
+                                      [placeholder]="'COMMONFIELD.SELECT' | translate" [searchable]="true" bindLabel="value"
+                                      bindValue="value">
+
+                                      <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text"
+                                          (input)="specifydd.filter($event.target.value)" />
+                                      </ng-template>
+                                    </ng-select>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div> -->
+
+
+                          <div class="col-md-6">
+
+                            <div class="form-group">
+                              <label for="startdate"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.START_DATE' | translate }}<a class="psh-label-requried">*</a></label>
+                              <span class="error-msg-span cib-float-right">{{validationMessage.startDate}}</span>
+                              <!-- <input type="text" class="form-control" id="startdate" name=""
+                                                        [(ngModel)]="beneficiaryObj.startDate"
+                                                        [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.START_DATE' | translate"
+                                                        value=""> -->
+
+                              <input type="text" cibDatepicker class="form-control cib-date-form-control" readonly
+                                [(ngModel)]="beneficiaryObj.startDate"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.START_DATE' | translate"
+                                (dateChange)="onStartDateChange($event)" />
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-group">
+                              <label for="enddate"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.END_DATE' | translate }}<a class="psh-label-requried">*</a></label>
+                              <span class="error-msg-span cib-float-right">{{validationMessage.endDate}}</span>
+                              <!-- <input type="text" class="form-control" id="enddate" name=""
+                                                        [(ngModel)]="beneficiaryObj.endDate"
+                                                        [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.END_DATE' | translate"
+                                                        value=""> -->
+                              <input type="text" cibDatepicker class="form-control cib-date-form-control" readonly
+                                [isMinDate]="true" [minimumDate]="beneficiaryObj.startDate" [(ngModel)]="beneficiaryObj.endDate"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.END_DATE' | translate"
+                                (dateChange)="onEndDateChange($event)" />
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-group">
+                              <label for="debitDate"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.NEXT_DEBIT_DATE' | translate }}<a class="psh-label-requried">*</a></label>
+                              <span class="error-msg-span cib-float-right">{{validationMessage.nextDebitDate}}</span>
+                              <input type="text" class="form-control" [(ngModel)]="beneficiaryObj.nextDebitDate" name=""
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.NEXT_DEBIT_DATE' | translate" value="" readonly>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-group">
+                              <label for="retry"
+                                class="cib-float-left col-md-12 p-0">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.RETRY_ENABLED' | translate }}</label>
+                              <span class="error-msg-span cib-float-right">{{validationMessage.retryFlag}}</span>
+                              <div class="form-check p-0">
+                                <label class="switch switch-mini mt-1 mb-0">
+                                  <input type="checkbox" [(ngModel)]="retryFlag" id="togBtn">
+                                  <div class="slider round">
+                                    <span class="slideon slideon-left">{{ 'BUTTON.YES' | translate }}</span>
+                                    <span class="slideoff slideoff-left">{{ 'BUTTON.NO' | translate }}</span>
+                                  </div>
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="col-md-6">
+                            <div class="form-group">
+                              <label for="DebitAccountNumber"
+                                class="cib-float-left col-md-12 p-0">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.CREATE.EMAIL_NOTI' | translate }}</label>
+                              <span class="error-msg-span cib-float-right">{{validationMessage.emailFlag}}</span>
+                              <div class="form-check p-0">
+                                <label class="switch switch-mini mt-1 mb-0">
+                                  <input type="checkbox" [(ngModel)]="emailFlag" id="togBtn">
+                                  <div class="slider round">
+                                    <span class="slideon slideon-left">{{ 'BUTTON.YES' | translate }}</span>
+                                    <span class="slideoff slideoff-left">{{ 'BUTTON.NO' | translate }}</span>
+                                  </div>
+                                </label>
+                              </div>
+
+                            </div>
+                          </div>
+                        </div>
+                </div>
+                <div class="card-footer clearfix">
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="validateBenef()">
+                      {{ 'BUTTON.UPDATE' | translate}}
+                    </button>
+
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="clearForm()">
+                      {{ 'BUTTON.CLEAR' | translate}}
+                    </button>
+
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                      {{ 'BUTTON.LIST' | translate}}
+                    </button>
+
+                </div>
+            </div>
+
+            </div>
+
+    </div>
+</section>

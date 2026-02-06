@@ -1,0 +1,180 @@
+import { CurrencyCutOfDefService } from './../../services/currency-cut-of-def.service';
+import { currencyCutOfDefModel } from './../../models/currency-cut-of-def.model';
+import { currencyCutofDefModelPK } from './../../models/currency-cutof-def-pk.model';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TranslateService } from '@ngx-translate/core';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-update-curency-cutof',
+  templateUrl: './update-curency-cutof.component.html',
+  styleUrls: ['./update-curency-cutof.component.css']
+})
+export class UpdateCurencyCutofComponent implements OnInit {
+  tabdata = { pageName: "CURRENCY_CUTOF_DEF.UPDATE.LABEL", url: "/home/parameter/currencyCutOffDefUpdate", isPinned: false, isActive: true };
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  coloumDropdown: boolean = false;
+  validationMessage: any = {};
+  dropDwn: any = [];
+  currencyCutOfDefModel: currencyCutOfDefModel = new currencyCutOfDefModel();
+  currencyCutPK: currencyCutofDefModelPK = new currencyCutofDefModelPK();
+  cutOfTypeSlider: boolean;
+  tempObj: string;
+  cutTypeValue: String;
+  fieldChangedOrNOt: string = "";
+  currencyCutObjCopy: currencyCutOfDefModel = new currencyCutOfDefModel();
+  constructor(private _app_config_service: AppConfigurationServiceProvider, private translate: TranslateService, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider,
+    private currencyCutOfDefService: CurrencyCutOfDefService, private route: ActivatedRoute,) {
+    this.tempObj = window.atob(this.route.snapshot.paramMap.get('currencyCutId'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('currencyCutId');
+    this.currencyCutPK = JSON.parse(this.tempObj);
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+       // console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.currencyCutofDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.updFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+
+          this.getDetailsToUpdate();
+        }, 100);
+      }
+    }, error => {
+     // console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getDetailsToUpdate() {
+    let bankId = this.currencyCutPK.bankId;
+    let productId = this.currencyCutPK.productId;
+    let currencyCode = this.currencyCutPK.currencyCode;
+    let cutType = this.currencyCutPK.cutType;
+    let versionNumber = this.currencyCutPK.versionNumber;
+    this.currencyCutOfDefService.getCurrencyCutById(bankId, versionNumber, productId, currencyCode, cutType)
+      .subscribe(
+        (item: any) => {
+          this.currencyCutOfDefModel = item;
+          this.currencyCutObjCopy = Object.assign({}, item);
+          this.currencyCutOfDefModel = item;
+          if (this.currencyCutOfDefModel.id.cutType == 1) {
+            this.cutTypeValue = "Single";
+          } else if (this.currencyCutOfDefModel.id.cutType == 2) {
+            this.cutTypeValue = "Bulk";
+          }
+
+
+          this.getPageDataFromLocal();
+
+          if (item.code && item.code.toLowerCase != "success") {
+            this.commonServiceProvider.ShowToasts("currency Cut-Off Definition", "", item.message, "Danger");
+          }
+        },
+        (e) => {
+         // console.log(e.message);
+        },
+        () => {
+        }
+      );
+  }
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.currencyCutofDefinition, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.currencyCutOfDefModel = decryptedData;
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.currencyCutofDefinition, "Update");
+    }
+  }
+  savePageDataToLocal() {
+
+    let saveData = this.currencyCutOfDefModel;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.currencyCutofDefinition, "Update");
+
+  }
+  update() {
+    this.validationMessage = {};
+
+
+    if (JSON.stringify(this.currencyCutObjCopy) === JSON.stringify(this.currencyCutOfDefModel)) {
+      this.commonServiceProvider.ShowToasts('Currency Cut-Off Definition', 'No Change', this.fieldChangedOrNOt, 'Danger');
+      return;
+    }
+
+    this.currencyCutOfDefService.updateCurrencyCutOff(this.currencyCutOfDefModel).subscribe(
+      (item: any) => {
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts("Currency Cut-off definition ", "Create", item.message, "Success");
+          this.backToList();
+        } else {
+          this.commonServiceProvider.ShowToasts("Currency Cut-off definition", "Create", item.message, "Danger");
+        }
+        item.details.forEach(element => {
+          var key = Object.keys(element)[0];
+          this.validationMessage[key] = element[key];
+        });
+      },
+      (e) => {
+
+        this.commonServiceProvider.ShowToasts("Currency Cut-off definition", "Create", e.message, "Danger");
+      },
+      () => {
+      }
+
+    );
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/currencyCutOffDefintion']);
+
+  }
+  clear() {
+    this.currencyCutPK = this.currencyCutOfDefModel.id;
+    this.currencyCutOfDefModel = new currencyCutOfDefModel();
+    this.currencyCutOfDefModel.id = this.currencyCutPK;
+  }
+}

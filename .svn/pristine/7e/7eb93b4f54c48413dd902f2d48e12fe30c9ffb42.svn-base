@@ -1,0 +1,191 @@
+import { Component, OnInit } from '@angular/core';
+import { TcpIpDefinitionService } from '../../services/tcp-ip-definition.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TcpIpDef } from '../../models/tcp-ip-def.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TcpIpDefPk } from '../../models/tcp-ip-def-pk.model';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-verify-tcp-ip-def',
+  templateUrl: './verify-tcp-ip-def.component.html',
+  styleUrls: ['./verify-tcp-ip-def.component.css']
+})
+export class VerifyTcpIpDefComponent implements OnInit {
+
+  modalOldObj: TcpIpDef = new TcpIpDef();
+  modalIdOldObj: TcpIpDefPk = new TcpIpDefPk();
+  modalNewObj: TcpIpDef = new TcpIpDef();
+  modalIdNewObj: TcpIpDefPk = new TcpIpDefPk();
+  selectedId: string;
+  slectedVersionNumber: string;
+  recordStatus: string;
+  selectedRow: any;
+  tabdata = { pageName: "TCP_IP_DEF.VERIFY.LABEL", url: "/home/parameter/verifyTcpIpDefinition", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private tcpIpDefService: TcpIpDefinitionService, private toastr: ToastrService,
+    private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+    this.selectedId = window.atob(this.route.snapshot.paramMap.get('connectionId'));
+    this.slectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('connectionId')+"/"
+      +"/"+this.route.snapshot.paramMap.get('versionNumber');
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.tcpIpDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+  getData() {
+    this.tcpIpDefService.getToBeVerifiedData(this.selectedId).subscribe(item => {
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Verify', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.modalOldObj = item.oldObj;
+          if (this.modalOldObj.direction)
+            this.modalOldObj.direction = (this.modalOldObj.direction.toLocaleLowerCase() == "i") ? "Incoming" : "Outgoing";
+
+          if (this.modalOldObj.connectionType)
+            this.modalOldObj.connectionType = (this.modalOldObj.connectionType.toLocaleLowerCase() == "s") ? "Server" : "Client";
+
+          if (item.oldObj.id) {
+            this.modalIdOldObj = item.oldObj.id;
+            this.modalOldObj.id = this.modalIdOldObj;
+          }
+        }
+
+        if (item.newObj) {
+          this.modalNewObj = item.newObj;
+          if (item.newObj && item.newObj.status) {
+            this.modalNewObj.direction = (this.modalNewObj.direction.toLocaleLowerCase() == "i") ? "Incoming" : "Outgoing";
+            this.modalNewObj.connectionType = (this.modalNewObj.connectionType.toLocaleLowerCase() == "s") ? "Server" : "Client";
+            this.recordStatus = item.newObj.status;
+            this.modalNewObj.status = (this.modalNewObj.status=="PROCESSD")?"PROCESSED":this.modalNewObj.status;
+          }
+          if (item.newObj.id) {
+            this.modalIdNewObj = item.newObj.id;
+            this.modalNewObj.id = this.modalIdNewObj;
+          }
+        }
+      }
+    }, err => { })
+  }
+
+  verifyModal() {
+    $("#tcpip-verify-confirmation-modal").modal("show");
+  }
+
+  verify() {
+
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.selectedRow = {};
+      this.selectedRow = {
+        "connectionId": this.selectedId,
+        "versionNumber": this.slectedVersionNumber
+      }
+      this.tcpIpDefService.deleteRow(this.selectedRow).subscribe((item: any) => {
+        $("#tcpip-verify-confirmation-modal").modal("hide");
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Verify', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#tcpip-verify-confirmation-modal").modal("hide");
+        this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Delete', "Error In Delete.", 'Danger');
+      }, () => {
+        this.backToList();
+      });
+    } else {
+      var id = {
+        "connectionId": this.selectedId,
+        "versionNumber": this.slectedVersionNumber
+      };
+      this.tcpIpDefService.verifyRow(id).subscribe(data => {
+        $("#tcpip-verify-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Channel Definition', 'Verify', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Channel Definition', 'Verify', data.message, 'Danger');
+        }
+      }, error => {
+        this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Verify', error.message, 'Danger');
+      }, () => {
+        $("#tcpip-verify-confirmation-modal").modal("hide");
+        this.backToList();
+      });
+    }
+  }
+
+  backToList() {
+    this.router.navigate(['./home/parameter/tcpIpDefinition']);
+  }
+  cancelConfirmation() {
+    this.selectedRow = {};
+    $("#tcpip-verify-confirmation-modal").modal("hide");
+    $("#tcpip-reject-confirmation-modal").modal("hide");
+  }
+  rejectModal() {
+    $("#tcpip-reject-confirmation-modal").modal("show");
+  }
+  reject() {
+    if (this.selectedId) {
+      var id = {
+        "connectionId": this.selectedId,
+        "versionNumber": this.slectedVersionNumber
+      };
+      this.tcpIpDefService.reject(id).subscribe(data => {
+        $("#tcpip-reject-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Reject', data.message, 'Success');
+          this.backToList();
+        } else {
+          this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Reject', data.message, 'Danger');
+        }
+      },e => {
+        this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Reject', e.message, 'Danger');
+      }, () => {
+        $("#tcpip-reject-confirmation-modal").modal("hide");
+      });
+    }
+  }
+}

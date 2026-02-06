@@ -1,0 +1,118 @@
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from './../../../../shared/services/common.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ExternalErrorCodeService } from './../../services/external-error-code.service';
+import { ErrorCodePK } from './../../models/error-code-id.model';
+import { ErrorCode } from './../../models/error-code.model';
+import { Component, OnInit } from '@angular/core';
+declare var $: any;
+@Component({
+  selector: 'app-update-external-errorcode',
+  templateUrl: './update-external-errorcode.component.html',
+  styleUrls: ['./update-external-errorcode.component.css']
+})
+export class UpdateExternalErrorcodeComponent implements OnInit {
+
+  errorCodeObj :ErrorCode = new ErrorCode();
+  errorCodeIdObj :ErrorCodePK = new ErrorCodePK();
+  selectedBankId: any;
+  selectedServiceId: any;
+  selectedProductId: any;
+  selectedErrorCode :any;
+  selectedVersionNumber: any;
+  validationMessage: any;
+  screenPermissions: any = {};
+  constructor(private externalErrorCodeService :ExternalErrorCodeService,private toastr: ToastrService,
+    private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) { 
+      this.selectedBankId = window.atob(this.route.snapshot.paramMap.get('bankId'));
+      this.selectedServiceId = window.atob(this.route.snapshot.paramMap.get('serviceId'));
+      this.selectedProductId = window.atob(this.route.snapshot.paramMap.get('productId'));
+      this.selectedErrorCode = window.atob(this.route.snapshot.paramMap.get('errorCode'));
+      this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+    }
+
+  ngOnInit(): void {
+   
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+
+  getExternalErrorCodeById() {
+   
+    this.externalErrorCodeService.getExternalErrorCodeById(this.selectedBankId, this.selectedServiceId, this.selectedProductId,this.selectedErrorCode, this.selectedVersionNumber).subscribe((item: any) => {
+        this.errorCodeObj = item;
+        this.errorCodeIdObj = item.id;
+        if (item.code && item.code.toLowerCase != 'success') {
+            this.commonServiceProvider.ShowToasts('External Error Code Detail', '', item.message, 'Danger');
+        }
+    }, e => {
+        console.log(e);
+    }, () => {
+        // console.log("finally")
+    });
+}
+
+updateExternalErrorCode(){
+  this.validationMessage = {};
+  this.errorCodeObj.id = this.errorCodeIdObj;
+  this.externalErrorCodeService.updateExternalErrorCode(this.errorCodeObj).subscribe((item: any) => {
+
+      if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('External Error Code Code Detail', 'Create', item.message, 'Success');
+      } else {
+          if (item.details) {
+              item.details.forEach(element => {
+                  var key = Object.keys(element)[0];
+                  this.validationMessage[key] = element[key];
+              });
+              console.log(this.validationMessage);
+          }
+          this.commonServiceProvider.ShowToasts('External Error Code Detail', 'Create', item.message, 'Danger');
+      }
+  }, e => {
+      console.log("error")
+  }, () => {
+      console.log("finally")
+  });
+}
+
+backToList() {
+  this.router.navigate(['./home/parameter/externalErrorCode']);
+}
+clear() {
+  this.errorCodeObj = new ErrorCode();
+  this.validationMessage = {};
+}
+checkAndGetScreenPermission() {
+  let userDetails = this.commonServiceProvider.userInfo;
+  if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+          this.getscreenButtonsActions(item);
+      }, error => {
+          console.log(error.message);
+
+      }, () => {
+      });
+  } else {
+      this.getscreenButtonsActions(userDetails)
+  }
+}
+
+getscreenButtonsActions(userinfo) {
+  this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.externalErrCodeDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+          setTimeout(() => {
+              //this.getCountryHeaders();
+              this.getExternalErrorCodeById();
+          }, 100);
+      }
+  }, error => {
+      console.log(error.message);
+
+  }, () => {
+  });
+}
+
+}

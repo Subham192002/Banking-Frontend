@@ -1,0 +1,646 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+import { tsmMessagePK } from '../models/tsmMessage-pk-model';
+import { tsmMessageSearchObj } from '../models/tsmMessage-search-model';
+import { TsmMessageService } from '../services/tsm-message.service';
+import { OutgoingCstPayService } from '../services/outgoing-cst-pay.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-tsm-message',
+  templateUrl: './tsm-message.component.html',
+  styleUrls: ['./tsm-message.component.css']
+})
+export class TsmMessageComponent implements OnInit {
+
+  screenPermissions: any = {};
+  initialHead: HeaderConfig[] = [
+    { name: "DATE", isSelected: false },
+    { name: "FROM_BANK", isSelected: false },
+    { name: "TO_BANK", isSelected: false },
+    { name: "TRN_REF", isSelected: false },
+    { name: "RELATED_REF", isSelected: false },
+    { name: "STATUS", isSelected: false },
+    { name: "MESSAGE", isSelected: false }
+  ];
+  tabdata = {
+    pageName: "TABNAME.TSM_MSG",
+    url: "/home/sarie/tsmMessage",
+    isPinned: false,
+    isActive: true,
+  };
+  tableConfigOb: TableConfig = new TableConfig();
+  searchObj: any = {};
+  valueDate: any;
+  departmentList: any = [];
+  userDepartment: any;
+  datatable: any;
+  dataTableUrl: string;
+  coloumDropdown: boolean = false;
+  tsmMsgData: any;
+  tsmMessageObj: tsmMessagePK = new tsmMessagePK();
+  tsmMessageSearchObj: tsmMessageSearchObj = new tsmMessageSearchObj();
+  directionSlider: boolean = true;
+  bankIds: string[] = [];
+  bankIdsOut: string[] = [];
+  bankIdsIn: string[] = [];
+  statusList: any;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  defaultBic:any = {}
+  isPreserve: boolean = false;
+
+  constructor(private commonServiceProvider: CommonServiceProvider,
+    private _app_config_service: AppConfigurationServiceProvider,
+    private router: Router,
+    private toastr: ToastrService,
+    private outgoingCstPayService: OutgoingCstPayService,
+    private tsmMessageService: TsmMessageService) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() +
+      this._app_config_service.getApiService(
+        "getTsmMessageTable"
+      )
+
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6";
+  }
+
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    this.statusList = [
+      { code: "VERIFIED", display: "VERIFIED" },
+      { code: "PROCESSD", display: "PROCESSED" },
+      { code: "DELETED", display: "DELETED" },
+      { code: "RECEIVED", display: "RECEIVED"}
+    ];
+  }
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab || this.isPreserve) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.tsmMessage, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+  savePageDataToLocal() {
+    let saveData =
+    {
+      tsmMessageSearchObj: this.tsmMessageSearchObj
+
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.tsmMessage, "List");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getDepartmentDropdown();
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.userDepartment = userDetails.department;
+      this.getDepartmentDropdown();
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.tsmMessage).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+          $("#idDepartment").val(this.userDepartment).attr("selected", "selected");
+          $('#idDepartment').trigger('change');
+          this.getBankIdList();
+          setTimeout(() => {
+            this.getTsmMessage();
+            this.getBankId();
+            this.getPageDataFromLocal();
+            // this.getTableConfig();
+          }, 100);
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getBankIdList() {
+    this.outgoingCstPayService.getBanIdDropdown2().subscribe((item: any) => {
+      this.defaultBic = item[0];
+      this.bankIdsOut = [item[0]["value"]];
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.tsmMessage, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.tsmMessageSearchObj = decryptedData.tsmMessageSearchObj;
+    }
+  }
+  getDepartmentDropdown() {
+    this.commonServiceProvider.getDepartmentDropdown().subscribe((item: any) => {
+      this.departmentList = item;
+    }, e => {
+      console.log("error")
+    }, () => {
+      // console.log("finally")
+    })
+  }
+  getSearchInputs() {
+    if (this.directionSlider) {
+      this.tsmMessageSearchObj.direction = "O";
+    } else {
+      this.tsmMessageSearchObj.direction = "I";
+    }
+    this.tsmMessageSearchObj.dateRange = $('#idValueDateRange').val() != "" ? $('#idValueDateRange').val() : undefined;
+    this.tsmMessageSearchObj.department = $("#idDepartment").val();
+    if (Object.keys(this.tsmMessageSearchObj).length > 0) {
+      return JSON.stringify(this.tsmMessageSearchObj);
+    }
+    return "";
+  }
+
+
+  getTsmMessage() {
+
+    // var token = this.token;
+    this.datatable = $('#tsmMsgTable').DataTable({
+      'bProcessing': true,
+      'bDeferRender': true,
+      'ordering': false,
+      // colReorder: {
+      //   realtime: false,
+      //   // order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      // },
+      bAutoWidth: false,
+      bServerSide: true,
+      sAjaxSource: this.dataTableUrl,
+      "iDisplayLength": 10,
+      "aLengthMenu": [[10, 25, 50, 100], [10, 25, 50, 100]],
+      "sPaginationType": "full_numbers",
+      "paging": true,
+      "fnServerParams": (aoData) => {
+        var dataString = this.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      'fnServerData': (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          'dataType': 'json',
+          'type': 'GET',
+          'url': sSource,
+          'data': aoData,
+          beforeSend: (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken()
+            xhr.setRequestHeader(
+              "Authorization",
+              "Bearer " + token.access_token
+            );
+          },
+          'success': (data) => {
+            // this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            fnCallback(data);
+          },
+          // 'error': function (e) {
+          //   OutgoingCustomerPaymentComponent.obj.commonServiceProvider.ShowToasts('Event Code', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }
+          }
+        });
+      },
+      'sDom': "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      'buttons': [
+        'excel', 'pdf'
+      ],
+      'aoColumns': [
+        { 'mDataProp': 'date', 'bSortable': true , 'sClass':'tsmTd'},
+        { 'mDataProp': 'fromBank', 'bSortable': false, 'sClass':'stsmTd' },
+        { 'mDataProp': 'toBank', 'bSortable': false , 'sClass':'tsmTd'},
+        { 'mDataProp': 'tranRef', 'bSortable': false, 'sClass':'tsmTd' },
+        { 'mDataProp': 'relRef', 'bSortable': false, 'sClass':'tsmTd'},
+        // { 'mDataProp': 'message', 'bSortable': false },
+
+
+        {
+          'mDataProp': 'status', bSortable: false, 'sClass':'tsmTd',
+          mRender: (data) => {
+
+            let item = this.statusList.filter((ele) => ele.code === data);
+            if (item.length == 1) {
+              if (item[0].display == 'PROCESSED') {
+                return '<span class="badge badge-primary ipsh-badge-pending">Pending Approval</span>';
+              }else if (item[0].display == 'VERIFIED') {
+                return '<span class="badge badge-primary ipsh-badge-approval">VERIFIED</span>';
+              }else if (item[0].display == 'DELETED') {
+                return '<span class="badge badge-primary ipsh-badge-delete">DELETED</span>'
+              }else if (item[0].display == 'RECEIVED') {
+                return '<span class="badge badge-primary ipsh-badge-success">RECEIVED</span>'
+              }
+            }
+
+            else return data;
+          },
+        },
+        {
+          'mDataProp': 'message', 'sClass':'tsmTd',
+          mRender: (data) => {
+           // return '<textarea readonly class="form-control textArea">' + data + '</textarea>'
+           return data.substring(0, 5) + "...";
+          }
+        }
+      ]
+    });
+    // $('#tsmMsgTable tbody').on('click', 'tr', (event) => {
+    //   $(event.currentTarget).toggleClass('selected');
+    // });
+
+    // $('#tsmMsgTable tbody').on('click', 'td', (event) => {
+    //   $(event.currentTarget).toggleClass('selected');
+    // });
+
+    // if(this.datatable.dt(".selected").data().length=1){
+    //    this.datatable.column(0).visible(false);
+
+    // }
+
+
+
+    $('#tsmMsgTable tbody').on('click', 'td.tsmTd', (event) => {
+
+
+      // console.log(event);
+      if (!$(event.currentTarget).parent().hasClass("selected")) {
+        $('#tsmMsgTable tbody tr').removeClass("selected");
+        $(event.currentTarget).parent().toggleClass('selected');
+
+
+      } else {
+        $(event.currentTarget).parent().removeClass("selected");
+
+      }
+
+
+
+    });
+
+
+    // $('#tsmMsgTable tbody').on('dblclick', 'td.tsmTd', (event) => {
+    //   // console.log(event);
+    //   if (!$(event.currentTarget).parent().hasClass("selected")) {
+    //     $('#tsmMsgTable tbody tr').removeClass("selected");
+    //     $(event.currentTarget).parent().toggleClass('selected');
+
+
+    //   } else {
+    //     $(event.currentTarget).parent().removeClass("selected");
+
+    //   }
+
+
+    //   var tr = $(event.currentTarget).parent().closest('tr');
+    //   var row = this.datatable.row(tr);
+
+    //   if ($(event.currentTarget).parent().hasClass("shown")) {
+    //     // This row is already open - close it
+    //     row.child.hide();
+    //     $(event.currentTarget).parent().removeClass('shown');
+    //   } else {
+    //     // Open this row
+    //     console.log(row);
+    //       //    message
+    //       row.child(this.format(row.data())).show();
+    //     $(event.currentTarget).parent().addClass('shown');
+    //   }
+
+    // });
+
+    $("#tsmMsgTable tbody").on("dblclick", "tr", (event) => {
+      $(event.currentTarget).addClass("selected");
+      if (this.datatable.rows(".selected").data().length > 1) {
+        this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Display.", 'Warning');
+      } else {
+        let bankidId: any = this.datatable.rows(".selected").data()[0].bankidId;
+        let channelId: any = this.datatable.rows('.selected').data()[0].channelId;
+        let pshReference: any = this.datatable.rows('.selected').data()[0].pshReference;
+
+        let isPinned = this.checkTabPinAndRedirectForUpdate(
+          "/home/sarie/displayTsmMessage"
+        );
+        if (isPinned) {
+          this.commonServiceProvider.ShowToasts(
+            "",
+            "",
+            "Cannot Open Multiple Tab For Display.",
+            "Warning"
+          );
+        } else {
+          this.isPreserve = true;
+          this.tsmMessageObj.bankidId = bankidId;
+          this.tsmMessageObj.channelId = channelId;
+          this.tsmMessageObj.pshReference = pshReference;
+          let displayTsmObj = window.btoa(JSON.stringify(this.tsmMessageObj));
+          this.router.navigate(["./home/sarie/displayTsmMessage", displayTsmObj]);
+        }
+      }
+    });
+
+  }
+
+  format(d) {
+
+    console.log(d);
+    // `d` is the original data object for the row
+//let xxx = "Dear Jaison,\ntest messages test messages test messages v test messages test messages..\n\nmessages 1123\n\nmessage\nmessage117778 agshv\nfhsgsd\ndfhgasfd\nashdg\nkjahsjkfhsajfg\nashfgsa\nkasgfhas";
+    let tableHtml = '<table cellpadding="5" cellspacing="0" border="0" style="padding-left:50px;width:100%">' +
+      '<tr>' +
+      '<td>Full Message:</td>' +
+
+      '</tr>' +
+
+      '<tr>' +
+
+      '<td style="white-space: pre-line;">'+ d.message + '</td>' +
+      '</tr>' +
+      '</table>';
+    return tableHtml;
+
+  }
+
+
+  get(label) {
+    return "TSMMSG.DISPLAY." + label;
+  }
+
+  clear() {
+    // this.searchObj = {};
+    this.tsmMessageSearchObj = new tsmMessageSearchObj();
+    // this.serviceIds = [];
+    $("#idValueDateRange").val(undefined);
+    $("#idDepartment").val("").trigger('change');
+    this.directionSlider = true
+    this.getafterBankId();
+    this.search();
+  }
+
+  search() {
+    this.datatable.draw();
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+  saveChanges(val) {
+    var newOrder = this.datatable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts(
+        "",
+        "",
+        "Please Select At Least One Column In Table.",
+        "Warning"
+      );
+    } else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "TSMMSG";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider
+        .SaveTableConfig("OUTRDET", this.tableConfigOb)
+        .subscribe(
+          (item: any) => {
+            if (item.code == "SUCCESS") {
+              this.commonServiceProvider.ShowToasts(
+                "",
+                "",
+                item.message,
+                "Success"
+              );
+            } else {
+              this.commonServiceProvider.ShowToasts(
+                "",
+                "",
+                item.message,
+                "Danger"
+              );
+            }
+          },
+          (error) => { },
+          () => { }
+        );
+    }
+  }
+  showHideColoum(values: any, data) {
+    var newOrder = this.datatable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.datatable.column(index).visible(true);
+    } else {
+      this.datatable.column(index).visible(false);
+    }
+  }
+
+
+  create() {
+    this.router.navigate(['./home/sarie/createTsmMessage']);
+  }
+
+  VerifyAccount() {
+    if (this.datatable.rows(".selected").data().length == 0) {
+      // this.toastr.info("Please select a record to Verify.", "TSM Message", {
+      //   positionClass: "toast-bottom-right",
+      // });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.datatable.rows(".selected").data().length > 1) {
+      // this.toastr.warning("Multiple record  can not verified.", "TSM Message", {
+      //   positionClass: "toast-bottom-right",
+      // });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record Cannot Verified.", 'Warning');
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/sarie/verifyTsmMessage");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+      } else {
+        var status: any;
+        status = this.datatable.rows(".selected").data()[0].status;
+        let bankidId: any = this.datatable.rows(".selected").data()[0].bankidId;
+        let channelId: any = this.datatable.rows('.selected').data()[0].channelId;
+        let pshReference: any = this.datatable.rows('.selected').data()[0].pshReference;
+
+
+        this.tsmMessageObj.bankidId = bankidId;
+        this.tsmMessageObj.channelId = channelId;
+        this.tsmMessageObj.pshReference = pshReference;
+
+        if (status == "VERIFIED") {
+          this.commonServiceProvider.ShowToasts("TSM Message", "Verify", "TSM Message Already Verified !", "Info");
+        } else if (status == "DELETED") {
+          this.commonServiceProvider.ShowToasts("TSM Message", "Verify", "Only Pending Approval Can Be Verified !", "Info");
+        }
+        else {
+          let verifyTsmObj = window.btoa(JSON.stringify(this.tsmMessageObj));
+          this.router.navigate(["./home/sarie/verifyTsmMessage", verifyTsmObj]);
+        }
+      }
+    }
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+
+  deleteConfirm() {
+    if (this.datatable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please select a record to delete.", 'TSM Message', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+      return
+    }
+    if (this.datatable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple record you can not delete.", 'TSM Message', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+      return
+    }
+    this.tsmMsgData = this.datatable.rows(".selected").data()[0];
+
+    if (this.tsmMsgData.status == "DELETED") {
+      this.commonServiceProvider.ShowToasts(
+        "Holidays",
+        "Delete",
+        "Already in Deleted !",
+        "Info"
+      );
+      return
+    }
+    $("#idNwDeleteModal").modal("show");
+  }
+
+  deleteTsmMessage() {
+    let bankidId: any = this.datatable.rows(".selected").data()[0].bankidId;
+    let channelId: any = this.datatable.rows('.selected').data()[0].channelId;
+    let pshReference: any = this.datatable.rows('.selected').data()[0].pshReference;
+    let deleteId = `/${bankidId}/${channelId}/${pshReference}`;
+    this.tsmMessageService.deleteTsmMsg(deleteId).subscribe(
+      (resp) => {
+        let status = resp.code;
+        if (status == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts("TSM Message", "Delete", resp.message, "Success");
+        } else {
+          this.commonServiceProvider.ShowToasts("TSM Message", "Delete", resp.message, "Danger");
+        }
+        this.datatable.draw()
+      },
+
+      (err) => {
+        this.commonServiceProvider.ShowToasts("TSM Message", "Delete", "An Error Occured.", "Danger");
+      }
+    );
+    $("#idNwDeleteModal").modal("hide");
+    this.datatable.draw();
+  }
+
+  cancelDelete() {
+    $("#idNwDeleteModal").modal("hide");
+  }
+  // getbankId(){
+  //   console.log(this.directionSlider)
+  // }
+  getBankId() {
+    this.tsmMessageService.getBankId().subscribe(
+      (item) => {
+
+        this.bankIds = item;
+        this.bankIdsIn = item;
+
+        if (this.directionSlider) {
+          this.bankIdsIn.forEach((item, index) => {
+            if (item === this.defaultBic["value"]) this.bankIdsIn.splice(index, 1);
+          });
+        }
+      }
+    );
+  }
+  getafterBankId() {
+    this.tsmMessageSearchObj.toBank = null;
+    this.tsmMessageSearchObj.fromBank = null;
+    if (this.directionSlider) {
+      this.bankIdsOut = [this.defaultBic["value"]];
+      this.bankIdsIn = this.bankIds
+      this.bankIdsIn.forEach((item, index) => {
+        if (item === this.defaultBic["value"]) this.bankIdsIn.splice(index, 1);
+      });
+
+    } else {
+      this.bankIdsIn = [this.defaultBic["value"]];
+      this.bankIdsOut = this.bankIds;
+      this.bankIdsOut.forEach((item, index) => {
+        if (item === this.defaultBic["value"]) this.bankIdsOut.splice(index, 1);
+      });
+
+    }
+
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

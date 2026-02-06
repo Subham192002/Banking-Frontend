@@ -1,0 +1,7 @@
+export class departmentSearch {
+    bic: string;
+    dep: string;
+    status:string;
+    
+    
+}

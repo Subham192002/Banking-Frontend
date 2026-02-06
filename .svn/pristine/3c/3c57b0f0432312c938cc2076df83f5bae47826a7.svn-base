@@ -1,0 +1,11 @@
+export class tsmMessageSearchObj{
+    transactionReference:string;
+    relatedReference:string;
+    department:string;
+    dateRange:any;
+    toBank:string;
+    fromBank:string;
+    direction:string;
+
+
+}

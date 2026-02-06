@@ -1,0 +1,16 @@
+import { Component } from '@angular/core';
+import { NavigationExtras, Router } from '@angular/router';
+//import { UserService } from './services/user.service';
+
+@Component({
+  selector: 'app-workflow',
+  templateUrl: './workflow.component.html',
+  styleUrls: ['./workflow.component.css']
+})
+export class WorkFlowComponent {
+
+  constructor() {
+  }
+
+
+}

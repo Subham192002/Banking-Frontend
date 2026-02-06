@@ -1,0 +1,166 @@
+import { Component, OnInit } from '@angular/core';
+import { EventPk } from '../../models/event-pk';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { EventCodeService } from '../../services/event-code.service';
+import { EventCode } from '../../models/event-code';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-event-code-verify',
+  templateUrl: './event-code-verify.component.html',
+  styleUrls: ['./event-code-verify.component.css']
+})
+export class EventCodeVerifyComponent implements OnInit {
+
+  tempObj: any;
+  eventPkObjOld: EventPk = new EventPk();
+  eventPkObj: EventPk = new EventPk();
+  eventPkNewObj: EventPk = new EventPk();
+  eventOldObj: EventCode =  new EventCode();
+  eventNewObj: EventCode = new EventCode();
+  recordStatus: string;
+  tabdata = { pageName: "EVENT_CODE.VERIFY.LABEL", url: "/home/parameter/eventCodeVerify", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  eventObj: EventCode = new EventCode();
+  constructor( private toastr: ToastrService, private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private eventCodeService: EventCodeService) {
+
+    this.tempObj = window.atob(this.route.snapshot.paramMap.get('id'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('id');
+    this.eventPkObjOld = JSON.parse(this.tempObj);
+    }
+
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+        this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+            this.getscreenButtonsActions(item);
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    } else {
+        this.getscreenButtonsActions(userDetails)
+    }
+}
+
+screenPermissions: any = {};
+getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.eventCodeDefinition).subscribe((item: any) => {
+        this.screenPermissions = item;
+        if (item.verFl == "Y") {
+          setTimeout(() => {
+            this.getData();
+        }, 100);
+        }
+    }, error => {
+        console.log(error.message);
+
+    }, () => {
+    });
+}
+
+getData()
+{
+  this.eventCodeService.getEventCodeVerifyData(this.eventPkObjOld).subscribe((item: any) => {
+
+    if (item.code && item.code.toLowerCase() != "success") {
+      this.commonServiceProvider.ShowToasts('Event Code', 'Verify', item.message, 'Danger');
+    } else {
+      if (item.oldObj) {
+        this.eventOldObj = item.oldObj;
+        if (item.oldObj.id) {
+          this.eventPkObjOld = item.oldObj.id;
+
+        }
+      }
+      if (item.newObj) {
+        this.eventNewObj = item.newObj;
+        if (item.newObj && item.newObj.status) {
+          this.recordStatus = item.newObj.status;
+        }
+        if (item.newObj.id) {
+          this.eventPkNewObj = item.newObj.id;
+        }
+      }
+    }
+  }, error => {
+    console.log(error.message);
+  }, () => {
+});
+}
+  verifyModal(){
+    $("#idVerifyGroupmodal").modal("show");
+  }
+
+  back(){
+    this.router.navigate(['./home/parameter/eventCodeLanding']);
+  }
+  rejectModal(){
+    $("#idRejectGroupModal").modal("show");
+  }
+  cancelConfirmation() {
+    $("#verify-confirmation-modal").modal("hide");
+    $("#reject-confirmation-modal").modal("hide");
+  }
+  reject(){
+
+    this.eventCodeService.rejectEventCode(this.eventPkObjOld).subscribe(data => {
+      $("#idRejectGroupModal").modal("hide");
+      if (data.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Department', 'Reject', data.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('Department', 'Reject', data.message, 'Danger');
+      }
+    }, () => {
+      $("#reject-confirmation-modal").modal("hide");
+      console.log('some error')
+    })
+  }
+
+
+  verifyGroupDetail(){
+    $("#idVerifyGroupmodal").modal("hide");
+
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.eventCodeService.deleteEventCode(this.eventPkObjOld).subscribe((item: any) => {
+        if (item.code == "True") {
+          this.commonServiceProvider.ShowToasts('Event Code', 'Sub', item.message, 'Success');
+          this.router.navigate(['./home/parameter/eventCodeLanding']);
+        } else {
+          this.commonServiceProvider.ShowToasts('Event Code', 'Sub', item.message, 'Danger');
+        }
+    }, error => {
+      this.commonServiceProvider.ShowToasts('Event Code', '', error.message, 'Danger');
+    }, () => {
+    });
+
+    } else {
+    this.eventCodeService.verifyEventCode(this.eventPkObjOld).subscribe((item: any) => {
+      if (item.code == 'True') {
+        this.commonServiceProvider.ShowToasts('Event Code', 'Verify', item.message, 'Success');
+        this.router.navigate(['./home/parameter/eventCodeLanding']);
+      } else {
+        this.commonServiceProvider.ShowToasts('Event Code', 'Verify', item.message, 'Danger');
+      }
+
+  }, error => {
+    this.commonServiceProvider.ShowToasts('Event Code', 'Verify', error.message, 'Danger');
+  }, () => {
+  });
+  }
+  }
+}

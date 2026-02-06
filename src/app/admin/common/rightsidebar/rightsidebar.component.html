@@ -1,0 +1,219 @@
+
+<!--
+<div id="new-sidebar" class=" right-sidebar" style="display: block;">
+ffffff
+</div> -->
+
+<div class="rightsidebar shadow">
+  <div class="rightsidebar-top user-panel mt-0 d-flex">
+
+      <div class="user-panel-arrow-con cursor-p" (click)="hideRightSidebar()" >
+          <i class="fas fa-angle-double-right user-panel-arrow user-panel-arrow-right"></i>
+          <i class="fas fa-angle-double-left user-panel-arrow user-panel-arrow-left"></i>
+      </div>
+
+      <div class="image user-panel-img-con cursor-p" >
+          <img src="assets/resources/img/notiuser.png" class="rounded-circle img-circle user-panel-img" alt="User Image" >
+
+          <!-- <img src="{{profilePicture}}" class="rounded-circle img-circle user-panel-img" alt="User Image" *ngIf="loggedinUserInfo.profilePicture!=null&&loggedinUserInfo.profilePicture!=''"> -->
+
+
+      </div>
+
+      <div class="user-panel-info-con">
+          <a  class="d-block user-panel-info-hi">Hello</a>
+          <a  class="d-block user-panel-info-name">{{loggedinUserInfo.userName}}</a>
+          <a class="d-block user-panel-info-login">Last Logon:
+            {{loggedinUserInfo.logOn}}</a>
+      </div>
+
+      <div class="user-panel-sign-con cursor-p"  >
+          <i  class="fas fa-sign-out-alt user-panel-sign-icon" (click)="logout()"></i>
+      </div>
+
+  </div>
+
+
+  <div class="rightsidebar-bottom pr-0 pl-0 pt-0 pb-0 ">
+    <div class="rightsidebar-bottom-inner">
+        <div class="rightsidebar-card">
+            <div class="rightsidebar-card-header">
+                My Inbox
+            </div>
+            <div class="rightsidebar-card-body p-0">
+                <div class="rightsidebar-card-body-nav" style="overflow-y: auto;">
+                    <ul class="nav nav-pills mb-0 flex-nowrap" id="pills-tab" role="tablist">
+
+                        <!-- <li class="nav-item">
+                            <a class="nav-link active d-flex" id="pills-task-tab" data-toggle="pill" href="#pills-task" role="tab" aria-controls="pills-task" aria-selected="false">{{ 'RIGHTSIDEBAR.TAB.TASK' | translate }} <span
+                                    class="badge badge-light inbox-badge">{{taskListLength}}</span></a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link d-flex" id="pills-activity-tab" data-toggle="pill" href="#pills-activity" role="tab" aria-controls="pills-activity" aria-selected="false">{{ 'RIGHTSIDEBAR.TAB.ACTIVITY' | translate }} <span
+                                    class="badge badge-light inbox-badge">{{activitiesLength}}</span></a>
+                        </li> -->
+
+                        <li class="nav-item">
+                            <a class="nav-link d-flex active" id="pills-task-tab" data-toggle="pill" href="#pills-task" role="tab" aria-controls="pills-task" aria-selected="true">Task<span
+                                    class="badge badge-light inbox-badge">{{taskListLength}}</span></a>
+                        </li>
+                        <li class="nav-item">
+                          <a class="nav-link d-flex" id="pills-noti-tab" data-toggle="pill" href="#pills-noti" role="tab" aria-controls="pills-noti" aria-selected="true">Notification<span
+                                  class="badge badge-light inbox-badge">{{activitiesLength}}</span></a>
+                      </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link d-flex" id="pills-theme-tab" data-toggle="pill" href="#pills-theme" role="tab" aria-controls="pills-theme" aria-selected="false">Theme</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="rightsidebar-card-body-tab-content tab-content" id="pills-tabContent">
+
+                    <div class="tab-pane fade" id="pills-theme" role="tabpanel" aria-labelledby="pills-theme-tab">
+                        <div *ngFor="let item of colorTheme;let i=index;">
+                            <p class="color-para text-center mt-1 mb-1">{{item.label}}</p>
+                            <div class="color-container ml-2 mr-2 mb-1 border ipsh-text-left">
+                                <div class="color-item" *ngFor="let themeitem of item.themes;let j=index;" class={{themeitem.themeName}} (click)="changeTheme(item,themeitem)">
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-secondary btn-sm cib-button cib-btn-secondary" (click)="getThemeConfig()">  <i class="fas fa-times"></i>
+                                Cancel</button>
+                          
+                            </div>
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-primary float-right btn-sm cib-button cib-btn-primary" (click)="updateThemeConfig()"><i class="fas fa-save"></i>
+                                Save</button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="tab-pane fade" id="pills-noti" role="tabpanel" aria-labelledby="pills-noti-tab">
+
+                      <div *ngIf="activitiesLength > 0">
+                        <ng-container *ngFor="let actitem of activities;">
+
+                            <!-- The time line -->
+                            <div class="timeline">
+                                <!-- timeline time label -->
+                                <div class="time-label">
+                                    <span class="bg-red">{{actitem.date}}</span>
+                                </div>
+                                <!-- /.timeline-label -->
+                                <!-- timeline item -->
+                                <div *ngFor="let actinnitem of actitem.items;">
+                                    <i class="fas fa-envelope bg-blue"></i>
+                                    <div class="timeline-item">
+                                        <span class="time"><i class="fas fa-clock"></i>
+                                            {{actinnitem.time}}</span>
+                                        <h3 class="timeline-header">
+                                          From
+                                            <a>{{actinnitem.from}}</a> </h3>
+
+                                        <div class="timeline-body">
+                                            {{actinnitem.message}}
+                                        </div>
+
+                                    </div>
+                                </div>
+
+
+                            </div>
+
+                        </ng-container>
+                    </div>
+
+                    <p class="text-center" *ngIf="activitiesLength == 0">
+                      There are no activities for you
+
+                    </div>
+
+                    <div class="tab-pane fade show active" id="pills-task" role="tabpanel" aria-labelledby="pills-task-tab">
+                        <div class="card-comments p-0">
+                          <ng-container *ngFor="let noti of taskList;">
+                                <p class="mb-3 border-bottom ipsh-text-left">
+                                  {{noti[0].serviceType}}</p>
+                                <div class="card-comments p-1" *ngFor="let innerNoti of noti;let i=index">
+                                    <div class="card-comment cursor-p">
+
+                                        <img class="img-circle img-sm ipsh-float-left" src="assets/resources/img/notiuser.png" alt="User Image">
+                                        <div class="comment-text ipsh-text-left">
+                                            <span class="username ">
+                                              {{innerNoti.createdBy}}
+                                                <span class="text-muted ipsh-float-right">
+                                                  {{innerNoti.createdOn}}</span>
+                                            </span>
+                                            {{innerNoti.notificationMessage}}
+                                            <span class="text-primary cursor-p border-bottom border-primary" (click)="redirect(innerNoti)">Verify</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+
+                               </ng-container>
+                            <!-- <p class="text-center" *ngIf="taskListLength == 0">
+                                {{'COMMONMESSAGE.MESSAGE2' | translate}}</p> -->
+                        </div>
+                        <!-- <div class="card-comments p-0">
+
+                          <p class="mb-3 border-bottom ipsh-text-left">
+                              Screen1</p>
+                          <div class="card-comments p-1">
+                              <div class="card-comment cursor-p">
+
+                                  <img class="img-circle img-sm ipsh-float-left" src="assets/resources/img/user8-128x128.jpg" alt="User Image">
+                                  <div class="comment-text ipsh-text-left">
+                                      <span class="username ">
+                                        s99000961
+                                          <span class="text-muted ipsh-float-right">
+                                            23 Jul 2020, 13:57:10</span>
+                                      </span>
+                                      A signature rule has been created with name : rule1, Please verify
+
+                                  </div>
+                              </div>
+                          </div>
+
+
+
+
+
+                  </div> -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<div class="modal fade" data-backdrop="static" id="idleTimeoutModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">You Have Been Idle!</h4>
+      </div>
+      <div class="modal-body">
+        <p>You will be logged out in {{idleTimer}} seconds. Do you wish to stay?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+        (click)="idleLogout()">
+          Logout
+        </button>
+        <button type="button" class="btn btn-primary action-btn float-right" (click)="stayConnected()">
+          Stay Connected
+        </button>
+      </div>
+    </div>
+    <!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>

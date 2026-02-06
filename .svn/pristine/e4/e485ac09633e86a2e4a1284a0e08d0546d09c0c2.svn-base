@@ -1,0 +1,153 @@
+import { Injectable } from "@angular/core";
+import { Observable } from "rxjs";
+import { AppConfigurationServiceProvider } from "src/app/shared/services/app.configuration.service";
+import { CommonServiceProvider } from "src/app/shared/services/common.service";
+import { HttpService } from "src/app/shared/services/http.service";
+
+@Injectable({
+    providedIn: 'root'
+})
+export class ChannelOnboardingService {
+
+    constructor(private commonServiceProvider: CommonServiceProvider, private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) {
+
+    }
+
+
+
+
+    public delete(obj: any): Observable<any> {
+        return Observable.create((observer) => {
+            this._httpService.update<any>(this._app_config_service.getApiService("deleteChaOnb").toString(), obj)
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+    public channelIdDropdown(): Observable<any> {
+        return Observable.create((observer) => {
+            // tslint:disable-next-line: max-line-length
+            this._httpService.getAll<any>(this._app_config_service.getApiService("channelIdDropdown"))
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+    public productIdDropdown(): Observable<any> {
+        return Observable.create((observer) => {
+            // tslint:disable-next-line: max-line-length
+            this._httpService.getAll<any>(this._app_config_service.getApiService("productIdDropdownForChannelOnboarding"))
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+    public serviceIdDropdown(productId: string): Observable<any> {
+        return Observable.create((observer) => {
+            // tslint:disable-next-line: max-line-length
+            this._httpService.getAll<any>(this._app_config_service.getApiService("serviceIdDropdownForChannelOnboarding")+ productId)
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+
+    public verify(obj: any): Observable<any> {
+        return Observable.create((observer) => {
+            this._httpService.verify<any>(this._app_config_service.getApiService("verifyChannelOnboarding").toString(), obj)
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+
+    public reject(obj: any): Observable<any> {
+        return Observable.create((observer) => {
+            this._httpService.verify<any>(this._app_config_service.getApiService("rejectChannelOnboarding").toString(), obj)
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+
+    public create(channelObj: any): Observable<any> {
+        return Observable.create((observer) => {
+            this._httpService.add<any>(this._app_config_service.getApiService("createChannelOnboarding").toString(), channelObj)
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+
+    public getData(obj: any): Observable<any> {
+        return Observable.create((observer) => {
+            // tslint:disable-next-line: max-line-length
+            this._httpService.getAll<any>(this._app_config_service.getApiService("getChannelOnboadingData").toString()+"?bankId="+obj.bankId+"&channelId="+obj.channelId+"&versionNumber="+obj.versionNumber)
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+
+    public update(channelObj: any): Observable<any> {
+        return Observable.create((observer) => {
+            this._httpService.update<any>(this._app_config_service.getApiService("updateChannelOnboarding").toString(), channelObj)
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+}

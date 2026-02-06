@@ -1,0 +1,608 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+import { ChannelOnboardingSearch } from '../models/channel-onboard-search.model';
+import { ChaOnbPk } from '../models/channel-onboarding-pk.model';
+import { StatusCountModel } from '../models/status-count.model';
+import { ChannelOnboardingService } from '../services/channel-onboarding.service';
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-channel-onboarding',
+  templateUrl: './channel-onboarding.component.html',
+  styleUrls: ['./channel-onboarding.component.css']
+})
+export class ChannelOnboardingComponent implements OnInit {
+  selectedIdForDelete: any;
+  chaOnbTable: any;
+  coloumDropdown: boolean = false;
+  statusList: any;
+  bankIdList: any;
+  dataTableUrl: string;
+  validationMessage: any = {}
+  static obj: ChannelOnboardingComponent;
+
+  selectedBankId: string;
+  selectedChannelId: string;
+  selectedVersion: string;
+  chaOnbPk: ChaOnbPk = new ChaOnbPk();
+  channelIdArr: [];
+  directionList: [];
+  yesOrNo: [];
+  crossCurrencyList: [];
+  debitComputationList: [];
+  possibleDuplicatesList: [];
+  postCutOffList: [];
+  statusCountList: StatusCountModel = new StatusCountModel();
+  searchObj: ChannelOnboardingSearch;
+
+  slect2: string = "";
+  initialHead: HeaderConfig[] = [
+    { name: "BANK_ID", isSelected: false },
+    { name: "CHANNEL_ID", isSelected: false },
+    { name: "POST_CUT_OFF", isSelected: false },
+    { name: "ALLOW_BACK_DATE", isSelected: false },
+    { name: "ALLOW_FUTURE_DATE", isSelected: false },
+    { name: "ALLOW_WARE_HOUSE", isSelected: false },
+    { name: "CROSS_CURRENCY", isSelected: false },
+    { name: "DEBIT_COMPUTATION", isSelected: false },
+    { name: "DIRECTION", isSelected: false },
+    { name: "ACCOUNTING", isSelected: false },
+    { name: "SAN_CHK", isSelected: false },
+    { name: "VERSION_NUMBER", isSelected: false },
+    { name: "STATUS", isSelected: false }
+  ];
+
+  tabdata = { pageName: "TABNAME.CHANNEL_ONBOARDING", url: "/home/parameter/channelOnboarding", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  // token: any = {};
+  constructor(private _app_config_service: AppConfigurationServiceProvider, private chaOnbService: ChannelOnboardingService, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("chaOnbSearchDataTableUrl").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7,8,9,10,11,12";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6,7,8,9,10,11,12";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+  ngOnInit(): void {
+    ChannelOnboardingComponent.obj = this;
+    this.checkAndGetScreenPermission();
+  }
+  ngAfterViewInit() {
+
+    this.statusList = this.commonServiceProvider.getStatusListCommon();
+    this.directionList = this.commonServiceProvider.getDrection();
+    this.yesOrNo = this.commonServiceProvider.getYesOrNo();
+    this.crossCurrencyList = this.commonServiceProvider.getCrossCurrencyList();
+    this.debitComputationList = this.commonServiceProvider.getDebitComputationList();
+    this.possibleDuplicatesList = this.commonServiceProvider.getPosiibleDuplicateList();
+    this.postCutOffList = this.commonServiceProvider.getPostCutOffList();
+    this.searchObj = new ChannelOnboardingSearch();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.chaOnboard).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          this.chaOnbService.channelIdDropdown().subscribe((item: any) => {
+            this.channelIdArr = item;
+          }, error => {
+          }, () => {
+          });
+          $(".select2").select2();
+          //this.getBankIdData();
+          this.getPageDataFromLocal();
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.chaOnboard, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      // pin preservastion get data
+      this.searchObj = decryptedData;
+      $(".select2").trigger("change");
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.chaOnboard, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.chaOnboard + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    // pin preservation save data
+    this.commonServiceProvider.savePageDataWithencryption(this.searchObj, ScreenIdService.screen_list.chaOnboard, "List");
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig(ScreenIdService.screen_list.chaOnboard).subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getChannelOnboarding();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+  refreshByStatus(status: string) {
+    this.searchObj.status = status;
+    this.search();
+  }
+
+  getSearchInputs() {
+    if (Object.keys(this.searchObj).length > 0) {
+      return JSON.stringify(this.searchObj);
+    }
+    return "";
+  }
+
+  getChannelOnboarding() {
+    // var token = this.token;
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" + "tokendetails"));
+    this.chaOnbTable = $('#idChaOnb').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": function (aoData) {
+        var dataString = JSON.stringify(ChannelOnboardingComponent.obj.searchObj);
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": (data) => {
+            this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            fnCallback(data);
+          },
+          // "error": function (e) {
+          //   this.commonServiceProvider.ShowToasts('', '', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }
+          }
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "bankId", "bSortable": false },
+        { "mDataProp": "channelId", "bSortable": false },
+        {
+          "mDataProp": "actPostCuttoff", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'p')
+              return "Repair Queue";
+            else if (data.toLowerCase() == 'c')
+              return "Change Value";
+            else
+              return data;
+          }
+        },
+        {
+          "mDataProp": "allowBackDate", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'y')
+              return "Yes";
+            else if (data.toLowerCase() == 'n')
+              return "No";
+            else
+              return data;
+          }
+        },
+        {
+          "mDataProp": "allowFutureDate", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'y')
+              return "Yes";
+            else if (data.toLowerCase() == 'n')
+              return "No";
+            else
+              return data;
+          }
+        },
+        {
+          "mDataProp": "allowWarehouse", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'y')
+              return "Yes";
+            else if (data.toLowerCase() == 'n')
+              return "No";
+            else
+              return data;
+          }
+        },
+        {
+          "mDataProp": "crossCurAllowed", "bSortable": false,
+          "mRender": function (data) {
+            if (data == '1')
+              return "STP";
+            else if (data == '2')
+              return "Repair";
+            else if (data == '3')
+              return "Reject";
+            else
+              return data;
+          }
+        },
+        {
+          "mDataProp": "debitComputation", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'p')
+              return "On Value Date";
+            else if (data.toLowerCase() == 'v')
+              return "On Process Date";
+            else
+              return data;
+          }
+        },
+        {
+          "mDataProp": "direction", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'o')
+              return "Outgoing";
+            else if (data.toLowerCase() == 'i')
+              return "Incoming";
+            else
+              return data;
+          }
+        },
+        {
+          "mDataProp": "accounting", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'y')
+              return "Financial";
+            else if (data.toLowerCase() == 'n')
+              return "No Financial";
+            else
+              return data;
+          }
+        },
+        {
+          "mDataProp": "sanChk", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'y')
+              return "Yes";
+            else if (data.toLowerCase() == 'n')
+              return "No";
+            else
+              return data;
+          }
+        },
+        { "mDataProp": "versionNumber", "bSortable": false },
+
+        //   { "mDataProp": "nType", "bSortable": false },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data == 'PROCESSD') {
+              return '<span class="badge badge-primary ipsh-badge-pending">Pending Approval</span>';
+            } else if (data == 'DELETE') {
+              return '<span class="badge badge-primary ipsh-badge-pending">Pending Delete Approval</span>';
+            } else if (data == 'VERIFIED') {
+              return '<span class="badge badge-primary ipsh-badge-approve">Approved</span>'
+            } else if (data == 'REJECT') {
+              return '<span class="badge badge-primary ipsh-badge-reject">Rejected</span>'
+            } else if (data == 'REPAIR') {
+              return '<span class="badge badge-primary ipsh-badge-repair">Repair</span>'
+            } else if (data == 'DELETED') {
+              return '<span class="badge badge-primary ipsh-badge-delete">Deleted</span>'
+            }
+            return data;
+          }
+        }
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#idChaOnb tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.chaOnbTable.column(index).visible(false);
+      } else {
+        this.chaOnbTable.column(index).visible(true);
+      }
+    }
+  }
+
+  // getSearchInputs() {
+  //   if (searchObj.message == null || searchObj.message == undefined) {
+  //     searchObj.message = '';
+  //   }
+
+  //   if (searchObj.nType == null || searchObj.nType == undefined) {
+  //     searchObj.nType = '';
+  //   }
+  //   if (searchObj.email == null || searchObj.email == undefined) {
+  //     searchObj.email = '';
+  //   }
+  //   if (Object.keys(this.searchObj).length > 0) {
+  //     return JSON.stringify(this.searchObj);
+  //   }
+  //   return "";
+  // }
+
+
+  search() {
+    this.chaOnbTable.draw();
+  }
+  clear() {
+    this.searchObj = new ChannelOnboardingSearch();
+    this.chaOnbTable.draw();
+
+  }
+
+  create() {
+    this.router.navigate(['./home/parameter/createChaOnb']);
+  }
+  update() {
+    if (this.chaOnbTable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please select a record to update.", 'Channel Onboarding', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+    } else if (this.chaOnbTable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple record you can not update.", 'Channel Onboarding', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+    } else {
+      this.selectedVersion = this.chaOnbTable.rows('.selected').data()[0].versionNumber;
+      this.selectedBankId = this.chaOnbTable.rows('.selected').data()[0].bankId;
+      this.selectedChannelId = this.chaOnbTable.rows('.selected').data()[0].channelId;
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateChaOnb");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+      } else {
+        let channelId = window.btoa(this.selectedChannelId);
+        let bankId = window.btoa(this.selectedBankId);
+        let version = window.btoa(this.selectedVersion);
+        this.router.navigate(['./home/parameter/updateChaOnb/' + bankId + '/' + channelId + '/' + version]);
+      }
+    }
+
+
+  }
+  display() {
+
+    if (this.chaOnbTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Display.", 'Warning');
+      // this.toastr.info("Please select a record to display.", 'Channel Onboarding', { positionClass: 'toast-bottom-right' });
+    } else if (this.chaOnbTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Display.", 'Warning');
+      // this.toastr.warning("Multiple record you can not display.", 'Channel Onboarding', { positionClass: 'toast-bottom-right' });
+    } else {
+      this.selectedVersion = this.chaOnbTable.rows('.selected').data()[0].versionNumber;
+      this.selectedBankId = this.chaOnbTable.rows('.selected').data()[0].bankId;
+      this.selectedChannelId = this.chaOnbTable.rows('.selected').data()[0].channelId;
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/displayChaOnb");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Display.", 'Warning');
+      } else {
+        let channelId = window.btoa(this.selectedChannelId);
+        let bankId = window.btoa(this.selectedBankId);
+        let version = window.btoa(this.selectedVersion);
+        this.router.navigate(['./home/parameter/displayChaOnb/' + bankId + '/' + channelId + '/' + version]);
+      }
+    }
+
+  }
+
+  delete() {
+    if (this.chaOnbTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+      // this.toastr.info("Please select a record to delete.", 'Channel Onboarding', { positionClass: 'toast-bottom-right' });
+    } else if (this.chaOnbTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+      // this.toastr.warning("Multiple record you can not delete.", 'User', { positionClass: 'toast-bottom-right' });
+    } else {
+      let status = this.chaOnbTable.rows('.selected').data()[0].status;
+      if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+        this.chaOnbPk.bankId = this.chaOnbTable.rows('.selected').data()[0].bankId;
+        this.chaOnbPk.channelId = this.chaOnbTable.rows('.selected').data()[0].channelId;
+        this.chaOnbPk.versionNumber = this.chaOnbTable.rows('.selected').data()[0].versionNumber;
+        $("#idDeleteModal").modal("show");
+      } else if (status && status.toLowerCase() == "deleted") {
+        this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+      }
+
+    }
+
+  }
+
+  confirmDelete() {
+    this.chaOnbService.delete(this.chaOnbPk).subscribe((item: any) => {
+      $("#idDeleteModal").modal("hide");
+      if (item.code == "SUCCESS") {
+        this.commonServiceProvider.ShowToasts('Channel Onboarding', 'Sub', item.message, 'Success');
+        this.chaOnbTable.draw();
+      } else {
+        this.commonServiceProvider.ShowToasts('Channel Onboarding', 'Sub', item.message, 'Danger');
+        this.chaOnbTable.draw();
+      }
+    }, error => {
+      console.log("error")
+    }, () => {
+    });
+  }
+
+  cancelDelete() {
+    $("#delete-chaOnb-modal").modal("hide");
+  }
+  showHideColoum(values: any, data) {
+    var newOrder = this.chaOnbTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.chaOnbTable.column(index).visible(true);
+    } else {
+      this.chaOnbTable.column(index).visible(false);
+    }
+
+  }
+  saveChanges(val) {
+    var newOrder = this.chaOnbTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = ScreenIdService.screen_list.chaOnboard;
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig(ScreenIdService.screen_list.chaOnboard, this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+
+  verify() {
+    if (this.chaOnbTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+      // this.toastr.info("Please select a record to Verify.", 'Channel Onboarding', { positionClass: 'toast-bottom-right' });
+    } else if (this.chaOnbTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+      // this.toastr.warning("Multiple record  can not verified.", 'Channel Onboarding', { positionClass: 'toast-bottom-right' });
+    } else {
+      var status: any;
+      status = this.chaOnbTable.rows('.selected').data()[0].status;
+      this.selectedVersion = this.chaOnbTable.rows('.selected').data()[0].versionNumber;
+      this.selectedBankId = this.chaOnbTable.rows('.selected').data()[0].bankId;
+      this.selectedChannelId = this.chaOnbTable.rows('.selected').data()[0].channelId;
+      if (status == "VERIFIED") {
+        this.commonServiceProvider.ShowToasts('Channel Onboarding', 'Verify', 'Channel Already Verified !', 'Info');
+      } else {
+        let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifyChaOnb");
+        if (isPinned) {
+          this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+        } else {
+          let channelId = window.btoa(this.selectedChannelId);
+          let bankId = window.btoa(this.selectedBankId);
+          let version = window.btoa(this.selectedVersion);
+          this.router.navigate(['./home/parameter/verifyChaOnb/' + bankId + '/' + channelId + '/' + version]);
+        }
+      }
+    }
+  }
+
+  get(label) {
+    return 'CHANNEL_ONBOARDING.FORM.' + label;
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

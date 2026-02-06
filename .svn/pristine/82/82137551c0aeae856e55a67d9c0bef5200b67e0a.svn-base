@@ -1,0 +1,168 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<!--<input type="hidden" id="id-order" value="6,3,0,2,1,4,5">
+<input type="hidden" id="id-visibility" value="1,2,3,4,5,6">-->
+<input type="hidden" id="id-screen" value="NTYMSGS">
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+<input type="hidden" id="id-sessionUser">
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="grid">
+        <div class="grid-body">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card ipsh-card">
+                <div class="card-header">
+                  <h3 class="card-title">
+                    <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                    {{'NOTIFICATIONS_MSGS.SEARCH.LABEL' | translate}}
+                  </h3>
+
+                  <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                      <i class="fas fa-minus"></i>
+                    </button>
+                  </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-6">
+
+                      <div class="form-group">
+                        <label for="bicid">{{'NOTIFICATIONS_MSGS.SEARCH.MESSAGE' | translate}} </label>
+
+                        <select class="form-control select2" id="idMessage" name="message">
+                          <option value="">Select</option>
+                          <option *ngFor="let cd of messageList" [value]="cd.message">{{cd.message}}
+                          </option>
+                        </select>
+
+
+                      </div>
+
+                      <div class="form-group">
+                        <div class="form-group">
+                          <label for="domesticId">{{'NOTIFICATIONS_MSGS.SEARCH.TYPE' | translate}}</label><br>
+                          <!-- <select class="form-control select2" id="idType">
+                              <option value="" selected="selected">Select</option>
+                              <option value="NOTIFICATIONS">Notifications</option>
+                              <option value="CONTROL">Control</option>
+                              <option value="ECHOMESSAGE">Echo Message</option>
+
+                            </select> -->
+                          <div class="icheck-primary icheck-inline">
+                            <input type="radio" id="idTypeNotif" name="Type" value="Notification" [checked]="Type == 'Notification'" />
+                            <label for="idTypeNotif">{{'NOTIFICATIONS_MSGS.DISPLAY.NOTIFICATIONS' | translate}}</label>
+                          </div>
+                          <div class="icheck-primary icheck-inline">
+                            <input type="radio" id="idTypeControl" name="Type" value="Control" [checked]="Type == 'Control'" />
+                            <label for="idTypeControl">{{'NOTIFICATIONS_MSGS.DISPLAY.CONTROL' | translate}}</label>
+                          </div>
+                          <div class="icheck-primary icheck-inline">
+                            <input type="radio" id="idTypeEcho" name="Type" value="Echo" checked="checked"/>
+                            <label for="idTypeEcho">{{'NOTIFICATIONS_MSGS.DISPLAY.ECHO_MESSAGE' | translate}}</label>
+                          </div>
+
+                        </div>
+                      </div>
+                      <!-- /.form-group -->
+
+                    </div>
+                    <!-- /.col -->
+                    <div class="col-md-6">
+
+                      <label for="date">{{'NOTIFICATIONS_MSGS.SEARCH.DATE_RANGE' | translate}}</label>
+                      <!-- <input type="text" ngxDaterangepickerMd [(ngModel)]="selected" class="form-control" id="idDateRange" placeholder="Date Range"/> -->
+                      <input type="text" class="form-control" matInput ngxDaterangepickerMd
+                        [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}" startKey="start" endKey="end"
+                        [(ngModel)]="selected" name="daterange" id="idDateRange"  [placeholder]="'NOTIFICATIONS_MSGS.SEARCH.DATE_RANGE' | translate" value=""/>
+
+                    </div>
+                    <!-- /.col -->
+                  </div>
+                </div>
+
+                <div class="card-footer clearfix">
+
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                    {{'BUTTON.CLEAR' | translate}}
+                  </button>
+
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+                    {{'BUTTON.SEARCH' | translate}}
+                  </button>
+
+                </div>
+              </div>
+            </div>
+            <div class="col-md-12">
+              <div class="card ipsh-card">
+                <div class="card-header">
+                  <h3 class="card-title">
+                    <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{'NOTIFICATIONS_MSGS.RESULT.LABEL'
+                    | translate}}
+                  </h3>
+                  <div class="card-tools">
+                    <button type="button" class="btn btn-tool" (click)="addColumn()">
+                      <i class="fas fa-plus-square"></i>
+                      <div class="add-dropdown-menu"
+                        [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                        <div *ngFor="let head of initialHead;let i=index;">
+                          <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                            [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                          <label for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                        </div>
+                        <div class="divider"></div>
+                        <div>
+                          <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                            (click)="saveChanges(0)">
+                            {{ 'BUTTON.OK' | translate }}
+                          </button>
+                        </div>
+                      </div>
+                    </button>
+                    <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                      <i class="fas fa-save"></i>
+                    </button>
+                  </div>
+                </div>
+                <!-- /.card-header -->
+
+                <div class="card-body">
+                  <div class="table-responsive">
+                    <table id="notificationsMessagesList"
+                      class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                      <thead id="id-table-head">
+                        <tr>
+                          <th *ngFor="let head of initialHead">{{ get(head.name) | translate }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                      </tbody>
+                    </table>
+                  </div>
+                  <!--/  /.table-responsive-->
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+
+                </div>
+
+                <!-- /.card-footer -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

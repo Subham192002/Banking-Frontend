@@ -1,0 +1,151 @@
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from './../../../../shared/services/common.service';
+import { Router, ActivatedRoute } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { NotificationDefinitionService } from './../../services/notification-definition.service';
+import { NotificationConfigPK } from './../../models/notification-configPK';
+import { Component, OnInit } from '@angular/core';
+import { NotificationConfig } from '../../models/notification-config';
+declare var $: any;
+@Component({
+  selector: 'app-update-notification-def',
+  templateUrl: './update-notification-def.component.html',
+  styleUrls: ['./update-notification-def.component.css']
+})
+export class UpdateNotificationDefComponent implements OnInit {
+  notificationConfigObj: NotificationConfig = new NotificationConfig();
+  notificationConfigIdObj: NotificationConfigPK = new NotificationConfigPK();
+  selectedBankId: any;
+  selectedServiceId: any;
+  selectedProductId: any;
+  selectedErrorTag: any;
+  selectedErrorValue: any;
+  selectedVersionNumber: any;
+  validationMessage: any;
+  checkList = [];
+  screenPermissions: any = {};
+
+
+  constructor(private notificationDefService: NotificationDefinitionService, private toastr: ToastrService,
+    private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+    this.selectedBankId = window.atob(this.route.snapshot.paramMap.get('bankId'));
+    this.selectedServiceId = window.atob(this.route.snapshot.paramMap.get('serviceId'));
+    this.selectedProductId = window.atob(this.route.snapshot.paramMap.get('productId'));
+    this.selectedErrorTag = window.atob(this.route.snapshot.paramMap.get('errorTag'));
+    this.selectedErrorValue = window.atob(this.route.snapshot.paramMap.get('errorValue'));
+    this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+  }
+  ngOnInit(): void {
+
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+
+  getNotificationDefById() {
+
+    this.notificationDefService.getNotificationDefById(this.selectedBankId, this.selectedServiceId, this.selectedProductId, this.selectedErrorTag, this.selectedErrorValue, this.selectedVersionNumber).subscribe((item: any) => {
+      this.notificationConfigObj = item;
+      this.notificationConfigIdObj = item.id;
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Notification Definition Detail', '', item.message, 'Danger');
+      } else {
+        if (this.notificationConfigObj.snmpNotify == 'Y')
+          this.checkList.push("snmp");
+        if (this.notificationConfigObj.smsNotify == 'Y')
+          this.checkList.push("sms");
+        if (this.notificationConfigObj.emailNotify == 'Y')
+          this.checkList.push("email");
+
+
+      }
+    }, e => {
+      console.log(e);
+    }, () => {
+       console.log("finally")
+    });
+  }
+
+
+  updateNotificationDefifnition() {
+    this.validationMessage = {};
+    this.notificationConfigObj.emailNotify = "N";
+    this.notificationConfigObj.smsNotify = "N";
+    this.notificationConfigObj.snmpNotify = "N";
+    for (let i = 0; i < this.checkList.length; i++) {
+      if (this.checkList[i] == "email")
+        this.notificationConfigObj.emailNotify = "Y";
+      else if (this.checkList[i] == "sms")
+        this.notificationConfigObj.smsNotify = "Y";
+      else if (this.checkList[i] == "snmp")
+        this.notificationConfigObj.snmpNotify = "Y";
+    }
+    this.notificationConfigObj.id = this.notificationConfigIdObj;
+    this.notificationDefService.updatNotificationDefDetail(this.notificationConfigObj).subscribe((item: any) => {
+
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Notification Definition Code Detail', 'Create', item.message, 'Success');
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('Notification Definition Code Detail', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error")
+    }, () => {
+      console.log("finally")
+    });
+  }
+
+  checkItem(value, event) {
+    if (event.target.checked) {
+      this.checkList.push(value);
+    }
+    else if (!event.target.checked) {
+      let indexx = this.checkList.indexOf(value);
+      this.checkList.splice(indexx, 1);
+    }
+  }
+  backToList() {
+    this.router.navigate(['./home/instantPayment/notificationDefinition']);
+  }
+  clear() {
+    this.notificationConfigObj = new NotificationConfig();
+    this.validationMessage = {};
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.notificationDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+
+          this.getNotificationDefById();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+}

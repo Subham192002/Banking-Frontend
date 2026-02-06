@@ -1,0 +1,182 @@
+import { Component, OnInit } from '@angular/core';
+import { LimitEnquiry } from '../../models/limit-enquiry';
+import { LimitEnquiryService } from '../../services/limit-enquiry.service';
+import { TranslateService } from '@ngx-translate/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { ToastrService } from 'ngx-toastr';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-update-limit-enquiry',
+  templateUrl: './update-limit-enquiry.component.html',
+  styleUrls: ['./update-limit-enquiry.component.css']
+})
+export class UpdateLimitEnquiryComponent implements OnInit {
+  tempObj: any;
+  bankId: any;
+  productId:any;
+  versionNumber:any;
+  limitCat:any;
+
+
+  tabdata = { pageName: "LIMIT_ENQUIRY.LABEL.UPDATE", url: "/home/parameter/updateLimitEnquiry", isPinned: false, isActive: true };
+  validationMessage: any;
+  screenPermissions: any = {};
+  fieldChangedOrNOt: string = "";
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  saveLimEnqObj: LimitEnquiry = new LimitEnquiry();
+  LimEnqCopy: LimitEnquiry = new LimitEnquiry();
+  dir:any;
+  serviceId:any;
+  serviceIdList: any;
+  acTypedropDwn: any[];
+  accountType: any;
+
+
+  constructor(private limitEnquiryService:LimitEnquiryService, private translate: TranslateService, private route: ActivatedRoute, private _app_config_service: AppConfigurationServiceProvider, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider) {
+    this.tempObj = window.atob(this.route.snapshot.paramMap.get('updateLmtObj'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('updateLmtObj');
+    this.saveLimEnqObj = JSON.parse(this.tempObj);
+
+   }
+
+
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+    this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+  }
+
+
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.limitEnquiry, "Update");
+    }
+  }
+  savePageDataToLocal() {
+    let saveData = this.saveLimEnqObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.limitEnquiry, "Update");
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          // console.log(error.message);
+        },
+        () => { }
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId,ScreenIdService.screen_list.limitEnquiry).subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.updFl == "Y") {
+            setTimeout(() => {
+              this.getLimitEnquiryData();
+            }, 100);
+          }
+        },
+        (error) => {
+          // console.log(error.message);
+        },
+        () => { }
+      );
+  }
+
+  getLimitEnquiryData() {
+
+    let versionNumber = this.saveLimEnqObj.versionNumber;
+    let bankId = this.saveLimEnqObj.bankId;
+    let productId = this.saveLimEnqObj.productId;
+    let limitCat=this.saveLimEnqObj.limitCat
+
+    this.limitEnquiryService.getDataById(bankId,productId,limitCat,versionNumber)
+      .subscribe(
+        (item: any) => {
+          this.saveLimEnqObj = item;
+          this.LimEnqCopy = Object.assign({}, item);
+          if (item) {
+            this.saveLimEnqObj = item;
+            this.getPageDataFromLocal();
+          }
+          if (item.code && item.code.toLowerCase != "success") {
+            this.commonServiceProvider.ShowToasts("Limit Enquiry", "", item.message, "Danger");
+          }
+        },
+        (e) => {
+          // console.log(e.message);
+        },
+        () => {
+        }
+      );
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.limitEnquiry, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.saveLimEnqObj = decryptedData;
+    }
+  }
+
+  update() {
+    this.limitEnquiryService.updateLimitEnquiry(this.saveLimEnqObj).subscribe(
+      (item: any) => {
+        if (item.code.toLowerCase() == "success") {
+          console.log("hellooo");
+          this.commonServiceProvider.ShowToasts("Limit Enquiry", "Update", item.message, "Success");
+          this.back();
+        } else {
+          this.commonServiceProvider.ShowToasts("Limit Enquiry", "Update", item.message, "Danger");
+        }
+        item.details.forEach(element => {
+          var key = Object.keys(element)[0];
+          // this.validationMessage[key] = element[key];
+        });
+      },
+      (e) => {
+        // console.log(e.message);
+        this.commonServiceProvider.ShowToasts("Limit Enquiry", "Update", e.message, "Danger");
+      },
+      () => {
+      }
+
+    );
+  }
+  back() {
+    this.router.navigate(["./home/parameter/limitEnquiry"]);
+  }
+
+  clear() {
+    $("#limitAmount").val("").trigger('change');
+    $("#limitCurrency").val("").trigger('change');
+
+  }
+
+}

@@ -1,0 +1,592 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+
+import { TableConfig } from '../../common/models/table-config.model';
+import { BusinessDate } from '../models/business-date.model';
+import { businessDateSearch } from '../models/business-datesearch.model';
+import {  businessDatePk } from '../models/businessDatePk.model';
+import { StatusCountModel } from '../models/status-count.model';
+
+import { BusinessdateserviceService } from '../services/businessdateservice.service';
+
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-business-date',
+  templateUrl: './business-date.component.html',
+  styleUrls: ['./business-date.component.css']
+})
+export class BusinessDateComponent implements OnInit {
+  statusCountList: StatusCountModel = new StatusCountModel();
+  businessDateSearchObj: businessDateSearch = new businessDateSearch
+  businessDateUpdateObj: businessDatePk = new businessDatePk ();
+  businessDateVerifyObj: businessDatePk = new businessDatePk ();
+  businessDateDisplayObj: businessDatePk = new businessDatePk ();
+  currentTabbedMenu: any = [];
+  productIdList: any[];
+  bankIdList: any[];
+  currentTab: boolean = false;
+  selectedUserIdForDelete: any;
+
+  dataTableUrl: string;
+  coloumDropdown: boolean = false;
+  dataTableOrder: string  = "6,3,0,2,1,4,5";
+
+  initialHead: HeaderConfig[] = [
+    { name: "BANK_ID", isSelected: false },
+    { name: "PRODUCT_ID", isSelected: false },
+    { name: "BUSINESS_DATE", isSelected: false },
+    { name: "JULIAN_DATE", isSelected: false },
+    { name: "CUT_OVER_TIME", isSelected: false },
+    { name: "CUT_OFF_TIME", isSelected: false },
+    { name: "BO_CUT_OFF_TIME", isSelected: false },
+    { name: "CUT_OVER_REFERENCE", isSelected: false },
+    { name: "CUT_OFF_REFERENCE", isSelected: false },
+    { name: "STATUS", isSelected: false }
+  ];
+
+  tabdata = { pageName: "TABNAME.BUSINESS_DATE", url: "/home/parameter/businessDate", isPinned: false, isActive: true };
+
+ tableConfigOb: TableConfig = new TableConfig();
+  BusinessDatatable: any;
+  bankId: any;
+  // token: any = {};
+  constructor(private _app_config_service: AppConfigurationServiceProvider,private businessdateservice:BusinessdateserviceService, private toastr: ToastrService, private router: Router,private commonServiceProvider: CommonServiceProvider) {
+    this.dataTableUrl =this._app_config_service.getRemoteServiceBaseUrl()+ this._app_config_service.getApiService("getBusinessDateTable").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7,8";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6,7,8";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+  ngOnInit(): void {
+
+    this.checkAndGetScreenPermission();
+  }
+  ngAfterViewInit() {
+
+
+  }
+
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.businessDAte, "List");
+
+    }
+
+  }
+
+  savePageDataToLocal() {
+this.businessDateSearchObj.bankId=$("#idBankId").val();
+this.businessDateSearchObj.productId=$("#idProductId").val();
+    let saveData =
+    {
+      businessDateSearchObj:this.businessDateSearchObj
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.businessDAte, "List");
+  }
+  refreshByStatus(status: string) {
+    this.  businessDateSearchObj.status = status;
+    this.search();
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+     //   console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getDropDownData() {
+    this.businessdateservice.getAllVerifiedDropDwn().subscribe((item: any) => {
+         this.productIdList = item.data;
+    }, e => {
+
+     //   console.log("error");
+    }, () => {
+       // console.log("finally")
+    });
+    $(".select2").select2();
+
+
+    setTimeout(() => {
+      this.getPageDataFromLocal();
+    }, 100);
+
+  }
+  getBankIdDropDownData() {
+
+    this.commonServiceProvider.getBankIdDropDown().subscribe((item: any) => {
+        this.bankId = item.bankId;
+
+
+    }, e => {
+
+     //   console.log("error");
+    }, () => {
+       // console.log("finally")
+    });
+    $(".select2").select2();
+
+
+    setTimeout(() => {
+      this.getPageDataFromLocal();
+    }, 100);
+
+  }
+
+
+
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.businessDAte).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        this.getPageDataFromLocal();
+
+        setTimeout(() => {
+
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+this. getDropDownData();
+this.getBankIdDropDownData();
+         this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      //console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.businessDAte, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+     this.businessDateSearchObj = decryptedData.businessDateSearchObj;
+     $("#idProductId").val(this.businessDateSearchObj.productId).trigger("change");
+     $("#idBankId").val(this.businessDateSearchObj.bankId).trigger("change");
+
+    }
+
+
+  }
+
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("PSHBUSDT").subscribe((item: any) => {
+        if (item.code == undefined) {
+            this.tableConfigOb = item;
+        }
+        this.getBusinessDates();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.BusinessDatatable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+        this.BusinessDatatable.column(index).visible(true);
+    } else {
+        this.BusinessDatatable.column(index).visible(false);
+    }
+
+  }
+
+
+
+  clearSearch(){
+
+
+    $("#idProductId").val("0").trigger("change");
+    $("#idBankId").val("0").trigger("change");
+    //$("#idBankId").val("");
+
+    this.businessDateSearchObj=new businessDateSearch();
+
+      this.BusinessDatatable.draw();
+    }
+
+    search(){
+      this.BusinessDatatable.draw();
+
+
+
+
+
+    }
+
+getBusinessDates(){
+  // var token = this.token;
+  // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+//console.log(token);
+  this.BusinessDatatable = $('#idBusinessDateList').DataTable({
+    "bProcessing": true,
+    "bDeferRender": true,
+    "ordering": false,
+    bAutoWidth: false,
+    bServerSide: true,
+    "autoWidth": false,
+    "responsive": true,
+   colReorder: {
+      realtime: false,
+      order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+    },
+    sAjaxSource: this.dataTableUrl,
+    "fnServerParams": (aoData) => {
+      var dataString = this.getSearchInputs();
+      aoData.push({ name: "searchParam", value: dataString });
+    },
+    "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+      oSettings.jqXHR = $.ajax({
+        "dataType": 'json',
+        "type": "GET",
+        "url": sSource,
+        "data": aoData,
+        "beforeSend": (xhr) => {
+          let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+          xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+        },
+        "success": (data) => {
+
+ this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+
+          fnCallback(data);
+        },
+      //   "error": (e) => {
+
+      //  //   console.log(e.responseJSON);
+      //     this.commonServiceProvider.ShowToasts('', '', e.responseJSON.message, 'Danger');
+      //   }
+      "error": (e) => {
+        if (e.status == "403" || e.status == "401") {
+          this.commonServiceProvider.GoToErrorHandling(e);
+        }
+      }
+      });
+    },
+    // "bSort": false,
+    "dom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+    "aoColumns": [
+      { "mDataProp": "bankId", "bSortable": false },
+      { "mDataProp": "productId", "bSortable": false },
+      { "mDataProp": "businessDate", "bSortable": false, },
+      { "mDataProp": "julDate", "bSortable": false },
+      { "mDataProp": "cutOverTime", "bSortable": false, },
+      { "mDataProp": "cutOffTime", "bSortable": false, },
+      { "mDataProp": "boCutOffTime", "bSortable": false, },
+      { "mDataProp": "cutOverRef", "bSortable": false },
+      { "mDataProp": "cutOffRef", "bSortable": false, },
+
+
+      {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data == 'PROCESSD') {
+              return '<span class="badge badge-light ipsh-badge-pending">Pending Approval</span>';
+            } else if (data == 'DELETE') {
+              return '<span class="badge badge-primary cib-badge-pending">Pending Approval</span>';
+            } else if (data == 'VERIFIED') {
+              return '<span class="badge badge-primary cib-badge-approve">Approved</span>'
+            } else if (data == 'REJECT') {
+              return '<span class="badge badge-primary cib-badge-reject">Rejected</span>'
+            } else if (data == 'DELETED') {
+              return '<span class="badge badge-primary cib-badge-delete">Deleted</span>'
+            }
+            return data;
+          }
+      },
+
+    ]
+  });
+  this.getCheckBoxesModal();
+  $('#idBusinessDateList tbody').on('click', 'tr', (event) => {
+    $(event.currentTarget).toggleClass('selected');
+
+ });
+
+}
+getSearchInputs(){
+
+
+
+if($("#idBankId").val() != "0" ){
+  this.businessDateSearchObj.bankId= $("#idBankId").val();
+
+}
+else{
+  this.businessDateSearchObj.bankId="";
+}
+
+  if($("#idProductId").val() != "0" ){
+    this.businessDateSearchObj.productId=$("#idProductId").val();
+
+   }else{
+    this.businessDateSearchObj.productId="";
+
+
+   }
+
+
+
+
+
+ if (Object.keys(this.businessDateSearchObj).length > 0) {
+
+      return JSON.stringify(this.businessDateSearchObj);
+  }
+  return "";
+
+}
+
+getCheckBoxesModal() {
+  let visibilityValues = [];
+  visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+  for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+  }
+  for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+          this.BusinessDatatable.column(index).visible(false);
+      } else {
+          this.BusinessDatatable.column(index).visible(true);
+      }
+  }
+}
+
+addColumn() {
+  this.coloumDropdown = !this.coloumDropdown;
+}
+
+
+
+
+saveChanges(val) {
+  var newOrder = this.BusinessDatatable.colReorder.order();
+  let visibilityValues = [];
+  for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+          visibilityValues.push(index);
+      }
+  }
+
+  if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+  }
+  if(visibilityValues.length == 0){
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+  }
+  else{
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "PSHBUSDT";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig("PSHBUSDT", this.tableConfigOb).subscribe((item: any) => {
+
+          if (item.code == "SUCCESS") {
+              this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+          } else {
+              this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+          }
+      }, error => {
+
+      }, () => {
+
+      });
+  }
+
+}
+
+
+createBusinessDate(){
+
+
+    this.router.navigate(['/home/parameter/createBusinessDate']);
+
+
+
+
+}
+
+
+
+updateBusinessDate() {
+  if (this.BusinessDatatable.rows(".selected").data().length == 0) {
+    // this.toastr.info("Please select a record to update.", "Business Date", {
+    //   positionClass: "toast-bottom-right",
+    // });
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+  } else if (this.BusinessDatatable.rows(".selected").data().length > 1) {
+    // this.toastr.warning(
+    //   "Multiple record you can not update.",
+    //   "Business Date",
+    //   { positionClass: "toast-bottom-right" }
+    // );
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+  } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateBusinessDate");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+      }else{
+        let bankId: any = this.BusinessDatatable.rows(".selected").data()[0].bankId;
+        let productId: any = this.BusinessDatatable.rows(".selected").data()[0].productId;
+        let businessDate: any = this.BusinessDatatable.rows(".selected").data()[0].businessDate;
+        let versionNumber: any = this.BusinessDatatable.rows(".selected").data()[0].versionNumber;
+        this.businessDateUpdateObj.bankId= bankId;
+        this.businessDateUpdateObj.productId = productId;
+        this.businessDateUpdateObj.businessDate = businessDate;
+        this.businessDateUpdateObj.versionNumber = versionNumber;
+        let updateBusinessDateString = window.btoa(JSON.stringify(this.businessDateUpdateObj));
+        this.router.navigate(["./home/parameter/updateBusinessDate",updateBusinessDateString]);
+      }
+  }
+}
+
+
+checkTabPinAndRedirectForUpdate(url) {
+  let flag = false;
+  let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+  if (currentTabbedMenu != null) {
+    for (let index = 0; index < currentTabbedMenu.length; index++) {
+      if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+        flag = true;
+        break;
+      } else {
+        flag = false;
+      }
+    }
+  }
+  return flag;
+}
+verifyBusinessDate(){
+  if (this.BusinessDatatable.rows(".selected").data().length == 0) {
+    // this.toastr.info("Please select a record to Verify.", "Business Date", {
+    //   positionClass: "toast-bottom-right",
+    // });
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+  } else if (this.BusinessDatatable.rows(".selected").data().length > 1) {
+    // this.toastr.warning("Multiple record  can not verified.", "Business Date", {
+    //   positionClass: "toast-bottom-right",
+    // });
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+  } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifyBusinessDate");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+      } else{
+        var status: any;
+
+      let  status = this.BusinessDatatable.rows(".selected").data()[0].status;
+        let bankId: any = this.BusinessDatatable.rows(".selected").data()[0].bankId;
+        let productId: any = this.BusinessDatatable.rows(".selected").data()[0].productId;
+        let businessDate: any = this.BusinessDatatable.rows(".selected").data()[0].businessDate;
+        let versionNumber: any = this.BusinessDatatable.rows(".selected").data()[0].versionNumber;
+        this.businessDateVerifyObj.bankId= bankId;
+        this.businessDateVerifyObj.productId = productId;
+        this.businessDateVerifyObj.businessDate = businessDate;
+        this.businessDateVerifyObj.versionNumber = versionNumber;
+
+
+        if (status == "VERIFIED") {
+          this.commonServiceProvider.ShowToasts("Business Date", "Verify", "Business Date Already Verified !", "Info");
+        } else {
+          let businessDateString = window.btoa(JSON.stringify(this.businessDateVerifyObj));
+          this.router.navigate(["./home/parameter/verifyBusinessDate", businessDateString]);
+        }
+      }
+  }
+
+
+}
+
+
+
+
+
+displayUser()
+ {
+    var status: any;
+    var selectedServiceId: any;
+    if (this.BusinessDatatable.rows('.selected').data().length == 0) {
+        // this.toastr.info("Please select a record to display.", 'Business Date', { positionClass: 'toast-bottom-right' });
+        this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Display.", 'Warning');
+    } else if (this.BusinessDatatable.rows('.selected').data().length > 1) {
+        // this.toastr.info("Multiple record you can not displayed", 'Business Date', { positionClass: 'toast-bottom-right' });
+        this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Display.", 'Warning');
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/displayBusinessDate");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Display.", 'Warning');
+      }else{
+        let bankId: any = this.BusinessDatatable.rows(".selected").data()[0].bankId;
+        let productId: any = this.BusinessDatatable.rows(".selected").data()[0].productId;
+        let businessDate: any = this.BusinessDatatable.rows(".selected").data()[0].businessDate;
+        let versionNumber: any = this.BusinessDatatable.rows(".selected").data()[0].versionNumber;
+        this.businessDateDisplayObj.bankId= bankId;
+        this.businessDateDisplayObj.productId = productId;
+        this.businessDateDisplayObj.businessDate = businessDate;
+        this.businessDateDisplayObj.versionNumber = versionNumber;
+        let displayBusinessDateString = window.btoa(JSON.stringify(this.businessDateDisplayObj));
+        this.router.navigate(["./home/parameter/displayBusinessDate",displayBusinessDateString]);
+      }
+    }
+  }
+  get(label) {
+    return 'BUSINESS_DATE.UPDATE.' + label;
+  }
+
+}
+
+
+
+
+
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}
+
+
+
+

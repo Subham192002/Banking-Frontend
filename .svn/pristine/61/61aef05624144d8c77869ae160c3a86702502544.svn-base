@@ -1,0 +1,1238 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{
+            'IN_ENQ.DISPLAY.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <ul class="ipsh-nav nav nav-pills nav-justified" id="pills-tab" role="tablist">
+            <li class="nav-item" (click)="getAddInfo()">
+              <a class="nav-link no-left-margin active" id="pills-message-tab" data-toggle="pill" href="#pills-message"
+                role="tab" aria-controls="pills-message" aria-selected="true">{{
+                'IN_ENQ.DISPLAY.TAB_1' | translate }}</a>
+            </li>
+            <li class="nav-item" (click)="getEvents()">
+              <!-- (click)="getEvents()" -->
+              <a class="nav-link" id="pills-events-tab" data-toggle="pill" href="#pills-events" role="tab"
+                aria-controls="pills-events" aria-selected="false">{{
+                'IN_ENQ.DISPLAY.TAB_3' | translate }}</a>
+            </li>
+            <li class="nav-item" (click)="getAddInfo()">
+              <a class="nav-link" id="pills-other-tab" data-toggle="pill" href="#pills-other" role="tab"
+                aria-controls="pills-other" aria-selected="false">{{
+                'IN_ENQ.DISPLAY.TAB_4' | translate }}</a>
+            </li>
+          </ul>
+          <div class="ipsh-tab-content tab-content" id="pills-tabContent">
+            <div class="tab-pane fade show active" id="pills-message" role="tabpanel"
+              aria-labelledby="pills-message-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_ENQ.DISPLAY.LABEL_OUTPAY' | translate }}
+                            </legend>
+
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.PAYMENT_INFO_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.id.paymentInfoId}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ACTION' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">{{dataObj.action}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.NOTIFY_EMAIL' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">{{dataObj.notifyEmail}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.NOTIFY_SMS' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">{{dataObj.notifySms}}
+                                  </dd>
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.PSH_REF' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.pshReference}}</dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.EXP_DATE' | translate }}</dt>
+                                  <dd class="col-sm-7" *ngIf="dataObj.expiryDate">{{dateFormat(dataObj.expiryDate)}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.STATUS' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.status}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.STATUS_DCR' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.statusDesc}}
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_ENQ.DISPLAY.CREDITOR_DETAILS' | translate }}
+                            </legend>
+
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row mb-0">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_AGENT_MEMBER_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">{{credObj.cdtrAgentMemberId}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrName}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_ADR_TYPE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrAdrType}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_STREET_TYPE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrStreetType}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_BUILD_NUMBER' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrBuildNumber}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_POST_CODE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrPostCode}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_TOWN_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrTownName}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_CTRYSUB_DIV' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrCtrySubDiv}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_CTRY' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrCtry}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_ADR_LINE1' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrAdrLine1}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_ADR_LINE2' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrAdrLine2}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_ADR_LINE3' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrAdrLine3}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_ADR_LINE4' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrAdrLine4}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_ADR_LINE5' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrAdrLine5}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_ADR_LINE6' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrAdrLine6}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_ADR_LINE7' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrAdrLine7}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_ID' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrId}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_BIRTH_DATE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrBirthDate}}
+                                  </dd>
+
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row mb-0">
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_PROV_OF_BIRTH' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrProvOfBirth}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_CITY_OF_BIRTH' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrCityOfBirth}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_CTRY_OF_BIRTH' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrCtryOfBirth}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_PRIVATE_ID' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrPrivateId}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_SCH_CODE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrSchCode}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_SCH_PRTRY' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrSchPrtry}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_SCH_ISSUER' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrSchIssuer}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_CTRY_OF_RES' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrCtryOfRes}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_NAME_PREFIX' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrNamePrefix}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_CON_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrConName}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_PHONE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrPhone}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_MOBILE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrMobile}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_FAX' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrFax}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_EMAIL' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrEmail}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_OTHER_DETAIL' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrOtherDetail}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_ACC_IBAN' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrAccIban}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_CURRENCY' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrCurrency}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_ACC_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{credObj.cdtrAccName}}
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_ENQ.DISPLAY.ULTIMATE_CREDITOR_DETAILS' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrName}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_ADR_TYPE' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrAdrType}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_STREET_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrStreetName}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_BUILD_NUM' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrBuildNum}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_POST_CODE' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrPostCode}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_TOWN_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrTownName}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_CTRY_SUB_DIV' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrCtrySubDiv}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_CTRY' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrCtry}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_ADR_LINE1' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrAdrLine1}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_ADR_LINE2' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrAdrLine2}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_ADR_LINE3' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrAdrLine3}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_ADR_LINE4' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrAdrLine4}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_ADR_LINE5' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrAdrLine5}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_ADR_LINE6' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrAdrLine6}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_ADR_LINE7' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrAdrLine7}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_ID' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrId}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_BIRTH_DATE' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtBirthDate}}
+                                  </dd>
+
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_PROV_OF_BIRTH' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrProvOfBirth}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_CITY_OF_BIRTH' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrCityOfBirth}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_CTRY_OF_BIRTH' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrCtryOfBirth}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_PRIVATE_ID' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrPrivateId}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_SCH_CODE' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrSchCode}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_SCH_PTPRY' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrSchPtpry}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_SCH_ISSUER' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrSchIssuer}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_CTRY_OF_RES' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrCtryOfRes}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_NAME_PREFIX' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrNamePrefix}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_CON_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrConName}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_PHONE' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrPhone}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_MOBILE' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrMobile}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_FAX' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrFax}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_EMAIL' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrEmail}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_CDTR_OTHER_DETAIL' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{ulCredObj.ultmtCdtrOtherDetail}}
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_ENQ.DISPLAY.DBTR_DETAILS' | translate }}
+                            </legend>
+
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row mb-0">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_AGENT_MEMBER_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dbObj.dbtrAgentMemberId}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrName}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_ADR_TYPE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrAdrType}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_STREET_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrStreetName}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_BUILD_NUMBER' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrBuildingNum}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_POST_CODE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrPostCode}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_TOWN_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrTownName}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_CTRYSUB_DIV' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrCtrySubDiv}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_CTRY' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrCtry}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_ADR_LINE1' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrAdrLine1}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_ADR_LINE2' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrAdrLine2}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_ADR_LINE3' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrAdrLine3}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_ADR_LINE4' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrAdrLine4}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_ADR_LINE5' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrAdrLine5}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_ADR_LINE6' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrAdrLine6}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_ADR_LINE7' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrAdrLine7}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_ID' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrId}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_BIRTH_DATE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrBirthDate}}
+                                  </dd>
+
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row mb-0">
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_PROV_OF_BIRTH' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrProvOfBirth}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_CITY_OF_BIRTH' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrCityOfBirth}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_CTRY_OF_BIRTH' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrCtryOfBirth}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_PRIVATE_ID' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrPrivateId}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_SCH_CODE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrSchCode}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_SCH_PRTRY' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrSchPrtry}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_SCH_ISSUER' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrSchIssuer}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_CTRY_OF_RES' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrCtryOfRes}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_NAME_PREFIX' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrNamePrefix}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_CON_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrConName}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_PHONE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrPhone}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_MOBILE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrMobile}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_FAX' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrFax}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_EMAIL' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrEmail}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_OTHER_DETAIL' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrOtherDetail}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CDTR_ACC_CURRENCY' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrAccCurrency}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.DBTR_ACC_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dbObj.dbtrAccName}}
+                                  </dd>
+
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_DETAILS' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrName}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_ADR_TYPE' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrAdrType}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_STREET_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrStreetName}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_BUILD_NUM' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrBuildNum}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_POST_CODE' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrPostCode}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_TOWN_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrTownName}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_CTRY_SUB_DIV' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrCtrySubDiv}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_CTRY' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrCtry}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_ADR_LINE1' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrAdrLine1}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_ADR_LINE2' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrAdrLine2}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_ADR_LINE3' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrAdrLine3}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_ADR_LINE4' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrAdrLine4}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_ADR_LINE5' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrAdrLine5}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_ADR_LINE6' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrAdrLine6}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_ADR_LINE7' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrAdrLine7}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_ID' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrId}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_BIRTH_DATE' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrBirthDate}}
+                                  </dd>
+
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_PROV_OF_BIRTH' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrProvBirth}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_CITY_OF_BIRTH' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrCityOfBirth}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_CTRY_OF_BIRTH' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrCtryOfBirth}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_PRIVATE_ID' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrPrivateId}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_SCH_CODE' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrSchCode}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_SCH_PTPRY' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrSchPrtry}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_SCH_ISSUER' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrSchIssuer}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_CTRY_OF_RES' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrCtryOfRes}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_NAME_PREFIX' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrNamePrefix}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_CON_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrConName}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_PHONE' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrPhone}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_MOBILE' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrMobile}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_FAX' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrFax}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_EMAIL' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrEmail}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ULMT_DBTR_OTHER_DETAIL' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{uldbObj.ultmtDbtrOtherDetail}}
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_ENQ.DISPLAY.OTHERS' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.REQ_EXECUTION_DATE' | translate }}</dt>
+                                  <dd class="col-sm-7" *ngIf="othObj.reqExecutionDate">
+                                    {{dateFormat(othObj.reqExecutionDate)}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.INSTRUCTION_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.instructionId}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.END_TO_END_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.endToEndId}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.PAYMENT_TYPE_CODE' | translate }}</dt>
+                                  <dd class="col-sm-7">{{othObj.paymentTypeCode}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.LOCAL_INST_PROP' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.localInstProp}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.AMOUNT' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.amount}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CURRENCY' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.currency}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.INST_FOR_CDTR_AGNT' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.instForCdtrAgnt}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.REM_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.remId}}
+                                  </dd>
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row my-2">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.REM_METHOD' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.remMethod}}
+                                  </dd>
+                                </dl>
+                                <dl class="row my-2">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ELECTRONIC_ADDRESS' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.eletronicAddress}}
+                                  </dd>
+                                </dl>
+                                <dl class="row my-2">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.UNSTRUCT_REM_INFO' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.unstructRemInfo}}
+                                  </dd>
+                                </dl>
+                                <dl class="row my-2">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.STRUCT_REM_INFO_NUM' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.structRemInfoNum}}
+                                  </dd>
+                                </dl>
+                                <dl class="row my-2">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.STRUCT_REM_RELATED_DATE' | translate }}</dt>
+                                  <dd class="col-sm-7" *ngIf="othObj.structRemRelatedDate">
+                                    {{dateFormat(othObj.structRemRelatedDate)}}
+                                  </dd>
+                                </dl>
+                                <dl class="row my-2">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.ADDRESS_REM_INFO' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.addressRemInfo}}
+                                  </dd>
+                                </dl>
+                                <dl class="row my-2">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.CHARGES' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.charges}}
+                                  </dd>
+                                </dl>
+                                <dl class="row my-2">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.VAT' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.vat}}
+                                  </dd>
+                                </dl>
+                                <dl class="row my-0">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_ENQ.DISPLAY.REQUEST_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{othObj.requestId}}
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                          <div class="card-footer clearfix">
+                            <button type="button" class="btn btn-primary action-btn float-right" (click)="next()">
+                              {{ 'BUTTON.NEXT' | translate }}
+                            </button>
+                            <button type="button" class="btn btn-primary action-btn float-right" (click)="previous()">
+                              {{ 'BUTTON.PREVIOUS' | translate }}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal fade" data-backdrop="static" id="verify-confirmation-modal" tabindex="-1" role="dialog">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h4 class="modal-title">{{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.VERIFY.LABEL' | translate }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                  </div>
+                  <div class="modal-body">
+                    <p> {{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+                      (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right">
+                      <!-- (click)="verifyIncomingPayment()" -->
+                      {{ 'BUTTON.YES' | translate }}</button>
+                  </div>
+                </div>
+                <!-- /.modal-content -->
+              </div>
+              <!-- /.modal-dialog -->
+            </div>
+            <!-- complete modal -->
+            <div class="modal fade" data-backdrop="static" id="complete-confirmation-modal" tabindex="-1" role="dialog">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h4 class="modal-title">{{ 'INCOMING_TRANSACTION.MODAL.COMPLETE.LABEL' | translate }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                  </div>
+                  <div class="modal-body">
+                    <p> {{ 'INCOMING_TRANSACTION.MODAL.COMPLETE.CONFIRMATION' | translate }}</p>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+                      (click)="cancelCompleteConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right">
+                      <!-- (click)="completeIncomingPayment()" -->
+                      {{ 'BUTTON.YES' | translate }}</button>
+                  </div>
+                </div>
+                <!-- /.modal-content -->
+              </div>
+              <!-- /.modal-dialog -->
+            </div>
+
+            <div class="modal fade" data-backdrop="static" id="return-confirmation-modal" tabindex="-1" role="dialog">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h4 class="modal-title">{{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.RETURN.LABEL' | translate }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                  </div>
+                  <div class="modal-body">
+                    <p> {{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.RETURN.CONFIRMATION' | translate }}</p>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+                      (click)="cancelReturnConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right">
+                      <!-- (click)="returnIncomingPayment()" -->
+                      {{ 'BUTTON.YES' | translate }}</button>
+                  </div>
+                </div>
+                <!-- /.modal-content -->
+              </div>
+              <!-- /.modal-dialog -->
+            </div>
+
+            <div class="tab-pane fade" id="pills-events" role="tabpanel" aria-labelledby="pills-events-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_TRN_ENQ.DISPLAY.LABEL_TAB3' | translate }}
+                            </legend>
+                            <div class="row">
+                              <table class="table" id="idEventsPsrTable">
+                                <thead>
+                                  <tr>
+                                    <th scope="col"> </th>
+                                    <th scope="col">{{
+                                      'IN_ENQ.DISPLAY.PSR_TIME' | translate }}</th>
+                                    <th scope="col">{{
+                                      'IN_ENQ.DISPLAY.PSR_ID' | translate }}</th>
+                                    <th scope="col">{{
+                                      'IN_ENQ.DISPLAY.EVENT_DCR' | translate }}</th>
+                                    <th scope="col">{{
+                                      'IN_ENQ.DISPLAY.EVENT_ID' | translate }}</th>
+                                    <th scope="col">{{
+                                      'IN_ENQ.DISPLAY.PSR_DCR' | translate }}</th>
+                                    <th scope="col">{{
+                                      'IN_ENQ.DISPLAY.ESB_MESSAGE' | translate }}</th>
+                                    <th scope="col">{{
+                                      'IN_ENQ.DISPLAY.RES_STATUS' | translate }}</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr *ngFor="let ps of eventDataObj" (click)="selectRow(ps)">
+                                    <th scope="row" style="padding: 0;"><img src="assets\resources\img\statusiconcolor\24\create.png" style="width: 28px;"></th>
+                                    <td>{{formatDateTime(ps.psrDatetime)}}</td>
+                                    <td>{{ps.id.psrId}}</td>
+                                    <td>{{ps.eventDcr}}</td>
+                                    <td>{{ps.id.eventId}}</td>
+                                    <td>{{ps.psrDcreng}}</td>
+                                    <td>{{formatEsbMessage(ps.msgFile)}}</td>
+                                    <td><span class="badge badge-primary"
+                                        [class.ipsh-badge-success]="ps.respStatus && ps.respStatus.toUpperCase() == 'SUCCESS'"
+                                        [class.ipsh-badge-reject]="!ps.respStatus || ps.respStatus.toUpperCase() != 'SUCCESS'">{{ps.respStatus}}</span>
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="pills-other" role="tabpanel" aria-labelledby="pills-other-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_ENQ.DISPLAY.LABEL_TAB4' | translate }}
+                            </legend>
+                            <div class="row">
+                              <textarea readonly cols="30" rows="30"
+                                style="height: 100%;width: 100%;">{{additionalInfo}}</textarea>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" *ngIf="downloadBtnVisiblity" class="btn btn-secondary action-btn float-right"
+            (click)="downloadEventMessage()">
+            <!--  -->
+            {{ 'BUTTON.DOWNLOAD' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

@@ -1,0 +1,124 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { SadadBillerDataModel } from '../../models/sadad-biller-data-model';
+import { SadadBillerDataService } from '../../services/sadad-biller-data.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-verify-sadad-biller-data',
+  templateUrl: './verify-sadad-biller-data.component.html',
+  styleUrls: ['./verify-sadad-biller-data.component.css']
+})
+export class VerifySadadBillerDataComponent implements OnInit {
+
+  currentTabbedMenu: any = [];
+  screenPermissions: any = {};
+  currentTab: boolean = false;
+  sadadBillerDataObj: SadadBillerDataModel;
+  tabdata = { pageName: "SADAD_BILLER_DATA.LABEL.VERIFY", url: "/home/parameter/verifySadadBillerData", isPinned: false, isActive: true };
+
+  billerId: any;
+
+  constructor(private sadadBillerDataService: SadadBillerDataService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private commonServiceProvider: CommonServiceProvider) {
+
+      let billerId = this.route.snapshot.paramMap.get('billerId');
+      this.tabdata.url = this.tabdata.url + "/" + billerId;
+
+      this.billerId = window.atob(billerId);
+      this.sadadBillerDataObj = new SadadBillerDataModel();
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        // console.log(error.message);
+      }, () => { });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.sadadBillerData).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getSadadBillerDataById();
+        }, 100);
+      }
+    }, error => {
+      // console.log(error.message);
+    }, () => { });
+  }
+
+  getSadadBillerDataById() {
+    this.sadadBillerDataService.getSadadBillerDataById(this.billerId).subscribe((item) => {
+      if (item) {
+        this.sadadBillerDataObj = item;
+      }
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    }, (err) => {
+      this.commonServiceProvider.ShowToasts('', '', "An Error Occurred.", 'Danger')
+    });
+  }
+
+  backToList(){
+    this.router.navigate(['./home/parameter/sadadBillerData']);
+  }
+
+  verify(){
+    $("#idVerifyConfirmation").modal("show");
+  }
+
+  cancelConfirm() {
+    $("#idVerifyConfirmation").modal("hide");
+  }
+
+  verifyConfirm() {
+    if (this.sadadBillerDataObj.status.toLowerCase() == "delete") {
+      this.sadadBillerDataService.delete(this.billerId).subscribe((item: any) => {
+        $("#idVerifyConfirmation").modal("hide");
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('', 'Verify', item.message, 'Success');
+          this.backToList();
+        } else {
+          this.commonServiceProvider.ShowToasts('', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#idVerifyConfirmation").modal("hide");
+        this.commonServiceProvider.ShowToasts('', 'Delete', "Error In Delete.", 'Danger');
+      },
+      () => { });
+    } else {
+      this.sadadBillerDataService.verify(this.billerId).subscribe(data => {
+        $("#idVerifyConfirmation").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('', 'Verify', data.message, 'Success');
+          this.backToList();
+        } else {
+          this.commonServiceProvider.ShowToasts('', 'Verify', data.message, 'Danger');
+        }
+      }, e => {
+        $("#idVerifyConfirmation").modal("hide");
+        this.commonServiceProvider.ShowToasts('', 'Delete', "Error In Verify.", 'Danger');
+      },
+      () => { })
+    }
+  }
+}

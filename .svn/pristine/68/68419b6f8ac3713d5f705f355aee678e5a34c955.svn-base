@@ -1,0 +1,9 @@
+import { ErrorCodePK } from './error-code-id.model';
+export class ErrorCode{
+    id :ErrorCodePK;
+    errorDescL1 :string;
+    errorDescL2 :string;
+    errorDescL3 :string;
+
+
+}

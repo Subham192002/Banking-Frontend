@@ -1,0 +1,34 @@
+//balance-routing.module.ts
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+import { MappingToolCreateComponent } from './mappingtool/mappingtool-create/mappingtool-create.component';
+import { MappingToolEditComponent } from './mappingtool/mappingtool-edit/mappingtool-edit.component';
+import { MappingToolComponent } from './mappingtool/mappingtool.component';
+import { WorkFlowComponent } from './workflow.component';
+
+
+const routes: Routes = [
+  {
+    path: '', component: WorkFlowComponent, children: [
+
+      {
+        path: 'workflowlist', component: MappingToolComponent
+      },
+      {
+        path: 'workflowcreate', component: MappingToolCreateComponent
+      },
+      {
+        path: 'workflowedit/:id', component: MappingToolEditComponent
+      },
+      {
+        path: '', redirectTo: 'landing', pathMatch: 'full'
+      }
+    ]
+  }
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class WorkFlowRoutingModule { }

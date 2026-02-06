@@ -1,0 +1,186 @@
+import { Component, OnInit } from '@angular/core';
+import { IBANcheck } from '../../models/IBANcheck.model';
+import { IbanCheckService } from '../../services/iban-check.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { IBANCheckPk } from '../../models/IBANcheck-pk.model copy';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-verify-iban-check',
+  templateUrl: './verify-iban-check.component.html',
+  styleUrls: ['./verify-iban-check.component.css']
+})
+export class VerifyIbanCheckComponent implements OnInit {
+
+  modalOldObj: IBANcheck = new IBANcheck();
+  modalIdOldObj: IBANCheckPk = new IBANCheckPk();
+  modalNewObj: IBANcheck = new IBANcheck();
+  modalIdNewObj: IBANCheckPk = new IBANCheckPk();
+
+  selectedId: string;
+  slectedVersionNumber: string;
+  recordStatus: string;
+  selectedRow: any;
+  tabdata = { pageName: "IBAN_CHECK.VERIFY.LABEL", url: "/home/parameter/verifyIBANCheck", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  constructor(private ibanCheckService: IbanCheckService, private toastr: ToastrService,
+    private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+    this.selectedId = window.atob(this.route.snapshot.paramMap.get('bic'));
+    this.slectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('bic')+"/"
+      +this.route.snapshot.paramMap.get('versionNumber');
+  }
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.ibanCheck).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+  getData() {
+    this.ibanCheckService.getToBeVerifiedData(this.selectedId).subscribe(item => {
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('IBAN Check', 'Verify', item.message, 'Danger');
+      } else {
+      if (item.oldObj) {
+        this.modalOldObj = item.oldObj;
+        if(this.modalOldObj.ibanFlag)
+          this.modalOldObj.ibanFlag = (this.modalOldObj.ibanFlag.toLocaleLowerCase() == "y") ? "Yes" : "No";
+
+        if (item.oldObj.id) {
+          this.modalIdOldObj = item.oldObj.id;
+          this.modalOldObj.id = this.modalIdOldObj;
+        }
+      }
+
+      if (item.newObj) {
+        this.modalNewObj = item.newObj;
+        if (item.newObj && item.newObj.status) {
+          this.modalNewObj.ibanFlag = (this.modalNewObj.ibanFlag.toLocaleLowerCase() == "y") ? "Yes" : "No";
+          this.recordStatus = item.newObj.status;
+          this.modalNewObj.status = (this.modalNewObj.status=="PROCESSD")?"PROCESSED":this.modalNewObj.status;
+        }
+        if (item.newObj.id) {
+          this.modalIdNewObj = item.newObj.id;
+          this.modalNewObj.id = this.modalIdNewObj;
+        }
+      }
+    }
+    }, err => { })
+  }
+
+  verifyModal() {
+    $("#ibanCheck-verify-confirmation-modal").modal("show");
+  }
+
+  verify() {
+
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.selectedRow = {};
+      this.selectedRow = {
+        "bic": this.selectedId,
+        "versionNumber": this.slectedVersionNumber
+      }
+      this.ibanCheckService.deleteRow(this.selectedRow).subscribe((item: any) => {
+        $("#ibanCheck-verify-confirmation-modal").modal("hide");
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('IBAN Check', 'Verify', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('IBAN Check', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#ibanCheck-verify-confirmation-modal").modal("hide");
+        this.commonServiceProvider.ShowToasts('IBAN Check', 'Delete', e.message, 'Danger');
+      }, () => {
+        this.backToList();
+      });
+    } else {
+      var id = {
+        "bic": this.selectedId,
+        "versionNumber": this.slectedVersionNumber
+      };
+      this.ibanCheckService.verifyRow(id).subscribe(data => {
+        $("#ibanCheck-verify-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('IBAN Check', 'Verify', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('IBAN Check', 'Verify', data.message, 'Danger');
+        }
+      }, error => {
+        this.commonServiceProvider.ShowToasts('IBAN Check', 'Verify', error.message, 'Danger');
+      }, () => {
+        $("#ibanCheck-verify-confirmation-modal").modal("hide");
+        this.backToList();
+      });
+    }
+  }
+
+  backToList() {
+    this.router.navigate(['./home/parameter/IBANCheck']);
+  }
+  cancelConfirmation() {
+    this.selectedRow = {};
+    $("#ibanCheck-verify-confirmation-modal").modal("hide");
+    $("#ibanCheck-reject-confirmation-modal").modal("hide");
+  }
+  rejectModal() {
+    $("#ibanCheck-reject-confirmation-modal").modal("show");
+  }
+  reject() {
+    if (this.selectedId) {
+      var id = {
+        "bic": this.selectedId,
+        "versionNumber": this.slectedVersionNumber
+      };
+      this.ibanCheckService.reject(id).subscribe(data => {
+        $("#ibanCheck-reject-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('IBAN Check', 'Reject', data.message, 'Success');
+          this.backToList();
+        } else {
+          this.commonServiceProvider.ShowToasts('IBAN Check', 'Reject', data.message, 'Danger');
+        }
+      },e => {
+        this.commonServiceProvider.ShowToasts('IBAN Check', 'Reject', e.message, 'Danger');
+      }, () => {
+        $("#ibanCheck-reject-confirmation-modal").modal("hide");
+      });
+    }
+  }
+}

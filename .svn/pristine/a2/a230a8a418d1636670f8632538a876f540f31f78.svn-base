@@ -1,0 +1,170 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { FileSystem } from '../../models/file-system';
+import { FileSystempk } from '../../models/file-systempk';
+import { FileSystemService } from '../../services/file-system.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-file-system-verify',
+  templateUrl: './file-system-verify.component.html',
+  styleUrls: ['./file-system-verify.component.css']
+})
+export class FileSystemVerifyComponent implements OnInit {
+
+  tempObj: any;
+  fileIdObjOld: FileSystempk = new FileSystempk();
+  fileIdObjNew: FileSystempk = new FileSystempk();
+  conObjNew: FileSystem = new FileSystem();
+  conObjOld: FileSystem = new FileSystem();
+  obj: FileSystem = new FileSystem();
+  recordStatus: String;
+  tabdata = { pageName: "FILE_SYSTEM.VERIFY.LABEL", url: "/home/parameter/fileSystemVerify", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private toastr: ToastrService, private router: Router,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private fileSystemService: FileSystemService
+    ,private _app_config_service: AppConfigurationServiceProvider) {
+
+    this.tempObj = window.atob(this.route.snapshot.paramMap.get('file'));
+    this.obj = JSON.parse(this.tempObj);
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('file');
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.fileSystemService).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getData() {
+    this.fileSystemService.getVerifyFileSystemById(this.obj.connectionId).subscribe((item: any) => {
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('File System', '', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.conObjOld = item.oldObj;
+
+          if (this.conObjOld.connectionType == 'R') {
+            this.conObjOld.connectionType = 'Receiving';
+          } else if (this.conObjOld.connectionType == 'S') {
+            this.conObjOld.connectionType = 'Sending';
+          } else if (this.conObjOld.connectionType == 'B') {
+            this.conObjOld.connectionType = 'Both';
+          }
+          this.recordStatus = this.conObjNew.status;
+
+        }
+        if (item.newObj) {
+          this.conObjNew = item.newObj;
+          if (this.conObjNew.connectionType == 'R') {
+            this.conObjNew.connectionType = 'Receiving';
+          } else if (this.conObjNew.connectionType == 'S') {
+            this.conObjNew.connectionType = 'Sending';
+          } else if (this.conObjNew.connectionType == 'B') {
+            this.conObjNew.connectionType = 'Both';
+          }
+
+          if (item.newObj) {
+            this.fileIdObjNew = item.newObj.filePk;
+            this.recordStatus = this.conObjNew.status;
+          }
+        }
+
+
+      }
+
+    }, (e) => {
+      console.log(e.message);
+    }, () => {
+      // console.log("finally")
+    });
+  }
+
+  verifyModal() {
+    $("#idVerifyGroupmodal").modal("show");
+  }
+
+  back() {
+    this.router.navigate(['./home/parameter/fileSystem']);
+  }
+  rejectModal() {
+    $("#idRejectGroupModal").modal("show");
+  }
+  cancelConfirmation() {
+    $("#verify-confirmation-modal").modal("hide");
+    $("#reject-confirmation-modal").modal("hide");
+  }
+  rejectGroupDetail() {
+
+  }
+  verifyGroupDetail() {
+
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.fileSystemService.deleteFileSystem(this.fileIdObjNew).subscribe((item: any) => {
+        $("#idVerifyGroupmodal").modal("hide");
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('File System', 'Verify', item.message, 'Success');
+          this.router.navigate(['./home/parameter/fileSystem']);
+        } else {
+          this.commonServiceProvider.ShowToasts('File System', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#idVerifyMqmModal").modal("hide");
+        this.commonServiceProvider.ShowToasts('File System', 'Delete', "Error", 'Danger');
+      }, () => {
+        console.log("finally")
+      });
+    } else {
+      $("#idVerifyGroupmodal").modal("hide");
+      this.fileSystemService.verifyFileSystem(this.fileIdObjNew).subscribe((item: any) => {
+        if (item.code == 'True') {
+          this.commonServiceProvider.ShowToasts('File System', 'Verify', item.message, 'Success');
+          this.router.navigate(['./home/parameter/fileSystem']);
+        } else {
+          this.commonServiceProvider.ShowToasts('File System', 'Verify', item.message, 'Danger');
+        }
+
+      }, (error) => {
+        console.log(error.message);
+        this.commonServiceProvider.ShowToasts('File System', 'Verify', error.message, 'Danger');
+      }, () => {
+      });
+    }
+  }
+
+}

@@ -1,0 +1,144 @@
+import { Component, OnInit } from '@angular/core';
+import { TcpIpDef } from '../../models/tcp-ip-def.model';
+import { TcpIpDefinitionService } from '../../services/tcp-ip-definition.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TcpIpDefPk } from '../../models/tcp-ip-def-pk.model';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import * as CryptoJS from 'crypto-js';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-create-tcp-ip-def',
+  templateUrl: './create-tcp-ip-def.component.html',
+  styleUrls: ['./create-tcp-ip-def.component.css']
+})
+export class CreateTcpIpDefComponent implements OnInit {
+
+  modalObj: TcpIpDef = new TcpIpDef();
+  modalIdObj: TcpIpDefPk = new TcpIpDefPk();
+  validationMessage: any;
+  directionSlider: boolean = false;
+  typeSlider: boolean = false;
+
+  tabdata = { pageName: "TCP_IP_DEF.CREATE.LABEL", url: "/home/parameter/createTcpIpDefinition", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private tcpIpDefService: TcpIpDefinitionService, private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+      this.modalObj.id = this.modalIdObj;
+  }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.tcpIpDefinition, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.tcpIpDefinition, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.modalObj = decryptedData;
+      this.modalIdObj = decryptedData.id;
+      this.modalObj.id = this.modalIdObj;
+      this.typeSlider = this.modalObj.connectionType=='S' ? true : false;
+      this.directionSlider = this.modalObj.direction=='I' ? true : false;
+    }
+  }
+
+  savePageDataToLocal() {
+    this.modalObj.connectionType = this.typeSlider ? 'S' : 'C';
+    this.modalObj.direction = this.directionSlider ? 'I' : 'O';
+    let saveData = this.modalObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.tcpIpDefinition, "Create");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.channelDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          $(".select2").select2();
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  add() {
+    this.validationMessage = {};
+    this.modalObj.connectionType = this.typeSlider ? 'S' : 'C';
+    this.modalObj.direction = this.directionSlider ? 'I' : 'O';
+    this.tcpIpDefService.createRow(this.modalObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Create', item.message, 'Success');
+        this.clear();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('TCP IP Definition', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log(e.message);
+
+    }, () => {
+    });
+  }
+
+  backToList() {
+    this.router.navigate(['./home/parameter/tcpIpDefinition']);
+    this.validationMessage = {};
+  }
+  clear() {
+    this.modalObj = new TcpIpDef();
+    this.modalObj.id = new TcpIpDefPk();
+    this.directionSlider = false;
+    this.typeSlider = false;
+    this.validationMessage = {};
+  }
+
+}

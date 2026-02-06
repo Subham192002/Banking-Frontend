@@ -1,0 +1,163 @@
+
+import { currencyCutOfDefModel } from './../../models/currency-cut-of-def.model';
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { CurrencyCutOfDefService } from '../../services/currency-cut-of-def.service';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-create-currency-cutof',
+  templateUrl: './create-currency-cutof.component.html',
+  styleUrls: ['./create-currency-cutof.component.css']
+})
+export class CreateCurrencyCutofComponent implements OnInit {
+  tabdata = { pageName: "CURRENCY_CUTOF_DEF.CREATE.LABEL", url: "/home/parameter/currencyCutOffDefCreate", isPinned: false, isActive: true };
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  coloumDropdown: boolean = false;
+  validationMessage: any = {};
+  dropDwn: any = [];
+  currencyCutOfDefModel: currencyCutOfDefModel = new currencyCutOfDefModel();
+  cutOfTypeSlider: boolean = false;
+
+  constructor(private _app_config_service: AppConfigurationServiceProvider, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider,
+    private currencyCutOfDefService: CurrencyCutOfDefService) { }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.currencyCutofDefinition, "Create");
+    }
+  }
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.currencyCutofDefinition, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+
+      this.currencyCutOfDefModel = decryptedData;
+      $("#productId_dropdown").val(decryptedData.id.productId).trigger("change");
+      this.cutOfTypeSlider = this.currencyCutOfDefModel.id.cutType == 2 ? true : false
+    }
+  }
+  savePageDataToLocal() {
+
+    this.currencyCutOfDefModel.id.productId = $("#productId_dropdown").val();
+    this.currencyCutOfDefModel.id.cutType = this.cutOfTypeSlider ? 2 : 1;
+
+    let saveData = this.currencyCutOfDefModel;
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.currencyCutofDefinition, "Create");
+
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        // console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+
+  }
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.currencyCutofDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+
+          this.getPageDataFromLocal();
+          this.getDropDownData();
+        }, 100);
+      }
+    }, error => {
+      // console.log(error.message);
+
+    }, () => {
+    });
+
+  }
+  getDropDownData() {
+    this.currencyCutOfDefService.getProductIdDropDwn().subscribe((item: any) => {
+      this.dropDwn = item.data;
+    }, e => {
+      // console.log("error");
+    }, () => {
+      //   console.log("finally")
+    });
+    setTimeout(() => {
+      this.getPageDataFromLocal();
+    }, 100);
+
+
+  }
+
+  add() {
+    this.validationMessage = {};
+    this.currencyCutOfDefModel.id.productId = $("#productId_dropdown").val();
+    this.currencyCutOfDefModel.id.cutType = this.cutOfTypeSlider ? 2 : 1;
+
+    this.currencyCutOfDefService.createCurrencyCutOf(this.currencyCutOfDefModel).subscribe((item: any) => {
+
+      if (item.code.toLowerCase() == "success") {
+        $("#productId_dropdown").val("0").trigger("change");
+        this.cutOfTypeSlider = false;
+        this.currencyCutOfDefModel = new currencyCutOfDefModel();
+        this.commonServiceProvider.ShowToasts('Country Detail', 'Create', item.message, 'Success');
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+
+          });
+
+        }
+        this.commonServiceProvider.ShowToasts('Country Detail', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      //console.log("error")
+
+    }, () => {
+      // console.log("finally")
+
+    });
+  }
+  backToList() {
+    this.router.navigate(["./home/parameter/currencyCutOffDefintion"]);
+
+  }
+  clear() {
+    $("#productId_dropdown").val("0").trigger("change");
+    this.validationMessage = {};
+    this.currencyCutOfDefModel = new currencyCutOfDefModel();
+    this.cutOfTypeSlider = false;
+
+  }
+}

@@ -1,0 +1,101 @@
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 125px;
+    height: 34px;
+  }
+
+    .switch input {
+      display: none;
+    }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #989999;
+    -webkit-transition: .4s;
+    transition: .4s;
+  }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      -webkit-transition: .4s;
+      transition: .4s;
+    }
+
+  input:checked + .slider {
+    background-color: #168ec6;
+  }
+
+  input:focus + .slider {
+    box-shadow: 0 0 1px #2196F3;
+  }
+
+  input:checked + .slider:before {
+    -webkit-transform: translateX(85px);
+    -ms-transform: translateX(85px);
+    transform: translateX(85px);
+  }
+
+  /*------ ADDED CSS ---------*/
+  .slideon {
+    display: none;
+  }
+
+  .slideon, .slideoff {
+    color: white;
+    position: absolute;
+    transform: translate(-50%,-50%);
+    top: 50%;
+    left: 50%;
+    font-size: 12px;
+    font-family: Verdana, sans-serif;
+  }
+
+  input:checked + .slider .slideon {
+    display: block;
+  }
+
+  input:checked + .slider .slideoff {
+    display: none;
+  }
+
+  /*--------- END --------*/
+
+  /* Rounded sliders */
+  .slider.round {
+    border-radius: 34px;
+  }
+
+    .slider.round:before {
+      border-radius: 50%;
+    }
+
+
+    .card-repair-reason {
+      /* box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2); */
+      border-radius: 5px;
+      background-color: rgb(214 233 243);
+    }
+    .title-repair-reason {
+      font-size: 1.1rem;
+    }
+
+    .container-repair-reason {
+      padding: 8px 10px;
+    }
+
+    .container-repair-reason p {
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+    }

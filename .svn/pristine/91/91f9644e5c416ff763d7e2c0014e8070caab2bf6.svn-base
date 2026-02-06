@@ -1,0 +1,8 @@
+
+export class CurrencySpreadPk {
+  clientId: string;
+  channelId: string;
+  curCode: string;
+}
+
+

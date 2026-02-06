@@ -1,0 +1,219 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'BIC_DETAIL.CREATE.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+
+              <div class="form-group">
+                <label for="bankName">{{ 'BIC_DETAIL.CREATE.BIC_CODE' | translate }}<a
+                    class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage['id.bic']}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="bicDetailIdObj.bic" id="idBic"
+                  [placeholder]="'BIC_DETAIL.CREATE.BIC_CODE' | translate" value=""
+                  [ngClass]="{'warring-input': validationMessage['id.bic'] != undefined}" />
+              </div>
+
+              <div class="form-group">
+                <label for="iban">{{ 'BIC_DETAIL.CREATE.IBAN_CODE' | translate }}<a
+                    class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.ibanCode}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="bicDetailObj.ibanCode"
+                  id="idIbanCode" [placeholder]="'BIC_DETAIL.CREATE.IBAN_CODE' | translate" value=""
+                  [ngClass]="{'warring-input': validationMessage.ibanCode != undefined}">
+              </div>
+
+              <!-- <div class="form-group">
+                <label for="domesticId">{{ 'BIC_DETAIL.CREATE.DOMESTIC_ID' | translate }}<a
+                    class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage['id.domesticId']}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="bicDetailIdObj.domesticId"
+                  id="idDomesticId" [placeholder]="'BIC_DETAIL.CREATE.DOMESTIC_ID' | translate" value=""
+                  [readonly]="isReadonly"
+                  [ngClass]="{'warring-input': validationMessage['id.domesticId'] != undefined}">
+              </div> -->
+
+              <div class="form-group">
+                <label for="primaryCountry">{{ 'BIC_DETAIL.CREATE.BANK_NAME_L2' | translate }}<a
+                    class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.bankNameL2}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="bicDetailObj.bankNameL2"
+                  id="idBankNameL2" [placeholder]="'BIC_DETAIL.CREATE.BANK_NAME_L2' | translate" value=""
+                  [ngClass]="{'warring-input': validationMessage.bankNameL2 != undefined}">
+              </div>
+
+              <div class="form-group">
+                <label for="bic">{{ 'BIC_DETAIL.CREATE.ADDRESS2' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage.address2}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="bicDetailObj.address2"
+                  id="idAddress2" [placeholder]="'BIC_DETAIL.CREATE.ADDRESS2' | translate" value=""
+                  [ngClass]="{'warring-input': validationMessage.address2 != undefined}">
+              </div>
+
+              <div class="form-group">
+                <label for="bic">{{ 'BIC_DETAIL.CREATE.ZIP' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage.zip}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="bicDetailObj.zip" id="idZip"
+                  [placeholder]="'BIC_DETAIL.CREATE.ZIP' | translate" value=""
+                  [ngClass]="{'warring-input': validationMessage.zip != undefined}">
+              </div>
+
+              <div class="col-md-4">
+                <label for="bic">{{ 'BIC_DETAIL.CREATE.DOMESTIC_SERVICE' | translate }}</label>
+                <div class="form-group">
+                  <label class="switch">
+                    <input type="checkbox" [(ngModel)]="domesticServiceSlider" id="idTogBtn">
+                    <div class="slider round">
+                      <span class="slideon" style="left: 23px;">{{ 'BUTTON.YES' | translate }}</span>
+                      <span class="slideoff" style="left: 64px;">{{ 'BUTTON.NO' | translate }}</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+                <!-- <div class="col-md-4">
+                  <label for="avService">{{ 'BIC_DETAIL.CREATE.AV_SERVICE' | translate }}</label>
+                  <div class="form-group">
+                    <label class="switch">
+                      <input type="checkbox" [(ngModel)]="avServiceSlider" id="idAvServiceSlider">
+                      <div class="slider round">
+                        <span class="slideon" style="left: 35px;">{{ 'BUTTON.YES' | translate }}</span>
+                        <span class="slideoff" style="left: 75px;">{{ 'BUTTON.NO' | translate }}</span>
+                      </div>
+                    </label>
+                  </div>
+                </div> -->
+
+
+
+
+
+
+            </div>
+            <!-- /.col -->
+            <div class="col-md-6">
+
+              <div class="form-group">
+                <label for="chargeDuration">{{ 'BIC_DETAIL.CREATE.COUNTRY_CODE' | translate
+                  }}<a class="psh-label-requried">*</a></label> <span
+                  class="error-msg-span">{{validationMessage.countryCode}}</span>
+                <ng-select #service [placeholder]="'BIC_DETAIL.CREATE.COUNTRY_CODE' | translate" id="idCountryCode"
+                  [(ngModel)]="bicDetailObj.countryCode" [items]="currencyList">
+                  <ng-template ng-header-tmp>
+                    <input class="select-filter-input" type="text" (input)="service.filter($event.target.value)" />
+                  </ng-template>
+                </ng-select>
+              
+              </div>
+
+              <!-- 
+              <div class="form-group">
+                <label for="bankName">{{ 'BIC_DETAIL.CREATE.ALTERNATE_ID' | translate }}<a
+                    class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage['id.alternateId']}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="bicDetailIdObj.alternateId"
+                  style="text-transform:uppercase" id="idBic2"
+                  [placeholder]="'BIC_DETAIL.CREATE.ALTERNATE_ID' | translate" value="" [readonly]="isReadonly"
+                  [ngClass]="{'warring-input': validationMessage.alternateId != undefined}">
+              </div> -->
+
+              <div class="form-group">
+                <label for="referenceId">{{ 'BIC_DETAIL.CREATE.BANK_NAME_L1' | translate }}<a
+                    class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.bankNameL1}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="bicDetailObj.bankNameL1"
+                  id="idBankNameL1" [placeholder]="'BIC_DETAIL.CREATE.BANK_NAME_L1' | translate" value=""
+                  [ngClass]="{'warring-input': validationMessage.bankNameL1 != undefined}">
+              </div>
+
+              <div class="form-group">
+                <label for="bic">{{ 'BIC_DETAIL.CREATE.ADDRESS1' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage.address1}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="bicDetailObj.address1"
+                  id="idAddress1" [placeholder]="'BIC_DETAIL.CREATE.ADDRESS1' | translate" value=""
+                  [ngClass]="{'warring-input': validationMessage.address1 != undefined}">
+              </div>
+
+              <div class="form-group">
+                <label for="bic">{{ 'BIC_DETAIL.CREATE.CITY' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage.city}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="bicDetailObj.city" id="idCity"
+                  [placeholder]="'BIC_DETAIL.CREATE.CITY' | translate" value=""
+                  [ngClass]="{'warring-input': validationMessage.city != undefined}">
+              </div>
+
+              <div class="form-group">
+                <label for="bic">{{ 'BIC_DETAIL.CREATE.PHONE' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage.phone}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="bicDetailObj.phone" id="idPhone"
+                  [placeholder]="'BIC_DETAIL.CREATE.PHONE' | translate" value=""
+                  [ngClass]="{'warring-input': validationMessage.phone != undefined}">
+              </div>
+
+
+                <div class="col-md-4">
+                  <label for="bic">{{ 'BIC_DETAIL.CREATE.IPS_SERVICE' | translate }}</label>
+                  <div class="form-group">
+                    <label class="switch">
+                      <input type="checkbox" [(ngModel)]="ipsServiceSlider" id="idTogBtn">
+                      <div class="slider round">
+                        <span class="slideon" style="left: 35px;">{{ 'BUTTON.YES' | translate }}</span>
+                        <span class="slideoff" style="left: 75px;">{{ 'BUTTON.NO' | translate }}</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- <div class="col-md-4">
+                  <label for="afService">{{ 'BIC_DETAIL.CREATE.AF_SERVICE' | translate }}</label>
+                  <div class="form-group">
+                    <label class="switch">
+                      <input type="checkbox" [(ngModel)]="afServiceSlider" id="idAfServiceSlider">
+                      <div class="slider round">
+                        <span class="slideon" style="left: 35px;">{{ 'BUTTON.YES' | translate }}</span>
+                        <span class="slideoff" style="left: 75px;">{{ 'BUTTON.NO' | translate }}</span>
+                      </div>
+                    </label>
+                  </div>
+                </div> -->
+            </div>
+            <!-- /.col -->
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="addBicDetail()">
+            {{ 'BUTTON.ADD' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

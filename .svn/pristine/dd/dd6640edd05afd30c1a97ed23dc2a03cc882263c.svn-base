@@ -1,0 +1,6 @@
+export class IncomingControlMessagesSearch {
+  pshReference: string;
+  transactionReference: string;
+  messageType: string;
+  dateRange: string;
+}

@@ -1,0 +1,143 @@
+import { Component, OnInit } from '@angular/core';
+import { RestServiceDefinitionService } from '../../services/rest-service-definition.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { RestService } from '../../models/rest-service';
+import { ToastrService } from 'ngx-toastr';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import * as fileSaver from 'file-saver';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { RestServicePK } from '../../models/rest-service-pk';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+@Component({
+  selector: 'app-rest-service-view',
+  templateUrl: './rest-service-view.component.html',
+  styleUrls: ['./rest-service-view.component.css']
+})
+export class RestServiceViewComponent implements OnInit {
+  restServiceDetailObj: RestService = new RestService();
+  restServiceDetailIdObj: RestServicePK = new RestServicePK();
+  validationMessage: any;
+  selectedServiceId: string;
+
+  tempFileReqJson: any;
+  tempFileResJson: any;
+  tempFileResXsd: any;
+  tempFileEncCert: any;
+  downloadUrl: string;
+
+  screenPermissions: any = {};
+  selectedVersionNumber: string;
+  tabdata = { pageName: "Rest Service View", url: "/home/parameter/restServiceView", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  constructor(private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider,private restServiceDefinitionService:RestServiceDefinitionService, private route: ActivatedRoute) {
+    this.selectedServiceId = window.atob(this.route.snapshot.paramMap.get('serviceId'));
+    this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('serviceId')+"/"
+        +this.route.snapshot.paramMap.get('versionNumber');
+  }
+
+  ngOnInit(){
+    this.checkAndGetScreenPermission();
+    this.validationMessage = {};
+  }
+
+  ngAfterViewInit() {
+
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.restServiceDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          this.restServiceDefintion();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+  restServiceDefintion(){
+    this.restServiceDefinitionService.getRestServiceDetail(this.selectedServiceId, this.selectedVersionNumber).subscribe((item: any) => {
+     console.log(item);
+       this.tempFileReqJson = item.requestJson;
+       this.tempFileResJson = item.responseJson;
+      // this.tempFileResXsd = item.resXsd;
+      // this.tempFileEncCert = item.encCert;
+
+       delete item.requestJson;
+       delete item.responseJson;
+      // delete item.resXsd;
+      // delete item.encCert;
+
+       this.restServiceDetailObj = item;
+       this.restServiceDetailIdObj = this.restServiceDetailObj.id;
+      // $("#idResXsdLabel").text(item.resXsdName);
+      // $("#idDstXsdLabel").text(item.dstXsdName);
+      // $("#idPubCertLabel").text(item.pubCertName)
+      // $("#idEncCertLabel").text(item.encCertName);
+      // $("input").prop("disabled",true);
+    }, error => {
+      this.commonServiceProvider.ShowToasts('Rest Service Detail', 'Get', error.message, 'Danger');
+
+    }, () => {
+      //console.log("finally")
+    });
+  }
+
+
+fileDownload(fileIndex){
+    let filename= "";
+    var byteString;
+    if(fileIndex==1){
+      filename =  this.restServiceDetailObj.requestJson;
+      byteString = atob(this.tempFileReqJson);
+    }else if(fileIndex==2){
+      filename =  this.restServiceDetailObj.responseJson;
+      byteString = atob(this.tempFileResJson);
+    }
+    // else if(fileIndex==3){
+    //   filename =  this.restServiceDetailObj.resXsdName;
+    //   byteString = atob(this.tempFileResXsd);
+    // }else{
+    //   filename =  this.restServiceDetailObj.encCertName;
+    //   byteString = atob(this.tempFileEncCert);
+    // }
+        var ab = new ArrayBuffer(byteString.length);
+        var ia = new Uint8Array(ab);
+        for (var i = 0; i < byteString.length; i++) {
+          ia[i] = byteString.charCodeAt(i);
+        }
+        const blob = new Blob([ab], { type: "application/octet-stream" });
+        fileSaver.saveAs(blob, filename);
+  }
+
+
+
+  backToList(){
+    this.router.navigate(['./home/parameter/restService']);
+  }
+
+}

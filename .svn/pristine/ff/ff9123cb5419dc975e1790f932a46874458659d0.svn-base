@@ -1,0 +1,335 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { IncomingEnquiryService } from '../../services/incoming-enquiry.service';
+import { HeaderConfig } from '../incoming-enquiry.component';
+import { Location } from "@angular/common";
+import * as moment from 'moment';
+import * as fileSaver from "file-saver";
+import { IncomingEnquiry } from '../../model/incoming-enquiry';
+import { CreditorDetails } from '../../model/creditor-details';
+import { UltimateCreditorDetails } from '../../model/ultimate-creditor-details';
+import { DebitorDetails } from '../../model/debitor-details';
+import { Other } from '../../model/other';
+import { UltimateDebitorDetails } from '../../model/ultimate-debitor-details';
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-display-in-enquiry',
+  templateUrl: './display-in-enquiry.component.html',
+  styleUrls: ['./display-in-enquiry.component.css']
+})
+export class DisplayInEnquiryComponent implements OnInit {
+
+  dataObj: IncomingEnquiry;
+  credObj: CreditorDetails;
+  ulCredObj:UltimateCreditorDetails;
+  dbObj:DebitorDetails;
+  uldbObj:UltimateDebitorDetails;
+  othObj:Other
+  pshReference: string;
+
+  tabdata = {
+    pageName: "IN_ENQ.DISPLAY.LABEL",
+    url: "/home/rtp/incomingEnquiryDetails",
+    isPinned: false,
+    isActive: true,
+  };
+  accountDataObj: any = {};
+  eventDataObj: any = [];
+  statusThemeCode: any = 0;
+  validationMessage: any = {};
+  selectedIndex: number;
+  searchObj: any;
+  additionalInfo: any;
+
+  downloadBtnVisiblity: boolean = false;
+  bankIdDownload: string;
+  pshRefDownload: string;
+  eventIdDownload: string;
+  psrIdDownload: string;
+  envPsrPk: any = {};
+
+  actualAccReadOnlyFlag:boolean = false;
+  showButton:boolean = true;
+  showUpdateButton:boolean = true;
+  showCompleteButton:boolean = true;
+  selectedPaymentInfoId: any;
+  selectedInstructionUuid: any;
+
+  constructor(
+    private incomingEnquiryService: IncomingEnquiryService,
+    private toastr: ToastrService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private commonServiceProvider: CommonServiceProvider,
+    private location: Location
+
+  ) {
+    this.selectedPaymentInfoId = window.atob(this.route.snapshot.paramMap.get("paymentInfoId"));
+    this.selectedInstructionUuid = window.atob(this.route.snapshot.paramMap.get("instructionUuid"));
+    this.tabdata.url = this.tabdata.url  +"/" +this.route.snapshot.paramMap.get("paymentInfoId")+"/"+this.route.snapshot.paramMap.get("instructionUuid");
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  getAdditionalInfo() {
+
+    this.incomingEnquiryService.getIncomingEnquiryDetail(this.selectedPaymentInfoId,this.selectedInstructionUuid).subscribe((item: any) => {
+
+      this.dataObj = item;
+      this.credObj=item;
+      this.ulCredObj=item;
+      this.dbObj=item;
+      this.othObj=item;
+      this.uldbObj=item;
+
+    }, (error) => {
+      console.log(error.message);
+    },
+      () => { }
+    );
+  }
+
+  getAddInfo() {
+    this.downloadBtnVisiblity = false
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.incomingEnquiry
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.dspFl == "Y") {
+            setTimeout(() => {
+              this.getSearchDataFromLocal();
+              this.getThemeConfig();
+              this.getAdditionalInfo();
+            }, 100);
+          }
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+  }
+
+  get(label) {
+    return "IN_ENQ.DISPLAY." + label;
+  }
+
+  backToList() {
+    this.location.back();
+  }
+
+  amountFormat(data) {
+    return Number(parseFloat(data).toFixed(2)).toLocaleString("en", {
+      minimumFractionDigits: 2,
+    });
+  }
+
+  dateFormat(data, isTime = false) {
+    let fromat = isTime ? "DD-MM-YYYY hh:MM A" : "DD-MM-YYYY";
+    let res = data != undefined ? moment(data).format(fromat) : "";
+    return res;
+  }
+  getSearchDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(
+      ScreenIdService.screen_list.incomingEnquiry,
+      "List"
+    );
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.searchObj = decryptedData.searchObj;
+    }
+  }
+
+  getEvents() {
+console.log(this.pshReference);
+
+    this.downloadBtnVisiblity = true;
+    this.incomingEnquiryService
+      .getEventDetail(this.dataObj.pshReference)
+      .subscribe(
+        (item) => {
+          this.eventDataObj = item;
+          this.eventDataObj.forEach((element) => {
+            if (element.id.eventId && !this.isNumeric(element.id.eventId)) {
+              element.icon =
+                "assets/resources/img/statusiconcolor/" +
+                this.statusThemeCode +
+                "/create.png";
+            } else if (element.id.psrId) {
+              element.icon =
+                "assets/resources/img/statusiconcolor/" +
+                this.statusThemeCode +
+                "/create.png";
+                // "/" +
+                // element.id.psrId.toLowerCase() +
+                // ".png";
+            }
+          });
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+          // console.log("finally")
+        }
+      );
+  }
+
+  getThemeConfig() {
+    this.incomingEnquiryService.GetThemeConfig().subscribe(
+      (item: any) => {
+        if (item.code == undefined) {
+          this.statusThemeCode = item.gridTheme;
+          this.eventDataObj.forEach((element) => {
+            if (element.icon) {
+              element.icon = "";
+              element.icon =
+                "assets/resources/img/statusiconcolor/" +
+                this.statusThemeCode +
+                "/" +
+                element.icon +
+                ".png";
+            }
+          });
+        }
+      },
+      (error) => {},
+      () => {}
+    );
+  }
+
+  formatDateTime(data) {
+    return data ? moment(data).format("DD-MM-YYYY hh:mm A") : "";
+  }
+
+  isNumeric(str: any) {
+    if (typeof str != "string") return false;
+    return !isNaN(parseFloat(str));
+  }
+
+  verify() {
+    $("#verify-confirmation-modal").modal("show");
+  }
+  cancelConfirmation() {
+    $("#verify-confirmation-modal").modal("hide");
+  }
+
+
+  cancelReturnConfirmation() {
+    $("#return-confirmation-modal").modal("hide");
+  }
+
+  return() {
+    $("#return-confirmation-modal").modal("show");
+  }
+  selectRow(obj) {
+    $("#idEventsPsrTable tbody").on("click", "tr", (event) => {
+      $("#idEventsPsrTable tbody tr").removeClass("selected");
+      $(event.currentTarget).toggleClass("selected");
+    });
+    console.log(obj)
+    this.envPsrPk.bankId = obj.id.bankId;
+    this.envPsrPk.pshReference = obj.id.pshReference;
+    this.envPsrPk.eventId = obj.id.eventId;
+    this.envPsrPk.psrId = obj.id.psrId;
+  }
+
+  downloadEventMessage() {
+    if(this.envPsrPk.bankId==undefined || this.envPsrPk.pshReference==undefined || this.envPsrPk.eventId==undefined ||
+      this.envPsrPk.psrId==undefined){
+      this.commonServiceProvider.ShowToasts("", "", "Please Select a Record.", "Danger");
+    }else{
+      this.incomingEnquiryService
+      .downloadEventsMessage(this.envPsrPk)
+      .subscribe(
+        (item: any) => {
+          if(item.data=="" && item.fileName=="empty" && !item.status){
+            this.commonServiceProvider.ShowToasts("", "", "No Message Exist For The Selected Record.", "Danger");
+          }else{
+            this.saveToFileSystem(item);
+            this.commonServiceProvider.ShowToasts("", "", "Downloading File.", "Success");
+          }
+        },
+        (error) => {
+          this.commonServiceProvider.ShowToasts("", "", "Download Failed.", "Danger");
+        },
+        () => { }
+      );
+    }
+  }
+
+  saveToFileSystem(item) {
+    if (item.status) {
+      const contentType: string = item.type;
+      // const contentType: string = "text/csv";
+      const filename = item.fileName;
+      // const filename = "test.txt";
+      var byteString = atob(item.data);
+      // var byteString = "test file content ;)";
+      var ab = new ArrayBuffer(byteString.length);
+      var ia = new Uint8Array(ab);
+      for (var i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+      const blob = new Blob([ab], { type: contentType });
+      fileSaver.saveAs(blob, filename);
+    } else{
+      this.commonServiceProvider.ShowToasts("", "", "Download Failed.", "Danger");
+    }
+  }
+
+  formatEsbMessage(message): string{
+    var msgStr = atob(message);
+    if(msgStr.length > 20){
+      msgStr = msgStr.substr(0,17) + "...";
+    }
+    return msgStr;
+  }
+
+  complete() {
+    $("#complete-confirmation-modal").modal("show");
+  }
+  cancelCompleteConfirmation() {
+    $("#complete-confirmation-modal").modal("hide");
+  }
+
+next(){
+
+}
+previous(){
+
+}
+
+}

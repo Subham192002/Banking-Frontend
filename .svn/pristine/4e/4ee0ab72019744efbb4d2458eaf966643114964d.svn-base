@@ -1,0 +1,376 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../../common/models/table-config.model';
+import { SadadMoi } from '../../model/sadad.moi.model';
+import {SadadMOIService} from '../../services/sadad.moi.service';
+import {SadadBillerService} from '../../services/sadad.biller.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-sadad-display',
+  templateUrl: './sadad-display.component.html',
+  styleUrls: ['./sadad-display.component.css']
+})
+export class SadadDisplayComponent implements OnInit {
+
+  moiObject: SadadMoi = new SadadMoi();
+  billerName: any = [];
+  validationMessage: any = {};
+  createScreen: boolean = true;
+  previewScreen: boolean = false;
+  summaryScreen: boolean = false;
+
+
+  tabdata = { pageName: "SADAD_MOI.LABEL.DISPLAY_MOI", url: "/home/sadad/displaySadadMoi", isPinned: false, isActive: true,isChildPage:"true",childPageType:"DISPLAY" };
+  wiardNo: any = 1;
+  progress1: any = "";
+  progress2: any = "";
+  finalStatus: any = {};
+  billReferenceLabel: any = "Biller Reference Number";
+  statusTableDom: string;
+  uniqueRef: string;
+  billReference: string;
+  navigationSubscription: any;
+  dynamicFieldData: any = [];
+  dynamicFieldValue: any[] = [];
+  subServiceListForUser: any;
+  selectedApplicationType: any;
+  selectedRows: any[] = [];
+  routerReceivedData: any;
+  sadadTrnEnqTable: any;
+  appName: string;
+  selectedId: any;
+  benRef: string;
+  serviceType : string = "";
+  serviceListForUser: any = [];
+  moiDetails: any;
+
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private router: Router, private route: ActivatedRoute, private sadadBillerService: SadadBillerService,
+    private moiService: SadadMOIService,private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+    this.routerReceivedData = this.router.getCurrentNavigation().extras.state as any;
+    if (this.routerReceivedData) {
+      this.selectedRows = this.routerReceivedData.selectedRows;
+    //  console.log(this.routerReceivedData)
+    }
+
+
+    //this.tabdata.url = "/home/sadad/displaySadadMoi";
+
+    this.appName = this._app_config_service.getAppName();
+
+
+
+
+
+	  this.navigationSubscription = this.router.events.subscribe((e: any) => {
+            // If it is a NavigationEnd event re-initalise the component
+            if (e instanceof NavigationEnd) {
+                let ref1 = this.route.snapshot.paramMap.get("id");
+                if (ref1 != null)
+                  this.selectedId = window.atob(ref1);
+
+                this.router.navigated = false;
+            }
+        });
+  }
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+        this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+            //this.screenPermissions = item
+           // console.log(item)
+            this.getscreenButtonsActions(item);
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    } else {
+        this.getscreenButtonsActions(userDetails)
+    }
+}
+screenPermissions: any = {};
+getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.sadadMOIsummary).subscribe((item: any) => {
+        this.screenPermissions = item;
+      //  console.log(item);
+        if (item.dspFl == 'Y') {
+            setTimeout(() => {
+            //  console.log("inside time out");
+                this.setNgAfterViewOnItCustom();
+            }, 100);
+        }
+    }, error => {
+        console.log(error.message);
+
+    }, () => {
+    });
+}
+
+
+  setNgAfterViewOnItCustom() {
+   // console.log("inside setNg");
+    this.getPageDataFromLocal();
+
+    this.getMoiList();
+
+  }
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.sadadMOIsummary, "Display");
+    }
+
+  }
+  savePageDataToLocal() {
+    let data = {
+     //data you want to preserve
+    selectedRows: this.selectedRows
+    }
+    this.commonServiceProvider.savePageDataWithencryption(data, ScreenIdService.screen_list.sadadMOIsummary, "Display");
+  }
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.sadadMOIsummary, "Display");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+	//get preserved data
+      this.selectedRows = decryptedData.selectedRows;
+    }
+  }
+
+  getMoiList() {
+    if (this.selectedRows && this.selectedRows.length == 1) {
+      this.uniqueRef = this.selectedRows[0].uniqueRef;
+      this.benRef = this.selectedRows[0].benefRefNumber;
+     // this.moiService.getServiceListForUSer().subscribe(data => {
+        this.serviceListForUser = [{"serviceType":"090","serviceName":"Alien Control"},{"serviceType":"091","serviceName":"Driving License"},{"serviceType":"094","serviceName":"Motor Vehicles"},{"serviceType":"092","serviceName":"Saudi Passports"}];//data;
+        this.getMoiObjct();
+     // });
+
+    } else if (this.selectedRows && this.selectedRows.length > 1) {
+      this.getSadadMoi();
+    }
+  }
+
+  billerNameObject: any = {};
+  getMoiObjct() {
+    this.moiService.getMOIById(this.uniqueRef,this.benRef).subscribe(item => {
+     // console.log(item);
+      if (item) {
+        this.moiObject = item;
+        this.moiObject.accountNumber=item.debitAccount;
+        this.moiObject.uniqueRefernce=item.uniqueRef;
+        this.serviceListForUser.forEach(element => {
+          if(element.serviceType==item.serviceId){
+            this.serviceType = item.serviceName;
+          }
+        });
+        this.dynamicFieldValue[0] = "";
+        if (item.field1 && item.field1 != null) {
+          this.dynamicFieldValue[1] = item.field1;
+        }
+        if (item.field2 && item.field2 != null) {
+          this.dynamicFieldValue[2] = item.field2;
+        }
+        if (item.field3 && item.field3 != null) {
+          this.dynamicFieldValue[3] = item.field3;
+        }
+        if (item.field4 && item.field4 != null) {
+          this.dynamicFieldValue[4] = item.field4;
+        }
+        if (item.field5 && item.field5 != null) {
+          this.dynamicFieldValue[5] = item.field5;
+        }
+        if (item.field6 && item.field6 != null) {
+          this.dynamicFieldValue[6] = item.field6;
+        }
+        if (item.field7 && item.field7 != null) {
+          this.dynamicFieldValue[7] = item.field7;
+        }
+        this.moiService.GetMoiDetails(this.uniqueRef,this.benRef).subscribe(data => {
+          this.moiDetails = data;
+        });
+        this.getApplicationType(item.applicationType)
+        this.getDynamicData();
+      }
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    });
+  }
+
+
+getTotalPaymentAmount(feeDetails: any[]) {
+  var total = 0;
+  return feeDetails.reduce((a, b) =>
+    a + Number(b.feeAmount), 0
+  ).toFixed(2);
+};
+  getApplicationType(key) {
+    this.moiService.getMoiSubService(this.moiObject.serviceId).subscribe(data => {
+      this.subServiceListForUser = data;
+      this.subServiceListForUser.forEach(element => {
+        if (element.applicationType == key) {
+          this.selectedApplicationType = element.applicationName;
+        }
+      });
+    });
+  }
+  getDynamicData() {
+    this.moiService.loadDynamicFields(this.moiObject.serviceId, this.moiObject.applicationType).subscribe(data => {
+      this.dynamicFieldData = data;
+     // console.log(data);
+    });
+  }
+
+
+
+  backToList() {
+    this.router.navigate(['./home/sadad/MOISummary']);
+  }
+
+
+  initialHead: HeaderConfig[] = [
+    { name: "SERVICE_TYPE", isSelected: false },
+    { name: "APPLICATION_TYPE", isSelected: false },
+    { name: "DUE_DATE", isSelected: false },
+    { name: "DUE_AMOUNT", isSelected: false },
+    { name: "REQUEST_TYPE", isSelected: false },
+    { name: "PAID_AMOUNT", isSelected: false },
+    { name: "BANK_REFERNCE", isSelected: false },
+    { name: "DEBIT_ACCOUNT", isSelected: false },
+    { name: "UNIQUE_REF", isSelected: false },
+    { name: "BENEF_REF_NUMBER", isSelected: false },
+    { name: "CREATE_DATE", isSelected: false },
+    { name: "STATUS", isSelected: false },
+    { name: "STATUS_DESCRIPTION", isSelected: false },
+    { name: "PAID_DATE", isSelected: false },
+    { name: "PAID_STATUS", isSelected: false },
+    { name: "SADAD_REFERENCE", isSelected: false },
+  ];
+  buttonOb = {
+    edit: false,
+    verify: false,
+    delete: false,
+    display: false
+  }
+  tableConfigOb: TableConfig = new TableConfig();
+  getSadadMoi() {
+    var token = JSON.parse(localStorage.getItem(this.appName + "-TokenDetails"));
+    this.sadadTrnEnqTable = $('#sadadMoiTable').DataTable({
+      data: this.selectedRows,
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: false,
+      "autoWidth": false,
+      "responsive": true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      // "bSort": false,
+      "dom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "serviceType", "bSortable": false },
+        { "mDataProp": "applicationType", "bSortable": false },
+        { "mDataProp": "dueDate", "bSortable": false },
+        { "mDataProp": "dueAmount", "bSortable": false },
+        {
+          "mDataProp": "reqestType", "bSortable": false,
+          "mRender": (data) => {
+            if (data == 1) {
+              return "MOI Payment Request";
+            } else if (data == 2) {
+              return "MOI Refund Request";
+            }
+          }
+        },
+        { "mDataProp": "paidAmount", "bSortable": false },
+        { "mDataProp": "bankRefernce", "bSortable": false },
+        { "mDataProp": "debitAccount", "bSortable": false },
+        { "mDataProp": "uniqueRef", "bSortable": false, },
+        { "mDataProp": "benefRefNumber", "bSortable": false },
+        { "mDataProp": "createDate", "bSortable": false },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data == 'PROCESSD') {
+              return '<span class="badge badge-primary cib-badge-pending">Pending Approval</span>';
+            } else if (data == 'DELETE') {
+              return '<span class="badge badge-primary cib-badge-pending">Pending Approval</span>';
+            } else if (data == 'VERIFIED') {
+              return '<span class="badge badge-primary cib-badge-approve">Approved</span>'
+            } else if (data == 'REJECT') {
+              return '<span class="badge badge-primary cib-badge-reject">Rejected</span>'
+            } else if (data == 'DELETED') {
+              return '<span class="badge badge-primary cib-badge-delete">Deleted</span>'
+            }
+            return data;
+          }
+        },
+        { "mDataProp": "statusDescr", "bSortable": false },
+        { "mDataProp": "paidDate", "bSortable": false },
+        { "mDataProp": "paidStatus", "bSortable": false },
+        { "mDataProp": "sadadReference", "bSortable": false },
+
+      ]
+    });
+    $('#sadadMoiTable tbody').on('click', 'tr', (event) => {
+      // $(event.currentTarget).toggleClass('selected');
+      if (!$(event.currentTarget).hasClass("selected")) {
+        $('#sadadMoiTable tbody tr').removeClass("selected");
+        $(event.currentTarget).toggleClass('selected');
+        //this.refreshGridButton();
+      } else {
+        $(event.currentTarget).removeClass("selected");
+      }
+    });
+
+  }
+  get(label) {
+    return 'SADAD_MOI.FORM.' + label;
+  }
+
+  getSelect(label) {
+    return 'COMMONFIELD.' + label;
+  }
+
+  getFieldValue(defaultValue: any[], fieldValue: string) {
+    if (defaultValue.length > 0) {
+      var field = defaultValue.filter(d => d.value == fieldValue);
+      return field[0].name;
+    } else {
+      return fieldValue;
+    }
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

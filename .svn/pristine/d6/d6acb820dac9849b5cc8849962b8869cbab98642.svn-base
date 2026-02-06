@@ -1,0 +1,201 @@
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { ToastrService } from 'ngx-toastr';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CommonServiceProvider } from './../../../../shared/services/common.service';
+import { NotificationDefinitionService } from './../../services/notification-definition.service';
+import { NotificationConfigPK } from './../../models/notification-configPK';
+import { Component, OnInit } from '@angular/core';
+import { NotificationConfig } from '../../models/notification-config';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-verify-notification-def',
+  templateUrl: './verify-notification-def.component.html',
+  styleUrls: ['./verify-notification-def.component.css']
+})
+export class VerifyNotificationDefComponent implements OnInit {
+
+  notificationConfigOldObj: NotificationConfig = new NotificationConfig();
+  notificationConfigIdOldObj: NotificationConfigPK = new NotificationConfigPK();
+  notificationConfigNewObj: NotificationConfig = new NotificationConfig();
+  notificationConfigIdNewObj: NotificationConfigPK = new NotificationConfigPK();
+
+
+  selectedbankId: string;
+  selectedServiceId: string;
+  selectedProductId: string;
+  selectedErrorValue: string;
+  selectedErrorTag: string;
+  selectedVersionNumber: string;
+  recordStatus: string;
+  selectedRowForDelete: any;
+  screenPermissions: any = {};
+
+  constructor(private notificationDefService: NotificationDefinitionService,
+    private toastr: ToastrService, private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+
+    this.selectedbankId = window.atob(this.route.snapshot.paramMap.get('bankId'));
+    this.selectedServiceId = window.atob(this.route.snapshot.paramMap.get('serviceId'));
+    this.selectedProductId = window.atob(this.route.snapshot.paramMap.get('productId') );
+    this.selectedErrorValue = window.atob(this.route.snapshot.paramMap.get('errorValue'));
+    this.selectedErrorTag = window.atob(this.route.snapshot.paramMap.get('errorTag') );
+    this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber') );
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission()
+
+  }
+
+  getData(){
+    this.notificationDefService.getToBeVerifiedNotifyDefData(this.selectedbankId,this.selectedServiceId,this.selectedProductId,this.selectedErrorValue,this.selectedErrorTag).subscribe(item => {
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('Product Code Detail', 'Verify', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.notificationConfigOldObj = item.oldObj;
+          if (item.oldObj.id) {
+            this.notificationConfigIdOldObj = item.oldObj.id;
+            this.notificationConfigOldObj.id = this.notificationConfigIdOldObj;
+          }
+
+        }
+        if (item.newObj) {
+          this.notificationConfigNewObj = item.newObj;
+          if (item.newObj && item.newObj.status) {
+            this.recordStatus = item.newObj.status;
+          }
+          if (item.newObj.id) {
+            this.notificationConfigIdNewObj = item.newObj.id;
+            this.notificationConfigNewObj.id = this.notificationConfigIdNewObj;
+          }
+        }
+      }
+    }, err => { })
+
+  }
+
+  rejectNotificationDef(){
+    if (this.selectedbankId && this.selectedServiceId && this.selectedProductId && this.selectedErrorValue && this.selectedErrorTag ) {
+      var id = {
+        "bankId": this.selectedbankId,
+        "productId":this.selectedProductId,
+        "errorValue":this.selectedErrorValue,
+        "serviceId":this.selectedServiceId,
+        "errorTag":this.selectedErrorTag,
+        "versionNumber": this.selectedVersionNumber
+      };
+      this.notificationDefService.rejectNotificationDef(id).subscribe(data => {
+        $("#reject-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Notification Definition Code Detail', 'Reject', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Notification Definition Detail', 'Reject', data.message, 'Danger');
+        }
+      }, () => {
+        $("#reject-confirmation-modal").modal("hide");
+        console.log('some error')
+      })
+    }
+  }
+
+  verifyModal(){
+    $("#verify-confirmation-modal").modal("show");
+  }
+  rejectModal(){
+    $("#reject-confirmation-modal").modal("show");
+  }
+
+  backToList() {
+    this.router.navigate(['./home/instantPayment/notificationDefinition']);
+  }
+
+  cancelConfirmation() {
+    this.selectedRowForDelete = {};
+    $("#verify-confirmation-modal").modal("hide");
+    $("#reject-confirmation-modal").modal("hide");
+  }
+
+
+  verifyProductCodeDetail() {
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.selectedRowForDelete = {};
+      this.selectedRowForDelete = {
+        "bankId": this.selectedbankId,
+        "serviceId": this.selectedServiceId,
+        "productId": this.selectedProductId,
+        "errorTag": this.selectedErrorTag,
+        "errorValue": this.selectedErrorTag,
+        "versionNumber": this.selectedVersionNumber
+
+
+      }
+      this.notificationDefService.deleteNotifyDefDetail(this.selectedRowForDelete).subscribe((item: any) => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Product Code Detail', 'Verify', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Product Code Detail', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#verify-confirmation-modal").modal("hide");
+        this.commonServiceProvider.ShowToasts('Product Code Detail', 'Delete', "Error In Delete.", 'Danger');
+      }, () => {
+        console.log("finally")
+      });
+    } else {
+      var id = {
+        "bankId": this.selectedbankId,
+        "serviceId": this.selectedServiceId,
+        "productId": this.selectedProductId,
+        "errorTag": this.selectedErrorTag,
+        "errorValue": this.selectedErrorValue,
+        "versionNumber": this.selectedVersionNumber
+      };
+
+      this.notificationDefService.verifyNotifyDefDetails(id).subscribe(data => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success" ) {
+          this.commonServiceProvider.ShowToasts('Product Code Detail', 'Verify', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Product Code Detail', 'Verify', data.message, 'Danger');
+        }
+      }, () => {
+        $("#verify-confirmation-modal").modal("hide");
+        console.log('some error')
+      })
+    }
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+        this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+            this.getscreenButtonsActions(item);
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    } else {
+        this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.notificationDefinition).subscribe((item: any) => {
+        this.screenPermissions = item;
+        if (item.addFl == 'Y') {
+            setTimeout(() => {
+
+              this.getData();
+            }, 100);
+        }
+    }, error => {
+        console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+}

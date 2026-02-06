@@ -1,0 +1,11 @@
+
+export class AccountDefinitionSearch{
+  bankId: string;
+  productId: string;
+  direction: string;
+  accountType: number;
+  versionNumber: number;
+  status:string;
+  serviceId:string;
+
+}

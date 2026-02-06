@@ -1,0 +1,405 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<input type="hidden" id="id-order" value="6,3,0,2,1,4,5,7,8,9,10,11,12">
+<input type="hidden" id="id-visibility" value="1,2,3,4,5,6,7,8,9,10,11,12">
+<input type="hidden" id="id-screen" value="SECACUSR">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+
+<input type="hidden" id="id-sessionUser">
+
+<section class="content" id="id-enter">
+  <div class="ipsh-nav-con" *ngIf="screenPermissions.dspFl == 'Y'">
+    <ul class="ipsh-nav nav nav-pills nav-justified" id="pills-tab" role="tablist">
+      <li class="nav-item">
+        <a class="nav-link no-left-margin active" id="pills-search-tab" data-toggle="pill" href="#pills-search"
+          role="tab" aria-controls="pills-search" aria-selected="true"> {{ 'OUTGOING_CREDIT_TRANSACTION.TABS.SEARCH_SCREEN' | translate }}</a>
+      </li>
+      <li class="nav-item" (click)="getPaymentStatus()">
+        <a class="nav-link" id="pills-status-tab" data-toggle="pill" href="#pills-status" role="tab"
+          aria-controls="pills-status" aria-selected="false">{{ 'OUTGOING_CREDIT_TRANSACTION.TABS.STATUS_OF_PAYMENT' | translate }}</a>
+      </li>
+      <li class="nav-item" (click)="getPacMessage()">
+        <a class="nav-link" id="pills-message-tab" data-toggle="pill" href="#pills-message" role="tab"
+          aria-controls="pills-message" aria-selected="false"> {{ 'OUTGOING_CREDIT_TRANSACTION.TABS.PACS_008_MESSAGE' | translate }}</a>
+      </li>
+    </ul>
+    <div class="ipsh-tab-content tab-content" id="pills-tabContent">
+      <!-- Search tab -->
+      <div class="tab-pane fade show active" id="pills-search" role="tabpanel" aria-labelledby="pills-search-tab">
+        <div class="row">
+          <div class="col-md-12">
+            <div class="grid">
+              <div class="grid-body">
+                <div class="row">
+                  <div class="col-md-12">
+                    <div class="card ipsh-card">
+                      <div class="card-header">
+                        <h3 class="card-title">
+                          <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                          {{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.LABEL' | translate }}
+                        </h3>
+
+                        <div class="card-tools">
+                          <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <!-- /.card-header -->
+                      <div class="card-body">
+                        <div class="row">
+
+                          <div class="col-md-4">
+                            <div class="form-group">
+                              <label for="creAcc">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.CREDITOR_INFO' | translate
+                                }}</label>
+                              <input type="text" class="form-control" id="cre_id" [placeholder]="'OUTGOING_CREDIT_TRANSACTION.SEARCH.CREDITOR_INFO' | translate" value="">
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="form-group">
+                              <label for="debAcc">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.DEBITOR_INFO' | translate
+                                }}</label>
+                              <input type="text" class="form-control" id="deb_id" [placeholder]="'OUTGOING_CREDIT_TRANSACTION.SEARCH.DEBITOR_INFO' | translate" value="">
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="form-group">
+                              <label for="amount">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.AMOUNT' | translate }}</label>
+                              <input type="number" class="form-control" id="amount" [placeholder]="'OUTGOING_CREDIT_TRANSACTION.SEARCH.AMOUNT' | translate" value="">
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="form-group">
+                              <label for="creAcc">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.CREDITOR_ACC_NO' | translate
+                                }}</label>
+                              <input type="text" class="form-control" id="cre_acc" [placeholder]="'OUTGOING_CREDIT_TRANSACTION.SEARCH.CREDITOR_ACC_NO' | translate"
+                                value="">
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="form-group">
+                              <label for="debAcc">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.DEBITOR_ACC_NO' | translate
+                                }}</label>
+                              <input type="text" class="form-control" id="deb_acc_no"
+                              [placeholder]="'OUTGOING_CREDIT_TRANSACTION.SEARCH.DEBITOR_ACC_NO' | translate" value="">
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="form-group">
+                              <label for="valueDate">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.VALUE_DATE' | translate
+                                }}</label>
+                              <input readonly type="text" cibDatepicker class="form-control" id="value_date"
+                              [placeholder]="'OUTGOING_CREDIT_TRANSACTION.SEARCH.VALUE_DATE' | translate">
+                            </div>
+                          </div>
+                          <!-- <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label
+                                                                for="valueDate">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.VALUE_DATE' | translate }}</label>
+                                                            <input type="text" class="form-control" matInput
+                                                                ngxDaterangepickerMd
+                                                                [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}"
+                                                                startKey="start" endKey="end" [(ngModel)]="dateSetting"
+                                                                name="valueDate" id="value_date"
+                                                                placeholder="Value Date" />
+                                                        </div>
+                                                    </div> -->
+                          <div class="col-md-4">
+                            <div class="form-group">
+                              <label for="end2endId">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.END2END_ID' | translate
+                                }}</label>
+                              <input type="text" class="form-control" id="end2end_id" [placeholder]="'OUTGOING_CREDIT_TRANSACTION.SEARCH.END2END_ID' | translate"
+                                value="">
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="form-group">
+                              <label for="transactionId">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.TRANSACTION_ID' |
+                                translate }}</label>
+                              <input type="text" class="form-control" id="transaction_id" [placeholder]="'OUTGOING_CREDIT_TRANSACTION.SEARCH.TRANSACTION_ID' | translate"
+                                value="">
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="form-group">
+                              <label for="department">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.DEP' | translate }}</label>
+                              <select class="form-control select2 required-input" id="department_dropdown"
+                                name="Department">
+                                <option value="0">-Select-</option>
+                                <option *ngFor="let dep of depDropdownList" [value]="dep.department">{{dep.department}}
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div class="col-md-4">
+                            <div class="form-group">
+                              <label for="status">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.STATUS' | translate }}</label>
+                              <select class="form-control select2 required-input" id="status_dropdown" name="status">
+                                <option value="0">-Select-</option>
+                                <option *ngFor="let status of statusList" [value]="status.code">{{status.display}}
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="form-group">
+                              <label for="type">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.PAY_TYPE' | translate }}</label>
+                              <select class="form-control select2 required-input" id="payType_dropdown" name="payType">
+                                <option value="">-Select-</option>
+                                <option *ngFor="let payType of payTypeList" [value]="payType.code">{{payType.display}}
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div class="col-md-4">
+                            <div class="form-group">
+                              <label for="bank_ref">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.BANK_REF' | translate
+                                }}</label>
+                              <input type="text" class="form-control" id="bank_ref" [placeholder]="'OUTGOING_CREDIT_TRANSACTION.SEARCH.BANK_REF' | translate"
+                                value="">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="card-footer clearfix">
+                        <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                          {{'BUTTON.CLEAR' | translate}}
+                        </button>
+
+                        <button type="button" class="btn btn-primary action-btn float-right" (click)="searchOCT()">
+                          {{ 'BUTTON.SEARCH' | translate }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-12">
+                    <div class="card ipsh-card">
+                      <div class="card-header">
+                        <h3 class="card-title">
+                          <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{
+                          'OUTGOING_CREDIT_TRANSACTION.RESULT.LABEL' | translate }}
+                        </h3>
+
+                        <div class="card-tools">
+                          <button type="button" class="btn btn-tool" (click)="addColumn()">
+                            <i class="fas fa-plus-square"></i>
+                            <div class="add-dropdown-menu"
+                              [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                              <div *ngFor="let head of initialHead;let i=index;">
+                                <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                                  [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                                <label for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                              </div>
+                              <div class="divider"></div>
+                              <div>
+                                <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                                  (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                              </div>
+                            </div>
+                          </button>
+                          <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                            <i class="fas fa-save"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <!-- /.card-header -->
+                      <div class="card-body">
+                        <div class="table-responsive">
+                          <table id="outgoingPaymentList"
+                            class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                            <thead id="id-table-head">
+                              <tr>
+                                <th *ngFor="let head of initialHead">{{ get(head.name) | translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                          </table>
+                        </div>
+                        <!-- /.table-responsive -->
+                      </div>
+                      <!-- /.card-body -->
+                      <div class="card-footer clearfix">
+
+                        <button type="button" class="btn btn-secondary action-btn float-right" (click)="returnFund()">
+                          {{ 'BUTTON.RETURN_FUND' | translate }}
+                        </button><button type="button" class="btn btn-secondary action-btn float-right"
+                          (click)="deleteOCT()">
+                          {{ 'BUTTON.CANCEL' | translate }}
+                        </button>
+                        <button type="button" class="btn btn-secondary action-btn float-right" (click)="verifyOCT()">
+                          {{ 'BUTTON.VERIFY' | translate }}
+                        </button>
+                        <button type="button" class="btn btn-secondary action-btn float-right" (click)="displayOTC()">
+                          {{ 'BUTTON.DISPLAY' | translate }}
+                        </button>
+                        <button type="button" class="btn btn-primary action-btn float-right" (click)="updateOCT()">
+                          {{ 'BUTTON.UPDATE' | translate }}
+                        </button>
+                        <button type="button" class="btn btn-primary action-btn float-right" (click)="createOCT()">
+                          {{ 'BUTTON.CREATE' | translate }}
+                        </button>
+
+                      </div>
+                      <!-- /.card-footer -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Search tab end -->
+      <!-- Status tab -->
+      <div class="tab-pane fade" id="pills-status" role="tabpanel" aria-labelledby="pills-status-tab">
+        <div class="status-div">
+          <div class="status-div-lable">
+            <span style="font-weight: 500;">{{ 'OUTGOING_CREDIT_TRANSACTION.TABS.STATUS_OF_PAYMENT1' |
+              translate }}</span>
+          </div>
+          <div>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col"> </th>
+                  <th scope="col">{{ 'OUTGOING_CREDIT_TRANSACTION.DETAILS.DATE_TIME' |
+                                translate }}</th>
+                  <th scope="col">{{ 'OUTGOING_CREDIT_TRANSACTION.DETAILS.DESCRIPTION' |
+                    translate }}</th>
+                  <th scope="col">{{ 'OUTGOING_CREDIT_TRANSACTION.DETAILS.USER_ID' |
+                    translate }}</th>
+                  <th scope="col">{{ 'OUTGOING_CREDIT_TRANSACTION.DETAILS.STATUS' |
+                    translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let ps of paymentStatus">
+                  <th scope="row" style="padding: 0;"><img [src]="ps.icon"></th>
+                  <td>{{ps.id.logTime}}</td>
+                  <td>{{ps.logInfo}}</td>
+                  <td>{{ps.loggedBy}}</td>
+                  <td>{{ps.status}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- Status tab end-->
+      <!-- message tab -->
+      <!-- <div class="tab-pane fade" id="pills-message1" role="tabpanel" aria-labelledby="pills-message-tab">
+                <textarea name="" id="" cols="30" rows="30" style="height: 100%;
+                width: 100%;">
+                        {{pacMessage}}
+                </textarea>
+                <div class="card-footer clearfix">
+                  <button type="button" class="btn btn-primary action-btn float-right"
+                  (click)="back()">
+                  {{ 'BUTTON.BACK' | translate }}
+              </button>
+              </div>
+            </div> -->
+      <!-- message tab end-->
+      <!-- 3d tab changed -->
+      <div class="tab-pane fade" id="pills-message" role="tabpanel" aria-labelledby="pills-message-tab">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table id="idPacMsgTable" class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+              <thead id="id-table-head1">
+                <tr>
+                <th *ngFor="let head of initialHead1">{{ get(head.name) | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
+          </div>
+          <!-- /.table-responsive -->
+
+          <!-- <div class="tab-pane fade" id="idTxtAreaDiv" role="tabpanel" aria-labelledby="pills-message-tab"> -->
+          <textarea id="idTxtAreaDiv" readonly name="" cols="30" rows="30" style="height: 100%;
+                width: 100%;">
+                {{pacMessage}}
+            </textarea>
+          <!-- <div class="card-footer clearfix">
+            </div> -->
+          <!-- </div> -->
+
+        </div>
+        <div class="card-footer clearfix" id="idBtnDiv">
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="download()" id="idDwnldBtn">
+            {{ 'BUTTON.DOWNLOAD' | translate }}
+          </button>
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="view()" id="idviewdBtn">
+            {{ 'BUTTON.VIEW' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="back()" id="idBackBtn">
+            {{ 'BUTTON.BACK' | translate }}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal fade" data-backdrop="static" id="delete-oct-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.DELETE.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p> {{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.DELETE.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+            (click)="cancelDeleteOCT()"> {{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmDeleteOCT()">
+            {{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+
+  <div class="modal fade" data-backdrop="static" id="refund-transaction-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.REFUND.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p> {{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.REFUND.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+            (click)="cancelReturnRefund()"> {{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmReturnRefund()"> {{
+            'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

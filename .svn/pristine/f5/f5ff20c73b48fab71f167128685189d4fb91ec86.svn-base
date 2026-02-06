@@ -1,0 +1,530 @@
+import { Component, OnInit } from "@angular/core";
+import { ActivatedRoute, Router } from "@angular/router";
+import * as moment from "moment";
+import { ToastrService } from "ngx-toastr";
+import { ScreenIdService } from "src/app/shared/handler/screen.constant";
+import { AppConfigurationServiceProvider } from "src/app/shared/services/app.configuration.service";
+import { CommonServiceProvider } from "src/app/shared/services/common.service";
+import { StatusCountModel } from "../../common/models/status-count-model";
+import { TableConfig } from "../../common/models/table-config.model";
+//import { ObpBulkService } from "../services/obp-bulk-service";
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-payroll-detail',
+  templateUrl: './payroll-detail.component.html',
+  styleUrls: ['./payroll-detail.component.css']
+})
+export class PayrollDetailComponent implements OnInit {
+  selectedForDelete: any;
+  datatable: any;
+  coloumDropdown: boolean = false;
+  statusList: any; 
+
+  static obj: PayrollDetailComponent;
+
+  initialHead: HeaderConfig[] = [
+    { name: "FILE_REF", isSelected: false },
+    { name: "CUST_ID", isSelected: false },
+    { name: "CUST_NAME", isSelected: false },
+    { name: "STATUS", isSelected: false },
+    { name:"STAT_DESC", isSelected: false },
+    { name: "DEB_DATE", isSelected: false },
+   
+    { name: "VAL_DATE", isSelected: false },
+    { name: "UPLOAD_DATE", isSelected: false },
+    { name: "TOTAL_REC_COUNT", isSelected: false },
+    { name: "DEBIT_ACCOUNT", isSelected: false },
+    { name: "TOTAL_AMOUNT", isSelected: false },
+    { name: "TOTAL_ACC_TO_ACC", isSelected: false },
+    { name: "TOTAL_DOMESTIC", isSelected: false },
+    { name: "TOTAL_SWIFT", isSelected: false },
+    { name: "TOTAL_PROCESSED_AMOUNT", isSelected: false },
+    { name: "TOTAL_REJECTED_AMOUNT", isSelected: false },
+    { name: "TOTAL_DEBIT_AMOUNT", isSelected: false },
+    { name: "PAY_TYPE", isSelected: false },
+    
+    { name: "TOTAL_REJECTED", isSelected: false },
+    { name: "ESTB_ID", isSelected: false },
+    
+    //{ name:"DEBIT_CREDIT_MARK", isSelected: false },
+    //{ name:"CREATED_ON", isSelected: false }
+
+  ];
+
+  tabdata = { 
+    pageName: "TABNAME.PAYROLL_DETAIL",
+    url: "/home/pshCore/payrollDetail",
+    // url: "/home/pshCore/outgoingTransactionEnquiry",
+    isPinned: false,
+    isActive: true,
+  };
+  tableConfigOb: TableConfig = new TableConfig();
+  screenPermissions: any = {};
+  validationMessage: any = {};
+  currentTabbedMenu: any = [];
+  channelIds: any = [];
+  productIds: any = [];
+  serviceIds: any = [];
+  currentTab: boolean = false;
+  searchObj: any = {};
+  isReadOnly: boolean = false;
+  extRef: string = null;
+  valueDate: any;
+  uploadDate: any;
+  isPreserve: boolean = false;
+  statusCountList: StatusCountModel = new StatusCountModel();
+  // token: any = {};
+  bankIds: any;
+  paymentTypes: any;
+  constructor(
+    private _app_config_service: AppConfigurationServiceProvider,
+    private toastr: ToastrService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private commonServiceProvider: CommonServiceProvider,
+    //private ObpBulkService: ObpBulkService
+  ) {
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7,8";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6,7,8";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+    if (this.route.snapshot.paramMap.get("uti") != null) {
+      this.searchObj.externalRef = this.extRef = window.atob(
+        this.route.snapshot.paramMap.get("uti")
+      );
+      this.tabdata.url =
+        this.tabdata.url + "/" + this.route.snapshot.paramMap.get("uti");
+      this.isReadOnly = true;
+    }
+  }
+  ngOnInit(): void {
+    PayrollDetailComponent.obj = this;
+    if (!this.extRef) {
+      //this.valueDate = { startDate: moment(), endDate: moment() };
+      //this.uploadDate = { startDate: moment(), endDate: moment() };
+    }
+    this.checkAndGetScreenPermission();
+  }
+
+  ngAfterViewInit() {
+    this.statusList = [
+      { code: "PROCESSD", display: "PROCESSED" },
+      { code: "REJECTED", display: "REJECTED" },
+      { code: "FAILED", display: "FAILED" },
+      { code: "AMENDED", display: "AMENDED" },
+      { code: "RECEIVED", display: "RECEIVED"}
+    ];
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab || this.isPreserve) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(
+        ScreenIdService.screen_list.payrollDetail,
+        "List"
+      );
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    if (this.extRef) {
+      decryptedData = this.commonServiceProvider.getPageDataWithDecryption(
+        ScreenIdService.screen_list.payrollDetail,
+        "List-Eextref"
+      );
+    } else {
+      decryptedData = this.commonServiceProvider.getPageDataWithDecryption(
+        ScreenIdService.screen_list.payrollDetail,
+        "List"
+      );
+    }
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.searchObj = decryptedData.searchObj;
+      $("#idValueDateRange").val(decryptedData.valueDateRange);
+      $("#idUploadDateRange").val(decryptedData.uploadDateRange);
+    }
+  }
+
+  savePageDataToLocal() {
+    let saveData = {
+      searchObj: this.searchObj,
+      valueDateRange: $("#idValueDateRange").val(),
+      uploadDateRange: $("idUploadDateRange").val(),
+    };
+    if (this.extRef) {
+      this.commonServiceProvider.savePageDataWithencryption(
+        saveData,
+        ScreenIdService.screen_list.payrollDetail,
+        "List-Eextref"
+      );
+    } else {
+      this.commonServiceProvider.savePageDataWithencryption(
+        saveData,
+        ScreenIdService.screen_list.payrollDetail,
+        "List"
+      );
+    }
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.payrollDetail
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.dspFl == "Y") {
+            setTimeout(() => {
+              window.scrollTo(0, 0);
+              $('[data-toggle="tooltip"]').tooltip();
+              $(".select2").select2();
+              this.getPageDataFromLocal();
+              this.getTableConfig();
+            }, 100);
+          }
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+  }
+
+  get(label) {
+    return "PAYROLL_DETAIL.DISPLAY." + label;
+  }
+
+ 
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("PAYDET").subscribe(
+      (item: any) => {
+        if (item.code == undefined) {
+          this.tableConfigOb = item;
+        }
+        this.getDatatable();
+      },
+      (error) => {},
+      () => {}
+    );
+  }
+
+  getDatatable() {
+    // var token = this.token;
+    this.datatable = $("#payrollDetTable").DataTable({
+      bProcessing: true,
+      bDeferRender: true,
+      ordering: false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: this.tableConfigOb.columnOrder.split(",").map(Number),
+      },
+      sAjaxSource:
+        this._app_config_service.getRemoteServiceBaseUrl() +
+        this._app_config_service.getApiService(
+          "getPayrollEnquriyHdrDetails"
+        ),
+      fnServerParams: (aoData) => {
+        let date =
+          $("#idValueDateRange").val() != ""
+            ? $("#idValueDateRange").val()
+            : "";
+        let date1 =
+            $("#idUploadDateRange").val() != ""
+              ? $("#idUploadDateRange").val()
+              : "";
+        if (date != "") {
+          this.searchObj.valueDateFrom = date.split("-")[0].trim();
+          this.searchObj.valueDateTo = date.split("-")[1].trim();
+        }
+        if (date1 != "") {
+          this.searchObj.uploadDateFrom = date1.split("-")[0].trim();
+          this.searchObj.uploadDateTo = date1.split("-")[1].trim();
+        }
+        var dataString = JSON.stringify(this.searchObj);
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      fnServerData: (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          dataType: "json",
+          type: "GET",
+          url: sSource,
+          data: aoData,
+          beforeSend: (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader(
+              "Authorization",
+              "Bearer " + token.access_token
+            );
+          },
+          "success": (data) => {
+            this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            
+            fnCallback(data);
+          },
+          // error: function (e) {
+          //   //console.log(e.responseJSON);
+          //   // TcpIpDefinitionComponent.obj.commonServiceProvider.ShowToasts('TCP IP Definition', 'Search', e.responseJSON.message, 'Danger');
+          // },
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+        });
+      },
+      // "bSort": false,
+      sDom: "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      aoColumns: [
+        { mDataProp: "fileReference", bSortable: false },
+        { mDataProp: "customerId", bSortable: false },
+        { mDataProp: "customerName", bSortable: false },
+       
+        {
+          mDataProp: "status",
+          bSortable: false,
+          mRender: (data) => {
+
+            let item = this.statusList.filter((ele) => ele.code === data);
+            if (item.length == 1)
+            {
+              if (item[0].display == 'PROCESSED') {
+                return '<span class="badge badge-primary ipsh-badge-pending">PROCESSED</span>';
+              }
+              
+              else if (item[0].display == 'REJECTED') {
+                return '<span class="badge badge-primary ipsh-badge-reject">REJECTED</span>'
+              }
+             
+              else if (item[0].display == 'FAILED') {
+                return '<span class="badge badge-primary ipsh-badge-failed">FAILED</span>'
+              }
+              else if (item[0].display == 'RECEIVED') {
+                return '<span class="badge badge-primary ipsh-badge-amended">RECEIVED</span>'
+              }
+            }
+
+            else return data;
+          },
+        },
+        { mDataProp: "statusDescription", bSortable: false },
+        { mDataProp: "debitDate", bSortable: false },
+        { mDataProp: "valueDate", bSortable: false },
+        { mDataProp: "uploadDate", bSortable: false },
+        { mDataProp: "totalRecordCount", bSortable: false },
+        { mDataProp: "debitAccount", bSortable: false },
+        { mDataProp: "totalAmount", bSortable: false },
+        { mDataProp: "totalAccToAcc", bSortable: false },
+        { mDataProp: "totalDomestic", bSortable: false },
+        { mDataProp: "totalSwift", bSortable: false },
+        { mDataProp: "totalProcessedAmount", bSortable: false },
+        { mDataProp: "totalRejectedAmount", bSortable: false },
+        { mDataProp: "totalDebitAmount", bSortable: false },
+        { mDataProp: "paymentType", bSortable: false },
+        { mDataProp: "totalRejected", bSortable: false },
+        { mDataProp: "establishmentId", bSortable: false },
+        
+      ],
+    });
+    this.getCheckBoxesModal();
+    $("#payrollDetTable tbody").on("click", "tr", (event) => {
+      $("#payrollDetTable tbody tr").removeClass("selected");
+      $(event.currentTarget).toggleClass("selected");
+    });
+ 
+    $("#payrollDetTable tbody").on("dblclick", "tr", (event) => {
+      $(event.currentTarget).addClass("selected");
+      if (this.datatable.rows(".selected").data().length > 1) {
+        // this.toastr.warning("Multiple record you can not update.", "User", {
+        //   positionClass: "toast-bottom-right",
+        // });
+        this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+      } else {
+         //let bankId: any = this.datatable.rows(".selected").data()[0].bankId;
+        //let channelId: any = this.datatable.rows(".selected").data()[0].channelId;
+         
+        let fileReference: any = this.datatable.rows(".selected").data()[0].fileReference;
+ 
+        let isPinned = this.checkTabPinAndRedirectForUpdate(
+          "/home/pshCore/payrollEnquiryDetails"
+        );
+        if (isPinned) {
+          this.commonServiceProvider.ShowToasts(
+            "",
+            "",
+            "Cannot Open Multiple Tab For Update.",
+            "Warning"
+          );
+        } else {
+          this.isPreserve = true;
+          //let selectedBankId = window.btoa(bankId);
+          let selectedFileReference = window.btoa(fileReference);
+          this.router.navigate([
+            "./home/pshCore/payrollEnquiryDetails/" +
+            selectedFileReference,
+          ]);
+        }
+      }
+    });
+  }
+  
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.datatable.column(index).visible(false);
+      } else {
+        this.datatable.column(index).visible(true);
+      }
+    }
+  }
+
+  search() {
+    this.datatable.draw();
+  }
+  clear() {
+    this.searchObj = {};
+    // this.serviceIds = [];
+    $("#idValueDateRange").val(undefined);
+    $("#idUploadDateRange").val(undefined);
+    //if (this.extRef) this.searchObj.externalRef = this.extRef;
+    this.search();
+  }
+  create() {
+    this.router.navigate(["./home/parameter/createTcpIpDefinition"]);
+  }
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.datatable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.datatable.column(index).visible(true);
+    } else {
+      this.datatable.column(index).visible(false);
+    }
+  }
+  refreshByStatus(status: string) {
+    this.searchObj.status = status;
+    this.search();
+  }
+
+  saveChanges(val) {
+    var newOrder = this.datatable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts(
+        "",
+        "",
+        "Please Select At Least One Column In Table.",
+        "Warning"
+      );
+    } else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "PAYDET";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider
+        .SaveTableConfig("PAYDET", this.tableConfigOb)
+        .subscribe(
+          (item: any) => {
+            if (item.code == "SUCCESS") {
+              this.commonServiceProvider.ShowToasts(
+                "",
+                "",
+                item.message,
+                "Success"
+              );
+            } else {
+              this.commonServiceProvider.ShowToasts(
+                "",
+                "",
+                item.message,
+                "Danger"
+              );
+            }
+          },
+          (error) => {},
+          () => {}
+        );
+    }
+  }
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

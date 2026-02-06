@@ -1,0 +1,415 @@
+import { Component, OnInit } from '@angular/core';
+import { WebService } from '../../models/web-service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { error } from '@angular/compiler/src/util';
+import { WebServiceDefinitionService } from '../../services/web-service-definition.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { WebServicePK } from '../../models/web-service-pk';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-web-service-create',
+  templateUrl: './web-service-create.component.html',
+  styleUrls: ['./web-service-create.component.css']
+})
+export class WebServiceCreateComponent implements OnInit {
+
+  webServiceDetailObj: WebService = new WebService();
+  webServiceDetailIdObj: WebServicePK = new WebServicePK();
+  validationMessage: any;
+  protocolSlider: boolean = true;
+  httpsSlider: boolean = false;
+  connectTypeSlider: boolean = true;
+
+  fileList1: FileList;
+  fileList2: FileList;
+  fileList3: FileList;
+  fileList4: FileList;
+  screenPermissions: any = {};
+  tabdata = { pageName: "WEB_SERVICE.CREATE.LABEL", url: "/home/parameter/webServiceCreate", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider,
+    private webServiceDefinitionService: WebServiceDefinitionService, private _app_config_service: AppConfigurationServiceProvider) { }
+
+  ngOnInit() {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.webServiceDefinition, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.webServiceDefinition, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.webServiceDetailIdObj = decryptedData.id;
+      this.webServiceDetailObj = decryptedData;
+      this.webServiceDetailObj.id = this.webServiceDetailIdObj;
+      // $("#user_resistration_user_group_id").val(decryptedData.group.groupId).trigger("change");
+      if(this.webServiceDetailObj.resXsdName.length>50){
+        $("#idResXsdLabel").text(this.webServiceDetailObj.resXsdName.substring(0,30)+ "........");
+      }else{
+        $("#idResXsdLabel").text(this.webServiceDetailObj.resXsdName);
+      }
+
+      if(this.webServiceDetailObj.dstXsdName.length>50){
+        $("#idDstXsdLabel").text(this.webServiceDetailObj.dstXsdName.substring(0,30)+ "........");
+      }else{
+        $("#idDstXsdLabel").text(this.webServiceDetailObj.dstXsdName);
+      }
+
+      if(this.webServiceDetailObj.pubCertName.length>50){
+        $("#idPubCertLabel").text(this.webServiceDetailObj.pubCertName.substring(0,30)+ "........");
+      }else{
+        $("#idPubCertLabel").text(this.webServiceDetailObj.pubCertName);
+      }
+
+      if(this.webServiceDetailObj.encCertName.length>50){
+        $("#idEncCertLabel").text(this.webServiceDetailObj.encCertName.substring(0,30)+ "........");
+      }else{
+        $("#idEncCertLabel").text(this.webServiceDetailObj.encCertName);
+      }
+
+    }
+  }
+
+  savePageDataToLocal() {
+    this.webServiceDetailObj.id = this.webServiceDetailIdObj;
+    let saveData = this.webServiceDetailObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.webServiceDefinition, "Create");
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.webServiceDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == "Y") {
+        setTimeout(() => {
+          $(".select2").select2();
+          this.validationMessage = {};
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+  ResXsdfileDataLoader(event) {
+    this.fileList1 = event.target.files;
+    if (this.fileList1[0].size > 1048576) {
+      this.commonServiceProvider.ShowToasts('', '', "File Size Exceeds 1 MB Please Upload Another File.", 'Warning');
+      // this.toastr.warning("File Size Exceeds 1 MB Please upload another file", '', { positionClass: 'toast-bottom-right' });
+      this.fileList1 = null;
+    } else {
+      let reader = new FileReader();
+      let file = this.fileList1[0];
+      reader.readAsBinaryString(file);
+      var byteString;
+      reader.onload = (file) => {
+       let temp = btoa(reader.result.toString());
+       if(temp =="" || temp ==null || temp == undefined){
+        this.commonServiceProvider.ShowToasts('', '', "File Is Empty! Please Upload Another File.", 'Warning');
+        // this.toastr.warning("File is empty!!. Please upload another file", '', { positionClass: 'toast-bottom-right' });
+       }else{
+        this.webServiceDetailObj.resXsd = temp;
+        this.webServiceDetailObj.resXsdName = this.fileList1[0].name;
+        if(this.fileList1[0].name.length>50){
+          $("#idResXsdLabel").text(this.fileList1[0].name.substring(0,30)+ "........");
+        }else{
+          $("#idResXsdLabel").text(this.fileList1[0].name);
+        }
+       }
+      };
+    }
+  }
+
+  DstXsdfileDataLoader(event) {
+    this.fileList2 = event.target.files;
+    if (this.fileList2[0].size > 1048576) {
+      this.commonServiceProvider.ShowToasts('', '', "File Size Exceeds 1 MB Please Upload Another File.", 'Warning');
+      // this.toastr.warning("File Size Exceeds 1 MB Please upload another file", '', { positionClass: 'toast-bottom-right' });
+      this.fileList2 = null;
+    } else {
+      let reader = new FileReader();
+      let file = this.fileList2[0];
+      reader.readAsBinaryString(file);
+      var byteString;
+      reader.onload = (file) => {
+        let temp = btoa(reader.result.toString())
+       if(temp == "" || temp ==null || temp == undefined){
+        this.commonServiceProvider.ShowToasts('', '', "File Is Empty! Please Upload Another File.", 'Warning');
+        // this.toastr.warning("File is empty!!. Please upload another file", '', { positionClass: 'toast-bottom-right' });
+       }else{
+        this.webServiceDetailObj.dstXsd = temp;
+        this.webServiceDetailObj.dstXsdName = this.fileList2[0].name;
+        if(this.fileList2[0].name.length>50){
+          $("#idDstXsdLabel").text(this.fileList2[0].name.substring(0,30)+ "........");
+        }else{
+          $("#idDstXsdLabel").text(this.fileList2[0].name);
+        }
+       }
+      };
+    }
+  }
+
+  PubCertfileDataLoader(event) {
+    this.fileList3 = event.target.files;
+    if (this.fileList3[0].size > 1048576) {
+      this.commonServiceProvider.ShowToasts('', '', "File Size Exceeds 1 MB Please Upload Another File.", 'Warning');
+      // this.toastr.warning("File Size Exceeds 1 MB Please upload another file", '', { positionClass: 'toast-bottom-right' });
+      this.fileList3 = null;
+    } else {
+      let reader = new FileReader();
+      let file = this.fileList3[0];
+      reader.readAsBinaryString(file);
+      var byteString;
+      reader.onload = (file) => {
+        let temp = btoa(reader.result.toString());
+       if(temp =="" || temp ==null || temp == undefined){
+        this.commonServiceProvider.ShowToasts('', '', "File Is Empty! Please Upload Another File.", 'Warning');
+        // this.toastr.warning("File is empty!!. Please upload another file", '', { positionClass: 'toast-bottom-right' });
+       }else{
+        this.webServiceDetailObj.pubCert = temp;
+        this.webServiceDetailObj.pubCertName = this.fileList3[0].name;
+        if(this.fileList3[0].name.length>50){
+          $("#idPubCertLabel").text(this.fileList3[0].name.substring(0,30)+ "........");
+        }else{
+          $("#idPubCertLabel").text(this.fileList3[0].name);
+        }
+       }
+      };
+    }
+  }
+
+  EncCertfileDataLoader(event) {
+    this.fileList4 = event.target.files;
+    if (this.fileList4[0].size > 1048576) {
+      this.commonServiceProvider.ShowToasts('', '', "File Size Exceeds 1 MB Please Upload Another File.", 'Warning');
+      // this.toastr.warning("File Size Exceeds 1 MB Please upload another file", '', { positionClass: 'toast-bottom-right' });
+      this.fileList4 = null;
+    } else {
+      let reader = new FileReader();
+      let file = this.fileList4[0];
+      reader.readAsBinaryString(file);
+      var byteString;
+      reader.onload = (file) => {
+        let temp = btoa(reader.result.toString());
+       if(temp =="" || temp ==null || temp == undefined){
+        this.commonServiceProvider.ShowToasts('', '', "File Is Empty! Please Upload Another File.", 'Warning');
+        // this.toastr.warning("File is empty!!. Please upload another file", '', { positionClass: 'toast-bottom-right' });
+       }else{
+        this.webServiceDetailObj.encCert = temp;
+        this.webServiceDetailObj.encCertName = this.fileList4[0].name;
+        if(this.fileList4[0].name.length>50){
+          $("#idEncCertLabel").text(this.fileList4[0].name.substring(0,30)+ "........");
+        }else{
+          $("#idEncCertLabel").text(this.fileList4[0].name);
+        }
+       }
+      };
+    }
+  }
+
+  clear() {
+    this.webServiceDetailObj = new WebService();
+    this.webServiceDetailIdObj = new WebServicePK();
+    this.validationMessage = {};
+    this.fileList1 = null;
+    this.fileList2 = null;
+    this.fileList3 = null;
+    this.fileList4 = null;
+
+    let temp = "Choose file";
+    $("#idResXsdLabel").html(temp);
+    $("#idDstXsdLabel").html(temp);
+    $("#idPubCertLabel").html(temp);
+    $("#idEncCertLabel").html(temp);
+    $("#idResXsd").val("");
+    $("#idDstXsd").val("");
+    $("#idPubCert").val("");
+    $("#idEncCert").val("");
+
+
+  }
+  addWebServiceDetail() {
+    if (true) {
+      this.validationMessage = {};
+      this.webServiceDetailObj.id = this.webServiceDetailIdObj;
+      $("#page_loader").show();
+      this.webServiceDefinitionService.createWebServiceDetail(this.webServiceDetailObj).subscribe((item: any) => {
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Web Service Detail', 'Create', item.message, 'Success');
+          this.clear();
+        } else {
+          if (item.details) {
+            item.details.forEach(element => {
+              var key = Object.keys(element)[0];
+              this.validationMessage[key] = element[key];
+            });
+            //console.log(this.validationMessage);
+          }
+          this.commonServiceProvider.ShowToasts('Web Service Detail', 'Create', item.message, 'Danger');
+        }
+        $("#page_loader").hide();
+      }, error => {
+        this.commonServiceProvider.ShowToasts('Web Service Detail', 'Create', error.message, 'Danger');
+        $("#page_loader").hide();
+      }, () => {
+        $("#page_loader").hide();
+        //console.log("finally")
+      });
+
+    }
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/webService']);
+    this.validationMessage = {};
+  }
+
+
+  validateFields() {
+    let exception = "";
+    let validFlag: boolean = true;
+    if (!this.webServiceDetailObj) {
+      validFlag = false;
+      exception = "Please Fill All The Feild."
+    }
+    if (this.webServiceDetailObj) {
+
+      if (this.webServiceDetailObj.id.serviceId == undefined || this.webServiceDetailObj.id.serviceId == "") {
+        validFlag = false;
+        exception = "Service ID Cannot Be Empty ! <br>";
+      }
+      else if (this.webServiceDetailObj.serviceName == undefined || this.webServiceDetailObj.serviceName == '') {
+        validFlag = false;
+        exception = "Service Name Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.dstProt == undefined || this.webServiceDetailObj.dstProt == '') {
+        validFlag = false;
+        exception = "Destination Protocol Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.dstXsdName == undefined || this.webServiceDetailObj.dstXsdName == null) {
+        validFlag = false;
+        exception = "Please Upload Destination XSD ! <br>";
+      }
+      else if (this.webServiceDetailObj.dstUrl == undefined || this.webServiceDetailObj.dstUrl == null) {
+        validFlag = false;
+        exception = "Destination URL Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.pubCertName == undefined || this.webServiceDetailObj.pubCertName == '') {
+        validFlag = false;
+        exception = "Please Upload Public Certificate ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.soapActnUrl == undefined || this.webServiceDetailObj.soapActnUrl == '') {
+        validFlag = false;
+        exception = "SOAP Action URL Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.soapActnPrfx == undefined || this.webServiceDetailObj.soapActnPrfx == '') {
+        validFlag = false;
+        exception = "SOAP Action Prefix Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.nameSpaceUrl == undefined || this.webServiceDetailObj.nameSpaceUrl == '') {
+        validFlag = false;
+        exception = "Name Space URL Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.nameSpaceUrl1 == undefined || this.webServiceDetailObj.nameSpaceUrl1 == '') {
+        validFlag = false;
+        exception = "Name Space URL 1 Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.nameSpaceUrl2 == undefined || this.webServiceDetailObj.nameSpaceUrl2 == '') {
+        validFlag = false;
+        exception = "Name Space URL 2 Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.nameSpacePrfx == undefined || this.webServiceDetailObj.nameSpacePrfx == '') {
+        validFlag = false;
+        exception = "Name Space Prefix Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.nameSpacePrfx1 == undefined || this.webServiceDetailObj.nameSpacePrfx1 == '') {
+        validFlag = false;
+        exception = "Name Space Prefix 1 Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.nameSpacePrfx2 == undefined || this.webServiceDetailObj.nameSpacePrfx2 == '') {
+        validFlag = false;
+        exception = "Name Space Prefix 2 Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.resXsdName == undefined || this.webServiceDetailObj.resXsdName == '') {
+        validFlag = false;
+        exception = "Please Upload Response XSD ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.wsdlUrl == undefined || this.webServiceDetailObj.wsdlUrl == '') {
+        validFlag = false;
+        exception = "WSDL URL Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.binding == undefined || this.webServiceDetailObj.binding == '') {
+        validFlag = false;
+        exception = "Binding Cannot Be Empty ! <br>";
+      }
+
+      else if (this.webServiceDetailObj.encCertName == undefined || this.webServiceDetailObj.encCertName == '') {
+        validFlag = false;
+        exception = "Please Upload Encription Certificate ! <br>";
+      }
+    }
+    if (!validFlag) {
+      this.commonServiceProvider.ShowToasts('Validation error', '', exception, 'Danger');
+    }
+    return validFlag;
+  }
+
+
+}

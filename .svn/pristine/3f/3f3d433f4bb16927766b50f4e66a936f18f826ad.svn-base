@@ -1,0 +1,5 @@
+export class ChaOnbPk{
+    bankId : string;
+    channelId : string;
+    versionNumber : string;
+}

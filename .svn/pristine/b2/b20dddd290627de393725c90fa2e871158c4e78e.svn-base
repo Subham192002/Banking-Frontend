@@ -1,0 +1,399 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+import { ServiceStatusSearch } from '../models/serviceStatusSearch';
+import { ServiceStatusService } from '../services/service-status.service';
+import { ServiceRequestModel } from '../models/serviceRequest-model';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-service-status',
+  templateUrl: './service-status.component.html',
+  styleUrls: ['./service-status.component.css']
+})
+export class ServiceStatusComponent implements OnInit {
+  tabdata = { pageName: "TABNAME.SERVICE_STATUS", url: "/home/parameter/serviceStatus", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  // token: any = {};
+  serviceRequestModel:ServiceRequestModel = new ServiceRequestModel();
+
+  constructor(private serviceStatusService: ServiceStatusService,private toastr: ToastrService, private commonServiceProvider: CommonServiceProvider, private router: Router, private _app_config_service: AppConfigurationServiceProvider) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("getServiceStatusTable").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3";
+    this.tableConfigOb.columnVisibility = "0,1,2,3";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+  static obj: ServiceStatusComponent;
+  screenPermissions: any = {};
+  // selectedRowForDelete: string;
+  serviceStatusTable: any;
+  coloumDropdown: boolean = false;
+  dataTableUrl: string;
+  runningStatusList: any;
+  // bankIdCodeList: BankCodeList[];
+  // nwObject: NwDeftnDetailId = new NwDeftnDetailId();
+  dataTableOrder: string;
+  initialHead: HeaderConfig[] = [
+
+    { name: "SERVICE_NAME", isSelected: false },
+    { name: "RUNNING_STATUS", isSelected: false },
+    { name: "DESCRIPTION", isSelected: false },
+    { name: "STATUS", isSelected: false },
+
+  ];
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    ServiceStatusComponent.obj = this;
+    this.runningStatusList = this.commonServiceProvider.getRunningStatusList();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.serviceStatus).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+          this.getTableConfig();
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.serviceStatus, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      $('#idServiceNameSearch').val(decryptedData.idServiceName);
+      $('#idRunningStatus').val(decryptedData.idRunningStatus);
+      $('#idRunningStatus').trigger("change");
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.serviceStatus, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.settlementHistory + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      idServiceName: $('#idServiceNameSearch').val(),
+      idRunningStatus: $('#idRunningStatus').val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.serviceStatus, "List");
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig(ScreenIdService.screen_list.serviceStatus).subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getServiceStatus();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+
+  ngAfterViewInit() {
+    $('[data-toggle="tooltip"]').tooltip();
+    $(".select2").select2();
+
+    ServiceStatusComponent.obj = this;
+  }
+
+  getServiceStatus() {
+    // var token = this.token;
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" + "tokendetails"));
+    this.serviceStatusTable = $('#serviceStatusList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": function (aoData) {
+        var dataString = ServiceStatusComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": fnCallback,
+          // "error": function (e) {
+          //   ServiceStatusComponent.obj.commonServiceProvider.ShowToasts('Service Status', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "serviceName", "bSortable": false },
+        { "mDataProp": "runningStatus", "bSortable": false,
+          "mRender": function (data) {
+            if(data==0){
+              return "STOPPED";
+            }
+            else if(data==1){
+              return "STARTING";
+            }
+            else if(data==2){
+              return "STARTED";
+            }
+            else if(data==3){
+              return "STOPING";
+            }
+          }
+        },
+        { "mDataProp": "description", "bSortable": false },
+        { "mDataProp": "status", "bSortable": false },
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#serviceStatusList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  showHideColoum(values: any, data) {
+    //  console.log(data);
+    var newOrder = this.serviceStatusTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.serviceStatusTable.column(index).visible(true);
+    } else {
+      this.serviceStatusTable.column(index).visible(false);
+    }
+
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.serviceStatusTable.column(index).visible(false);
+      } else {
+        this.serviceStatusTable.column(index).visible(true);
+      }
+    }
+  }
+
+  saveChanges(val) {
+    var newOrder = this.serviceStatusTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = ScreenIdService.screen_list.serviceStatus;
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig(ScreenIdService.screen_list.serviceStatus, this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+
+  clear() {
+    $("#idServiceNameSearch").val("");
+    $("#idRunningStatus").val('0');
+    $(".select2").select2();
+    this.serviceStatusTable.draw();
+
+  }
+
+  search() {
+    this.serviceStatusTable.draw();
+  }
+
+  getSearchInputs() {
+
+    let serviceStatusForSearch: ServiceStatusSearch = new ServiceStatusSearch();
+
+    if ($("#idServiceNameSearch").val() !== undefined && $("#idServiceNameSearch").val() !== null && $("#idServiceNameSearch").val() !== "") {
+      serviceStatusForSearch.serviceName = $("#idServiceNameSearch").val();
+    }
+    if ($("#idRunningStatus").val() !== undefined && $("#idRunningStatus").val() !== null && $("#idRunningStatus").val() !== "0") {
+      serviceStatusForSearch.runningStatus = $("#idRunningStatus").val();
+    }
+    if (Object.keys(serviceStatusForSearch).length > 0) {
+      return JSON.stringify(serviceStatusForSearch);
+    }
+    return "";
+
+  }
+
+  start(){
+    if (this.serviceStatusTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts("Service Status","Service Status","Please Select a Service To Start.",'Warning');
+    } else if (this.serviceStatusTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts("Service Status","Service Status","Multiple Services Cannot Be Started.",'Warning');
+    }  else {
+      //this.commonServiceProvider.ShowToasts("Service Status","Service Status","STARTT...",'Success');
+      var runningStatus = this.serviceStatusTable.rows('.selected').data()[0].runningStatus;
+      if(runningStatus==1 || runningStatus==2){
+        this.commonServiceProvider.ShowToasts("Service Status","Service Status","Service Already Started.",'Warning');
+      } else{
+      this.serviceRequestModel.dataCenter = this.serviceStatusTable.rows('.selected').data()[0].serviceName;
+
+      this.serviceStatusService.Start(this.serviceRequestModel).subscribe((item: any) => {
+
+        console.log(item.code);
+        if(item.code == "SUCCESS"){
+        this.commonServiceProvider.ShowToasts('Service Status','Service Status',item.message,'Success');
+        this.serviceStatusTable.draw();
+        }else{
+          this.commonServiceProvider.ShowToasts('Service Status','Service Status',item.message,'Danger');
+          this.serviceStatusTable.draw();
+        }
+       // this.toastr.success(item.message, 'User', { positionClass: 'toast-bottom-right' });
+      }, error => {
+        this.commonServiceProvider.ShowToasts('Service Status','Service Status',error.message,'Danger');
+      }, () => {
+      });
+
+    }
+
+    }
+  }
+
+  stop(){
+    if (this.serviceStatusTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts("Service Status","Service Status","Please Select a Service To Stop.",'Warning');
+    } else if (this.serviceStatusTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts("Service Status","Service Status","Multiple Services Cannot Be Stoped.",'Warning');
+    }  else {
+      //this.commonServiceProvider.ShowToasts("Service Status","Service Status","STOPP...",'Success');
+
+      var runningStatus = this.serviceStatusTable.rows('.selected').data()[0].runningStatus;
+      if(runningStatus==0 || runningStatus==4){
+        this.commonServiceProvider.ShowToasts("Service Status","Service Status","Service Already Stopped.",'Warning');
+      } else{
+        this.serviceRequestModel.dataCenter = this.serviceStatusTable.rows('.selected').data()[0].serviceName;
+
+
+      this.serviceStatusService.Stop(this.serviceRequestModel).subscribe((item: any) => {
+
+        console.log(item.code);
+        if(item.code == "SUCCESS"){
+        this.commonServiceProvider.ShowToasts('Service Status','Service Status',item.message,'Success');
+        this.serviceStatusTable.draw();
+        }else{
+          this.commonServiceProvider.ShowToasts('Service Status','Service Status',item.message,'Danger');
+          this.serviceStatusTable.draw();
+        }
+       // this.toastr.success(item.message, 'User', { positionClass: 'toast-bottom-right' });
+      }, error => {
+        this.commonServiceProvider.ShowToasts('Service Status','Service Status',error.message,'Danger');
+      }, () => {
+      });
+
+    }
+
+    }
+  }
+
+  get(label) {
+    return 'SERVICE_STATUS.TABLE.' + label;
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

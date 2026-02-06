@@ -1,0 +1,310 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+import { IncomingControlMessagesSearch } from '../model/incoming-control-messages-search.model';
+import { IncomingControlMessagesService } from '../services/incoming-control-messages.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-incoming-control-messages',
+  templateUrl: './incoming-control-messages.component.html',
+  styleUrls: ['./incoming-control-messages.component.css']
+})
+export class IncomingControlMessagesComponent implements OnInit {
+
+  tabdata = { pageName: "TABNAME.INCOMING_CONTROL_MESSAGES", url: "/home/pshCore/incomingControlMessages", isPinned: false, isActive: true };
+  dataTableUrl: string;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  coloumDropdown: boolean = false;
+  selectedIndex: number;
+  screenPermissions: any = {};
+  tableConfigOb: TableConfig = new TableConfig();
+  searchObj: IncomingControlMessagesSearch = new IncomingControlMessagesSearch();
+  static obj: IncomingControlMessagesComponent;
+  incomingControlMessagesTable: any;
+  isPreserve: boolean = false;
+  messageTypeList: any = [];
+  initialHead: HeaderConfig[] = [
+    { name: "PSH_REFERENCE", isSelected: false },
+    { name: "TRANSACTION_REFERENCE", isSelected: false },
+    { name: "RELATED_REFERENCE", isSelected: false },
+    { name: "MESSAGE_TYPE", isSelected: false },
+    { name: "MESSAGE_DATA", isSelected: false },
+    { name: "QUEUE_DET", isSelected: false },
+    { name: "CREATED_DATE", isSelected: false },
+  ];
+
+  constructor(private router: Router, private commonServiceProvider: CommonServiceProvider,
+    private _app_config_service: AppConfigurationServiceProvider,
+    private incomingControlMessagesService: IncomingControlMessagesService,) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() +
+      this._app_config_service.getApiService("getIncomingControlMessagesTable").toString();
+  }
+
+  ngOnInit(): void {
+    IncomingControlMessagesComponent.obj = this;
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6";
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab || this.isPreserve) {
+      this.savePageDataToLocal();
+    }
+     else {
+      
+      this.commonServiceProvider.clearPageDataFromLocalStorage(
+        ScreenIdService.screen_list.incomingControlMessages,
+        "List"
+      );
+    }
+  }
+
+  savePageDataToLocal() {
+    this.searchObj.dateRange = $('#idDateRange').val() != "" ? $('#idDateRange').val() : undefined;
+    let saveData = this.searchObj;
+    console.log(saveData);
+    
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.incomingControlMessages, "List");
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.incomingControlMessages, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      console.log(decryptedData);
+      
+      this.searchObj = decryptedData;
+      $("#idDateRange").val(this.searchObj.dateRange);
+    }
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => { },
+        () => { });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.incomingControlMessages).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          this.getmessageType();
+          this.getPageDataFromLocal();
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => { },
+      () => { });
+  }
+
+  getmessageType() {
+    this.incomingControlMessagesService.getmessageType()
+      .subscribe((resp) => {
+        this.messageTypeList = resp;
+      }, err => {
+        this.commonServiceProvider.ShowToasts('', '', "An Error Occurred While Fetching Message Type.", 'Danger');
+      });
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig(ScreenIdService.screen_list.incomingControlMessages).subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getIncomingControlMessages();
+    }, error => { },
+      () => { });
+  }
+
+  get(label) {
+    return 'INCOMING_CONTROL_MESSAGES.FIELD.' + label;
+  }
+
+  getIncomingControlMessages() {
+    this.incomingControlMessagesTable = $('#incomingControlMessagesTable').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": (aoData) => {
+        var dataString = JSON.stringify(this.searchObj);
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": (data) => fnCallback(data),
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }
+          }
+        });
+      },
+      "dom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "pshReference", "bSortable": false },
+        { "mDataProp": "transactionReference", "bSortable": false },
+        { "mDataProp": "relatedReference", "bSortable": false },
+        { "mDataProp": "messageType", "bSortable": false },
+        {
+          "mDataProp": "messageData", "bSortable": false, 'sClass': 'tsmTd',
+          mRender: (data) => {
+            return data.substring(0, 5) + "...";
+          }
+        },
+        { "mDataProp": "queueDet", "bSortable": false },
+        { 'mDataProp': 'createdDate', "bSortable": false }
+      ]
+    });
+
+    this.getCheckBoxesModal();
+
+    $("#incomingControlMessagesTable tbody").on("dblclick", "tr", (event) => {
+      $(event.currentTarget).addClass("selected");
+      if (this.incomingControlMessagesTable.rows(".selected").data().length > 1) {
+        this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Display.", 'Warning');
+      } else {
+        let index: any = this.incomingControlMessagesTable.rows(".selected").data()[0].index;
+        let pshReference: any = this.incomingControlMessagesTable.rows('.selected').data()[0].pshReference;
+        let isPinned = this.checkTabPinAndRedirect("/home/pshCore/displayIncomingControlMessages/");
+        if (isPinned) {
+          this.commonServiceProvider.ShowToasts("", "", "Cannot Open Multiple Tab For Display.", "Warning");
+        } else {
+          this.isPreserve = true;
+          let pshReferenceForDisplay = window.btoa(pshReference);
+          let indexForDisplay = window.btoa(index);
+          this.router.navigate(["./home/pshCore/displayIncomingControlMessages/" + pshReferenceForDisplay + "/" + indexForDisplay]);
+        }
+      }
+    });
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (!this.initialHead[index].isSelected) {
+        this.incomingControlMessagesTable.column(index).visible(false);
+      } else {
+        this.incomingControlMessagesTable.column(index).visible(true);
+      }
+    }
+  }
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.incomingControlMessagesTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+    if (data.isSelected == true) {
+      this.incomingControlMessagesTable.column(index).visible(true);
+    } else {
+      this.incomingControlMessagesTable.column(index).visible(false);
+    }
+  }
+
+  saveChanges(val) {
+    var newOrder = this.incomingControlMessagesTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    let userInfo = this.commonServiceProvider.GetUserInfo();
+    this.tableConfigOb.id.screenId = ScreenIdService.screen_list.incomingControlMessages;
+    this.tableConfigOb.id.userId = userInfo.userId;
+    this.tableConfigOb.columnVisibility = visibilityValues.toString();
+    this.tableConfigOb.columnOrder = newOrder.toString();
+    this.commonServiceProvider.SaveTableConfig(ScreenIdService.screen_list.incomingControlMessages,
+      this.tableConfigOb).subscribe((item: any) => {
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      },
+        error => { },
+        () => { });
+  }
+
+  clear() {
+    this.searchObj = new IncomingControlMessagesSearch();
+    $("#idDateRange").val("");
+    this.incomingControlMessagesTable.draw();
+  }
+
+  search() {
+    this.searchObj.dateRange = $('#idDateRange').val() != "" ? $('#idDateRange').val() : undefined;
+    this.incomingControlMessagesTable.draw();
+  }
+
+  checkTabPinAndRedirect(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

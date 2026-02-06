@@ -1,0 +1,177 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router,NavigationEnd } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { StandingInstruction } from '../../model/sadad.standing.instruction';
+import { SadadBillerService } from '../../services/sadad.biller.service';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-display-standing-instruction',
+  templateUrl: './display-standing-instruction.component.html',
+  styleUrls: ['./display-standing-instruction.component.css']
+})
+export class DisplayStandingInstructionComponent implements OnInit {
+  screenPermissions: any = {};
+  tabdata = { pageName: "STANDING_INST.LABEL.DISPLAY", url: "/home/sadad/displayStandingInst", isPinned: false, isActive: true };
+  billReferenceLabel: any;
+  standingInstrObj: StandingInstruction = new StandingInstruction();
+  selectedBillerName: string = "";
+  navigationSubscription: any;
+  standingInstructionId: string;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  billerNameObject: any;
+  emailNotification: boolean;
+  defaultEmail: boolean;
+  billerName: any;
+
+  constructor(private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider,private sadadBillerService: SadadBillerService,private route: ActivatedRoute) {
+        this.tabdata.url=this.tabdata.url+"/"+this.route.snapshot.paramMap.get("selectedstandingInsId");
+        this.standingInstructionId = window.atob(this.route.snapshot.paramMap.get("selectedstandingInsId"));
+        //console.log("id decrypt is:"+this.standingInstructionId);
+      //   this.navigationSubscription = this.router.events.subscribe((e: any) => {
+      //     // If it is a NavigationEnd event re-initalise the component
+      //     if (e instanceof NavigationEnd) {
+
+      //         let ref1 = this.route.snapshot.paramMap.get("standingInsId");
+      //         if (ref1 != null){
+      //           this.standingInstructionId = window.atob(ref1);
+      //           console.log("id decrypt is:"+this.standingInstructionId)
+      //     }
+      //   }
+      //   this.router.navigated = false;
+      // });
+
+    }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    if (this.navigationSubscription) {
+             this.navigationSubscription.unsubscribe();
+     }
+     this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+     if (this.currentTabbedMenu != null) {
+       for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+         if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+           this.currentTab = true;
+           break;
+         }
+       }
+     }
+     if (this.currentTab) {
+       this.savePageDataToLocal();
+     } else {
+       this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.standingInstruction, "DISPLAY");
+     }
+
+   }
+   savePageDataToLocal() {
+    let data = {
+     //data you want to preserve
+     standingInstrObj:this.standingInstrObj
+    }
+    //console.log(data)
+    this.commonServiceProvider.savePageDataWithencryption(data, ScreenIdService.screen_list.standingInstruction, "DISPLAY");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        //console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.standingInstruction).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y")  {
+        setTimeout(() => {
+          // $('#user_resistration_user_group_id').val('0');
+          // $('#user_resistration_user_group_id').trigger('change');
+          // $(".select2").select2();
+          this.setNgAfterViewOnItCustom();
+         // this.getGroupList();
+        }, 100);
+      }
+    }, error => {
+      //console.log(error.message);
+
+    }, () => {
+    });
+  }
+  setNgAfterViewOnItCustom() {
+    //this.getAccountList();
+    //this.billerName = this.data;
+    // this.sadadBillerService.getBillerName().subscribe(data => {
+    //   this.billerName = data;
+    // });
+
+    //this.getPageDataFromLocal();
+
+    if(this.standingInstructionId!=null && this.standingInstructionId!=undefined){
+      this.getStandingInst();
+    }
+    else{
+      this.getPageDataFromLocal();
+    }
+  }
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.standingInstruction, "DISPLAY");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+  //get preserved data
+      this.standingInstrObj = decryptedData.standingInstrObj;
+      //console.log(this.standingInstrObj)
+    }
+  }
+  getStandingInst() {
+    this.sadadBillerService.getStandingInstrtuction(this.standingInstructionId).subscribe((item: any) => {
+      this.standingInstrObj = item;
+      this.sadadBillerService.getBillerName().subscribe(data => {
+
+
+
+        if (this.standingInstrObj.billerId) {
+          //console.log("inside if:"+this.standingInstrObj.billerId);
+          this.billerNameObject = data.filter(obj => {
+            return obj.id == this.standingInstrObj.billerId;
+          })[0];
+        }
+        if (this.billerNameObject && this.billerNameObject != {}) {
+          this.billerName = this.billerNameObject.text.split("-")[0].trim();
+
+          this.selectedBillerName= this.billerNameObject.text.split("-")[1].trim();
+          this.onBillerNameChange(this.billerNameObject);
+        }
+      });
+
+
+      this.emailNotification = this.standingInstrObj.emailFlag == 1 ? true : false;
+      this.defaultEmail = this.standingInstrObj.retryFlag == 1 ? true : false;
+    }, error => {
+    }, () => {
+    });
+  }
+  onBillerNameChange(event) {
+    this.billReferenceLabel = event.refName;
+  }
+
+  backToList() {
+    this.router.navigate(['./home/sadad/standingInstruction']);
+  }
+
+}

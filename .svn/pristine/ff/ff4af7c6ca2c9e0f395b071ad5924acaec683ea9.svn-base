@@ -1,0 +1,5 @@
+export class StreamDefinitionDto {
+    streamId: string;
+    conversationId: number;
+    idArray: any;
+}

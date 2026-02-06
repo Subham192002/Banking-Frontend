@@ -1,0 +1,289 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i
+              class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row  col-md-12">
+            <div class="col-md-6 form-group">
+              <label>{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.DEBITOR_INFO' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.debitorId}}</span>
+              <input type="text" class="form-control" [(ngModel)]="outgoingPaymentObj.debitorId" id="debiterId"
+                [ngClass]="{'warring-input': validationMessage.debitorId != undefined}" [placeholder]="'OUTGOING_CREDIT_TRANSACTION.CREATE.DEBITOR_INFO' | translate" value=""
+                (change)=getDebitAccounts(outgoingPaymentObj.debitorId)
+                value="">
+            </div>
+
+            <!-- <div class="col-md-6">
+              <div class="form-group">
+                <label for="DebitAccountNumber"
+                  class="cib-float-left">{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.DEBITOR_INFO' | translate }}
+                  <a class="cib-label-requried"> *</a></label>
+                <span class="error-msg-span">{{validationMessage.debitorId}}</span>
+
+                <ng-select #accountNumber [items]="debitAccNoArr" [(ngModel)]="outgoingPaymentObj.debitorId"
+                  [placeholder]="'OUTGOING_CREDIT_TRANSACTION.CREATE.DEBITOR_INFO' | translate" [searchable]="true"
+                  (change)=getAccInfoFrom($event) bindLabel="value" bindValue="value" class="accountno"
+                  (search)=getDebitAccounts($event)
+                  [ngClass]="{'warring-input': validationMessage.debitorId != undefined}">
+
+                  <ng-template ng-header-tmp>
+                    <input class="select-filter-input" type="text"
+                      (input)="accountNumber.filter($event.target.value)" />
+                  </ng-template>
+                  <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+
+                    <div class=" shadow-none m-0 rounded-0 border-0">
+                      <div class="card-body p-1">
+                        <div class="row">
+                          <div class="col-md-8">
+                            <p class="m-0 text-capitalize">{{item.name}}</p>
+                            <p class="m-0 text-uppercase text-secondary font-weight-bold">{{item.value}}</p>
+                            <p class="m-0 text-capitalize">{{item.accNum}}</p>
+                          </div>
+                          <div class="col-md-4">
+                            <p class="m-0 text-capitalize text-muted">Available
+                              Balance</p>
+                            <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                              {{amountFormat(item.balance)}} SAR</p>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  </ng-template>
+                </ng-select>
+              </div>
+            </div> -->
+
+            <div class="form-group col-md-6">
+              <label>{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.CREDITOR_INFO' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.creditorId}}</span>
+              <input type="text" class="form-control" [(ngModel)]="outgoingPaymentObj.creditorId" id="crediterId"
+                (blur)="proxyCall(outgoingPaymentObj.creditorId)"
+                [ngClass]="{'warring-input': validationMessage.creditorId != undefined}" [placeholder]="'OUTGOING_CREDIT_TRANSACTION.CREATE.CREDITOR_INFO' | translate" value=""
+                value="">
+            </div>
+
+            <!--  <div class="col-md-6 form-group">
+              <label for="bicDropdown">{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.TO_BANK' | translate }}</label>
+              <span class="error-msg-span">{{validationMessage.bic}}</span>
+              <select class="form-control select2 required-input" id="bic_dropdown" name="bic"
+                [(ngModel)]="outgoingPaymentObj.creditorBic"
+                [ngClass]="{'warring-input': validationMessage.creditorBic != undefined}">
+                <option value="0">-Select-</option>
+                <option *ngFor="let bicObj of bicplusData" [value]="bicObj.id.bic">{{bicObj.bankNameL1}}
+                </option>
+              </select>
+            </div> -->
+            <div class="col-md-6" >
+              <div class="form-group">
+                <label for="toBank">{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.TO_BANK' | translate }}
+                    <a style="color:red">*</a>
+                </label>
+                <span class="error-msg-span">{{validationMessage.creditorBic}}</span>
+                <select class="form-control select2" id="idBenBic"
+                [ngClass]="{'warring-input': validationMessage.creditorBic != undefined}"
+                name="toBank">
+                <option value="0">{{ 'SECUSER.SELECT' | translate}}</option>
+                <option *ngFor="let item of benBicList" [value]="item.value">{{item.display}}</option>
+            </select>
+            </div>
+
+            </div>
+
+            <ng-template #setBicDetails>
+              <div class="col-md-6 form-group">
+                <label>{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.TO_BANK' | translate }}<a class="psh-label-requried"> *</a></label>
+                <span class="error-msg-span">{{validationMessage.creditorBic}}</span>
+                <input readonly type="text" class="form-control" [(ngModel)]="outgoingPaymentObj.creditorBic"
+                  id="toBank" [ngClass]="{'warring-input': validationMessage.creditorBic != undefined}"
+                  [placeholder]="'OUTGOING_CREDIT_TRANSACTION.CREATE.TO_BANK' | translate" value="">
+              </div>
+            </ng-template>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.BANK_NAME' | translate }}</label>
+              <span class="error-msg-span">{{validationMessage.bankName}}</span>
+              <input readonly type="text" class="form-control" [(ngModel)]="outgoingPaymentObj.bankName" id="bankName"
+                [ngClass]="{'warring-input': validationMessage.bankName != undefined}"[placeholder]="'OUTGOING_CREDIT_TRANSACTION.CREATE.BANK_NAME' | translate" value="">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.BEN_NAME' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.benificiaryName}}</span>
+              <input [readonly]="!isGetBicDetails" type="text" class="form-control"
+                [(ngModel)]="outgoingPaymentObj.benificiaryName" id="benificiaryName"
+                [ngClass]="{'warring-input': validationMessage.benificiaryName != undefined}"
+                [placeholder]="'OUTGOING_CREDIT_TRANSACTION.CREATE.BEN_NAME' | translate" value="">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.AMOUNT' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.transactionAmount}}</span>
+              <input type="number" class="form-control" [(ngModel)]="outgoingPaymentObj.transactionAmount"
+                id="transactionAmount" [ngClass]="{'warring-input': validationMessage.transactionAmount != undefined}"
+                [placeholder]="'OUTGOING_CREDIT_TRANSACTION.CREATE.AMOUNT' | translate" value="">
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label>{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.TRANSACTION_REF' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.transactionId}}</span>
+              <input type="text" class="form-control" [(ngModel)]="outgoingPaymentObj.transactionId" id="transactionId"
+                [ngClass]="{'warring-input': validationMessage.transactionId != undefined}"
+                [placeholder]="'OUTGOING_CREDIT_TRANSACTION.CREATE.TRANSACTION_REF' | translate" value="">
+            </div>
+            <div class="col-md-6 form-group">
+              <label>{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.END2END_ID' | translate }}<a class="psh-label-requried"> *</a></label>
+              <span class="error-msg-span">{{validationMessage.end2endId}}</span>
+              <input type="text" class="form-control" [(ngModel)]="outgoingPaymentObj.end2endId" id="end2endId"
+                [ngClass]="{'warring-input': validationMessage.end2endId != undefined}"
+                [placeholder]="'OUTGOING_CREDIT_TRANSACTION.CREATE.END2END_ID' | translate" value="">
+            </div>
+            <div class="col-md-6 form-group">
+              <label>{{ 'OUTGOING_CREDIT_TRANSACTION.CREATE.REMITTANCE_INFO' | translate }}</label>
+              <span class="error-msg-span">{{validationMessage.remittanceInfo}}</span>
+              <input type="text" class="form-control" [(ngModel)]="outgoingPaymentObj.remittanceInfo"
+                id="remittanceInfo" [ngClass]="{'warring-input': validationMessage.remittanceInfo != undefined}"
+                [placeholder]="'OUTGOING_CREDIT_TRANSACTION.CREATE.REMITTANCE_INFO' | translate" value="">
+              <!-- <select class="form-control select2 required-input" id="bic_dropdown" name="bic"
+                [(ngModel)]="outgoingPaymentObj.remittanceInfo"
+                [ngClass]="{'warring-input': validationMessage.remittanceInfo != undefined}">
+                <option value="0">-Select-</option>
+                <option *ngFor="let remObj of remInfoData" [value]="remInfoData.value">{{remInfoData.name}}
+                </option>
+              </select> -->
+            </div>
+            <div class="col-md-12">
+              <div class="row" *ngIf="proxyObject">
+                <div class="col-md-12">
+                  <fieldset class="ipsh-fieldset" style="
+                                    min-width: 0;
+                                    padding: 0.5rem;
+                                    margin: 0;
+                                    border: 1px solid #c7c7c7; ">
+                    <legend style="    width: auto;
+
+                                    font-size: 1.2rem;">{{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.LABEL' | translate }}
+                    </legend>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <dl class="row">
+                          <!-- <dt class="col-sm-5" *ngIf="proxyObject.creditorAgent">
+                                                    {{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.CREDITOR_AGENT' | translate }}
+                                                </dt>
+                                                <dd class="col-sm-7" *ngIf="proxyObject.creditorAgent">
+                                                    {{proxyObject.creditorAgent}}</dd> -->
+
+                          <dt class="col-sm-5" *ngIf="selectedDebitAcc.name">
+                            {{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.ORDERING_CUSTOMER_NAME' | translate }}
+                          </dt>
+                          <dd class="col-sm-7" *ngIf="selectedDebitAcc.name">
+                            {{selectedDebitAcc.name}}</dd>
+
+                          <dt class="col-sm-5" *ngIf="selectedDebitAcc.orderingCustomerAddress1">
+                            {{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.ORDERING_CUSTOMER_ADD1' | translate }}
+                          </dt>
+                          <dd class="col-sm-7" *ngIf="selectedDebitAcc.orderingCustomerAddress1">
+                            {{selectedDebitAcc.orderingCustomerAddress1}}</dd>
+
+                          <dt class="col-sm-5" *ngIf="selectedDebitAcc.orderingCustomerCity">
+                            {{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.ORDERING_CUSTOMER_CITY' | translate }}
+                          </dt>
+                          <dd class="col-sm-7" *ngIf="selectedDebitAcc.orderingCustomerCity">
+                            {{selectedDebitAcc.orderingCustomerCity}}</dd>
+
+                          <dt class="col-sm-5" *ngIf="selectedDebitAcc.orderingCustomerDob">
+                            {{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.ORDERING_CUSTOMER_DOB' | translate }}
+                          </dt>
+                          <dd class="col-sm-7" *ngIf="selectedDebitAcc.orderingCustomerDob">
+                            {{selectedDebitAcc.orderingCustomerDob}}</dd>
+
+                          <dt class="col-sm-5" *ngIf="selectedDebitAcc.transactionDate">
+                            {{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.TRANSACTION_DATE' | translate }}
+                          </dt>
+                          <dd class="col-sm-7" *ngIf="selectedDebitAcc.transactionDate">
+                            {{selectedDebitAcc.transactionDate}}</dd>
+
+                        <!--  <dt class="col-sm-5" *ngIf="selectedDebitAcc.charges">
+                            {{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.CHARGES' | translate }}</dt>
+                          <dd class="col-sm-7" *ngIf="selectedDebitAcc.charges">{{selectedDebitAcc.charges}}
+                          </dd>-->
+
+                      <!--    <dt class="col-sm-5" *ngIf="selectedDebitAcc.vat">
+                            {{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.VAT' | translate }}</dt>
+                          <dd class="col-sm-7" *ngIf="selectedDebitAcc.vat">{{selectedDebitAcc.vat}}</dd>-->
+
+                        </dl>
+                      </div>
+
+                      <div class="col-md-6">
+                        <dl class="row">
+                          <dt class="col-sm-5" *ngIf="proxyObject.displayName">
+                            {{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.BEN_CUSTOMER_NAME' | translate }}
+                          </dt>
+                          <dd class="col-sm-7" *ngIf="proxyObject.displayName">
+                            {{proxyObject.displayName}}
+                          </dd>
+
+                          <dt class="col-sm-5" *ngIf="proxyObject.accountValue">
+                            {{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.BEN_ACC_NUM' | translate }}
+                          </dt>
+                          <dd class="col-sm-7" *ngIf="proxyObject.accountValue">{{proxyObject.accountValue}}
+                          </dd>
+
+                          <dt class="col-sm-5" *ngIf="proxyObject.bic">
+                            {{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.BEN_BIC' | translate }}
+                          </dt>
+                          <dd class="col-sm-7" *ngIf="proxyObject.bic">{{proxyObject.bic}}
+                          </dd>
+
+                          <dt class="col-sm-5" *ngIf="proxyObject.bankName">
+                            {{ 'OUTGOING_CREDIT_TRANSACTION.PROXY.BEN_BANK_NAME' | translate }}</dt>
+                          <dd class="col-sm-7" *ngIf="proxyObject.bankName">{{proxyObject.bankName}}
+                          </dd>
+
+                        </dl>
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="addCreateOutgoingPayment()">
+            {{ 'BUTTON.ADD' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

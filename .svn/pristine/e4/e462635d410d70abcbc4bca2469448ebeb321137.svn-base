@@ -1,0 +1,36 @@
+//balance.module.ts
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { SharedModule } from 'src/app/shared/shared.module';
+
+import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
+import { FormsModule } from '@angular/forms';
+
+import { WorkflowService } from './services/workflow.service';
+import { WorkFlowComponent } from './workflow.component';
+import { WorkFlowRoutingModule } from './workflow-routing.module';
+import { MappingToolComponent } from './mappingtool/mappingtool.component';
+import { MappingToolCreateComponent } from './mappingtool/mappingtool-create/mappingtool-create.component';
+import { MappingToolEditComponent } from './mappingtool/mappingtool-edit/mappingtool-edit.component';
+
+
+
+@NgModule({
+  declarations: [
+    WorkFlowComponent,
+    MappingToolComponent,
+    MappingToolCreateComponent,
+    MappingToolEditComponent
+  ],
+  imports: [
+    CommonModule,
+    FormsModule,
+    WorkFlowRoutingModule,
+    SharedModule.forRoot(),
+    NgxDaterangepickerMd.forRoot()
+
+  ],
+  providers:[WorkflowService]
+})
+export class WorkFlowModule { }

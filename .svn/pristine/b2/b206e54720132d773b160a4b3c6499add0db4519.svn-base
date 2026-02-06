@@ -1,0 +1,4 @@
+export class BankCodeList {
+  bankCode: string;
+  bankCodeName: string;
+}

@@ -1,0 +1,183 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+
+import * as moment from 'moment';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CurrencySpreadDto } from '../../models/CurrencySpreadDto.model';
+
+import { CurrencySpreadService } from '../../services/currency-spread.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import * as CryptoJS from 'crypto-js';
+declare var $: any;
+declare var jQuery: any;
+
+
+@Component({
+  selector: 'app-create-currency-spread',
+  templateUrl: './create-currency-spread.component.html',
+  styleUrls: ['./create-currency-spread.component.css']
+})
+export class CreateCurrencySpreadComponent implements OnInit {
+
+
+  validationMessage: any;
+  dropDwn: any[];
+  months: any = [];
+  dayArr: any;
+
+
+  currSprdObj: CurrencySpreadDto = new CurrencySpreadDto();
+  tabdata = { pageName: "CURRENCY-SPREAD.CREATE.LABEL", url: "/home/parameter/createCurrencySpread", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  onEndDateChange(val) {
+    this.currSprdObj.expiryDate = val
+  }
+  constructor(private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider, private currencySpreadService: CurrencySpreadService
+    , private _app_config_service: AppConfigurationServiceProvider) {
+
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    this.validationMessage = {};
+    $(".select2").select2();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.currencySpread, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.currencySpread, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.currSprdObj = decryptedData;
+      $("#id_channelId").val(this.currSprdObj.channelId).trigger("change");
+    }
+  }
+
+  savePageDataToLocal() {
+    this.currSprdObj.channelId = $("#id_channelId").val()
+    let saveData = this.currSprdObj;
+    console.log(saveData);
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.currencySpread, "Create");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.screenPermissions = item
+
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.department).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getDropDownData();
+          $(".select2").select2();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+
+  getDropDownData() {
+    this.currencySpreadService.getAllVerifiedDropDwn().subscribe((item: any) => {
+      this.dropDwn = item.data;
+      setTimeout(() => {
+        this.getPageDataFromLocal();
+       }, 100);
+    }, e => {
+
+      console.log("error"+e);
+    }, () => {
+
+
+    });
+    $(".select2").select2();
+    $("#id_channelId").val("0");
+
+
+
+  }
+
+  addCurrencySpread() {
+    this.validationMessage = {};
+    this.currSprdObj.channelId = $("#id_channelId").val() != "0" ? $("#id_channelId").val() : "";
+    this.currencySpreadService.createCurrencySpread(this.currSprdObj).subscribe((item: any) => {
+
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Currency Spread', 'Create', item.message, 'Success');
+        this.clear();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('Currency Spread', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error"+e)
+    }, () => {
+
+    });
+  }
+
+
+
+  clear() {
+    this.currSprdObj = new CurrencySpreadDto();
+
+    $("#id_channelId").val("0").trigger("change");
+    $("#id_currencyCode").val("0").trigger("change");
+
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/currency-spread']);
+    this.validationMessage = {};
+
+  }
+
+
+
+
+
+
+}

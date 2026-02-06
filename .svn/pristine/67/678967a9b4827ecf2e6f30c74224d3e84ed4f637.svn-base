@@ -1,0 +1,297 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+        <div class="card ipsh-card">
+            <div class="card-header">
+                <h5 class="card-title">
+                    <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.LABEL.BENEFICIARY_STANDING_INC_SEARCH' | translate  }}
+
+                </h5>
+
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <!-- <button type="button" class="btn btn-tool" data-card-widget="maximize">
+                        <i class="fas fa-expand"></i>
+                    </button> -->
+
+                </div>
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body pt-2">
+                <div class="row mt-1">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userId"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.SEARCH.NICK_NAME' | translate }}</label>
+                            <input type="text" class="form-control" id="userId" name="userId"
+                                [(ngModel)]="benificiarySearchObj.benNickName"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.SEARCH.NICK_NAME' | translate "
+                                value="">
+                        </div>
+                        <!-- /.form-group -->
+                        <div class="form-group">
+                            <label for="userName"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.SEARCH.BEN_REF_NAME' | translate }}</label>
+                            <input type="text" class="form-control" id="userName" name=""
+                                [(ngModel)]="benificiarySearchObj.benReference"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.SEARCH.BEN_REF_NAME' | translate "
+                                value="">
+                        </div>
+                        <!-- /.form-group -->
+                    </div>
+                    <!-- /.col -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="DebitAccountNumber"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.SEARCH.DEBIT_ACCOUNT_NUMBER' | translate }}</label>
+                            <input type="text" class="form-control" id="debit-account-id" name=""
+                                [(ngModel)]="benificiarySearchObj.accountNumber"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.SEARCH.DEBIT_ACCOUNT_NUMBER' | translate "
+                                value="">
+                        </div>
+                        <!-- /.form-group -->
+                        <div class="form-group">
+                            <label for="DebitReferenceNumber"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.SEARCH.DEBIT_REF_NUMBER' | translate }}</label>
+                            <input type="text" class="form-control" id="debit-refer-id" name=""
+                                [(ngModel)]="benificiarySearchObj.bankReference"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.SEARCH.DEBIT_REF_NUMBER' | translate "
+                                value="">
+                        </div>
+
+                        <!-- /.form-group -->
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userType"
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.SEARCH.DATE_RANGE' | translate }}</label>
+                            <input type="text" class="form-control width-100" matInput ngxDaterangepickerMd
+                                [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}" startKey="start" endKey="end"
+                                name="daterange" id="idDateRange"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.SEARCH.DATE_RANGE' | translate " />
+                        </div>
+
+                    </div>
+                    <div class="col-md-6">
+
+                        <div class="form-group">
+                            <label
+                                class="cib-float-left">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.SEARCH.STATUS' | translate }}</label>
+                            <!-- <select class="form-control select2" id="status_search" name="">
+                                <option value="" selected>{{ getSelect('SELECT') | translate }}</option>
+                                <option value="{{item.code}}" *ngFor="let item of stausArr;let i=index;">
+                                    {{item.display}}</option>
+
+                            </select> -->
+                            <ng-select #select [(ngModel)]="searchstatus" bindValue="code" bindLabel="display"
+                                [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.SEARCH.STATUS' | translate"
+                                [searchable]="true" (change)="onChange($event)">
+
+                                <ng-option [value]="item.code" *ngFor="let item of statusArr;let i=index;">
+                                    {{item.display}}</ng-option>
+                                <ng-template ng-header-tmp>
+                                    <input class="select-filter-input" type="text"
+                                        (input)="select.filter($event.target.value)" />
+                                </ng-template>
+                            </ng-select>
+                        </div>
+                    </div>
+                    <!-- /.col -->
+                </div>
+            </div>
+            <!-- ./card-body -->
+            <div class="card-footer clearfix">
+              <div class="col-md-12">
+                  <button type="button"
+                      class="btn btn-primary action-btn float-right"
+                      (click)="clearSearch()">
+                      {{ 'BUTTON.CLEAR' | translate }}</button>
+                  <button type="button"
+                      class="btn btn-primary action-btn float-right"
+                      (click)="beneficiarySearch()">
+                      {{ 'BUTTON.SEARCH' | translate }}</button>
+              </div>
+          </div>
+
+
+        </div>
+
+    </div>
+
+  <div class="col-md-12">
+    <div class="card ipsh-card">
+      <div class="card-header">
+          <h3 class="card-title">
+              <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.LABEL.BENEFICIARY_STANDING_INC_SEARCH_RESULT' | translate }}</h3>
+
+          <div class="card-tools">
+              <button type="button" class="btn btn-tool" (click)="addColumn()">
+                  <i class="fas fa-plus-square"></i>
+                  <div class="add-dropdown-menu"
+                      [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                      <div *ngFor="let head of initialHead;let i=index;">
+                        <div *ngIf="i>=0">
+                          <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                              [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                          <label for=id_{{i}}>{{ get(head.name) | translate }}</label>
+                        </div>
+                      </div>
+                      <div class="divider"></div>
+                      <div>
+                          <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                              (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                      </div>
+                  </div>
+              </button>
+              <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                  <i class="fas fa-save"></i>
+              </button>
+          </div>
+      </div>
+      <!-- /.card-header -->
+      <div class="card-body">
+
+          <div class="row mb-2">
+              <div class="col-md-12">
+                  <div class="bs-example">
+                      <ul class="nav nav-pills table-status-badge">
+                          <li class="nav-item">
+                              <a class="nav-link active" (click)="refreshByStatus('')">{{ 'GRIDSTATUS.ALL' |
+                                  translate }}:{{statusCountList.totalStatus}}</a>
+                          </li>
+                          <li class="nav-item">
+                              <a class="nav-link" (click)="refreshByStatus('PROCESSD')">{{
+                                  'GRIDSTATUS.PENDING_APPROVAL' | translate }}
+                                  <span
+                                      class="badge badge-light ipsh-badge-pending">{{statusCountList.processd}}</span></a>
+                          </li>
+                          <li class="nav-item" (click)="refreshByStatus('VERIFIED')">
+                              <a class="nav-link">{{ 'GRIDSTATUS.APPROVED' | translate }} <span
+                                      class="badge badge-primary ipsh-badge-approve">{{statusCountList.verified}}</span></a>
+                          </li>
+                          <!-- <li class="nav-item" (click)="refreshByStatus('DELETED')">
+                            <a class="nav-link">{{ 'GRIDSTATUS.DELETED' | translate }} <span
+                                            class="badge badge-primary ipsh-badge-delete">{{statusCountList.deleted}}</span></a>
+                        </li> -->
+                        <li class="nav-item" (click)="refreshByStatus('REJECT')">
+                            <a class="nav-link">{{ 'GRIDSTATUS.REJECTED' | translate }} <span
+                                            class="badge badge-primary ipsh-badge-reject">{{statusCountList.reject}}</span></a>
+                        </li>
+                          <!-- <li class="nav-item" (click)="refreshByStatus('REJECT')">
+                              <a class="nav-link">{{ 'GRIDSTATUS.REJECTED' | translate }} <span
+                                      class="badge badge-primary ipsh-badge-reject">{{statusCountList.reject}}</span></a>
+                          </li> -->
+                         <!--  <li class="nav-item" (click)="refreshByStatus('REPAIR')">
+                            <a class="nav-link">{{ 'GRIDSTATUS.REPAIR' | translate }} <span
+                                    class="badge badge-primary cib-badge-repair">{{statusCountList.repair}}</span></a>
+                        </li>-->
+                      </ul>
+                  </div>
+              </div>
+          </div>
+
+          <div class="table-responsive">
+              <table id="idTable"
+                  class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                  <thead id="id-table-head">
+                      <tr>
+                        <ng-container *ngFor="let head of initialHead;let i=index;">
+                          <!-- <th *ngIf="i==0">
+                          </th>
+                          <th *ngIf="i==1"><input type="checkbox" id="id-all" (click)="checkAll($event)"></th> -->
+
+                          <th *ngIf="i>=0">{{ get(head.name) | translate }}
+                          </th>
+                      </ng-container>
+                     <!-- <th *ngFor="let head of initialHead">{{head.name}}</th> -->
+                      </tr>
+                  </thead>
+                  <tbody>
+                  </tbody>
+              </table>
+          </div>
+          <!-- /.table-responsive -->
+      </div>
+      <!-- /.card-body -->
+      <div class="card-footer clearfix">
+          <!-- <a href="javascript:void(0)" class="btn btn-sm btn-info float-left">Place New Order</a> -->
+          <!-- <a href="javascript:void(0)"
+                          class="btn btn-sm btn-secondary float-right action-btn" (click)="deleteUser()">Delete</a>
+                      <a href="javascript:void(0)" class="btn btn-sm btn-secondary action-btn float-right" (click)="Verify()">Verify
+                          Orders</a>
+                      <a href="javascript:void(0)" class="btn btn-sm btn-secondary action-btn float-right" (click)="updateUser()">Update
+                          Orders</a>
+                      <a href="javascript:void(0)" class="btn btn-sm btn-secondary action-btn float-right" (click)="createUser()">Create
+                          Orders</a> -->
+
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="delete()">
+            {{ 'BUTTON.DELETE' | translate }}
+          </button>
+
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="verify()">
+            {{ 'BUTTON.VERIFY' | translate }}
+          </button>
+
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="display()">
+            {{ 'BUTTON.DISPLAY' | translate }}
+          </button>
+
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="update()">
+            {{ 'BUTTON.UPDATE' | translate }}
+          </button>
+
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="create()">
+            {{ 'BUTTON.CREATE' | translate }}
+          </button>
+
+      </div>
+      <!-- /.card-footer -->
+  </div>
+  </div>
+</div>
+
+    <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+      <div class="col-md-12">
+        <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+      </div>
+    </div>
+
+
+    <div class=" modal fade" data-backdrop="static" id="delete-instruction-modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.MODALDELETE.HEADER' | translate }}
+                    </h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p> {{ 'BENEFICIARYSIAUTHORIZATIONSUMMARY.MODALDELETE.BODY.SURE_DELETE_MESSAGE' | translate }}</p>
+                    <div class="form-group">
+                        <textarea class="form-control"
+                            [placeholder]="'BENEFICIARYSIAUTHORIZATIONSUMMARY.MODALDELETE.BODY.REASON' | translate"
+                            rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right"
+                        (click)=cancelDeleteBenificiarySI()>
+                        {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right"
+                        (click)=confirmDeleteBenificiarySI()>
+                        {{ 'BUTTON.YES' | translate }}</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+
+</section>
+

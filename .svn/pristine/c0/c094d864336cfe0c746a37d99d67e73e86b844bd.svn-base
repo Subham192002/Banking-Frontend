@@ -1,0 +1,141 @@
+import { Component, OnInit } from '@angular/core';
+import { IBANcheck } from '../../models/IBANcheck.model';
+
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { IBANCheckPk } from '../../models/IBANcheck-pk.model copy';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import * as CryptoJS from 'crypto-js';
+import { HolidayModel} from '../../models/holidays.model';
+import { HolidayService } from '../../services/holiday.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-create-holiday',
+  templateUrl: './create-holiday.component.html',
+  styleUrls: ['./create-holiday.component.css']
+})
+export class CreateHolidayComponent implements OnInit {
+
+  holiday:HolidayModel=new HolidayModel();
+
+
+
+
+  validationMessage: any;
+
+  tabdata = { pageName: "HOLDAY.HOL_CREATE", url: "/home/parameter/holidays/create", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  constructor( private holidayService:HolidayService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+  }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.holidays, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.holidays, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+this.holiday=decryptedData;
+    }
+  }
+
+  savePageDataToLocal() {
+
+    console.log(this.holiday);
+    this.commonServiceProvider.savePageDataWithencryption(this.holiday, ScreenIdService.screen_list.holidays, "Create");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.holidays).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+
+          // this.getPageDataFromLocal();
+
+          this.getPageDataFromLocal();
+
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+  add() {
+    this.validationMessage = {};
+
+    this.holidayService.createHoliday(this.holiday).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Holidays', 'Create', item.message, 'Success');
+        this.clear();
+        this.backToList();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('Holidays', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log(e.message);
+      this.commonServiceProvider.ShowToasts('Holidays', 'Create', "An Error Occured.", 'Danger');
+
+    }, () => {
+    });
+  }
+
+  backToList() {
+    this.router.navigate(['./home/parameter/holidays']);
+    this.validationMessage = {};
+  }
+  clear() {
+this.holiday.id.bankidId=""
+this.holiday.id.holiday=""
+    this.validationMessage = {};
+  }
+
+}

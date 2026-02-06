@@ -1,0 +1,479 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+import { almSystemPK } from '../models/almSystem-pk-models';
+import { almSystemSearchObj } from '../models/almSystemSearchObj';
+import { AlmSystemService } from '../services/alm-system.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-alm-system',
+  templateUrl: './alm-system.component.html',
+  styleUrls: ['./alm-system.component.css']
+})
+export class AlmSystemComponent implements OnInit {
+  directionSlider: boolean = true;
+
+  screenPermissions: any = {};
+  initialHead: HeaderConfig[] = [
+    { name: "CHANNEL_ID", isSelected: false },
+    { name: "PRODUCT_ID", isSelected: false },
+    { name: "SERVICE_ID", isSelected: false },
+    { name: "CUR_CODE", isSelected: false },
+    { name: "TRANSACTION_AMOUNT", isSelected: false },
+    { name: "VALUE_DATE", isSelected: false },
+    { name: "TRANSACTION_REFERENCE", isSelected: false },
+    { name: "ORDERING_ACCOUNT", isSelected: false },
+    { name: "BENEFICIERY_ACCOUNT", isSelected: false },
+    { name: "STATUS", isSelected: false },
+
+    { name: "PAYMENT_DETAIL", isSelected: false },
+    { name: "BENBANK_ID", isSelected: false },
+    { name: "ACTION_CODE", isSelected: false }
+
+  ];
+  tabdata = {
+    pageName: "TABNAME.DUP_CHECK",
+    url: "/home/parameter/almSystem",
+    isPinned: false,
+    isActive: true,
+  };
+  almSystemSearchObj: almSystemSearchObj = new almSystemSearchObj();
+  datatable: any;
+  dataTableUrl: string;
+  tableConfigOb: TableConfig = new TableConfig();
+  tsmMsgData: any;
+  almSystemObj: almSystemPK = new almSystemPK();
+  statusList: any;
+  searchObj: any = {};
+  channelIds: any = [];
+  productIds: any = [];
+  serviceIds: any = [];
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private commonServiceProvider: CommonServiceProvider,
+    private _app_config_service: AppConfigurationServiceProvider,
+    private router: Router,
+    private route: ActivatedRoute,
+    private toastr: ToastrService,
+    private almSystemService: AlmSystemService) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() +
+      this._app_config_service.getApiService(
+        "getAlmSystemTable"
+      )
+
+    // this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6";
+    // this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6";
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    this.statusList = [
+      { code: "VERIFIED", display: "VERIFIED" },
+      { code: "PROCESSD", display: "PROCESSED" },
+      { code: "DELETED", display: "DELETED" }
+    ];
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.almSystem, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+  savePageDataToLocal() {
+    let saveData =
+    {
+      searchObj: this.searchObj
+
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.almSystem, "List");
+  }
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.almSystem, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.searchObj = decryptedData.searchObj;
+    }
+  }
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.almSystem).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          this.getAlmSystem();
+          this.getproductIds();
+          this.getserviceIds();
+          this.getPageDataFromLocal();
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+          // $('#idDepartment').trigger('change');
+
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        // this.getDepartmentDropdown();
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      // this.userDepartment = userDetails.department;
+      // this.getDepartmentDropdown();
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  clear() {
+    // this.searchObj = {};
+    this.searchObj = {};
+        // this.serviceIds = [];
+    // $("#idValueDateRange").val(undefined);
+    // $("#idDepartment").val("").trigger('change');
+    // this.directionSlider = true
+    // this.getafterBankId();
+    this.search();
+  }
+
+  search() {
+    this.datatable.draw();
+  }
+  deleteConfirm() {
+    if (this.datatable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please select a record to delete.", 'TSM Message', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+      return
+    }
+    if (this.datatable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple record you can not delete.", 'TSM Message', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+      return
+    }
+    this.tsmMsgData = this.datatable.rows(".selected").data()[0];
+
+    if (this.tsmMsgData.status == "DELETED") {
+      this.commonServiceProvider.ShowToasts(
+        "Duplicate Check",
+        "Delete",
+        "Duplicate Check Already Deleted !",
+        "Info"
+      );
+      return
+    }
+    $("#idNwDeleteModal").modal("show");
+  }
+
+  getSearchInputs() {
+
+    
+    if (Object.keys(this.searchObj).length > 0) {
+      return JSON.stringify(this.searchObj);
+    }
+    return "";
+  }
+
+  getAlmSystem() {
+    // var token = JSON.parse(
+    //   localStorage.getItem(
+    //     this._app_config_service.getAppName() + "-" + "tokendetails"
+    //   )
+    // );
+    // var token = this.token;
+    
+    this.datatable = $("#almSystemTable").DataTable({
+      bProcessing: true,
+      bDeferRender: true,
+      ordering: false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: this.tableConfigOb.columnOrder.split(",").map(Number),
+      },
+      sAjaxSource: this.dataTableUrl,
+
+      fnServerParams: (aoData) => {
+        var dataString = this.getSearchInputs();
+        aoData.push({ name: "searchParam", value:dataString });
+      },
+      fnServerData: (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          dataType: "json",
+          type: "GET",
+          url: sSource,
+          data: aoData,
+
+          beforeSend: (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            console.log(token);
+            xhr.setRequestHeader(
+              "Authorization",
+              "Bearer " + token.access_token
+            );
+          },
+          success: fnCallback,
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+          // error: function (e) {
+          //   HolidaysComponent.obj.commonServiceProvider.ShowToasts(
+          //     "Holidays",
+          //     "Search",
+          //     e.responseJSON.message,
+          //     "Danger"
+          //   );
+          // },
+        });
+      },
+      "bSort": false,
+      "drawCallback":(settings)=> {let response =settings.jqXHR.responseJSON;
+
+          if(response.statusCount){
+
+            this.statusList = response.statusCount;
+            this.statusList.ALL=Object.values(response.statusCount).reduce((function(a:number,b:number){return a+b}),0)
+          }
+
+        },
+      sDom: "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      aoColumns: [
+        { mDataProp: "channelId", bSortable: false },
+        { mDataProp: "productId", bSortable: false },
+        { mDataProp: "serviceId", bSortable: false },
+        { mDataProp: "curCode", bSortable: false },
+        { mDataProp: "transactionAmount", bSortable: false },
+        { mDataProp: "valueDate", bSortable: false },
+        { mDataProp: "transactionReference", bSortable: false },
+        { mDataProp: "orderingAccount", bSortable: false },
+        { mDataProp: "benificieryAccount", bSortable: false },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data){
+            if (data == 'PROCESSD') {
+              return '<span class="badge badge-primary ipsh-badge-pending">Pending Approval</span>';
+            } else if (data == 'VERIFIED') {
+              return '<span class="badge badge-primary ipsh-badge-approve">Approved</span>'
+            } else if (data == 'DELETED') {
+              return '<span class="badge badge-primary ipsh-badge-delete">Deleted</span>'
+            }
+            return data;
+          }
+        },
+
+        { mDataProp: "paymentDetail", bSortable: false },
+
+        { mDataProp: "benBankId", bSortable: false },
+
+
+
+        {
+          mDataProp: "actionCode",
+          bSortable: false,
+          mRender: function (data) {
+            if (data == "P") {
+              return '<span class="badge badge-primary ipsh-badge-pending">Repair</span>';
+            } else if (data == "R") {
+              return '<span class="badge badge-primary ipsh-badge-delete">Reject</span>';
+            } 
+            return "Unknown"
+            // else if (data.toLowerCase() == 'deleted') {
+            //   return "Deleted"; }
+          },
+        },
+
+      ],
+    });
+    // this.getCheckBoxesModal();
+
+
+    $("#almSystemTable tbody").on("click", "tr", (event) => {
+      $(event.currentTarget).toggleClass("selected");
+    });
+  }
+  VerifyAccount() {
+  //   if (this.datatable.rows('.selected').data().length == 0) {
+  //     this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+  // } else if (this.datatable.rows('.selected').data().length > 1) {
+  //     this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+  // } else {
+  //       let isPinned = this.checkTabPinAndRedirectForUpdate("./home/parameter/almUpdate");
+  //       if (isPinned) {
+  //         this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+  //       }else{
+  //         var proId = this.datatable.rows('.selected').data()[0].productId;
+  //         var serId = this.datatable.rows('.selected').data()[0].serviceId;
+  //         let status = this.datatable.rows('.selected').data()[0].status;
+  //         let selectedPro = window.btoa(proId);
+  //         let selectedSer = window.btoa(serId);
+  //         this.router.navigate(['./home/parameter/almVerify/' + selectedPro + '/' + selectedSer]);
+  //       }
+  //   }
+  if (this.datatable.rows(".selected").data().length == 0) {
+    // this.toastr.info("Please select a record to Verify.", "TSM Message", {
+    //   positionClass: "toast-bottom-right",
+    // });
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+  } else if (this.datatable.rows(".selected").data().length > 1) {
+    // this.toastr.warning("Multiple record  can not verified.", "TSM Message", {
+    //   positionClass: "toast-bottom-right",
+    // });
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record Cannot Verified.", 'Warning');
+  } else {
+    let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/almVerify");
+    if (isPinned) {
+      this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+    } else {
+              var proId = this.datatable.rows('.selected').data()[0].productId;
+              var serId = this.datatable.rows('.selected').data()[0].serviceId;
+              let status = this.datatable.rows('.selected').data()[0].status;
+              let selectedPro = window.btoa(proId);
+              let selectedSer = window.btoa(serId);
+
+
+      
+
+      if (status == "VERIFIED") {
+        this.commonServiceProvider.ShowToasts("Duplicate Check", "Verify", "Duplicate Check Already Verified !", "Info");
+      } else if (status == "DELETED") {
+        this.commonServiceProvider.ShowToasts("Duplicate Check", "Verify", "Only Pending Approval Can Be Verified !", "Info");
+      }
+      else {
+        
+          this.router.navigate(['./home/parameter/almVerify/' + selectedPro + '/' + selectedSer]);
+  }
+    }
+  }
+  }
+
+  
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+ 
+
+  getproductIds() {
+    this.almSystemService.getproductIds().subscribe((item) => {
+      this.productIds = item;
+    });
+  }
+
+  getserviceIds() {
+    // console.log(this.obpSearchObj)
+    this.almSystemService.getserviceIds().subscribe(
+      (item) => {
+        this.serviceIds = item;
+      }
+    );
+  }
+
+
+  create() {
+    this.router.navigate(['./home/parameter/almCreate']);
+  }
+
+  update(){
+    if (this.datatable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+  } else if (this.datatable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+  } else {
+        let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/almUpdate");
+        if (isPinned) {
+          this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+        }else{
+          var proId = this.datatable.rows('.selected').data()[0].productId;
+          var serId = this.datatable.rows('.selected').data()[0].serviceId;
+          let status = this.datatable.rows('.selected').data()[0].status;
+          let selectedPro = window.btoa(proId);
+          let selectedSer = window.btoa(serId);
+          this.router.navigate(['./home/parameter/almUpdate/' + selectedPro + '/' + selectedSer]);
+        }
+    }
+
+  }
+
+  deleteAlmSys() {
+    let serviceId: any = this.datatable.rows('.selected').data()[0].serviceId;
+    let productId: any = this.datatable.rows('.selected').data()[0].productId;
+    let deleteId = `/${serviceId}/${productId}`;
+    this.almSystemService.deleteAlmSystem(deleteId).subscribe(
+      (resp) => {
+        let status = resp.code;
+        if (status == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts("Duplicate Check", "Delete", resp.message, "Success");
+        } else {
+          this.commonServiceProvider.ShowToasts("Duplicate Check", "Delete", resp.message, "Danger");
+        }
+        this.datatable.draw()
+      },
+
+      (err) => {
+        this.commonServiceProvider.ShowToasts("Duplicate Check", "Delete", "An Error Occured.", "Danger");
+      }
+    );
+    $("#idNwDeleteModal").modal("hide");
+    this.datatable.draw();
+  }
+
+  cancelDelete() {
+    $("#idNwDeleteModal").modal("hide");
+  }
+
+  get(label) {
+    return "ALMSYS.DISPLAY." + label;
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}
+
+
+

@@ -1,0 +1,10 @@
+export class NwDeftnDetailId {
+
+
+  //bankId: string;
+  networkId: string;
+  versionNumber: number;
+  //service: string;
+
+
+}

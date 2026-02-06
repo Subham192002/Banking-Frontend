@@ -1,0 +1,15 @@
+import { Component, OnInit } from '@angular/core';
+
+@Component({
+  selector: 'app-sarie',
+  templateUrl: './sarie.component.html',
+  styleUrls: ['./sarie.component.css']
+})
+export class SarieComponent implements OnInit {
+
+  constructor() { }
+
+  ngOnInit(): void {
+  }
+
+}

@@ -1,0 +1,188 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { OutgoingCustPay } from '../../models/outgoing-cust-pay';
+import { OutgoingCustPayVerify } from '../../models/outgoing-cust-pay-verify';
+import { OutgoingCstPayService } from '../../services/outgoing-cst-pay.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-verify-out-cst-pay',
+  templateUrl: './verify-out-cst-pay.component.html',
+  styleUrls: ['./verify-out-cst-pay.component.css']
+})
+export class VerifyOutCstPayComponent implements OnInit {
+  validationMessage: any;
+  selectedref: any;
+  sbFlag: any;
+  tabdata = { pageName: "SARIE_OUT_CST_PAY.VERIFY.LABEL", url: "/home/sarie/verifyOutgoingCustPayment", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  cstPayObj: OutgoingCustPay = new OutgoingCustPay();
+  cstPayVerifyObj: OutgoingCustPayVerify = new OutgoingCustPayVerify();
+
+  accountWithInstitutionIdA: any;
+  accountWithInstitutionIdD: any;
+  accountWithInstitutionIdC: any;
+  repairMessage: string;
+  transactionAmountFlag: string= ScreenIdService.consts.transactionAmountFlag;
+
+  constructor(private outgoingCstPayService: OutgoingCstPayService, private toastr: ToastrService,
+    private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private translate: TranslateService
+    , private _app_config_service: AppConfigurationServiceProvider) {
+      this.selectedref = window.atob(this.route.snapshot.paramMap.get('id'));
+      this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('id');
+    }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    window.scroll(0, 0);
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.outgoingCustomerPayment).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == 'Y') {
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          setTimeout(() => {
+            this.getDataById();
+          }, 100);
+          $(".select2").select2();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getDataById() {
+    this.outgoingCstPayService.getDataForUpdate(this.selectedref).subscribe((item: any) => {
+      this.cstPayObj = item;
+
+      let accountId = this.cstPayObj.accountWithInstitutionId;
+      if (accountId) {
+        if (accountId.replace(/[^/]/g, "").length == 2) {
+          if(this.cstPayObj.accountWithInstitutionBic) {
+            this.accountWithInstitutionIdA = this.cstPayObj.accountWithInstitutionId;
+          } else {
+            if (this.cstPayObj.sbFlag == 1) {
+              this.accountWithInstitutionIdD = this.cstPayObj.accountWithInstitutionId;
+            } else {
+              this.accountWithInstitutionIdA = this.cstPayObj.accountWithInstitutionId;
+            }
+          }
+        } else if (accountId.replace(/[^/]/g, "").length == 1) {
+          if(this.cstPayObj.accountWithInstitutionBic) {
+            this.accountWithInstitutionIdA = this.cstPayObj.accountWithInstitutionId;
+          } else {
+            if (this.cstPayObj.sbFlag == 1  && (this.cstPayObj.accountWithInstitutionDet1 ||
+              this.cstPayObj.accountWithInstitutionDet2 || this.cstPayObj.accountWithInstitutionDet3 ||
+              this.cstPayObj.accountWithInstitutionName)) {
+              this.accountWithInstitutionIdD = this.cstPayObj.accountWithInstitutionId;
+            } else {
+              this.accountWithInstitutionIdC = this.cstPayObj.accountWithInstitutionId;
+            }
+          }
+        }
+      }
+
+      this.sbFlag = (this.cstPayObj.sbFlag == 1) ? "High" : "Low";
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  verify() {
+    $("#idVerifyGroupModal").modal("show");
+  }
+
+  back() {
+    this.router.navigate(['./home/sarie/outGoingCustomerPayment']);
+  }
+
+  confirmVerify() {
+    this.validationMessage = {};
+    this.cstPayVerifyObj.pshReference=this.selectedref;
+    if(!this.transactionAmountFlag){
+      this.cstPayVerifyObj.transactionAmount=this.cstPayObj.transactionAmount;
+    }
+    $("#idVerifyGroupModal").modal("hide");
+    this.outgoingCstPayService.verify( this.cstPayVerifyObj).subscribe((item: any) => {
+      if(item.code.toLowerCase() == "success"){
+        this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Verify', item.message, 'Success');
+        this.router.navigate(['./home/sarie/outGoingCustomerPayment']);
+      } else {
+        this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Verify', item.message, 'Danger');
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  cancelVerify() {
+    $("#idVerifyGroupModal").modal("hide");
+  }
+
+  repair() {
+    this.repairMessage = ""
+    $("#idRepairModal").modal("show");
+  }
+
+  cancelRepair() {
+    $("#idRepairModal").modal("hide");
+  }
+
+  confirmRepair() {
+    if (this.repairMessage) {
+      let obj = new OutgoingCustPay();
+      obj.pshReference = this.selectedref;
+      obj.repairReason = this.repairMessage;
+
+      this.outgoingCstPayService.repair(obj).subscribe((item: any) => {
+        if(item.code.toLowerCase() == "success"){
+          $("#idRepairModal").modal("hide");
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+          this.router.navigate(['./home/sarie/outGoingCustomerPayment']);
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => { },
+      () => { });
+    } else {
+      this.commonServiceProvider.ShowToasts("", "", "Please Specify a Repair Reason.", "Warning");
+    }
+  }
+
+}

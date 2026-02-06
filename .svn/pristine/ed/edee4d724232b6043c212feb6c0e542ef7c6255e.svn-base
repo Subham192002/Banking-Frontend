@@ -1,0 +1,490 @@
+import { Component, OnInit } from '@angular/core';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ChannelDefinitionService } from '../services/channel-definition.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { ChannelDefinition } from '../models/channel-def.model';
+import { ChannelDefinitionPk } from '../models/channel-def-pk.model';
+import { TableConfig } from '../../common/models/table-config.model';
+import { StatusCountModel } from '../models/status-count.model';
+import { TranslateService } from '@ngx-translate/core';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-channel-definition',
+  templateUrl: './channel-definition.component.html',
+  styleUrls: ['./channel-definition.component.css']
+})
+export class ChannelDefinitionComponent implements OnInit {
+
+  channelForSearch: ChannelDefinition = new ChannelDefinition();
+  statusCountList: StatusCountModel = new StatusCountModel();
+  selectedChannelForDelete: any;
+  channelTable: any;
+  coloumDropdown: boolean = false;
+  statusList: any;
+  bankIdList: any;
+  dataTableUrl: string;
+  validationMessage: any = {}
+  static obj: ChannelDefinitionComponent;
+  recordToUpdate: string = "";
+  multipleUpdate:string="";
+
+  initialHead: HeaderConfig[] = [
+    { name: "BANK_ID", isSelected: false },
+    { name: "CHANNEL_ID", isSelected: false },
+    { name: "CHANNEL_NAME", isSelected: false },
+    { name: "STATUS", isSelected: false }];
+
+  tabdata = { pageName: "TABNAME.CHANNEL_DEF", url: "/home/parameter/channelDefinition", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  // token: any = {};
+  constructor(private _app_config_service: AppConfigurationServiceProvider, private channelDefinitionService: ChannelDefinitionService, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider,private translate: TranslateService) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("channelDefDataTableUrl").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3";
+    this.tableConfigOb.columnVisibility = "0,1,2,3";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+  ngOnInit(): void {
+    ChannelDefinitionComponent.obj = this;
+    this.checkAndGetScreenPermission();
+    this.recordToUpdate = this.translate.instant('CUSTOM-MSG.RECORD_UPDATE');
+    this.multipleUpdate = this.translate.instant('CUSTOM-MSG.MULTIPLE_UPDATE');
+  }
+
+  ngAfterViewInit() {
+
+    this.statusList = [
+      { code: "VERIFIED", display: "VERIFIED" },
+      { code: "PROCESSD", display: "PROCESSED" },
+      { code: "DELETE", display: "DELETE" }];
+     this.getBankIdData();
+
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.channelDefinition, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.channelDefinition, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+
+      $('#channel_bankId_dropdown').val(decryptedData.bankId).trigger("change");
+      $('#channel_channelId_search').val(decryptedData.channelId);
+      $('#channel_status_dropdown').val(decryptedData.status).trigger("change");
+    }
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      bankId: $('#channel_bankId_dropdown').val(),
+      channelId: $('#channel_channelId_search').val(),
+      status: $('#channel_status_dropdown').val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.channelDefinition, "List");
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.channelDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+        //   this.getBankIdData();
+
+          this.getPageDataFromLocal();
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("PCHNDEF").subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.geChannelDefinition();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+
+  getBankIdData() {
+    this.channelDefinitionService.getBankIdDropdown().subscribe(data => {
+      this.bankIdList = data.data;
+    }, error => {
+      this.commonServiceProvider.ShowToasts('Bank ID', 'Fetch', error.message, 'Danger');
+    }, () => {
+    });
+    $("#channel_bankId_dropdown").val("0").trigger('change');
+
+  }
+
+  geChannelDefinition() {
+    // var token = this.token;
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+    this.channelTable = $('#channelList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": true,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": function (aoData) {
+        var dataString = ChannelDefinitionComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+           "beforeSend": (xhr) => {
+             let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+             xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+           },
+          "success": (data) => {
+            this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            fnCallback(data);
+          },
+          // "error": function (e) {
+          //   //console.log(e.responseJSON);
+          //   ChannelDefinitionComponent.obj.commonServiceProvider.ShowToasts('Department', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }
+          }
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "bankId", "bSortable": false },
+        { "mDataProp": "channelId", "bSortable": false },
+        { "mDataProp": "channelName", "bSortable": false },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data == 'PROCESSD') {
+              return '<span class="badge badge-primary ipsh-badge-pending">Pending Approval</span>';
+            } else if (data == 'DELETE') {
+              return '<span class="badge badge-primary ipsh-badge-delete">Delete Approval</span>';
+            } else if (data == 'VERIFIED') {
+              return '<span class="badge badge-primary ipsh-badge-approve">Approved</span>'
+            }
+            return data;
+          }
+        }
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#channelList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+
+  getSearchInputs() {
+    this.validationMessage = {};
+    let lang = localStorage.getItem("currentLanguage");
+    let errorMsg = 'Invalid Channel ID';
+    if (lang === 'ar') {
+      errorMsg = 'معرف القناة غير صالح';
+    }
+
+    let channelForSearch: ChannelDefinition = new ChannelDefinition();
+    channelForSearch.id = new ChannelDefinitionPk();
+
+    let bankId = $("#channel_bankId_dropdown").val();
+    let channelId = $("#channel_channelId_search").val();
+    let status = $("#channel_status_dropdown").val();
+
+    if (channelId !== undefined && channelId !== null && /^[a-zA-Z0-9]*$/.test(channelId) && channelId.length < 36) {
+      channelForSearch.id.channelId = channelId;
+    } else this.validationMessage['channelId'] = errorMsg;
+
+    if (bankId !== undefined && bankId !== null && bankId !== "0") {
+      channelForSearch.id.bankId = bankId;
+    }
+
+    if (status !== undefined && status !== null && status !== "0") {
+      channelForSearch.status = status;
+    }
+
+    if (Object.keys(channelForSearch).length > 0) {
+      return JSON.stringify(channelForSearch);
+    }
+    return "";
+  }
+
+  refreshByStatus(status: string) {
+    this.channelForSearch.status = status;
+    $("#channel_status_dropdown").val(status)
+    $("#channel_status_dropdown").trigger('change');
+    this.searchChannel();
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.channelTable.column(index).visible(false);
+      } else {
+        this.channelTable.column(index).visible(true);
+      }
+    }
+  }
+
+
+  searchChannel() {
+    this.channelTable.draw();
+  }
+  clear() {
+    $("#channel_bankId_dropdown").val("0").trigger("change");
+    $("#channel_channelId_search").val("");
+    $("#channel_status_dropdown").val("0").trigger("change");
+    this.statusCountList= new StatusCountModel();
+    this.searchChannel();
+  }
+  createChannel() {
+    this.router.navigate(['./home/parameter/createChannelDefinition']);
+  }
+  updateChannel() {
+    if (this.channelTable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please select a record to update.", 'Channel Definition', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '',  this.recordToUpdate, 'Warning');
+    } else if (this.channelTable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple record you can not update.", 'Channel Definition', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '',this.multipleUpdate, 'Warning');
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateChannelDefinition");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+      }else{
+        let bic: any = this.channelTable.rows('.selected').data()[0].bankId;
+        let dep: any = this.channelTable.rows('.selected').data()[0].channelId;
+        let versionNumber: any = this.channelTable.rows('.selected').data()[0].versionNumber;
+        let selectedVersionNumber = window.btoa(versionNumber);
+        let slectedBic = window.btoa(bic);
+        let selectedDep = window.btoa(dep);
+        this.router.navigate(['./home/parameter/updateChannelDefinition/' + slectedBic + '/' + selectedDep + '/' + selectedVersionNumber]);
+      }
+    }
+  }
+  deleteChannel() {
+    if (this.channelTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+    } else if (this.channelTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+    } else {
+      let status = this.channelTable.rows('.selected').data()[0].status;
+      if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+        this.selectedChannelForDelete = {
+          "bankId": this.channelTable.rows('.selected').data()[0].bankId,
+          "channelId": this.channelTable.rows('.selected').data()[0].channelId,
+          "versionNumber": this.channelTable.rows('.selected').data()[0].versionNumber,
+        }
+        $("#delete-channel-modal").modal("show");
+      } else if (status && status.toLowerCase() == "delete") {
+        this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+      }
+
+    }
+  }
+  confirmDeleteChannel() {
+    this.channelDefinitionService.deleteChannel(this.selectedChannelForDelete).subscribe((item: any) => {
+      this.selectedChannelForDelete = {};
+      $("#delete-channel-modal").modal("hide");
+      this.channelTable.draw();
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Channel Definition', 'Delete', item.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('Channel Definition', 'Delete', item.message, 'Danger');
+      }
+    }, e => {
+      $("#delete-channel-detail-modal").modal("hide");
+      this.commonServiceProvider.ShowToasts('Channel Definition', 'Delete', "Error In Delete.", 'Danger');
+    }, () => {
+    });
+  }
+  cancelDeleteChannel() {
+    this.selectedChannelForDelete = {};
+    $("#delete-channel-modal").modal("hide");
+  }
+
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.channelTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.channelTable.column(index).visible(true);
+    } else {
+      this.channelTable.column(index).visible(false);
+    }
+
+  }
+
+  saveChanges(val) {
+    var newOrder = this.channelTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "PCHNDEF";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig("PCHNDEF", this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+
+  verifyChannel() {
+    var status: any;
+    var selectedChannelBankId: any;
+    var selectedChannelChannelId: any;
+    let versionNumber: any;
+    if (this.channelTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.channelTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+    } else {
+      selectedChannelBankId = this.channelTable.rows('.selected').data()[0].bankId;
+      selectedChannelChannelId = this.channelTable.rows('.selected').data()[0].channelId;
+      versionNumber = this.channelTable.rows('.selected').data()[0].versionNumber;
+      status = this.channelTable.rows('.selected').data()[0].status;
+    }
+    if (status && status.toLowerCase() == "verified") {
+      this.commonServiceProvider.ShowToasts('Channel Definition', 'Verify', 'Already Verified !', 'Info');
+      return;
+    }
+    if (selectedChannelBankId && selectedChannelChannelId) {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifyChannelDefinition");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+      }else{
+        let slectedBankId = window.btoa(selectedChannelBankId);
+        let selectedChannelId = window.btoa(selectedChannelChannelId);
+        let selectedVersionNumber = window.btoa(versionNumber);
+        this.router.navigate(['./home/parameter/verifyChannelDefinition/' + slectedBankId + '/' + selectedChannelId + '/' + selectedVersionNumber]);
+      }
+    }
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  get(label) {
+    return 'CHANNEL_DEF.UPDATE.' + label;
+  }
+
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

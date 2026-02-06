@@ -1,0 +1,4 @@
+export class OutgoingEnquiryPk {
+  instructionUuid: string;
+  paymentInfoId: string;
+}

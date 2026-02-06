@@ -1,0 +1,509 @@
+import { AppConfigurationServiceProvider } from './../../../shared/services/app.configuration.service';
+import { ProductCode } from '../models/product-code.model';
+import { CountryCode } from '../models/country-code.model';
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ProductCodeService } from './../services/product-code.service';
+import { CountryHeaderService } from './../services/country-header.service';
+import { productCodePk } from '../models/product-code-pk.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TableConfig } from '../../common/models/table-config.model';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+    selector: 'app-product-code',
+    templateUrl: './product-code.component.html',
+    styleUrls: ['./product-code.component.css']
+})
+export class ProductCodeComponent implements OnInit {
+
+    selectedRowForDelete: any;
+    productCodeTable: any;
+    coloumDropdown: boolean = false;
+    countryCodeList: CountryCode[];
+    tableConfigOb: TableConfig = new TableConfig();
+    static obj: ProductCodeComponent;
+    initialHead: HeaderConfig[] = [
+        // { name: "SWIFT Code", isSelected: true },
+        { name: "COUNTRY_CODE", isSelected: true },
+        { name: "PRODUCT_CODE", isSelected: true },
+        { name: "PRODUCT_ID", isSelected: true },
+        { name: "PRODUCT_NAME", isSelected: true },
+        { name: "STATUS", isSelected: true },
+        { name: "VERSION_NUMBER", isSelected: false }
+
+    ];
+    tabdata = { pageName: "TABNAME.PRODUCT_CODE", url: "/home/parameter/productCode", isPinned: false, isActive: true };
+    currentTabbedMenu: any = [];
+    currentTab: boolean = false;
+    // token: any = {};
+    constructor(private productCodeService: ProductCodeService, private countryHeaderService: CountryHeaderService,
+        private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+          this.tableConfigOb.columnOrder = "0,1,2,3,4,5";
+          this.tableConfigOb.columnVisibility = "0,1,2,3,4,5";
+          // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+    }
+
+    ngOnInit(): void {
+      this.checkAndGetScreenPermission();
+        ProductCodeComponent.obj = this;
+        //this.checkAndGetScreenPermission();
+    }
+
+    public ngOnDestroy() {
+      this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+      if (this.currentTabbedMenu != null) {
+        for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+          if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+            this.currentTab = true;
+            break;
+          }
+        }
+      }
+      if (this.currentTab) {
+        this.savePageDataToLocal();
+      } else {
+        this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.productDetails, "List");
+        // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+      }
+
+    }
+
+    getPageDataFromLocal() {
+      // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+      let decryptedData: any = {};
+      decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.productDetails, "List");
+      if (!jQuery.isEmptyObject(decryptedData)) {
+        $('#country_code_search').val(decryptedData.countryCode).trigger("change");;
+        $('#product_code_search').val(decryptedData.productCode);
+        $("#product_id_search").val(decryptedData.productId);
+        $("#product_name_search").val(decryptedData.productName);
+      }
+    }
+
+    savePageDataToLocal() {
+      let saveData =
+      {
+        countryCode: $('#country_code_search').val(),
+        productCode: $('#product_code_search').val(),
+        productId: $('#product_id_search').val(),
+        productName: $('#product_name_search').val()
+      }
+      this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.productDetails, "List");
+    }
+
+    checkTabPinAndRedirectForUpdate(url) {
+      let flag = false;
+      let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+      if (currentTabbedMenu != null) {
+        for (let index = 0; index < currentTabbedMenu.length; index++) {
+          if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+            flag = true;
+            break;
+          } else {
+            flag = false;
+          }
+        }
+      }
+      return flag;
+    }
+
+    getCountryHeader() {
+        this.countryHeaderService.getCountryHeaders().subscribe(data => {
+            this.countryCodeList = data;
+            setTimeout(() => {
+              this.getPageDataFromLocal();
+            }, 100);
+        }, error => {
+            this.commonServiceProvider.ShowToasts('Country Header', 'Fetch', error.message, 'Danger');
+        }, () => {
+        });
+    }
+
+    ngAfterViewInit() {
+
+    }
+
+    getProductCode() {
+      // var token = this.token;
+        // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+        this.productCodeTable = $('#productCodeList').DataTable({
+            "bProcessing": true,
+            "bDeferRender": true,
+            "ordering": false,
+            bAutoWidth: false,
+            bServerSide: true,
+            colReorder: {
+                // realtime: false,
+                // order: ($("#id-order").val()).split(',').map(Number)
+                realtime: false,
+                order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+            },
+            sAjaxSource: this._app_config_service.getRemoteServiceBaseUrl() + 'product-service/product/header/search',
+            "fnServerParams": function (aoData) {
+                var dataString = ProductCodeComponent.obj.getSearchInputs();
+                //var dataString = JSON.stringify({countryCode :"IN",productCode : "SE"});
+                aoData.push({ name: "searchParam", value: dataString });
+            },
+            "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+                oSettings.jqXHR = $.ajax({
+                    "dataType": 'json',
+                    "type": "GET",
+                    "url": sSource,
+                    "data": aoData,
+                    "beforeSend": (xhr) => {
+                      let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+                        xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+                    },
+                    "success": fnCallback,
+                    "error": (e) => {
+                      if (e.status == "403" || e.status == "401") {
+                        this.commonServiceProvider.GoToErrorHandling(e);
+                      }}
+                    // "error": function (e) {
+                    //     console.log(e.responseJSON);
+                    //     ProductCodeComponent.obj.commonServiceProvider.ShowToasts('Country Detail', 'Search', e.responseJSON.message, 'Danger');
+                    // }
+                });
+            },
+            // "bSort": false,
+            "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+            "aoColumns": [
+                { "mDataProp": "countryCode", "bSortable": false },
+                { "mDataProp": "productCode", "bSortable": false },
+                { "mDataProp": "productId", "bSortable": false, },
+                { "mDataProp": "productName", "bSortable": false },
+                {
+                    "mDataProp": "status", "bSortable": false,
+                    "mRender": function (data) {
+                        if (data.toLowerCase() == 'processd')
+                            return "Pending Approval";
+                        else if (data.toLowerCase() == 'delete')
+                            return "Delete - Pending Approval";
+                        else if (data.toLowerCase() == 'verified')
+                            return "Approved";
+                    },
+                },
+                { "mDataProp": "versionNumber", "bSortable": false }
+            ]
+        });
+        this.getCheckBoxesModal();
+        $('#productCodeList tbody').on('click', 'tr', (event) => {
+            $(event.currentTarget).toggleClass('selected');
+        });
+    }
+    searchProductCodeDet() {
+        this.productCodeTable.draw();
+    }
+
+    clear(){
+      $("#country_code_search").val("");
+      $('#country_code_search').trigger('change');
+      $("#product_code_search").val("");
+      $("#product_id_search").val("");
+      $("#product_name_search").val("");
+      this.productCodeTable.draw();
+    }
+
+    createCountryDetail() {
+        this.router.navigate(['./home/parameter/createProductCode']);
+    }
+
+    verifyProductCodeDetail() {
+
+        var status: any;
+        var selectedCountryCode: any;
+        var selectedVersionNumber: any;
+        var selectedProductCode: any;
+        if (this.productCodeTable.rows('.selected').data().length == 0) {
+            this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+        } else if (this.productCodeTable.rows('.selected').data().length > 1) {
+            this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+        } else {
+            selectedCountryCode = this.productCodeTable.rows('.selected').data()[0].countryCode;
+            selectedProductCode = this.productCodeTable.rows('.selected').data()[0].productCode;
+            selectedVersionNumber = this.productCodeTable.rows('.selected').data()[0].versionNumber;
+            status = this.productCodeTable.rows('.selected').data()[0].status;
+        }
+        if (status && status.toLowerCase() == "verified") {
+            this.commonServiceProvider.ShowToasts('Country Detail', 'Verify', 'Already Verified !', 'Info');
+            return;
+        }
+
+        // this.selectedRowForDelete = {};
+        // this.selectedRowForDelete = {
+        //     "versionNumber": this.productCodeTable.rows('.selected').data()[0].versionNumber,
+        //     "bic": this.productCodeTable.rows('.selected').data()[0].bic
+        // }
+
+        if (selectedCountryCode && selectedProductCode && selectedVersionNumber) {
+            let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifyProductCodeDetail");
+            if (isPinned) {
+              this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+            } else{
+              let slectedCountryCd = window.btoa(selectedCountryCode);
+              let slectedProductCd = window.btoa(selectedProductCode);
+              let slectedVersion = window.btoa(selectedVersionNumber);
+              this.router.navigate(['./home/parameter/verifyProductCodeDetail/' + slectedCountryCd + '/' + slectedProductCd + '/' + slectedVersion]);
+            }
+          }
+
+    }
+    updateProductCodeDetail() {
+        if (this.productCodeTable.rows('.selected').data().length == 0) {
+            this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+        } else if (this.productCodeTable.rows('.selected').data().length > 1) {
+            this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+        } else {
+            let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateProductCodeDetail");
+            if (isPinned) {
+              this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+            } else{
+              var countryCode = this.productCodeTable.rows('.selected').data()[0].countryCode;
+              var versionNumber = this.productCodeTable.rows('.selected').data()[0].versionNumber;
+              var productCode = this.productCodeTable.rows('.selected').data()[0].productCode;
+              let slectedCountryCode = window.btoa(countryCode);
+              let selectedVersionNumber = window.btoa(versionNumber);
+              let slectedProductCode = window.btoa(productCode);
+              this.router.navigate(['./home/parameter/updateProductCodeDetail/' + slectedCountryCode + '/' + slectedProductCode + '/' + selectedVersionNumber]);
+            }
+          }
+    }
+
+    deleteProductDetail() {
+        this.selectedRowForDelete = {};
+        if (this.productCodeTable.rows('.selected').data().length == 0) {
+            this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+        } else if (this.productCodeTable.rows('.selected').data().length > 1) {
+            this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+        } else {
+            let status = this.productCodeTable.rows('.selected').data()[0].status;
+            if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+                this.selectedRowForDelete = {
+                    "versionNumber": this.productCodeTable.rows('.selected').data()[0].versionNumber,
+                    "countryCode": this.productCodeTable.rows('.selected').data()[0].countryCode,
+                    "productCode": this.productCodeTable.rows('.selected').data()[0].productCode,
+                }
+                $("#delete-product-detail-modal").modal("show");
+            } else if (status && status.toLowerCase() == "delete") {
+                this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+            }
+        }
+    }
+    cancelDeleteProductDetail() {
+        this.selectedRowForDelete = {};
+        $("#delete-product-detail-modal").modal("hide");
+        $("#verify-delete-modal").modal("hide");
+    }
+
+    confirmDeleteProductDetail() {
+
+
+        this.productCodeService.deleteProductDetail(this.selectedRowForDelete).subscribe((item: any) => {
+            $("#delete-product-detail-modal").modal("hide");
+            this.productCodeTable.draw();
+            if (item.code.toLowerCase() == "success") {
+                this.commonServiceProvider.ShowToasts('Product Code Detail', 'Delete', item.message, 'Success');
+            } else {
+                this.commonServiceProvider.ShowToasts('Product Code Detail', 'Delete', item.message, 'Danger');
+            }
+        }, e => {
+            $("#delete-product-detail-modal").modal("hide");
+            this.commonServiceProvider.ShowToasts('Product Code Detail', 'Delete', "Error In Delete.", 'Danger');
+        }, () => {
+            console.log("finally")
+        });
+    }
+    getSearchInputs() {
+        let countryDetailForSearch: ProductCode = new ProductCode();
+        countryDetailForSearch.id = new productCodePk();
+        //let countryDetailIdForSearch: CountryDetailId = new CountryDetailId();
+        if ($("#country_code_search").val() !== undefined && $("#country_code_search").val() !== null && $("#country_code_search").val() !== "") {
+            countryDetailForSearch.id.countryCode = $("#country_code_search").val();
+        }
+        if ($("#product_code_search").val() !== undefined && $("#pproduct_code_search").val() !== null && $("#product_code_search").val() !== "") {
+            countryDetailForSearch.id.productCode = $("#product_code_search").val();
+        }
+        if ($("#product_id_search").val() !== undefined && $("#product_id_search").val() !== null && $("#product_id_search").val() !== "") {
+            countryDetailForSearch.productId = $("#product_id_search").val();
+        }
+        if ($("#product_name_search").val() !== undefined && $("#product_name_search").val() !== null && $("#product_name_search").val() !== "") {
+            countryDetailForSearch.productName = $("#product_name_search").val();
+        }
+
+
+        if (Object.keys(countryDetailForSearch).length > 0) {
+            return JSON.stringify(countryDetailForSearch);
+        }
+        return "";
+    }
+
+
+    // getCheckBoxesModal() {
+    //     for (let index = 0; index < this.initialHead.length; index++) {
+    //         //const element = array[index];
+    //         if (!this.initialHead[index].isSelected) {
+    //             this.productCodeTable.column(index).visible(false);
+    //         } else {
+    //             this.productCodeTable.column(index).visible(true);
+    //         }
+    //     }
+    // }
+    getCheckBoxesModal() {
+      let visibilityValues = [];
+      visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+      for (let index = 0; index < visibilityValues.length; index++) {
+        //const element = array[index];
+        this.initialHead[visibilityValues[index]].isSelected = true;
+      }
+      for (let index = 0; index < this.initialHead.length; index++) {
+        //const element = array[index];
+        if (!this.initialHead[index].isSelected) {
+          this.productCodeTable.column(index).visible(false);
+        } else {
+          this.productCodeTable.column(index).visible(true);
+        }
+      }
+    }
+
+    // showHideColoum(values: any, data) {
+
+    //     var newOrder = this.productCodeTable.colReorder.order();
+    //     var col = parseInt(values.currentTarget.value);
+    //     var index = jQuery.inArray(col, newOrder);
+
+    //     if (data.isSelected == true) {
+    //         this.productCodeTable.column(index).visible(true);
+    //     } else {
+    //         this.productCodeTable.column(index).visible(false);
+    //     }
+
+    // }
+    showHideColoum(values: any, data) {
+      var newOrder = this.productCodeTable.colReorder.order();
+      var col = parseInt(values.currentTarget.value);
+      var index = jQuery.inArray(col, newOrder);
+
+      if (data.isSelected == true) {
+        this.productCodeTable.column(index).visible(true);
+      } else {
+        this.productCodeTable.column(index).visible(false);
+      }
+
+    }
+
+    // saveChanges(val) {
+    //     var newOrder = this.productCodeTable.colReorder.order();
+    //     let visibilityValues = [];
+    //     for (let index = 0; index < this.initialHead.length; index++) {
+    //         if (this.initialHead[index].isSelected) {
+    //             visibilityValues.push(index);
+    //         }
+    //     }
+    //     if (val == 0) {
+    //         // this.coloumDropdown = !this.coloumDropdown;
+    //         $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    //     }
+    //     //console.log(visibilityValues);
+    // }
+
+    saveChanges(val) {
+      var newOrder = this.productCodeTable.colReorder.order();
+      let visibilityValues = [];
+      for (let index = 0; index < this.initialHead.length; index++) {
+        if (this.initialHead[index].isSelected) {
+          visibilityValues.push(index);
+        }
+      }
+
+      if (val == 0) {
+        $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+      }
+      if (visibilityValues.length == 0) {
+        this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+      }
+      else {
+        let userInfo = this.commonServiceProvider.GetUserInfo();
+        this.tableConfigOb.id.screenId = ScreenIdService.screen_list.productDetails;
+        this.tableConfigOb.id.userId = userInfo.userId;
+        this.tableConfigOb.columnVisibility = visibilityValues.toString();
+        this.tableConfigOb.columnOrder = newOrder.toString();
+        this.commonServiceProvider.SaveTableConfig(ScreenIdService.screen_list.productDetails, this.tableConfigOb).subscribe((item: any) => {
+
+          if (item.code == "SUCCESS") {
+            this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+          } else {
+            this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+          }
+        }, error => {
+
+        }, () => {
+
+        });
+      }
+
+    }
+
+    addColumn() {
+        this.coloumDropdown = !this.coloumDropdown;
+    }
+    checkAndGetScreenPermission() {
+        let userDetails = this.commonServiceProvider.userInfo;
+        if (Object.keys(userDetails).length === 0) {
+            this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+                //this.screenPermissions = item
+                console.log(item)
+                this.getscreenButtonsActions(item);
+            }, error => {
+                console.log(error.message);
+
+            }, () => {
+            });
+        } else {
+            this.getscreenButtonsActions(userDetails)
+        }
+    }
+    screenPermissions: any = {};
+    getscreenButtonsActions(item) {
+        this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.productDetails).subscribe((item: any) => {
+            this.screenPermissions = item;
+            if (item.dspFl == "Y") {
+                setTimeout(() => {
+                    $(".select2").select2();
+                    this.getCountryHeader();
+                    this.getTableConfig();
+                    // this.getProductCode();
+                }, 100);
+            }
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    }
+
+    getTableConfig() {
+      this.commonServiceProvider.GetTableConfig(ScreenIdService.screen_list.productDetails).subscribe((item: any) => {
+        if (item.code == undefined) {
+          this.tableConfigOb = item;
+        }
+
+        this.getProductCode();
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+    get(label) {
+      return 'PRODUCT_CODE.TABLE.' + label;
+    }
+}
+export class HeaderConfig {
+    name: string;
+    isSelected: boolean;
+}

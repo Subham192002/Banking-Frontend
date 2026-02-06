@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { VerifyTcpIpDefComponent } from './verify-tcp-ip-def.component';
+
+describe('VerifyTcpIpDefComponent', () => {
+  let component: VerifyTcpIpDefComponent;
+  let fixture: ComponentFixture<VerifyTcpIpDefComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ VerifyTcpIpDefComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(VerifyTcpIpDefComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

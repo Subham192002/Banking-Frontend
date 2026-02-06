@@ -1,0 +1,6 @@
+export class ErrorCodePK{
+    bankId :string;
+    productId :string;
+    serviceId :string;
+    errorCode :string;
+}

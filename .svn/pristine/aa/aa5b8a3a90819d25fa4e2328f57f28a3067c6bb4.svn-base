@@ -1,0 +1,85 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { OutgoingCreditTransferService } from '../../services/outgoing-credit-transfer.service';
+import { ToastrService } from 'ngx-toastr';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { OutgoingPayment } from '../../models/outgoing-payment.model';
+import { OutgoingPaymentPk } from '../../models/outgoing-payment-pk.model';
+import { IncomingCreditTransferService } from '../../services/incoming-credit-transfer.service';
+import { HttpResponse } from '@angular/common/http';
+
+@Component({
+  selector: 'app-display-incoming-payment',
+  templateUrl: './display-incoming-payment.component.html',
+  styleUrls: ['./display-incoming-payment.component.css']
+})
+export class DisplayIncomingPaymentComponent implements OnInit {
+  outgoingPaymentObj: OutgoingPayment = new OutgoingPayment();
+  outgoingPaymentPkObj: OutgoingPaymentPk = new OutgoingPaymentPk();
+  recordStatus: string;
+  selectedRowForDelete: any;
+  messageId: string;
+  instructionId: string;
+  cancelMessage: string;
+  proxyObject: any;
+  cancelMessageFlag: boolean = false;
+
+  constructor(private incomingCreditTransferService: IncomingCreditTransferService, private toastr: ToastrService, private router: Router,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+    this.messageId = window.atob(this.route.snapshot.paramMap.get('messageId'));
+    this.instructionId = window.atob(this.route.snapshot.paramMap.get('instructionId'));
+  }
+
+  ngOnInit(): void {
+    this.getIncomingPayment();
+  }
+  getIncomingPayment() {
+    this.incomingCreditTransferService.displayData(this.messageId, this.instructionId).subscribe(item => {
+      this.outgoingPaymentObj = item;     
+      this.proxyCall(item.benCustomerAccount);
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Signature', '', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error");
+    }, () => {
+      // console.log("finally")
+    });
+  }
+  
+  backToList() {
+    this.router.navigate(['./home/instantPayment/incomingPayment']);
+  }
+  
+  proxyCall(crediterId: any) {
+    this.proxyObject = undefined;
+    if (crediterId == "") {
+        return;
+    }
+    this.incomingCreditTransferService.proxycallCrediterId(crediterId).subscribe((item: any) => {
+        this.proxyObject = item.aaData[0];
+    }, e => {
+        console.log("error")
+    }, () => {
+        console.log("finally")
+    });
+  }
+
+  printICT() {
+    var messageId =  this.outgoingPaymentObj.id.messageId;
+    var instructionId = this.outgoingPaymentObj.id.instructionId;
+    this.incomingCreditTransferService.printPdfOTC(messageId, instructionId)
+      .subscribe(
+        (data) => {
+          this.openFileForPrint(data);
+        }, err => {
+          console.log("could not print");
+        });
+
+  }
+  openFileForPrint(data: HttpResponse<any>) {
+    let fileUrl = window.URL.createObjectURL(data.body);
+    window.open(fileUrl, '_blank', 'location=yes,height=600,width=800,scrollbars=yes,status=yes');
+  }
+
+}

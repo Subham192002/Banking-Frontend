@@ -1,0 +1,17 @@
+import { IBANCheckPk } from './IBANcheck-pk.model copy';
+
+export class IBANcheck {
+  id: IBANCheckPk;
+  ibanFlag: string;
+  proId: string;
+  modifiedBy: string;
+  verId1: string;
+  verId2: string;
+  verId3: string;
+  proTime: Date;
+  ver1Time: Date;
+  ver2Time: Date;
+  ver3Time: Date;
+  modifiedTime: Date;
+  status: string;
+}

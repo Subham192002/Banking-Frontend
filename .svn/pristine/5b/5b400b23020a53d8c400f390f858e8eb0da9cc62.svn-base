@@ -1,0 +1,36 @@
+export class ProxyDetails {
+
+  bic: string;
+  proxyId: string;
+  customerId: string;
+  customerAccount: string;
+  accountCcy: string;
+  customerName: string;
+  customerAddr1: string;
+  customerAddr2: string;
+  customerAddr3: string;
+  dateOfBirth: string;
+  cityOfBirth: string;
+  countryOfBirth: string;
+  proxyType: string;
+  proxyValue: string;
+  accountName: string;
+  accountType: string;
+  accountHolderType: string;
+  displayName: string;
+  displayNameAr: string;
+  firstName: string;
+  secondName: string;
+  lastName: string;
+  businessName: string;
+  businessRegistrationDate: string;
+  email: string;
+  nationalId: string;
+  telephone: string;
+
+  //added to get proxyDet if proxy val is also changed
+  proxyValueOld: string;
+  customerAccountOld: string;
+  customerIdOld:string;
+  //---end
+}

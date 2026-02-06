@@ -1,0 +1,21 @@
+import { DepartmentPk } from './department-pk.model';
+
+export class Department {
+    id: DepartmentPk;
+    departmentName: string;
+    proId: string;
+    verId1: string;
+    verId2: string;
+    verId3: string;
+    proTime: Date;
+    ver1Time: Date;
+    ver2Time: Date;
+    ver3Time: Date;
+    status:string;
+    alternativeId:string;
+    statusMessage:string;
+	modifiedBy:string;
+    modifiedTime:Date;
+    ipsCode: string;
+    sarieDepartment: string;
+}

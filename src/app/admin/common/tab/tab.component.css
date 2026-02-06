@@ -1,0 +1,28 @@
+
+.ipsh-tab{
+    background: #9d9d9d;
+}
+/* .ipsh-tab ul li.active{
+    border-bottom: 3px solid white;
+} */
+.ipsh-tab ul li{
+    margin-left: 10px;
+    
+}
+  .nav-pills .nav-link {
+    color: #ffffff;
+    padding: 0.3rem 0.3rem;
+    cursor: pointer;
+}
+
+.nav-link p{
+height: 26px;
+}
+
+.ipsh-tab {
+    min-height: 35px;
+}
+
+.pin-tab{
+    transform: rotate(40deg);
+  }

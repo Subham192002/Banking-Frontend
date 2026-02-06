@@ -1,0 +1,42 @@
+<section class="content-header">
+    <!-- <ul class="ipsh-tab">
+        <li class="ipsh-tab-item" *ngFor="let item of currentTabbedMenu;let i=index;">
+            <a class="ipsh-tab-link" [ngClass]="{'active':item.isActive}">
+                <span (click)="goTo(item.url)">{{item.pageName}}&nbsp; <i (click)="pinToTab(item)" [ngClass]="{'pin-tab':!item.isPinned}"  class="fas fa-thumbtack"></i></span>
+            </a>
+        </li>
+        <li class="ipsh-tab-item" *ngFor="let item of menuArray;let i=index;">
+            <a class="ipsh-tab-link" [ngClass]="{'active':item.isActive}">
+                <span (click)="goTo(item.url)">{{item.pageName}}&nbsp; <i (click)="pinToTab(item)" [ngClass]="{'pin-tab':!item.isPinned}"  class="fas fa-thumbtack"></i></span>
+            </a>
+        </li>
+    </ul> -->
+    <!-- <div class=tab-container>
+        <ul class="ipsh-main-tabs clearfix" >
+          <li *ngFor="let item of currentTabbedMenu;let i=index;" [ngClass]="{'active':item.isActive}">
+            <a><p class="m-0" (click)="goTo(item.url)">{{item.pageName}}</p>&nbsp; <i (click)="pinToTab(item)" [ngClass]="{'pin-tab':!item.isPinned}"  class="fas fa-thumbtack"></i></a>
+          </li>
+          <li *ngFor="let item of menuArray;let i=index;" [ngClass]="{'active':item.isActive}">
+            <a> <p class="m-0" (click)="goTo(item.url)">{{item.pageName}}</p>&nbsp; <i (click)="pinToTab(item)" [ngClass]="{'pin-tab':!item.isPinned}"  class="fas fa-thumbtack"></i></a>
+          </li>
+
+        </ul>
+      </div> -->
+
+    <div class="ipsh-tab shadow">
+        <ul class="nav nav-pills">
+            <li class="nav-item" *ngFor="let item of currentTabbedMenu;let i=index;" [ngClass]="{'active':item.isActive}">
+                <a class="nav-link">
+                 <p style="margin: 2px 0px -4px 0px;float: left;" (click)="goTo(item.url)">{{item.pageName | translate}}</p>
+                 <p style="margin: 2px 0px -4px 10px;float: right;"><i (click)="pinToTab(item)" [ngClass]="{'pin-tab':!item.isPinned}"  class="fas fa-thumbtack"></i></p>
+                </a>
+            </li>
+            <li class="nav-item" *ngFor="let item of menuArray;let i=index;" [ngClass]="{'active':item.isActive}">
+                <a class="nav-link">
+                    <p style="margin: 2px 0px -4px 0px;float: left;" (click)="goTo(item.url)">{{item.pageName  | translate}}</p>
+                    <p style="margin: 2px 0px -4px 10px;float: right;"><i (click)="pinToTab(item)" [ngClass]="{'pin-tab':!item.isPinned}"  class="fas fa-thumbtack"></i></p>
+                </a>
+            </li>
+        </ul>
+    </div>
+</section>

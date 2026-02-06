@@ -1,0 +1,168 @@
+import { Injectable } from "@angular/core";
+import { Observable } from "rxjs";
+import { AppConfigurationServiceProvider } from "src/app/shared/services/app.configuration.service";
+import { CommonServiceProvider } from "src/app/shared/services/common.service";
+import { HttpService } from "src/app/shared/services/http.service";
+
+@Injectable({
+  providedIn: 'root'
+})
+export class PayrollRecordDetailDisplayService {
+  constructor(
+    private _httpService: HttpService,
+    private commonServiceProvider: CommonServiceProvider,
+    private _app_config_service: AppConfigurationServiceProvider
+  ) {}
+
+  public getEmployeeRecordDetail(
+    employeeId: any,
+    fileReference: any
+  ): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getPayrollEmployeeRecordDetails")
+            .toString() +
+            employeeId +
+            "/" +
+            fileReference
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public getSwiftMessage(intermediateId: any, sbFlag: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.get(this._app_config_service.getApiService("getTransactionAdditionalInfo").toString(), "O/" + intermediateId + "/" + sbFlag
+      ).subscribe(
+        (tokenData: any) => {
+          observer.next(tokenData);
+        },
+        (error) => {
+          observer.error(error);
+        },
+        () => {
+          observer.complete();
+        });
+    });
+  }
+
+  public getAccountDetail(
+    // bankId: any,
+    pshReference: any
+  ): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getPayrollRecordEnquiryAccountDetails")
+            .toString() +
+            pshReference
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public getEventDetail(bankId: any,pshReference: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getPayrollRecordEventDetails")
+            .toString() +  bankId +
+            "/" +
+            pshReference)
+        .subscribe((tokenData: any) => {
+            observer.next(tokenData);
+          },(error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public GetThemeConfig(): Observable<any> {
+    return Observable.create((observer) => {
+
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getThemeConfig").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+
+            observer.complete()
+          });
+    });
+  }
+
+  public downloadEventsMessage(pk: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("downloadOutgoingEventsMessage").toString(), pk)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+
+          observer.error(error)
+        },
+          () => {
+
+            observer.complete()
+          });
+    });
+  }
+
+  public cancelTansaction(id: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.update<any>(this._app_config_service.getApiService("cancelTransaction").toString(), id)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public verifyCancellation(id: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.update<any>(this._app_config_service.getApiService("verifyCancellation").toString(), id)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+}

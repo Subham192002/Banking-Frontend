@@ -1,0 +1,6 @@
+export class productCodePk{
+
+    countryCode: string;
+    productCode: string;
+    versionNumber: number;
+}

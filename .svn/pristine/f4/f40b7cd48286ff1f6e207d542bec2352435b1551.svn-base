@@ -1,0 +1,447 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<input type="hidden" id="id-screen" value="TCPIPDEF">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+
+<input type="hidden" id="id-sessionUser">
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="grid">
+        <div class="grid-body">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card ipsh-card">
+                <div class="card-header">
+                  <h3 class="card-title">
+                    <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                    {{ 'IN_TRN_ENQ.SEARCH.LABEL' | translate }}
+                  </h3>
+
+                  <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                      <i class="fas fa-minus"></i>
+                    </button>
+                  </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                  <div class="row">
+                   <!--  <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="status">{{ 'IN_TRN_ENQ.SEARCH.CHANNEL_ID' | translate }}</label>
+                        <ng-select #channel [placeholder]="'IN_TRN_ENQ.SEARCH.CHANNEL_ID' | translate"
+                          id="channel_id_dropdown" name="channel" [(ngModel)]="searchObj.channelId"
+                          [items]="channelIds">
+                          <ng-template ng-header-tmp>
+                            <input class="select-filter-input" type="text"
+                              (input)="channel.filter($event.target.value)" />
+                          </ng-template>
+
+                        </ng-select>
+                      </div>
+                    </div> -->
+                    <div class="col-md-6">
+
+                      <div class="form-group">
+                        <label for="fromBank">{{ 'IN_TRN_ENQ.SEARCH.FROM_BANK' | translate }}</label>
+                        <!-- <input type="text" class="form-control" [(ngModel)]="searchObj.fromBank"
+                          [placeholder]="'IN_TRN_ENQ.SEARCH.FROM_BANK' | translate " value=""> -->
+                          <ng-select #toBank [placeholder]="'IN_TRN_ENQ.SEARCH.FROM_BANK' | translate"
+                          id="to_bank_dropdown" name="toBank" [(ngModel)]="searchObj.fromBank"
+                          [items]="bankIds">
+                          <ng-template ng-header-tmp>
+                            <input class="select-filter-input" type="text"
+                              (input)="toBank.filter($event.target.value)" />
+                          </ng-template>
+                        </ng-select>
+                      </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                      <div class="form-group">
+                        <label for="relatedReference">{{ 'IN_TRN_ENQ.SEARCH.RELATED_REF' | translate }}</label>
+                        <input type="text" class="form-control" [(ngModel)]="searchObj.relatedReference"
+                          [placeholder]="'IN_TRN_ENQ.SEARCH.RELATED_REF' | translate " value="">
+                      </div>
+
+                    </div>
+
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="dep">{{ 'IN_TRN_ENQ.SEARCH.PRODUCT_ID' | translate }}</label>
+                        <ng-select #product (change)="getserviceIds()"
+                          [placeholder]="'IN_TRN_ENQ.SEARCH.PRODUCT_ID' | translate" id="product_id_dropdown"
+                          name="product" [(ngModel)]="searchObj.productId" [items]="productIds">
+                          <ng-template ng-header-tmp>
+                            <input class="select-filter-input" type="text"
+                              (input)="product.filter($event.target.value)" />
+                          </ng-template>
+
+                        </ng-select>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="status">{{ 'IN_TRN_ENQ.SEARCH.SERVICE_ID' | translate }}</label>
+                        <ng-select #service [placeholder]="'IN_TRN_ENQ.SEARCH.SERVICE_ID' | translate"
+                          id="service_id_dropdown" name="service" [(ngModel)]="searchObj.serviceId"
+                          [items]="serviceIds">
+                          <ng-template ng-header-tmp>
+                            <input class="select-filter-input" type="text"
+                              (input)="service.filter($event.target.value)" />
+                          </ng-template>
+
+                        </ng-select>
+                      </div>
+                    </div>
+
+
+
+
+
+                  </div>
+                  <div class="row">
+
+                    <div class="col-md-6">
+
+                      <div class="form-group">
+                        <label for="orderingCustomerAccount">{{ 'IN_TRN_ENQ.SEARCH.ORDERING_CUST_ACC' | translate }}</label>
+                        <input type="text" class="form-control" [(ngModel)]="searchObj.orderingCustomerAccount"
+                          [placeholder]="'IN_TRN_ENQ.SEARCH.ORDERING_CUST_ACC' | translate " value="">
+                      </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                      <div class="form-group">
+                        <label for="beneficiaryCustomerAccount">{{ 'IN_TRN_ENQ.SEARCH.BEN_CUST_ACC' | translate }}</label>
+                        <input type="text" class="form-control" [(ngModel)]="searchObj.beneficiaryCustomerAccount"
+                          [placeholder]="'IN_TRN_ENQ.SEARCH.BEN_CUST_ACC' | translate " value="">
+                      </div>
+
+                    </div>
+
+
+
+                  </div>
+                  <div class="row">
+
+
+
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="dep">{{ 'IN_TRN_ENQ.SEARCH.BANK_REF' | translate }}</label>
+                        <input type="text" class="form-control" [(ngModel)]="searchObj.bankReference"
+                          [placeholder]="'IN_TRN_ENQ.SEARCH.BANK_REF' | translate " value="">
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="dep">{{ 'IN_TRN_ENQ.SEARCH.EXT_REF' | translate }}</label>
+                        <input [readonly]="isReadOnly" type="text" class="form-control"
+                          [(ngModel)]="searchObj.externalRef" [placeholder]="'IN_TRN_ENQ.SEARCH.EXT_REF' | translate "
+                          value="">
+                      </div>
+                    </div>
+
+                  </div>
+                 <!--  <div class="row">
+
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="dep">{{ 'IN_TRN_ENQ.SEARCH.BANK_REF' | translate }}</label>
+                        <input type="text" class="form-control" [(ngModel)]="searchObj.bankReference"
+                          [placeholder]="'IN_TRN_ENQ.SEARCH.E2E_REF' | translate " value="">
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="status">{{ 'IN_TRN_ENQ.SEARCH.PSH_REF' | translate }}</label>
+                        <input type="text" class="form-control" [(ngModel)]="searchObj.pshReference"
+                          [placeholder]="'IN_TRN_ENQ.SEARCH.PSH_REF' | translate " value="">
+                      </div>
+                    </div>
+                  </div> -->
+                  <div class="row">
+
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="status">{{ 'OUT_BLK_PAY.VALUE_DATE_RANGE' | translate }}</label>
+                        <input  type="text" class="form-control width-100" matInput ngxDaterangepickerMd
+                        [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}" startKey="start" endKey="end" [(ngModel)]="valueDate"
+                        name="valuedaterange" id="idValueDateRange" placeholder="{{'OUT_BLK_PAY.VALUE_DATE_RANGE' | translate}}" />
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="status">{{ 'IN_TRN_ENQ.SEARCH.STATUS' | translate }}</label>
+                        <ng-select #status [placeholder]="'IN_TRN_ENQ.SEARCH.STATUS' | translate"
+                           name="status" [(ngModel)]="searchObj.status"
+                          [items]="statusList" bindLabel="display" bindValue="code">
+                          <ng-template ng-header-tmp>
+                            <input class="select-filter-input" type="text"
+                              (input)="status.filter($event.target.value)" />
+                          </ng-template>
+
+                        </ng-select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                      <div class="col-md-3">
+                        <div class="form-group">
+                          <label for="dep">{{ 'IN_TRN_ENQ.SEARCH.AMOUNT_RANGE' | translate }}</label>
+                          <input [readonly]="isReadOnly" type="number" class="form-control"
+                            [(ngModel)]="searchObj.amountFrom" [placeholder]="'IN_TRN_ENQ.SEARCH.AMOUNT_RANGE_FROM' | translate "
+                            value="">
+                        </div>
+                      </div>
+                      <div class="col-md-3">
+                        <div class="form-group" style="padding-top: 27px ;">
+                          <!-- <label for="dep">{{ 'IN_TRN_ENQ.SEARCH.AMOUNT_RANGE_TO' | translate }}</label> -->
+                          <input [readonly]="isReadOnly" type="number" class="form-control"
+                            [(ngModel)]="searchObj.amountTo" [placeholder]="'IN_TRN_ENQ.SEARCH.AMOUNT_RANGE_TO' | translate "
+                            value="" >
+                        </div>
+                      </div>
+
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label for="pymtType">{{ 'IN_TRN_ENQ.SEARCH.PAYMENT_TYPE' | translate }}</label>
+                          <ng-select #pymtType [placeholder]="'IN_TRN_ENQ.SEARCH.PAYMENT_TYPE' | translate"
+                            id="pymtType_dropdown" name="pymtType" [(ngModel)]="searchObj.pymtType"
+                            [items]="paymentTypes">
+                            <ng-template ng-header-tmp>
+                              <input class="select-filter-input" type="text"
+                                (input)="pymtType.filter($event.target.value)" />
+                            </ng-template>
+                          </ng-select>
+                        </div>
+                      </div>
+
+                  </div>
+                </div>
+                <div class="card-footer clearfix">
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                    {{ 'BUTTON.CLEAR' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+                    {{ 'BUTTON.SEARCH' | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-12">
+              <div class="card ipsh-card">
+                <div class="card-header">
+                  <h3 class="card-title">
+                    <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'IN_TRN_ENQ.RESULT.LABEL' |
+                    translate }}
+                  </h3>
+
+                  <div class="card-tools">
+                    <button type="button" class="btn btn-tool" (click)="addColumn()">
+                      <i class="fas fa-plus-square"></i>
+                      <div class="add-dropdown-menu"
+                        [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                        <div *ngFor="let head of initialHead;let i=index;">
+                          <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                            [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                          <label for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                        </div>
+                        <div class="divider"></div>
+                        <div>
+                          <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                            (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                        </div>
+                      </div>
+                    </button>
+                    <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                      <i class="fas fa-save"></i>
+                    </button>
+                  </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                  <div class="row mb-2">
+                    <div class="col-md-12">
+                      <div class="bs-example">
+                        <ul class="nav nav-pills table-status-badge">
+                          <li class="nav-item">
+                            <a class="nav-link active" (click)="refreshByStatus('')" >
+                              {{ 'GRIDSTATUS.ALL' | translate }}:{{ statusCountList.totalStatus }}
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('APPLIED')" >
+                              {{ 'GRIDSTATUS.APPLIED' | translate }}
+                              <span class="badge badge-primary ipsh-badge-success">
+                                {{ statusCountList.applied }}
+                              </span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('EXCEPT')" >
+                              {{ 'GRIDSTATUS.EXCEPT' | translate }}
+                              <span class="badge badge-primary ipsh-badge-reject">
+                                {{ statusCountList.except }}
+                              </span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('ACCUP')" >
+                              {{ 'GRIDSTATUS.ACCUP' | translate }}
+                              <span class="badge badge-primary ipsh-badge-pending">
+                                {{ statusCountList.accup }}
+                              </span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('ACCEPTED')" >
+                              {{ 'GRIDSTATUS.ACCEPTED' | translate }}
+                              <span class="badge badge-primary ipsh-badge-delete-approval">
+                                {{ statusCountList.accepted }}
+                              </span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('VERIFIED')" >
+                              {{ 'GRIDSTATUS.VERIFIED' | translate }}
+                              <span class="badge badge-primary ipsh-badge-approve">
+                                {{ statusCountList.verified }}
+                              </span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('RETURN')" >
+                              {{ 'GRIDSTATUS.RETURN' | translate }}
+                              <span class="badge badge-primary ipsh-badge-delete">
+                                {{ statusCountList.return }}
+                              </span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('COMPLETE')" >
+                              {{ 'GRIDSTATUS.COMPLETE' | translate }}
+                              <span class="badge badge-primary ipsh-badge-complete">
+                                {{ statusCountList.complete }}
+                              </span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('FAILED')" >
+                              {{ 'GRIDSTATUS.FAILED' | translate }}
+                              <span class="badge badge-primary ipsh-badge-failed">
+                                {{ statusCountList.failed }}
+                              </span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('TOBE')" >
+                              {{ 'GRIDSTATUS.TOBE' | translate }}
+                              <span class="badge badge-primary ipsh-badge-tobe">
+                                {{ statusCountList.tobe }}
+                              </span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('DEBITR')" >
+                              {{ 'GRIDSTATUS.DEBITR' | translate }}
+                              <span class="badge badge-primary ipsh-badge-debitr">
+                                {{ statusCountList.debitr }}
+                              </span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('NEW')" >
+                              {{ 'GRIDSTATUS.NEW' | translate }}
+                              <span class="badge badge-primary ipsh-badge-new">
+                                {{ statusCountList.new }}
+                              </span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('REPROCESS')" >
+                              {{ 'GRIDSTATUS.REPROCESS' | translate }}
+                              <span class="badge badge-primary ipsh-badge-reprocess">
+                                {{ statusCountList.reprocess }}
+                              </span>
+                            </a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('REJECTED')" >
+                              {{ 'GRIDSTATUS.REJECTED' | translate }}
+                              <span class="badge badge-primary ipsh-badge-rejected">
+                                {{ statusCountList.rejected }}
+                              </span>
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="table-responsive">
+                    <table id="outTrnEnqTable"
+                      class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                      <thead id="id-table-head">
+                        <tr>
+                          <th *ngFor="let head of initialHead">{{ get(head.name) | translate }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                      </tbody>
+                    </table>
+                  </div>
+                  <!-- /.table-responsive -->
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+
+                  <!--   <button *ngIf="screenPermissions.delFl == 'Y'" type="button"
+                    class="btn btn-secondary action-btn float-right" (click)="delete()">
+                    {{ 'BUTTON.DELETE' | translate }}
+                  </button>
+                  <button *ngIf="screenPermissions.updFl == 'Y'" type="button"
+                    class="btn btn-primary action-btn float-right" (click)="update()">
+                    {{ 'BUTTON.UPDATE' | translate }}
+                  </button>
+                  <button *ngIf="screenPermissions.addFl == 'Y'" type="button"
+                    class="btn btn-primary action-btn float-right" (click)="create()">
+                    {{ 'BUTTON.CREATE' | translate }}
+                  </button>
+                  <button *ngIf="screenPermissions.verFl == 'Y'" type="button"
+                    class="btn btn-primary action-btn float-right" (click)="verify()">
+                    {{ 'BUTTON.VERIFY' | translate }}
+                  </button> -->
+                  
+                  <button *ngIf="screenPermissions.dspFl== 'Y'" type="button" class="btn btn-secondary action-btn float-right" (click)="download()">
+                    {{'BUTTON.EXCEL' | translate}}
+                  </button>
+                </div>
+                <!-- /.card-footer -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+</section>

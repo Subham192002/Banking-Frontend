@@ -1,0 +1,143 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+      <div class="col-md-12">
+          <div class="card ipsh-card">
+              <div class="card-header">
+                  <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'SECUSER.VERIFY.LABEL' | translate}}</h3>
+
+                  <div class="card-tools">
+                      <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                          <i class="fas fa-minus"></i>
+                      </button>
+                  </div>
+              </div>
+              <!-- /.card-header -->
+              <div class="card-body">
+                  <div class="row">
+                      <div class="col-md-6">
+                          <div class="form-group">
+                              <label for="userId">{{ 'SECUSER.CREATE.USER_ID' | translate}}</label>
+                              <input type="text" class="form-control" [(ngModel)]="userObj.userId" id="userId"
+                                  placeholder="{{ 'SECUSER.CREATE.USER_ID' | translate}}" value="" readonly>
+                          </div>
+                          <div class="form-group">
+                            <label for="userEmailId">{{ 'SECUSER.CREATE.BANK_ID' | translate}}</label>
+                            <input type="email" class="form-control" [(ngModel)]="userObj.bankId" id="bankId"
+                                placeholder="{{ 'SECUSER.CREATE.BANK_ID' | translate}}" value="" readonly>
+                        </div>
+                          <div class="form-group">
+                              <label for="userEmailId">{{ 'SECUSER.CREATE.EMAIL_ID' | translate}}</label>
+                              <input type="email" class="form-control" [(ngModel)]="userObj.emailId" id="userEmailId"
+                                  placeholder="{{ 'SECUSER.CREATE.EMAIL_ID' | translate}}" value="" readonly>
+                          </div>
+                          <!-- <div class="form-group">
+                              <label for="user_resistration_user_group_id">User Type</label>
+                              <select class="form-control select2" id="user_resistration_user_group_id" name="groupId"
+                                  [(ngModel)]="userObj.group.groupId">
+                                  <option value="0">-Select-</option>
+                                  <option *ngFor="let gdd of groupDropdown" [value]="gdd.id">{{gdd.name}}</option>
+                              </select>
+
+                          </div> -->
+                          <!-- /.form-group -->
+                          <div class="form-group">
+                              <label for="">{{ 'SECUSER.CREATE.USER_TYPE.LABEL' | translate}}</label>
+                              <!-- <span class="error-msg-span">{{validationMessage.userType}}</span> -->
+                              <input type="text" class="form-control" [(ngModel)]="userObj.userType" id="userType"
+                              placeholder="{{ 'SECUSER.CREATE.USER_TYPE.LABEL' | translate}}" value="" readonly>
+                          </div>
+                          <!-- /.form-group -->
+                      </div>
+                      <!-- /.col -->
+                      <div class="col-md-6">
+                          <div class="form-group">
+                              <label for="userName">{{ 'SECUSER.CREATE.USER_NAME' | translate}}</label>
+                              <input type="text" class="form-control" [(ngModel)]="userObj.userName" id="userName"
+                                  placeholder="{{ 'SECUSER.CREATE.USER_NAME' | translate}}" value="" readonly>
+                          </div>
+                          <div class="form-group">
+                              <label for="cellnumber">{{ 'SECUSER.CREATE.MOBILE_NO' | translate}}</label>
+                              <input type="text" class="form-control" [(ngModel)]="userObj.cellNo" id="cellnumber"
+                                  placeholder="{{ 'SECUSER.CREATE.MOBILE_NO' | translate}}" value="" readonly>
+                          </div>
+
+                          <div class="form-group">
+                            <label for="idDepartment">{{ 'SECUSER.CREATE.DEPARTMENT' | translate}}</label>
+                            <input type="text" class="form-control" [(ngModel)]="userObj.orgDept" id="idDepartment"
+                                placeholder="{{ 'SECUSER.CREATE.DEPARTMENT' | translate}}" value="" readonly>
+                          </div>
+
+                          <!-- /.form-group -->
+                          <!-- <div class="form-group">
+                              <label for="user_resistration_user_type">Group Status</label>
+                              <select class="form-control select2" id="user_resistration_user_type">
+                                  <option value="" selected>-Select-</option>
+
+                              </select>
+
+                          </div> -->
+                          <div class="form-group">
+                              <label for="user_resistration_user_group_id">{{ 'SECUSER.CREATE.USER_GROUP' | translate}}</label>
+                              <input class="form-control" id="user_resistration_user_group_id" name="groupId"
+                                  [(ngModel)]="userObj.group.groupId" readonly>
+                          </div>
+                          <!-- /.form-group -->
+                      </div>
+                      <!-- /.col -->
+                  </div>
+              </div>
+              <!-- /.card-body -->
+              <div class="card-footer clearfix">
+                  <button type="button" class="btn btn-secondary action-btn float-right" (click)="VerifyUser()">
+
+                    {{ 'BUTTON.VERIFY' | translate}}
+                  </button>
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="backToUser()">
+
+                    {{ 'BUTTON.LIST' | translate}}
+                  </button>
+
+              </div>
+              <!-- /.card-footer-->
+          </div>
+      </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+  </section>
+
+  <div class="modal fade" data-backdrop="static" id="userVerify-confirmation-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'SECUSER.MODAL.VERIFY.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <p> {{ 'SECUSER.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+           <button type="button" class="btn btn-primary action-btn float-right" (click)="verify()"> {{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+  </div>
+    <!-- /.modal-dialog -->
+   </div>
+
+
+
+
+
+
+
+
+

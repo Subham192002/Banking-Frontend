@@ -1,0 +1,638 @@
+import { AccountDefinition } from './../models/account-def-model';
+import { AccountDefinitionService } from './../services/account-definition.service';
+import { AccountDefinitionPk } from './../models/account-def-pk.model';
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+import { StatusCountModel } from '../models/status-count.model';
+import { AccountDefinitionSearch } from '../models/account-def-search-model';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-account-definition',
+  templateUrl: './account-definition.component.html',
+  styleUrls: ['./account-definition.component.css']
+})
+export class AccountDefinitionComponent implements OnInit {
+
+  statusCountList: StatusCountModel = new StatusCountModel();
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  productIdList: any = [];
+  coloumDropdown: boolean = false;
+  currentTab: boolean = false;
+  acDefObj:AccountDefinitionPk = new AccountDefinitionPk();
+  tableConfigOb: TableConfig = new TableConfig();
+  dataTableUrl: string;
+  static obj: AccountDefinitionComponent;
+  directionList: any;
+  actypeList: any;
+  productdropDwn: any[];
+  acTypedropDwn: any[];
+  bankIdDropDown: any;
+  validationMessage: any = {}
+  selectedAccDef: any;
+  serviceIdList: any;
+  selectedUserIdForDelete: any;
+  accForSearch: AccountDefinitionSearch = new AccountDefinitionSearch();
+
+  initialHead: HeaderConfig[] = [
+    { name: "BANK_ID", isSelected: false },
+    { name: "PRODUCT_ID", isSelected: false },
+    { name: "DIRECTION", isSelected: false },
+    { name: "ACCOUNT_TYPE", isSelected: false },
+    { name: "IBAN", isSelected: false },
+    { name: "BBAN", isSelected: false },
+    { name: "SERVICE_ID", isSelected: false },
+    { name: "STATUS", isSelected: false }];
+  accountTable: any;
+  tabdata = { pageName: "TABNAME.ACCOUNT_DEFINITION", url: "/home/parameter/accountDefinition", isPinned: false, isActive: true };
+  // token: any = {};
+  constructor( private accountDefintionService:AccountDefinitionService, private _app_config_service: AppConfigurationServiceProvider, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("accountDefDataTableUrl").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6,7";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    AccountDefinitionComponent.obj = this;
+
+  }
+
+  ngAfterViewInit() {
+
+
+      this.directionList = [
+        { code: "I", display: "INCOMING" },
+      { code: "O", display: "OUTGOING" }
+      ]
+      this.serviceIdList = [
+        { code: "RTGS", display: "RTGS" },
+      { code: "SARIE", display: "IPS" }
+      ]
+
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.accountDefinition, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      bankId: $('#idBankId').val(),
+      productId: $('#idProductId').val(),
+      direction: $('#idDirection').val(),
+      accountType: $('#idAccountType').val(),
+      serviceId: $("#serviceId").val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.accountDefinition, "List");
+  }
+
+
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        // console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.accountDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $(".select2").select2();
+          this.getTableConfig();
+          this.getDropDownData();
+          this.getAcTypeDropDownData()
+          this.getBankIdDropDownData()
+        }, 100);
+      }
+    }, error => {
+      // console.log(error.message);
+
+    }, () => {
+    });
+  }
+  get(label) {
+    return 'ACCOUNT_DEFINITION.CREATE.' + label;
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("PSHACDEF").subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+
+      }
+
+      this.getAccountDefinition();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+  getDropDownData() {
+    this.accountDefintionService.getProductDropDwn().subscribe((item: any) => {
+         this.productdropDwn = item.data;
+    }, e => {
+
+        // console.log("error");
+    }, () => {
+        // console.log("finally")
+    });
+    $("#idProductId").val("");
+
+    setTimeout(() => {
+      this.getPageDataFromLocal();
+    }, 100);
+
+  }
+
+  getAcTypeDropDownData() {
+    this.accountDefintionService.getAcTypeDropDwn().subscribe((item: any) => {
+         this.acTypedropDwn = item.data;
+    }, e => {
+
+        // console.log("error");
+    }, () => {
+        // console.log("finally")
+    });
+    $("#idAccountType").val("");
+
+    setTimeout(() => {
+      this.getPageDataFromLocal();
+    }, 100);
+
+  }
+
+  getBankIdDropDownData() {
+    this.commonServiceProvider.getBankIdDropDown().subscribe((item: any) => {
+         this.bankIdDropDown = item.bankId;
+    }, e => {
+
+        // console.log("error");
+    }, () => {
+        // console.log("finally")
+    });
+    $("#idBankId").val("");
+
+    setTimeout(() => {
+      this.getPageDataFromLocal();
+    }, 100);
+
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.accountDefinition, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      $('#idBankId').val(decryptedData.bankId).trigger("change");
+      $('#idProductId').val(decryptedData.productId).trigger("change");
+      $('#idDirection').val(decryptedData.direction).trigger("change");
+      $('#idAccountType').val(decryptedData.accountType).trigger("change");
+      $('#serviceId').val(decryptedData.serviceId).trigger("change");
+
+    }
+  }
+
+  getAccountDefinition() {
+    // var token = this.token;
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+    this.accountTable = $('#accountList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": function (aoData) {
+
+        var dataString = AccountDefinitionComponent.obj.getSearchInputs();;
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success":(data)=> {
+            this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            fnCallback(data);
+          },
+          // "error": function (e) {
+
+          //  // AccountDefinitionComponent.obj.commonServiceProvider.ShowToasts('Department', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }
+          }
+        });
+      },
+      //  "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "bankId", "bSortable": false },
+        { "mDataProp": "productId", "bSortable": false },
+        { "mDataProp": "direction", "bSortable": false,
+        "mRender": function (data) {
+          if (data.toLowerCase() == 'o')
+            return "Outgoing";
+          else if (data.toLowerCase() == 'i')
+            return "Incoming";
+        }
+
+
+       },
+        { "mDataProp": "accountType", "bSortable": false,
+        "mRender": function (data) {
+          if (data == 1)
+            return "Sundry";
+          else if (data == 2)
+            return "SAMA Mirror Account";
+          else if (data == 3)
+            return "SAMA Account";
+          else if (data == 4)
+            return "Charge Account";
+        }
+
+
+      },
+        { "mDataProp": "iban", "bSortable": false },
+        { "mDataProp": "bban", "bSortable": false },
+        { "mDataProp": "serviceId", "bSortable": false,
+          "mRender": function (data) {
+            if (data == "RTGS")
+              return "RTGS";
+            else if (data == "SARIE")
+              return "IPS";
+          }
+        },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data){
+            if (data == 'PROCESSD') {
+              return '<span class="badge badge-primary ipsh-badge-pending">Pending Approval</span>';
+            } else if (data == 'VERIFIED') {
+              return '<span class="badge badge-primary ipsh-badge-approve">Approved</span>'
+            } else if (data == 'DELETE') {
+              return '<span class="badge badge-primary ipsh-badge-delete">Delete Approval</span>'
+            }
+            return data;
+          }
+        }
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#accountList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+  search() {
+    this.accountTable.draw();
+  }
+
+  refreshByStatus(status: string) {
+
+    this.accForSearch.status = status;
+    this.accountTable.draw();
+
+  }
+  getSearchInputs() {
+
+
+    let bankId = $("#idBankId").val();
+    let accountType = $("#idAccountType").val();
+    let direction = $("#idDirection").val();
+    let productId =  $("#idProductId").val();
+    let serviceId = $("#serviceId").val();
+
+      if(accountType !== "0" ){
+        this.accForSearch.accountType = accountType;
+      }
+      if(serviceId !== undefined && serviceId !== null && serviceId !=="0"){
+        this.accForSearch.serviceId = serviceId;
+      }else {
+        this.accForSearch.serviceId = "";
+
+      }
+      if(bankId !== undefined && bankId !== null && bankId !=="" &&  bankId !==""){
+        this.accForSearch.bankId = bankId;
+      }else{
+        this.accForSearch.bankId = "";
+
+      }
+      if(direction !== undefined && direction !== null && direction !== ""){
+        this.accForSearch.direction = direction ;
+      }else{
+        this.accForSearch.direction = "";
+      }
+      if( productId !== undefined &&  productId!== null  &&  productId!== ""){
+        this.accForSearch.productId = productId;
+      }else{
+        this.accForSearch.productId = "";
+
+      }
+     if (Object.keys(this.accForSearch).length > 0) {
+      return JSON.stringify(this.accForSearch);
+     }
+    return "";
+  }
+
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.accountTable.column(index).visible(false);
+      } else {
+        this.accountTable.column(index).visible(true);
+      }
+    }
+  }
+  obj:any;
+
+
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+  showHideColoum(values: any, data) {
+    var newOrder = this.accountTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.accountTable.column(index).visible(true);
+    } else {
+      this.accountTable.column(index).visible(false);
+    }
+
+  }
+
+  saveChanges(val) {
+    var newOrder = this.accountTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "PSHACDEF";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig("PSHACDEF", this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+
+
+
+  clear(){
+    $("#idBankId").val("").trigger("change");
+    $("#idAccountType").val("").trigger("change");
+    $("#idDirection").val("").trigger("change");
+    $("#idProductId").val("").trigger("change");
+    $("#serviceId").val("0").trigger("change")
+    this.accForSearch =  new AccountDefinitionSearch();
+    this.statusCountList= new StatusCountModel();
+    this.accountTable.draw();
+
+    }
+
+
+
+
+
+  createChannel() {
+    this.router.navigate(['./home/parameter/createAccountDefinition']);
+  }
+
+deleteAccount() {
+  var status: any;
+  if (this.accountTable.rows(".selected").data().length == 0) {
+    // this.toastr.info("Please select a record to delete.", "Account Definition", {
+    //   positionClass: "toast-bottom-right",
+    // });
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+  } else if (this.accountTable.rows(".selected").data().length > 1) {
+    // this.toastr.warning(
+    //   "Multiple record you can not delete.", "Account Definition", { positionClass: "toast-bottom-right" });
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+  } else {
+    status = this.accountTable.rows(".selected").data()[0].status;
+    if (status.toLowerCase() == "delete") {
+      this.commonServiceProvider.ShowToasts("Account Definition", "Verify", "Account Definition Already Deleted !", "Info");
+    } else {
+      this.acDefObj.bankId = this.accountTable.rows('.selected').data()[0].bankId,
+      this.acDefObj.direction = this.accountTable.rows('.selected').data()[0].direction,
+      this.acDefObj.productId = this.accountTable.rows('.selected').data()[0].productId,
+      this.acDefObj.accountType = this.accountTable.rows('.selected').data()[0].accountType,
+      this.acDefObj.versionNumber = this.accountTable.rows('.selected').data()[0].versionNumber,
+      this.acDefObj.serviceId = this.accountTable.rows('.selected').data()[0].serviceId
+      $("#idDeleteAccDef").modal("show");
+    }
+  }
+}
+cancelDeleteFileSystem() {
+  this.selectedUserIdForDelete = "";
+  $("#idDeleteAccDef").modal("hide");
+}
+
+confirmDeleteFileSystem() {
+  this.accountDefintionService.deleteAccountDefinition(this.acDefObj).subscribe(
+    (item: any) => {
+      this.selectedUserIdForDelete = "";
+      $("#idDeleteAccDef").modal("hide");
+      if (item.code == "SUCCESS") {
+        this.commonServiceProvider.ShowToasts("Account Definition", "Sub", item.message, "Success");
+      } else {
+        this.commonServiceProvider.ShowToasts("Account Definition", "Sub", item.message, "Danger");
+      }
+      this.statusCountList= new StatusCountModel();
+
+      this.accountTable.draw();
+    },
+    (error) => {
+      // console.log(error.message);
+      this.commonServiceProvider.ShowToasts("Account Definition", "", error.message, "Danger");
+    },
+    () => { }
+  );
+}
+
+updateAccountDefinition() {
+  if (this.accountTable.rows(".selected").data().length == 0) {
+    // this.toastr.info("Please select a record to update.", "Account Definition", {
+    //   positionClass: "toast-bottom-right",
+    // });
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+  } else if (this.accountTable.rows(".selected").data().length > 1) {
+    // this.toastr.warning(
+    //   "Multiple record you can not update.",
+    //   "File System",
+    //   { positionClass: "toast-bottom-right" }
+    // );
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+  } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateAccountDefinition");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+      }else{
+        let versionNumber: any = this.accountTable.rows(".selected").data()[0].versionNumber;
+        let bankId: any = this.accountTable.rows(".selected").data()[0].bankId;
+        let productId: any = this.accountTable.rows('.selected').data()[0].productId;
+        let direction: any = this.accountTable.rows('.selected').data()[0].direction;
+        let accountType: any = this.accountTable.rows('.selected').data()[0].accountType;
+        let serviceId: any = this.accountTable.rows('.selected').data()[0].serviceId;
+
+        this.acDefObj.bankId = bankId;
+        this.acDefObj.accountType = accountType;
+        this.acDefObj.direction = direction;
+        this.acDefObj.productId = productId;
+        this.acDefObj.versionNumber = versionNumber;
+        this.acDefObj.serviceId = serviceId;
+
+        let updateAccDefObj = window.btoa(JSON.stringify( this.acDefObj));
+        this.router.navigate(["./home/parameter/updateAccountDefinition/", updateAccDefObj]);
+      }
+  }
+}
+
+checkTabPinAndRedirectForUpdate(url) {
+  let flag = false;
+  let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+  if (currentTabbedMenu != null) {
+    for (let index = 0; index < currentTabbedMenu.length; index++) {
+      if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+        flag = true;
+        break;
+      } else {
+        flag = false;
+      }
+    }
+  }
+  return flag;
+}
+
+VerifyAccount() {
+  if (this.accountTable.rows(".selected").data().length == 0) {
+    // this.toastr.info("Please select a record to Verify.", "Account Definition", {
+    //   positionClass: "toast-bottom-right",
+    // });
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+  } else if (this.accountTable.rows(".selected").data().length > 1) {
+    // this.toastr.warning("Multiple record  can not verified.", "Account Definition", {
+    //   positionClass: "toast-bottom-right",
+    // });
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+  } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifyAccountDefinition");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+      } else{
+        var status: any;
+        status = this.accountTable.rows(".selected").data()[0].status;
+        let versionNumber: any = this.accountTable.rows(".selected").data()[0].versionNumber;
+        let bankId: any = this.accountTable.rows(".selected").data()[0].bankId;
+        let productId: any = this.accountTable.rows('.selected').data()[0].productId;
+        let direction: any = this.accountTable.rows('.selected').data()[0].direction;
+        let accountType: any = this.accountTable.rows('.selected').data()[0].accountType;
+        let serviceId: any = this.accountTable.rows('.selected').data()[0].serviceId;
+
+        this.acDefObj.bankId = bankId;
+        this.acDefObj.accountType = accountType;
+        this.acDefObj.direction = direction;
+        this.acDefObj.productId = productId;
+        this.acDefObj.versionNumber = versionNumber;
+        this.acDefObj.serviceId = serviceId;
+
+        if (status == "VERIFIED") {
+          this.commonServiceProvider.ShowToasts("Account Definition", "Verify", "Account Definition Already Verified !", "Info");
+        } else {
+          let verifyAccDefObj = window.btoa(JSON.stringify(this.acDefObj));
+          this.router.navigate(["./home/parameter/verifyAccountDefinition", verifyAccDefObj]);
+        }
+      }
+  }
+}
+
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

@@ -1,0 +1,119 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"> </app-tab>
+
+<section class="content" id="id-enter">
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+            {{ 'SADAD_BILLER.LABEL.BILL_PAYMENT' | translate }}
+          </h5>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+            <button type="button" class="btn btn-tool" data-card-widget="maximize">
+              <i class="fas fa-expand"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body pt-2">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="accountNumber">{{ 'SADAD_BILLER.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}</label>
+                <span class="error-msg-span float-right">{{validationMessage.debitAccountNumber}}</span>
+                <ng-select #accountNumber [items]="debitAccNoArr" [(ngModel)]="debitAccountNumber"
+                  [placeholder]="'SADAD_BILLER.FORM.DEBIT_ACCOUNT_NUMBER' | translate"  [ngClass]="{'warring-input': validationMessage.debitAccountNumber != undefined}"
+                  [searchable]="true" bindLabel="accountNumber" bindValue="accountNumber" class="accountno">
+                  <ng-template ng-header-tmp>
+                      <input class="select-filter-input" type="text" (input)="accountNumber.filter($event.target.value)" />
+                  </ng-template>
+                  <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                    <div class=" shadow-none m-0 rounded-0 border-0">
+                      <div class="card-body p-1">
+                        <div class="row">
+                          <div class="col-md-8">
+                            <p class="m-0 text-capitalize">
+                              {{item.accountName}}
+                            </p>
+                            <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                              {{item.accountNumber}}
+                            </p>
+                          </div>
+                          <div class="col-md-4">
+                            <p class="m-0 text-capitalize text-muted">
+                              Available Balance
+                            </p>
+                            <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                              {{item.balanceAmount}} SAR
+                            </p>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  </ng-template>
+                </ng-select>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-1">
+            <div class="col-md-12">
+              <div class="table-responsive mt-1" id="bulkpaytable">
+                <table id="sadadBillerList" class="table ">
+                  <!-- table table-bordered table-hover dataTable responsive nowrap ipsh-grid -->
+                  <thead id="id-table-head">
+                    <tr>
+                      <th>Sl No.</th>
+                      <th *ngFor="let head of initialHead">
+                        {{ get(head.name) | translate }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let bill of tobePaidBills;let i = index">
+                      <td>{{i+1}}</td>
+                      <td>{{bill.billerName}}</td>
+                      <td>{{bill.billReference}}</td>
+                      <td>{{bill.nickName}}</td>
+                      <td>{{setTwoNumberDecimalValue(bill.dueAmount)}}</td>
+                      <td>
+                        <input type="text" class="form-control" [(ngModel)]="bill.paidAmount"
+                        (change)="setTwoNumberDecimal($event)" *ngIf="bill.partialAllowed == 1;else showpaidAmount">
+                        <ng-template #showpaidAmount>
+                          {{setTwoNumberDecimalValue(bill.paidAmount)}}
+                        </ng-template>
+                      </td>
+                      <td>{{bill.partialAllowed == 1 ? 'Yes' : 'No' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="row row mt-3">
+            <div class="col-md-12">
+              <button type="button" class="btn btn-primary action-btn float-right" (click)="validateBills()">
+                  {{ 'BUTTON.PAY' | translate }}</button>
+              <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                  {{ 'BUTTON.LIST' | translate }}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="width: 100%" src="assets\resources\img\access_denied.jpg" />
+    </div>
+  </div>
+
+</section>
+

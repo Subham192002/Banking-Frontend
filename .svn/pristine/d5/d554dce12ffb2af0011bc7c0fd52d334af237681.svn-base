@@ -1,0 +1,176 @@
+
+
+
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+<div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+    <div class="col-md-12">
+        <div class="card ipsh-card">
+            <div class="card-header">
+                <h3 class="card-title"><i
+                        class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'BUSINESS_DATE.VERIFY.LABEL'  | translate }}
+                </h3>
+
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="idBankId">{{ 'BUSINESS_DATE.VERIFY.BANK_ID' | translate }}</label>
+
+
+                        <input type="text" class="form-control" [(ngModel)]="busObjNew.id.bankId"
+                         id="idBankId"
+                         [placeholder]="'BUSINESS_DATE.VERIFY.BANK_ID' | translate" value="" readonly>
+
+
+                      </div>
+                      <div class="form-group">
+                        <label for="idProductId">{{'BUSINESS_DATE.VERIFY.PRODUCT_ID' | translate }}</label>
+
+
+                        <input type="text" class="form-control" [(ngModel)]="busObjNew.id.productId"
+                        id="idProductId"
+                         [placeholder]="'BUSINESS_DATE.VERIFY.PRODUCT_ID'  | translate" value="" readonly>
+
+
+                      </div>
+
+
+                      <div class="form-group">
+                        <label for="idBusinessDate">{{ 'BUSINESS_DATE.VERIFY.BUSINESS_DATE' | translate }}</label>
+
+
+
+
+                        <input type="text"
+                          [(ngModel)]="busObjNew.id.businessDate" [placeholder]="'BUSINESS_DATE.VERIFY.BUSINESS_DATE' | translate"
+                          class="form-control cib-date-form-control"
+                          id="idBusinessDate" readonly />
+
+                      </div>
+
+
+                      <div class="form-group">
+                        <label for="idJulianDate">{{ 'BUSINESS_DATE.VERIFY.JULIAN_DATE' | translate }}</label>
+                        <span class="old-record-span">{{busObjOld.julDate}}</span>
+
+                        <input type="text" class="form-control" [(ngModel)]="busObjNew.julDate"
+                         id="idJulianDate"
+                          [placeholder]="'BUSINESS_DATE.VERIFY.JULIAN_DATE' | translate" value="" readonly>
+                      </div>
+
+                      <div class="form-group">
+                        <label for="idCutOffReference">{{ 'BUSINESS_DATE.VERIFY.CUT_OFF_REFERENCE' | translate }}</label>
+                        <span class="old-record-span">{{busObjOld.cutOffRef}}</span>
+                        <input type="text" class="form-control" [(ngModel)]="busObjNew.cutOffRef"
+                         id="idCutOffReference"
+                         [placeholder] ="'BUSINESS_DATE.VERIFY.CUT_OFF_REFERENCE' | translate " value="" readonly>
+                      </div>
+                    </div>
+                    <!-- /.col -->
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="idCutOverTime">{{ 'BUSINESS_DATE.VERIFY.CUT_OVER_TIME' | translate }}</label>
+                        <span class="old-record-span">{{busObjOld.cutOverTime}}</span>
+                        <input type="time" class="form-control" [(ngModel)]="busObjNew.cutOverTime"
+                         id="idCutOverTime"
+                         [placeholder] ="'BUSINESS_DATE.VERIFY.CUT_OVER_TIME' | translate" value="" readonly>
+
+
+                      </div>
+
+                      <div class="form-group">
+                        <label for="idCutOffTime">{{ 'BUSINESS_DATE.VERIFY.CUT_OFF_TIME' | translate }}</label>
+                        <span class="old-record-span">{{busObjOld.cutOffTime}}</span>
+                        <input type="time" class="form-control" [(ngModel)]="busObjNew.cutOffTime"
+                    id="idCutOffTime"
+                         [placeholder] ="'BUSINESS_DATE.VERIFY.CUT_OFF_TIME' | translate" value="" readonly>
+
+
+                      </div>
+
+                      <div class="form-group">
+                        <label for="idBoCutOffTime">
+                          {{ 'BUSINESS_DATE.CREATE.BO_CUT_OFF_TIME' | translate }}
+                        </label>
+                        <span class="old-record-span">{{busObjOld.boCutOffTime}}</span>
+                        <input type="time" class="form-control" [(ngModel)]="busObjNew.boCutOffTime"
+                          id="idBoCutOffTime" value="" readonly
+                          [placeholder]="'BUSINESS_DATE.CREATE.BO_CUT_OFF_TIME' | translate" >
+                      </div>
+
+                      <div class="form-group">
+                        <label for="idCutOverReference">{{ 'BUSINESS_DATE.VERIFY.CUT_OVER_REFERENCE' | translate }}</label>
+                        <span class="old-record-span">{{busObjOld.cutOverRef}}</span>
+                        <input type="text" class="form-control" [(ngModel)]="busObjNew.cutOverRef"
+                       id="idCutOverReference"
+                         [placeholder] ="'BUSINESS_DATE.VERIFY.CUT_OVER_REFERENCE' | translate" value="" readonly>
+                      </div>
+                    </div>
+
+                    </div>
+                    <!-- /.col -->
+                </div>
+
+
+            <!-- /.card-body -->
+
+            <!-- /.card-footer-->
+
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="verifyModal()">
+
+            {{ 'BUSINESS_DATE.BUTTONS.VERIFY' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="back()">
+
+            {{ 'BUSINESS_DATE.BUTTONS.LIST' | translate }}
+          </button>
+
+          <!-- <button type="button" class="btn btn-secondary action-btn float-right" (click)="rejectModal()">
+
+                    {{ 'FILE_SYSTEM.BUTTONS.REJECT' | translate }}
+                  </button> -->
+                </div>
+        </div>
+    </div>
+  </div>
+
+    <div class="modal fade" data-backdrop="static" id="idVerifyGroupmodal" tabindex="-1" role="dialog">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title">{{ 'BUSINESS_DATE.MODAL.VERIFY.LABEL' | translate }}</h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <p> {{ 'BUSINESS_DATE.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+              (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="verifyGroupDetail()">
+              {{ 'BUTTON.YES' | translate }}</button>
+          </div>
+        </div>
+        <!-- /.modal-content -->
+      </div>
+      <!-- /.modal-dialog -->
+    </div>
+
+<div class="row" *ngIf="screenPermissions.verFl == 'N'">
+    <div class="col-md-12">
+        <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+</div>
+</section>

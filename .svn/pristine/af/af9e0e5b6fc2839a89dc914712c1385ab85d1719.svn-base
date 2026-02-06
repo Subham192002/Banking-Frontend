@@ -1,0 +1,166 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { InterbankPay } from '../../models/interbank-pay';
+import { InterbankPayVerify } from '../../models/interbank-pay-verify';
+import { InterbankPayServiceService } from '../../services/interbank-pay-service.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-interbank-pay-verify',
+  templateUrl: './interbank-pay-verify.component.html',
+  styleUrls: ['./interbank-pay-verify.component.css']
+})
+export class InterbankPayVerifyComponent implements OnInit {
+  validationMessage: any;
+  selectedref: any;
+  sbFlag: any;
+  tabdata = { pageName: "INTERBK_PAY.VERIFY.LABEL", url: "/home/sarie/verifyInterbankPayment/", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  interObj: InterbankPay = new InterbankPay();
+  accountWithInstitutionIdA:any;
+  accountWithInstitutionIdD:any;
+  repairMessage: string;
+  intPayVerifyObj: InterbankPayVerify = new InterbankPayVerify();
+  transactionAmountFlag: string= ScreenIdService.consts.transactionAmountFlag;
+
+
+  constructor(private interbankService: InterbankPayServiceService, private toastr: ToastrService,
+    private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private translate: TranslateService
+    , private _app_config_service: AppConfigurationServiceProvider) {
+      this.selectedref = window.atob(this.route.snapshot.paramMap.get('id'));
+      this.tabdata.url = this.tabdata.url + this.route.snapshot.paramMap.get('id');
+    }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.interbankPay).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == 'Y') {
+        setTimeout(() => {
+          setTimeout(() => {
+            window.scrollTo(0, 0);
+            this.getDataById();
+          }, 100);
+          $(".select2").select2();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getDataById() {
+    this.interbankService.getDataForUpdate(this.selectedref).subscribe((item: any) => {
+      this.interObj = item;
+      if(this.interObj.accountWithInstitutionBic){
+        this.accountWithInstitutionIdA=this.interObj.accountWithInstitutionId;
+      }else{
+        this.accountWithInstitutionIdD=this.interObj.accountWithInstitutionId;
+      }
+      // this.sbFlag = (this.interObj.sbFlag == 1) ? "Single" : "Bulk";
+      this.sbFlag = (this.interObj.sbFlag == 1) ? "High" : "Low";
+
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  verify() {
+    $("#idVerifyGroupModal").modal("show");
+  }
+
+  back() {
+    this.router.navigate(['./home/sarie/interbankPayment']);
+  }
+
+  confirmVerify() {
+    this.validationMessage = {};
+    this.intPayVerifyObj.pshReference=this.selectedref;
+    if(!this.transactionAmountFlag){
+      this.intPayVerifyObj.transactionAmount=this.interObj.transactionAmount;
+    }
+    $("#idVerifyGroupModal").modal("hide");
+    this.interbankService.verify(this.intPayVerifyObj).subscribe((item: any) => {
+      if(item.code.toLowerCase() == "success"){
+        this.commonServiceProvider.ShowToasts('Interbank Payment', 'Verify', item.message, 'Success');
+        this.router.navigate(['./home/sarie/interbankPayment']);
+      } else {
+        this.commonServiceProvider.ShowToasts('Interbank Payment Payment', 'Verify', item.message, 'Danger');
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  cancelVerify() {
+    $("#idVerifyGroupModal").modal("hide");
+  }
+
+  repair() {
+    this.repairMessage = ""
+    $("#idRepairModal").modal("show");
+  }
+
+  cancelRepair() {
+    $("#idRepairModal").modal("hide");
+  }
+
+  confirmRepair() {
+    if (this.repairMessage) {
+      let obj = new InterbankPay();
+      obj.pshReference = this.selectedref;
+      obj.repairReason = this.repairMessage;
+
+      this.interbankService.repair(obj).subscribe((item: any) => {
+        if(item.code.toLowerCase() == "success"){
+          $("#idRepairModal").modal("hide");
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+          this.router.navigate(['./home/sarie/interbankPayment']);
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      },
+      () => { });
+    } else {
+      this.commonServiceProvider.ShowToasts("", "", "Please Specify a Repair Reason.", "Warning");
+    }
+  }
+}

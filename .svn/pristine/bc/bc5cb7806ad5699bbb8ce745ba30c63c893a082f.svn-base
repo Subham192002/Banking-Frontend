@@ -1,0 +1,12 @@
+export class SadadBillerDataModel {
+  billerId: string;
+  billerType: number;
+  billerName:string;
+  billerNameArb:string;
+  billerRefArb:string;
+  billerRef:string;
+  serviceType:string;
+  status:string;
+  amtdnmtnFlag:string;
+  amtdnmtnList:string;
+}

@@ -1,0 +1,12 @@
+
+
+
+export class BicDetailId {
+
+
+    bic: string;
+    domesticId: string;
+    alternateId:string;
+
+
+}

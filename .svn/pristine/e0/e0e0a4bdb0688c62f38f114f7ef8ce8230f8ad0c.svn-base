@@ -1,0 +1,435 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+import { StreamDefinitionDto } from '../models/stream-definition-dto';
+import { StreamDefinitionSearch } from '../models/stream-definition-search';
+import { StreamDefinitionServiceService } from '../services/stream-definition-service.service';
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-sarie-stream-definition',
+  templateUrl: './sarie-stream-definition.component.html',
+  styleUrls: ['./sarie-stream-definition.component.css']
+})
+export class SarieStreamDefinitionComponent implements OnInit {
+  token: any = {};
+  constructor(private streamDefinitionService: StreamDefinitionServiceService, private toastr: ToastrService ,private _app_config_service: AppConfigurationServiceProvider,
+    private commonServiceProvider: CommonServiceProvider, private router: Router) {
+      this.dataTableUrl =this._app_config_service.getRemoteServiceBaseUrl()+ this._app_config_service.getApiService("getStreamDefinitionTable").toString();
+      this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6";
+      this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6";
+      // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+   }
+   streamDefinitionTable: any;
+   coloumDropdown: boolean = false;
+   dataTableUrl: string;
+   tabdata = { pageName: "TABNAME.SARIE_STREAM_DEF", url: "/home/sarie/sarieStreamDefinition", isPinned: false, isActive: true };
+   tableConfigOb: TableConfig = new TableConfig();
+   currentTabbedMenu: any = [];
+   currentTab: boolean = false;
+   screenPermissions: any = {};
+   static obj: SarieStreamDefinitionComponent;
+
+   initialHead: HeaderConfig[] = [
+
+    { name: "STREAM", isSelected: false },
+    { name: "SAMA_ID", isSelected: false },
+    { name: "STATUS", isSelected: false },
+    { name: "QUEUE_SIZE", isSelected: false },
+    { name: "SSN", isSelected: false },
+    { name: "COVERSATION_ID", isSelected: false },
+    { name: "DIRECTION", isSelected: false }
+
+  ];
+
+  ngOnInit(): void {
+    SarieStreamDefinitionComponent.obj = this;
+    this.checkAndGetScreenPermission();
+  }
+
+  ngAfterViewInit() {
+      $('[data-toggle="tooltip"]').tooltip();
+      $(".select2").select2();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  get(label) {
+    return "SARIE_STREAM_DEF.DISPLAY." + label;
+  }
+
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.sarieStreamDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+          this.getPageDataFromLocal();
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.sarieStreamDefinition, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.sarieStreamDefinition, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+
+
+       $('#idStreamIdSearch').val(decryptedData.streamId);
+       $('#idSamaIdSearch').val(decryptedData.samaId);
+       $("#idStreamStatusSearch").val(decryptedData.status).trigger("change");
+    }
+
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+       streamId: $('#idStreamIdSearch').val(),
+      status: $('#idStreamStatusSearch').val(),
+       samaId: $('#idSamaIdSearch').val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.sarieStreamDefinition, "List");
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("STREMDEF").subscribe((item: any) => {
+        if (item.code == undefined) {
+            this.tableConfigOb = item;
+        }
+        this.getStreamDefinition();
+      }, error => {
+
+      }, () => {
+
+    });
+  }
+
+  getStreamDefinition(){
+
+    var token = this.token;
+    this.streamDefinitionTable = $('#idStreamDefinitionList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      // "iDisplayLength": 10,
+      // "aLengthMenu": [[10, 25, 50, 100], [10, 25, 50, 100]],
+      // "sPaginationType": "full_numbers",
+      // "paging": true,
+      "fnServerParams": function (aoData) {
+        var dataString = SarieStreamDefinitionComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          beforeSend: (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken()
+            xhr.setRequestHeader(
+              "Authorization",
+              "Bearer " + token.access_token
+            );
+          },
+          "success": fnCallback,
+          // "error": function (e) {
+          //   console.log(e.responseJSON);
+          //   SarieStreamDefinitionComponent.obj.commonServiceProvider.ShowToasts('Sarie Stream Definition', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "streamId", "bSortable": false },
+        { "mDataProp": "samaId", "bSortable": false, },
+        { "mDataProp": "status", "bSortable": false,
+          "mRender": function(data){
+            if (data == 'UP')
+              return '<span class="badge badge-primary ipsh-badge-success">UP</span>';
+            else if (data == 'DN')
+              return '<span class="badge badge-primary ipsh-badge-reject">DOWN</span>';
+           else
+              return "";
+          },
+        },
+        { "mDataProp": "queueSize", "bSortable": false,},
+        { "mDataProp": "ssn", "bSortable": false,},
+        { "mDataProp": "conversationId", "bSortable": false, },
+        { "mDataProp": "direction", "bSortable": false,
+        "mRender": function (data) {
+          if (data.toLowerCase() == 'o')
+            return "Outgoing";
+          else if (data.toLowerCase() == 'i')
+            return "Incoming";
+        }
+
+
+       }
+
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#idStreamDefinitionList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+        this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+        if (!this.initialHead[index].isSelected) {
+            this.streamDefinitionTable.column(index).visible(false);
+        } else {
+            this.streamDefinitionTable.column(index).visible(true);
+        }
+      }
+  }
+
+  getSearchInputs() {
+    let streamSearchObj: StreamDefinitionSearch = new StreamDefinitionSearch();
+    if ($("#idStreamIdSearch").val() !== undefined && $("#idStreamIdSearch").val() !== null && $("#idStreamIdSearch").val() !== "") {
+      streamSearchObj.streamId = $("#idStreamIdSearch").val();
+    }
+    if ($("#idSamaIdSearch").val() !== undefined && $("#idSamaIdSearch").val() !== null && $("#idSamaIdSearch").val() !== "") {
+      streamSearchObj.samaId = $("#idSamaIdSearch").val();
+    }
+    if ($("#idStreamStatusSearch").val() !== undefined && $("#idStreamStatusSearch").val() !== null && $("#idStreamStatusSearch").val() !== "") {
+      streamSearchObj.status = $("#idStreamStatusSearch").val();
+    }
+
+
+    if (Object.keys(streamSearchObj).length > 0) {
+      return JSON.stringify(streamSearchObj);
+    }
+    return "";
+
+  }
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.streamDefinitionTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+        this.streamDefinitionTable.column(index).visible(true);
+    } else {
+        this.streamDefinitionTable.column(index).visible(false);
+    }
+
+  }
+
+  saveChanges(val) {
+    var newOrder = this.streamDefinitionTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+        if (this.initialHead[index].isSelected) {
+            visibilityValues.push(index);
+        }
+      }
+
+    if (val == 0) {
+        $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if(visibilityValues.length == 0){
+        this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else{
+        let userInfo = this.commonServiceProvider.GetUserInfo();
+        this.tableConfigOb.id.screenId = ScreenIdService.screen_list.sarieStreamDefinition;
+        this.tableConfigOb.id.userId = userInfo.userId;
+        this.tableConfigOb.columnVisibility = visibilityValues.toString();
+        this.tableConfigOb.columnOrder = newOrder.toString();
+        this.commonServiceProvider.SaveTableConfig(ScreenIdService.screen_list.sarieStreamDefinition, this.tableConfigOb).subscribe((item: any) => {
+
+            if (item.code == "SUCCESS") {
+                this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+            } else {
+                this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+            }
+        }, error => {
+
+        }, () => {
+
+        });
+    }
+
+  }
+
+  search() {
+    this.streamDefinitionTable.draw();
+  }
+
+  clear() {
+    $("#idStreamIdSearch").val('');
+    $("#idSamaIdSearch").val('');
+    $("#idStreamStatusSearch").val("").change();
+    this.streamDefinitionTable.draw();
+  }
+
+  startStream(){
+    if (this.streamDefinitionTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Stream To Start.", 'Danger');
+    } else{
+
+      //to push selected ID into array
+      let arr: any = [];
+      let startStatusCount = 0;
+      let arraySelected = this.streamDefinitionTable.rows('.selected').data();
+      console.log(arraySelected.length)
+      for(var i=0;i<arraySelected.length;i++){
+        let selectedObj: StreamDefinitionDto = new StreamDefinitionDto();
+          if(arraySelected[i].status=="UP"){
+            startStatusCount++;
+          }
+          let streamId: any = arraySelected[i].streamId;
+          let convId: any = arraySelected[i].conversationId;
+          selectedObj.streamId = streamId;
+          selectedObj.conversationId = convId
+          arr.push(selectedObj);
+      }
+        let obj: StreamDefinitionDto = new StreamDefinitionDto();
+        obj.idArray = arr;
+        console.log(arr)
+      //---------------
+        if(startStatusCount != 0){
+          this.commonServiceProvider.ShowToasts('', '', "Only Stream With DOWN Status Can Be Started, Selected Record Include Stream With UP Status Also.", 'Danger');
+        } else{
+          this.streamDefinitionService.startStream(obj).subscribe((item: any) => {
+            if(item.code == "SUCCESS"){
+                this.commonServiceProvider.ShowToasts('','',item.message,'Success');
+                this.streamDefinitionTable.draw();
+            }else{
+                this.commonServiceProvider.ShowToasts('','',item.message,'Danger');
+                this.streamDefinitionTable.draw();
+            }
+          }, error => {
+              this.commonServiceProvider.ShowToasts('','',error.message,'Danger');
+            }, () => {
+          });
+        }
+    }
+  }
+
+  stopStream(){
+    if (this.streamDefinitionTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Stream To Stop.", 'Danger');
+    } else{
+
+      //to push selected ID into array
+      let arr: any = [];
+      let stopStatusCount = 0;
+      let arraySelected = this.streamDefinitionTable.rows('.selected').data();
+      console.log(arraySelected.length)
+      for(var i=0;i<arraySelected.length;i++){
+        let selectedObj: StreamDefinitionDto = new StreamDefinitionDto();
+          if(arraySelected[i].status=="DN"){
+            stopStatusCount++;
+          }
+          let streamId: any = arraySelected[i].streamId;
+          let convId: any = arraySelected[i].conversationId;
+          selectedObj.streamId = streamId;
+          selectedObj.conversationId = convId
+          arr.push(selectedObj);
+      }
+        let obj: StreamDefinitionDto = new StreamDefinitionDto();
+        obj.idArray = arr;
+        console.log(arr)
+      //---------------
+        if(stopStatusCount != 0){
+          this.commonServiceProvider.ShowToasts('', '', "Only Stream With UP Status Can Be Stopped, Selected Record Include Stream With DOWN Status Also.", 'Danger');
+        } else{
+          this.streamDefinitionService.stopStream(obj).subscribe((item: any) => {
+            if(item.code == "SUCCESS"){
+                this.commonServiceProvider.ShowToasts('','',item.message,'Success');
+                this.streamDefinitionTable.draw();
+            }else{
+                this.commonServiceProvider.ShowToasts('','',item.message,'Danger');
+                this.streamDefinitionTable.draw();
+            }
+          }, error => {
+              this.commonServiceProvider.ShowToasts('','',error.message,'Danger');
+            }, () => {
+          });
+        }
+    }
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}
+

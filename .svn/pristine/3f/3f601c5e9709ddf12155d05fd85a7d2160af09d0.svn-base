@@ -1,0 +1,216 @@
+import { Component, OnInit } from '@angular/core';
+import { EventCode } from '../../models/event-code';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { EventCodeService } from '../../services/event-code.service';
+import { EventPk } from '../../models/event-pk';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import * as CryptoJS from 'crypto-js';
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-event-code-create',
+  templateUrl: './event-code-create.component.html',
+  styleUrls: ['./event-code-create.component.css']
+})
+export class EventCodeCreateComponent implements OnInit {
+
+  validationMessage: any;
+  eventObj: EventCode = new EventCode();
+  eventPkObj: EventPk = new EventPk();
+  serviceIds: any;
+  productIds: any;
+  fileList2: FileList;
+  constrains: string;
+
+  tabdata = {pageName: "EVENT_CODE.CREATE.LABEL", url: "/home/parameter/eventCodeCrete", isPinned: false, isActive: true};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  constructor(private router: Router, private toastr: ToastrService, private commonServiceProvider: CommonServiceProvider, private eventCodeSevice: EventCodeService
+    , private _app_config_service: AppConfigurationServiceProvider) {
+
+
+   }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.eventCodeDefinition, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.eventCodeDefinition, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.eventObj = decryptedData;
+      console.log(this.eventObj);
+      $('#idProductId').val(decryptedData.productId).trigger("change");
+      $('#idServiceId').val(decryptedData.serviceId).trigger("change");
+      $("#idLabel2").text(this.eventObj.fileName);
+
+    }
+  }
+
+  savePageDataToLocal() {
+    this.eventObj.productId = $('#idProductId').val();
+    this.eventObj.serviceId = $('#idServiceId').val();
+    let saveData = this.eventObj;
+    console.log(saveData);
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.eventCodeDefinition, "Create");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.eventCodeDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getServiceId();
+          this.getProductIds();
+          $(".select2").select2();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getServiceId(){
+    this.serviceIds = [];
+    this.eventCodeSevice.getServiceIdDropDown().subscribe((item: any) => {
+      this.serviceIds= item.serviceIds;
+
+
+    }, e => {
+      console.log("error")
+
+    }, () => {
+      console.log("finally")
+    });
+
+  }
+
+  getProductIds() {
+    this.productIds = [];
+    this.eventCodeSevice.getProductIdDropDown().subscribe((item: any) => {
+      this.productIds = item.productIds;
+      setTimeout(() => {
+        this.getPageDataFromLocal();
+    }, 100);
+
+    }, e => {
+      console.log("error")
+
+    }, () => {
+      console.log("finally")
+    });
+
+  }
+
+  add(){
+    $("#page_loader").show();
+    console.log(this.eventObj);
+    this.validationMessage = {};
+    this.eventObj.productId = $('#idProductId').val();
+    this.eventObj.serviceId = $('#idServiceId').val();
+    let formData = new FormData();
+    let file2: File;
+    if (this.fileList2 == null || this.fileList2 == undefined) {
+      formData.append("logoFile", null);
+      console.log("test...");
+    } else {
+      file2 = this.fileList2[0];
+      formData.append("logoFile", file2);
+    }
+    var obj =[];
+    obj.push(this.eventObj)
+    formData.append("EventCode", JSON.stringify(obj));
+    this.eventCodeSevice.createEventCode(formData).subscribe((item: any) => {
+
+    if (item.body.code == 'True') {
+            this.commonServiceProvider.ShowToasts('Event Code', 'Create', item.body.message, 'Success');
+          } else {
+              this.commonServiceProvider.ShowToasts('Event Code', 'Create', item.body.message, 'Danger');
+          }
+    if(item.body.details){
+        item.body.details.forEach(element => {
+        var key = Object.keys(element)[0];
+        this.validationMessage[key] = element[key];
+    });
+            //console.log(this.validationMessage);
+}
+
+    }, e => {
+          console.log(e.message);
+          $("#page_loader").hide();
+    }, () => {
+        console.log("finally")
+        $("#page_loader").hide();
+    });
+  }
+  back() {
+    this.router.navigate(['./home/parameter/eventCodeLanding']);
+    this.validationMessage = {};
+  }
+
+  clear(){
+    this.validationMessage = {};
+    this.eventObj = new EventCode();
+    $('#idProductId').val("").trigger("change");
+    $('#idServiceId').val("").trigger("change");
+    $("#idLogo").val('');
+    $("#idLabel2").text('Choose File');
+  }
+
+  fileDataLoader2(event) {
+    this.uploadFile2(event);
+
+    }
+
+    uploadFile2(event) {
+      this.fileList2 = event.target.files;
+      if (this.fileList2[0].size>1000000) {
+        // this.toastr.warning("Logo Size Exceeds 1 MB Please upload another file", '', { positionClass: 'toast-bottom-right' });
+        this.commonServiceProvider.ShowToasts('', '', "Logo Size Exceeds 1 MB Please Upload Another File.", 'Warning');
+        this.fileList2 = null;
+      } else {
+      $("#idLabel2").text( this.fileList2[0].name);
+      this.eventObj.fileName = this.fileList2[0].name;
+      }
+  }
+}

@@ -1,0 +1,210 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { AccountDefinition } from '../../models/account-def-model';
+import { AccountDefinitionService } from '../../services/account-definition.service';
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-create-account-def',
+  templateUrl: './create-account-def.component.html',
+  styleUrls: ['./create-account-def.component.css']
+})
+export class CreateAccountDefComponent implements OnInit {
+  validationMessage: any;
+  productdropDwn: any[];
+  acTypedropDwn: any[];
+  primaryCountrySlider: boolean = false;
+  currentTabbedMenu: any = [];
+  serviceIdList: any;
+  currentTab: boolean = false;
+
+  accountDefObj: AccountDefinition = new AccountDefinition();
+
+
+  tabdata = { pageName: "ACCOUNT_DEFINITION.CREATE.LABEL", url: "/home/parameter/createAccountDefinition", isPinned: false, isActive: true };
+
+  constructor(private accountDefintionService:AccountDefinitionService, private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider
+    , private _app_config_service: AppConfigurationServiceProvider) { }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    this.validationMessage = {};
+  }
+  ngAfterViewInit(): void {
+    this.serviceIdList = [
+      { code: "RTGS", display: "RTGS" },
+    { code: "SARIE", display: "IPS" }
+    ]
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.accountDefinition, "Create");
+    }
+  }
+
+  savePageDataToLocal() {
+    this.accountDefObj.id.productId = $("#productId").val();
+    this.accountDefObj.id.accountType =  $("#idAccountType").val();
+    this.accountDefObj.id.serviceId = $("#serviceId").val();
+    this.accountDefObj.id.direction = this.primaryCountrySlider == true ? "I" : "O";
+
+
+
+    let saveData = this.accountDefObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.accountDefinition, "Create");
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.accountDefinition, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      $("#productId").val(decryptedData.id.productId).trigger("change");
+      $("#idAccountType").val(decryptedData.id.accountType).trigger("change");
+      $("#serviceId").val(decryptedData.id.serviceId).trigger("change");
+
+       this.primaryCountrySlider = decryptedData.id.direction=="I" ?true:false;
+       this.accountDefObj=decryptedData;
+
+    }
+  }
+
+
+
+  screenPermissions: any = {};
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.screenPermissions = item
+
+        this.getscreenButtonsActions(item);
+      }, error => {
+        // console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.accountDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+
+          $(".select2").select2();
+
+          this.getDropDownData();
+          this.getAcTypeDropDownData();
+
+        }, 100);
+      }
+    }, error => {
+      // console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getDropDownData() {
+    this.accountDefintionService.getProductDropDwn().subscribe((item: any) => {
+         this.productdropDwn = item.data;
+    }, e => {
+
+        // console.log("error");
+    }, () => {
+        // console.log("finally")
+    });
+    $("#idProductId").val("0");
+
+    setTimeout(() => {
+      this.getPageDataFromLocal();
+    }, 100);
+
+  }
+
+  getAcTypeDropDownData() {
+    this.accountDefintionService.getAcTypeDropDwn().subscribe((item: any) => {
+         this.acTypedropDwn = item.data;
+    }, e => {
+
+        // console.log("error");
+    }, () => {
+        // console.log("finally")
+    });
+    $("#idAccountType").val("0");
+
+    setTimeout(() => {
+      this.getPageDataFromLocal();
+    }, 100);
+
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/accountDefinition']);
+    this.validationMessage = {};
+
+  }
+  clear() {
+    $("#productId").val("0").trigger("change");
+    $("#idAccountType").val("0").trigger("change");
+    $("#serviceId").val("0").trigger("change");
+
+    this.primaryCountrySlider
+    this.validationMessage ={};
+    this.accountDefObj= new AccountDefinition();
+
+
+  }
+
+  addAccountDef() {
+    this.validationMessage = {};
+    this.accountDefObj.id.productId = $("#productId").val() != "0" ? $("#productId").val() : "";
+    this.accountDefObj.id.accountType = $("#idAccountType").val() != "0" ? $("#idAccountType").val() : "";
+    this.accountDefObj.id.direction = this.primaryCountrySlider ? 'O' : 'I';
+    this.accountDefObj.id.serviceId =   $("#serviceId").val() != "0" ? $("#serviceId").val() : "";
+    this.accountDefintionService.createAccountDef(this.accountDefObj).subscribe((item: any) => {
+
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Account Definition', 'Create', item.message, 'Success');
+        this.clear();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('Account Definition', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      // console.log("error"+e)
+    }, () => {
+
+    });
+  }
+
+
+
+
+}

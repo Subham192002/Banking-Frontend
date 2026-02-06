@@ -1,0 +1,215 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { NotificationDefinitionPk } from '../../models/notification-definition-pk';
+import { NotificationDefinitionSearch } from '../../models/notification-definition-search';
+import { NotificationDefinitionService } from '../../services/notification-definition.service';
+
+
+
+declare var $: any;
+@Component({
+  selector: 'app-verify-notification-def',
+  templateUrl: './verify-notification-def.component.html',
+  styleUrls: ['./verify-notification-def.component.css']
+})
+export class VerifyNotificationDefComponent implements OnInit {
+  tempObj1: any;
+  tempObj2: any;
+  notObject1: NotificationDefinitionSearch = new NotificationDefinitionSearch();
+  notOldObject: NotificationDefinitionSearch = new NotificationDefinitionSearch();
+  notNewObject: NotificationDefinitionSearch = new NotificationDefinitionSearch();
+  notNewObjectPk: NotificationDefinitionPk = new NotificationDefinitionPk();
+  notOldObjectPk: NotificationDefinitionPk = new NotificationDefinitionPk();
+  recordStatus: string;
+  selectedRowForDelete: any;
+  notObjPk1: any;
+  tabdata = { pageName: "NOTIFICATION_DEFINITION.MODAL.VERIFY.LABEL", url: "/home/parameter/verifyNotDef", isPinned: false, isActive: true };
+  constructor(private notDefinitionService: NotificationDefinitionService, private toastr: ToastrService, private router: Router,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+    this.tempObj1 = window.atob(this.route.snapshot.paramMap.get('mapId'));
+    this.tempObj2 = window.atob(this.route.snapshot.paramMap.get('version'));
+    //this.mqmObject1 = JSON.parse(this.tempObj);
+    //this.newMqmObj = Object.assign({}, this.mqmObject1);
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('mapId') + "/" + this.route.snapshot.paramMap.get('version');
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.notifDefinition).subscribe((item: any) => {
+      //console.log(item);
+
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getDataToverify();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+  getDataToverify() {
+    this.notObjPk1 = {};
+    this.notObjPk1 = {
+      "mappingId": this.tempObj1,
+      "versionNumber": this.tempObj2
+    }
+    this.notDefinitionService.getUpdateDataById(this.notObjPk1).subscribe((item: any) => {
+      //console.log(item);
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('Notification', 'Verify', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.notOldObject = item.oldObj;
+
+
+          if (item.oldObj.notificationDefinitionPk) {
+            this.notOldObjectPk = item.oldObj.notificationDefinitionPk;
+            this.notOldObject.notificationDefinitionPk = this.notOldObjectPk;
+          }
+        }
+        if (item.newObj) {
+          this.notNewObject = item.newObj;
+          this.notNewObjectPk.mappingId = item.newObj.mappingId;
+          //console.log(this.notNewObject);
+
+          if (item.newObj && item.newObj.status) {
+            this.recordStatus = item.newObj.status;
+          }
+          if (item.newObj.notificationDefinitionPk) {
+            this.notNewObjectPk = item.newObj.notificationDefinitionPk;
+            this.notNewObject.notificationDefinitionPk = this.notNewObjectPk;
+            //console.log(this.notNewObject.id);
+            //console.log(this.notNewObject.id.mappingId);
+
+          }
+        }
+      }
+    }, err => { })
+  }
+
+
+  backToNotDef() {
+    this.router.navigate(['./home/parameter/notificationDefinition']);
+  }
+
+  verifyModal() {
+    $("#idVerifyMqmModal").modal("show");
+  }
+
+  rejectModal() {
+    $("#idRejectMqmModal").modal("show");
+  }
+
+  cancelConfirmation() {
+    $("#idRejectMqmModal").modal("hide");
+    $("#idVerifyMqmModal").modal("hide");
+  }
+
+  verifyMqmDefinition() {
+
+    if (this.recordStatus.toLowerCase() == "deleted") {
+      this.selectedRowForDelete = {};
+      this.selectedRowForDelete = {
+        "mappingId": this.tempObj1,
+        "versionNumber": this.tempObj2
+      }
+      this.notDefinitionService.DeleteNotifDef(this.selectedRowForDelete).subscribe((item: any) => {
+        $("#idVerifyMqmModal").modal("hide");
+        this.router.navigate(['./home/parameter/notificationDefinition']);
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Notification', 'Verify', item.message, 'Success');
+          //this.commonServiceProvider.sendMessage("refresh");
+        } else {
+          this.commonServiceProvider.ShowToasts('Notification', 'Verify', item.message, 'Danger');
+        }
+
+      }, e => {
+        console.log(e.message);
+        $("#idVerifyMqmModal").modal("hide");
+        this.commonServiceProvider.ShowToasts('Notification', 'Delete', "Error In Delete.", 'Danger');
+      }, () => {
+      });
+    } else {
+      var id = {
+        "mappingId": this.tempObj1,
+        "versionNumber": this.tempObj2
+      };
+      this.notDefinitionService.verifyNotDefinition1(id).subscribe(data => {
+        $("#idVerifyMqmModal").modal("hide");
+        this.router.navigate(['./home/parameter/notificationDefinition']);
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Notification', 'Verify', data.message, 'Success');
+          // this.commonServiceProvider.sendMessage("refresh");
+        } else {
+          this.commonServiceProvider.ShowToasts('Notification', 'Verify', data.message, 'Danger');
+        }
+      }, () => {
+        $("#idVerifyMqmModal").modal("hide");
+        console.log('some error')
+      })
+    }
+
+
+    //   $("#idVerifyMqmModal").modal("hide");
+    //   this.mqmDefinitionService.verifyMqmDefinition(this.mqmObject1).subscribe((item: any) => { //NOWWWWWWWWWWWWWWW
+    //     if(item.code =="SUCCESS"){
+    //       this.commonServiceProvider.ShowToasts('MQM Definition','Verify',item.message,'Success');
+    //     }else{
+    //       this.commonServiceProvider.ShowToasts('MQM Definition','Verify',item.message,'Danger');
+    //     }
+    // }, error => {
+    //   this.commonServiceProvider.ShowToasts('MQM Definition','Verify',error.message,'Danger');
+    // }, () => {
+    // });
+  }
+
+  rejectMqmDefinition() {
+    $("#idRejectMqmModal").modal("hide");
+    if (this.tempObj1) {
+      var id = {
+        "mappingId": this.tempObj1,
+        "versionNumber": this.tempObj2
+      };
+      this.notDefinitionService.rejectNotDefinition(id).subscribe(data => {
+        $("#reject-confirmation-modal").modal("hide");
+        this.router.navigate(['./home/parameter/notificationDefinition']);
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Notification Definition', 'Reject', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Notification Definition', 'Reject', data.message, 'Danger');
+        }
+      }, () => {
+        $("#idRejectMqmModal").modal("hide");
+        console.log('some error')
+      })
+    }
+  }
+
+}

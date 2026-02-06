@@ -1,0 +1,192 @@
+import { Component, OnInit } from '@angular/core';
+import { CountryDetail } from 'src/app/admin/parameter/models/country-detail.model';
+import { CountryDetailId } from 'src/app/admin/parameter/models/country-detail-id.model';
+import { CountryDetailService } from '../../services/country-detail.service';
+import { CountryHeaderService } from '../../services/country-header.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute , NavigationEnd } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-verify-country-detail',
+  templateUrl: './verify-country-detail.component.html',
+  styleUrls: ['./verify-country-detail.component.css']
+})
+export class VerifyCountryDetailComponent implements OnInit {
+  countryDetailOldObj: CountryDetail = new CountryDetail();
+  countryDetailIdOldObj: CountryDetailId = new CountryDetailId();
+  countryDetailNewObj: CountryDetail = new CountryDetail();
+  countryDetailIdNewObj: CountryDetailId = new CountryDetailId();
+
+  selectedBic: string;
+  slectedRecordVersion: string;
+  recordStatus: string;
+  selectedRowForDelete: any;
+  navigationSubscription: any;
+
+  tabdata = { pageName: "COUNTRY_DETAIL.VERIFY.LABEL", url: "/home/parameter/verifyCountryDetail", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private countryDetailService: CountryDetailService, private countryHeaderService: CountryHeaderService,
+    private toastr: ToastrService, private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+      this.navigationSubscription = this.router.events.subscribe((e: any) => {
+        // If it is a NavigationEnd event re-initalise the component
+        if (e instanceof NavigationEnd) {
+          this.selectedBic = window.atob(this.route.snapshot.paramMap.get('bic'));
+          this.slectedRecordVersion = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+          this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('bic')+"/"+
+            this.route.snapshot.paramMap.get('versionNumber');
+          this.router.navigated = false;
+          this.checkAndGetScreenPermission();
+        }
+      });
+
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+  ngOnDestroy() {
+    if (this.navigationSubscription) {
+      this.navigationSubscription.unsubscribe();
+    }
+  }
+  getData() {
+    this.countryDetailService.getToBeVerifiedData(this.selectedBic).subscribe(item => {
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('Country Detail', 'Verify', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.countryDetailOldObj = item.oldObj;
+          if (this.countryDetailOldObj.primaryBk && this.countryDetailOldObj.primaryBk != "") {
+            this.countryDetailOldObj.primaryBk = this.countryDetailOldObj.primaryBk == 'Y' ? 'Yes' : 'No';
+          }
+          if (item.oldObj.id) {
+            this.countryDetailIdOldObj = item.oldObj.id;
+            this.countryDetailOldObj.id = this.countryDetailIdOldObj;
+          }
+        }
+        if (item.newObj) {
+          this.countryDetailNewObj = item.newObj;
+          if (item.newObj && item.newObj.status) {
+            this.recordStatus = item.newObj.status;
+          }
+          if (this.countryDetailNewObj.primaryBk && this.countryDetailNewObj.primaryBk != "") {
+            this.countryDetailNewObj.primaryBk = this.countryDetailNewObj.primaryBk == 'Y' ? 'Yes' : 'No';
+          }
+          if (item.newObj.id) {
+            this.countryDetailIdNewObj = item.newObj.id;
+            this.countryDetailNewObj.id = this.countryDetailIdNewObj;
+          }
+        }
+      }
+    }, err => { })
+  }
+  verifyModal(){
+    $("#verify-confirmation-modal").modal("show");
+  }
+  rejectModal(){
+    $("#reject-confirmation-modal").modal("show");
+  }
+  verifyCountryDetail() {
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.selectedRowForDelete = {};
+      this.selectedRowForDelete = {
+        "versionNumber": this.slectedRecordVersion,
+        "bic": this.selectedBic
+      }
+      console.log(this.selectedRowForDelete)
+      this.countryDetailService.deleteCountryDetail(this.selectedRowForDelete).subscribe((item: any) => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Country Detail', 'Verify', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Country Detail', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#verify-confirmation-modal").modal("hide");
+        this.commonServiceProvider.ShowToasts('Country Detail', 'Delete', "Error In Delete.", 'Danger');
+      }, () => {
+        console.log("finally")
+      });
+    } else {
+      var id = {
+        "bic": this.selectedBic
+      };
+      this.countryDetailService.verifyCountryDetail(id).subscribe(data => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Country Detail', 'Verify', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Country Detail', 'Verify', data.message, 'Danger');
+        }
+      }, () => {
+        $("#verify-confirmation-modal").modal("hide");
+        console.log('some error')
+      })
+    }
+  }
+  rejectCountryDetail() {
+    if (this.selectedBic) {
+      var id = {
+        "bic": this.selectedBic,
+        "versionNumber": this.slectedRecordVersion
+      };
+      this.countryDetailService.rejectCountryDetail(id).subscribe(data => {
+        $("#reject-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Country Detail', 'Reject', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Country Detail', 'Reject', data.message, 'Danger');
+        }
+      }, () => {
+        $("#reject-confirmation-modal").modal("hide");
+        console.log('some error')
+      })
+    }
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/countryDetail']);
+  }
+  cancelConfirmation() {
+    this.selectedRowForDelete = {};
+    $("#verify-confirmation-modal").modal("hide");
+    $("#reject-confirmation-modal").modal("hide");
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+        this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+            //this.screenPermissions = item
+            console.log(item)
+            this.getscreenButtonsActions(item);
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    } else {
+        this.getscreenButtonsActions(userDetails)
+    }
+}
+screenPermissions: any = {};
+getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.countryDetails).subscribe((item: any) => {
+        this.screenPermissions = item;
+        if (item.verFl == "Y") {
+          setTimeout(() => {
+            this.getData();
+        }, 100);
+        }
+    }, error => {
+        console.log(error.message);
+
+    }, () => {
+    });
+}
+
+}

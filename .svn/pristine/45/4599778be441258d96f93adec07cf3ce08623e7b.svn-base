@@ -1,0 +1,417 @@
+import { Component, OnInit } from '@angular/core';
+import { StatusCountModel } from '../models/status-count.model';
+import { TableConfig } from '../../common/models/table-config.model';
+import { SadadBillerDataService } from '../services/sadad-biller-data.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { SadadBillerDataSearchModel } from '../models/sadad-biller-data-search-model';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-sadad-biller-data',
+  templateUrl: './sadad-biller-data.component.html',
+  styleUrls: ['./sadad-biller-data.component.css']
+})
+export class SadadBillerDataComponent implements OnInit {
+
+  statusCountList: StatusCountModel;
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  statusArr: any = [];
+  currentTab: boolean = false;
+  coloumDropdown: boolean = false;
+  tableConfigOb: TableConfig;
+  dataTableUrl: string;
+  sadadBillerDataTable: any;
+  sadadBillerDataSearchObj: SadadBillerDataSearchModel;
+  selectedForDelete: any;
+
+
+  initialHead: HeaderConfig[] = [
+    { name: "BILLER_ID", isSelected: false },
+    { name: "BILLER_NAME", isSelected: false },
+    { name: "BILLER_NAME_ARB", isSelected: false },
+    { name: "BILLER_TYPE", isSelected: false },
+    { name: "BILLER_REF", isSelected: false },
+    { name: "BILLER_REF_ARB", isSelected: false },
+    { name: "SERVICE_TYPE", isSelected: false },
+    { name: "STATUS", isSelected: false },
+    { name: "AMTDNMTNFLAG", isSelected: false },
+    { name: "AMTDNMTNLIST", isSelected: false },
+  ];
+
+  tabdata = { pageName: "TABNAME.SADAD_BILLER_DATA", url: "/home/parameter/sadadBillerData", isPinned: false, isActive: true };
+
+  constructor(private sadadBillerDataService: SadadBillerDataService,
+    private _app_config_service: AppConfigurationServiceProvider,
+    private router: Router,
+    private commonServiceProvider: CommonServiceProvider) {
+
+    this.tableConfigOb = new TableConfig();
+    this.statusCountList = new StatusCountModel();
+    this.sadadBillerDataSearchObj = new SadadBillerDataSearchModel();
+
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("sadadBillerDataTableUrl").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7,8,9";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6,7,8,9";
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  ngAfterViewInit() {
+    this.statusArr = this.commonServiceProvider.getStatusSadadBillerData();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.sadadBillerData, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+  }
+
+  savePageDataToLocal() {
+    let saveData = this.sadadBillerDataSearchObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.sadadBillerData, "List");
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.sadadBillerData, "List");
+
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.sadadBillerDataSearchObj = decryptedData;
+    }
+  }
+
+  get(label) {
+    return 'SADAD_BILLER_DATA.FIELD.' + label;
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        // console.log(error.message);
+      }, () => { });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.sadadBillerData).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          this.getPageDataFromLocal();
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      // console.log(error.message);
+    }, () => { });
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig(ScreenIdService.screen_list.sadadBillerData).subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getSadadBillerData();
+    }, error => { },
+    () => { });
+  }
+
+  getSadadBillerData() {
+    // var token = this.token;
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+    this.sadadBillerDataTable = $('#idSadadBillerData').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": (aoData) => {
+        var dataString = JSON.stringify(this.sadadBillerDataSearchObj);;
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": (data) => {
+            this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            fnCallback(data);
+          },
+          // "error": function (e) {
+          //  // AccountDefinitionComponent.obj.commonServiceProvider.ShowToasts('Department', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }
+          }
+        });
+      },
+      //  "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "billerId", "bSortable": false },
+        { "mDataProp": "billerName", "bSortable": false },
+        { "mDataProp": "billerNameArb", "bSortable": false },
+        { "mDataProp": "billerType", "bSortable": false },
+        { "mDataProp": "billerRef", "bSortable": false },
+        { "mDataProp": "billerRefArb", "bSortable": false },
+        { "mDataProp": "serviceType", "bSortable": false },
+        { "mDataProp": "status", "bSortable": false,
+          "mRender": function (data){
+            if (data == 'PROCESSD') {
+              return '<span class="badge badge-primary ipsh-badge-pending">Pending Approval</span>';
+            } else if (data == 'VERIFIED') {
+              return '<span class="badge badge-primary ipsh-badge-approve">Approved</span>'
+            } else if (data == 'DELETE') {
+              return '<span class="badge badge-primary ipsh-badge-delete">Delete Approval</span>'
+            }
+            return data;
+          }
+        },
+        { "mDataProp": "amtdnmtnFlag", "bSortable": false,
+          "mRender": function (data){
+            if (data == 'Y') {
+              return 'Yes';
+            } else if (data == 'N') {
+              return 'No'
+            }
+            return data;
+          }
+        },
+        { "mDataProp": "amtdnmtnList", "bSortable": false },
+      ]
+    });
+
+    this.getCheckBoxesModal();
+
+    $('#idSadadBillerData tbody').on('click', 'tr', (event) => {
+      if (!$(event.currentTarget).hasClass('selected')) {
+        $('#idSadadBillerData tbody tr').removeClass("selected");
+        $(event.currentTarget).toggleClass('selected');
+      } else {
+        $(event.currentTarget).removeClass("selected");
+      }
+    });
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.sadadBillerDataTable.column(index).visible(false);
+      } else {
+        this.sadadBillerDataTable.column(index).visible(true);
+      }
+    }
+  }
+
+  clear() {
+    this.sadadBillerDataSearchObj = new SadadBillerDataSearchModel();
+    this.sadadBillerDataTable.draw();
+  }
+
+  search() {
+    this.sadadBillerDataTable.draw();
+  }
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.sadadBillerDataTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.sadadBillerDataTable.column(index).visible(true);
+    } else {
+      this.sadadBillerDataTable.column(index).visible(false);
+    }
+  }
+
+  saveChanges(val) {
+    var newOrder = this.sadadBillerDataTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    } else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = ScreenIdService.screen_list.sadadBillerData;
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig(ScreenIdService.screen_list.sadadBillerData, this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => { },
+      () => { });
+    }
+  }
+
+  checkTabPinAndRedirect(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  refreshByStatus(status) {
+    this.sadadBillerDataSearchObj.status = status;
+    this.sadadBillerDataTable.draw();
+  }
+
+  delete() {
+    if (this.sadadBillerDataTable.rows(".selected").data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+    } else if (this.sadadBillerDataTable.rows(".selected").data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+    } else {
+      let status = this.sadadBillerDataTable.rows(".selected").data()[0].status;
+      if (status == "DELETED" || status == "DELETE") {
+        this.commonServiceProvider.ShowToasts("", "", "SADAD Biller Data Already Deleted!", "Info");
+      } else {
+        this.selectedForDelete = this.sadadBillerDataTable.rows('.selected').data()[0].billerId;
+        $("#idDeleteModal").modal("show");
+      }
+    }
+  }
+
+  deleteCancel() {
+    this.selectedForDelete = "";
+    $("#idDeleteModal").modal("hide");
+  }
+
+  deleteConfirm() {
+    this.sadadBillerDataService.delete(this.selectedForDelete).subscribe((item: any) => {
+      this.selectedForDelete = "";
+      $("#idDeleteModal").modal("hide");
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts("", "", item.message, "Success");
+      } else {
+        this.commonServiceProvider.ShowToasts("", "", item.message, "Danger");
+      }
+      this.sadadBillerDataTable.draw();
+    }, error => {
+      this.commonServiceProvider.ShowToasts("", "", error.message, "Danger");
+    }, () => {
+    });
+  }
+
+  verify() {
+    if (this.sadadBillerDataTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.sadadBillerDataTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record Cannot Verify.", 'Warning');
+    } else {
+      let isPinned = this.checkTabPinAndRedirect("/home/parameter/verifySadadBillerData");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+      } else {
+        var status = this.sadadBillerDataTable.rows('.selected').data()[0].status;
+        if (status == "VERIFIED") {
+          this.commonServiceProvider.ShowToasts('', 'Verify', 'SADAD Biller Data Already Verified !', 'Info');
+        } else {
+          var billerId = this.sadadBillerDataTable.rows('.selected').data()[0].billerId;
+          let slectedBillerId = window.btoa(billerId);
+          this.router.navigate(['./home/parameter/verifySadadBillerData', slectedBillerId]);
+        }
+      }
+    }
+  }
+
+  update() {
+    if (this.sadadBillerDataTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+    } else if (this.sadadBillerDataTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+    } else {
+      let isPinned = this.checkTabPinAndRedirect("/home/parameter/updateSadadBillerData");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+      } else{
+        var billerId = this.sadadBillerDataTable.rows('.selected').data()[0].billerId;
+        let slectedBillerId = window.btoa(billerId);
+        this.router.navigate(['./home/parameter/updateSadadBillerData', slectedBillerId]);
+      }
+    }
+  }
+
+  create() {
+    this.router.navigate(['./home/parameter/createSadadBillerData']);
+  }
+
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

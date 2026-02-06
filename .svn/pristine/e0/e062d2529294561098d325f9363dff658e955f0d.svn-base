@@ -1,0 +1,20 @@
+.record-heading{
+    text-align: center;
+    color: gray;
+    text-decoration: underline;
+    text-decoration-style: double;
+}
+/* .old-record input{
+    border: 1px solid #e7f3ed;
+}
+.new-record input{
+    border: 1px solid #4abcff;
+} */
+.old-record-span{  
+    color:  #4abcff;
+    font-size: large;
+    float: right;
+}
+.changed-record{
+    border: 0.1em solid #4abcff;
+}

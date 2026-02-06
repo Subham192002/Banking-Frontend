@@ -1,0 +1,222 @@
+import { Component, OnInit } from '@angular/core';
+import { WebService } from '../../models/web-service';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { WebServiceDefinitionService } from '../../services/web-service-definition.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import * as fileSaver from 'file-saver';
+import { WebServicePK } from '../../models/web-service-pk';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+
+declare var $: any;
+@Component({
+  selector: 'app-web-service-verify',
+  templateUrl: './web-service-verify.component.html',
+  styleUrls: ['./web-service-verify.component.css']
+})
+export class WebServiceVerifyComponent implements OnInit {
+
+  webServiceDetailObj: WebService = new WebService();
+  webServiceDetailOldObj: WebService = new WebService();
+  validationMessage: any;
+  // protocolSlider: boolean = true;
+  // httpsSlider: boolean = false;
+  connectTypeSlider: boolean = true;
+  selectedServiceId: string;
+  recordStatus: string;
+
+  tempFileDstXsd: any;
+  tempFilePubCert: any;
+  tempFileResXsd: any;
+  tempFileEncCert: any;
+
+  screenPermissions: any = {};
+  selectedVersionNumber: string;
+  webServiceDetailIdObj: WebServicePK = new WebServicePK();
+  ebServiceDetailOldIdObj: WebServicePK = new WebServicePK();
+  selectedRowForDelete:any = {};
+  tabdata = { pageName: "WEB_SERVICE.VERIFY.LABEL", url: "/home/parameter/webServiceVerify", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  constructor(private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider,
+    private webServiceDefinitionService:WebServiceDefinitionService, private route: ActivatedRoute,private _app_config_service: AppConfigurationServiceProvider) {
+      this.selectedServiceId = window.atob(this.route.snapshot.paramMap.get('serviceId'));
+      this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+      this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('serviceId')+"/"
+        +this.route.snapshot.paramMap.get('versionNumber');
+    }
+
+  ngOnInit(){
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+
+  ngAfterViewInit() {
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.webServiceDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.webServiceDefintion();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  webServiceDefintion(){
+    this.webServiceDefinitionService.getToBeVerifiedData(this.selectedServiceId).subscribe(item => {
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('Web Service', 'Verify', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.webServiceDetailOldObj = item.oldObj;
+          if (item.oldObj.id) {
+            this.ebServiceDetailOldIdObj = item.oldObj.id;
+            this.webServiceDetailOldObj.id = this.ebServiceDetailOldIdObj;
+          }
+        }
+        if (item.newObj) {
+          this.webServiceDetailObj = item.newObj;
+          this.tempFileDstXsd = item.newObj.dstXsd;
+          this.tempFilePubCert = item.newObj.pubCert;
+          this.tempFileResXsd = item.newObj.resXsd;
+          this.tempFileEncCert = item.newObj.encCert;
+          $("#idResXsdLabel").text(item.newObj.resXsdName);
+          $("#idDstXsdLabel").text(item.newObj.dstXsdName);
+          $("#idPubCertLabel").text(item.newObj.pubCertName)
+          $("#idEncCertLabel").text(item.newObj.encCertName);
+          $("input").prop("disabled",true);
+          if (item.newObj && item.newObj.status) {
+            this.recordStatus = item.newObj.status;
+          }
+          if (item.newObj.id) {
+            this.webServiceDetailIdObj = item.newObj.id;
+            this.webServiceDetailObj.id = this.webServiceDetailIdObj;
+          }
+        }
+      }
+    }, error => {
+      this.commonServiceProvider.ShowToasts('Web Service Detail', 'Get', error.message, 'Danger');
+    });
+  }
+
+  fileDownload(fileIndex){
+    let filename= "";
+    var byteString;
+    if(fileIndex==1){
+      filename =  this.webServiceDetailObj.dstXsdName;
+      byteString = atob(this.tempFileDstXsd);
+    }else if(fileIndex==2){
+      filename =  this.webServiceDetailObj.pubCertName;
+      byteString = atob(this.tempFilePubCert);
+    }else if(fileIndex==3){
+      filename =  this.webServiceDetailObj.resXsdName;
+      byteString = atob(this.tempFileResXsd);
+    }else{
+      filename =  this.webServiceDetailObj.encCertName;
+      byteString = atob(this.tempFileEncCert);
+    }
+        var ab = new ArrayBuffer(byteString.length);
+        var ia = new Uint8Array(ab);
+        for (var i = 0; i < byteString.length; i++) {
+          ia[i] = byteString.charCodeAt(i);
+        }
+        const blob = new Blob([ab], { type: "application/octet-stream" });
+        fileSaver.saveAs(blob, filename);
+  }
+
+  backToList(){
+    this.router.navigate(['./home/parameter/webService']);
+  }
+  rejectWebServiceDetailModal(){
+    $("#idRejectModal").modal("show");
+  }
+  rejectWebServiceDetail(){
+    if (this.selectedServiceId) {
+      var id = {
+        "serviceId": this.selectedServiceId,
+        "versionNumber": this.selectedVersionNumber
+      };
+      this.webServiceDefinitionService.rejectWebServiceDetail(id).subscribe(data => {
+        $("#idRejectModal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Web Service Detail', 'Reject', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Web Service Detail', 'Reject', data.message, 'Danger');
+        }
+      }, () => {
+        $("#idRejectModal").modal("hide");
+      })
+    }
+  }
+  verifyWebServiceDetailModal(){
+    $("#idConfirmModal").modal("show");
+  }
+   verifyWebServiceDetail(){
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.selectedRowForDelete = {};
+      this.selectedRowForDelete = {
+        "serviceId": this.selectedServiceId,
+        "versionNumber": this.selectedVersionNumber
+      }
+      //console.log(this.selectedRowForDelete)
+      this.webServiceDefinitionService.deleteWebService(this.selectedRowForDelete).subscribe((item: any) => {
+        $("#idConfirmModal").modal("hide");
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Web Service Detail', 'Verify', item.message, 'Success');
+          this.commonServiceProvider.sendMessage("refresh");
+        } else {
+          this.commonServiceProvider.ShowToasts('Web Service Detail', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#idConfirmModal").modal("hide");
+        this.commonServiceProvider.ShowToasts('Web Service Detail', 'Delete', "Error In Delete.", 'Danger');
+      }, () => {
+       // console.log("finally")
+      });
+    } else {
+      var id = {
+        "serviceId": this.selectedServiceId,
+        "versionNumber": this.selectedVersionNumber
+      };
+      this.webServiceDefinitionService.verifyWebService(id).subscribe(data => {
+        $("#idConfirmModal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Web Service Detail', 'Verify', data.message, 'Success');
+          this.commonServiceProvider.sendMessage("refresh");
+        } else {
+          this.commonServiceProvider.ShowToasts('Web Service Detail', 'Verify', data.message, 'Danger');
+        }
+      }, () => {
+        $("#idConfirmModal").modal("hide");
+        //console.log('some error')
+      })
+    }
+  }
+
+}

@@ -1,0 +1,16 @@
+import { Component } from '@angular/core';
+import { NavigationExtras, Router } from '@angular/router';
+//import { UserService } from './services/payroll.service';
+
+@Component({
+  selector: 'app-payroll',
+  templateUrl: './payroll.component.html',
+  styleUrls: ['./payroll.component.css']
+})
+export class PayrollComponent {
+
+  constructor() {
+  }
+
+
+}

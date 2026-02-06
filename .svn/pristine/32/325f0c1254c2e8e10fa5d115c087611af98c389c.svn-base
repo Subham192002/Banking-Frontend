@@ -1,0 +1,211 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+            <div class="col-md-12">
+                <div class="card ipsh-card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{
+                            'STANDING_INST.LABEL.VERIFY' | translate }}
+                        </h3>
+                        <div class="card-tools">
+                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="mqm">{{ 'STANDING_INST.FORM.BILLER_ID' | translate }}</label>
+                                    <input type="text" class="form-control required-input" value="{{billerName}}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.BILLER_ID' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm">{{ billReferenceLabel  }}</label>
+                                    <input type="text" class="form-control required-input" value="{{standingInstrObj.billReference}}"
+                                      required="required"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm">{{ 'STANDING_INST.FORM.END_DATE' | translate }}</label>
+                                    <input type="text" class="form-control required-input" value="{{standingInstrObj.endDate}}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.END_DATE' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm"> {{ 'STANDING_INST.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}</label>
+                                    <input type="text" class="form-control required-input" value="{{standingInstrObj.accountNumber}}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.DEBIT_ACCOUNT_NUMBER' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm">  {{ 'STANDING_INST.FORM.DEFAULT_NOTI' | translate }}</label>
+                                    <input type="text" class="form-control required-input" *ngIf="defaultEmail" value="{{ 'BUTTON.YES' | translate }}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.DEFAULT_NOTI' | translate"
+                                      readonly="readonly" >
+                                      <input type="text" class="form-control required-input" *ngIf="!defaultEmail" value="{{ 'BUTTON.NO' | translate }}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.DEFAULT_NOTI' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm"> {{ 'STANDING_INST.FORM.EMAIL' | translate }}</label>
+                                    <input type="text" class="form-control required-input" value="{{standingInstrObj.emailId}}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.EMAIL' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm"> {{ 'STANDING_INST.FORM.PAYMENT_START_DATE' | translate }}</label>
+                                    <input type="text" class="form-control required-input" value="{{standingInstrObj.startDate}}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.PAYMENT_START_DATE' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm"> {{ 'STANDING_INST.FORM.NEXT_DEBIT_DATE' | translate }}</label>
+                                    <input type="text" class="form-control required-input" value="{{standingInstrObj.nextDebitDate}}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.NEXT_DEBIT_DATE' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm"> {{ 'STANDING_INST.FORM.STATUS_DESCRIPTION' | translate }}</label>
+                                    <input type="text" class="form-control required-input" value="{{standingInstrObj.statusDcr}}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.STATUS_DESCRIPTION' | translate"
+                                      readonly="readonly" >
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="mqm"> {{ 'STANDING_INST.FORM.BILLER_NAME' | translate }}</label>
+                                    <input type="text" class="form-control required-input" value="{{selectedBillerName}}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.BILLER_NAME' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm"> {{ 'STANDING_INST.FORM.START_DATE' | translate }}</label>
+                                    <input type="text" class="form-control required-input" value="{{standingInstrObj.startDate}}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.START_DATE' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm"> {{ 'STANDING_INST.FORM.CEILING_AMOUNT' | translate }}</label>
+                                    <input type="text" class="form-control required-input" value="{{standingInstrObj.ceilingAmount}}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.CEILING_AMOUNT' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm"> {{ 'STANDING_INST.FORM.EMAIL_NOTI' | translate }}</label>
+                                    <input type="text" class="form-control required-input" *ngIf="emailNotification" value="{{ 'BUTTON.YES' | translate }}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.EMAIL_NOTI' | translate"
+                                      readonly="readonly" >
+                                    <input type="text" class="form-control required-input" *ngIf="!emailNotification" value="{{ 'BUTTON.NO' | translate }}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.EMAIL_NOTI' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm"> {{ 'STANDING_INST.FORM.PAYMENT_NARRATIVE' | translate }}</label>
+                                    <input type="text" class="form-control required-input" value="{{standingInstrObj.narrative}}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.PAYMENT_NARRATIVE' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm">{{ 'STANDING_INST.FORM.FREQUENCY' | translate }}</label>
+                                    <input type="text" class="form-control required-input" *ngIf="standingInstrObj.siFreq=='1'" value="Weekly"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.FREQUENCY' | translate"
+                                      readonly="readonly" >
+                                    <input type="text" class="form-control required-input" *ngIf="standingInstrObj.siFreq=='2'" value="Monthly"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.FREQUENCY' | translate"
+                                      readonly="readonly" >
+                                    <input type="text" class="form-control required-input" *ngIf="standingInstrObj.siFreq=='3'" value="Yearly"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.FREQUENCY' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                    <label for="mqm"> {{ 'STANDING_INST.FORM.PAYMENT_END_DATE' | translate }}</label>
+                                    <input type="text" class="form-control required-input" value="{{standingInstrObj.endDate}}"
+                                      required="required" [placeholder]="'STANDING_INST.FORM.PAYMENT_END_DATE' | translate"
+                                      readonly="readonly" >
+                                </div>
+                                <div class="form-group">
+                                  <label for="mqm"> {{ 'STANDING_INST.FORM.STATUS' | translate }}</label>
+                                  <input type="text" class="form-control required-input" value="{{standingInstrObj.status}}"
+                                    required="required" [placeholder]="'STANDING_INST.FORM.STATUS' | translate"
+                                    readonly="readonly" >
+                              </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /.card-body -->
+                    <div class="card-footer clearfix">
+                        <button type="button" class="btn btn-secondary action-btn float-right" (click)="rejectTransaction()">
+                          {{ 'BUTTON.REJECT' | translate }}
+                        </button>
+
+                        <button type="button" class="btn btn-secondary action-btn float-right" (click)="verify()">
+                          {{ 'BUTTON.VERIFY' | translate }}
+                        </button>
+
+                        <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                          {{ 'BUTTON.LIST' | translate }}
+                        </button>
+                    </div>
+                    <!-- /.card-footer-->
+                </div>
+            </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+
+    <div class="cib-modal modal fade" data-backdrop="static"
+    id="reject-instruction-modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ 'STANDING_INST.MODAL.REJECT.LABEL' | translate }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p> {{ 'STANDING_INST.MODAL.REJECT.CONFIRMATION' | translate }}</p>
+                    <div class="form-group">
+                        <textarea class="form-control" [(ngModel)]="rejectmessage"
+                        [placeholder]="'STANDING_INST.MODAL.REJECT.USER_COMMENT' | translate" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)=cancelReject()>{{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)=confirmReject()>{{ 'BUTTON.YES' | translate }}</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+
+    <div class="modal fade" data-backdrop="static" id="verify-instruction-modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ 'STANDING_INST.MODAL.VERIFY.LABEL' | translate }}</h4><button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                      </button>
+                </div>
+                <div class="modal-body">
+                    <p> {{ 'STANDING_INST.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)=cancelVerify()>{{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)=verifyTransaction()> {{ 'BUTTON.YES' | translate }}</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+</section>

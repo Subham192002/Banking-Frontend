@@ -1,0 +1,19 @@
+import { SignatureLimitPk } from './signature-limit-pk.model';
+
+export class SignatureLimit {
+    id: SignatureLimitPk;
+    groupId1: string;
+    groupId2: string;
+    groupId3: string;
+    fromAmount: number;
+    toAmount: number; 
+    order: string;
+    proId: string;
+    verId1: string;
+    verId2: string;
+    verId3: string;
+    status: string;
+    statusMessage: string;
+    modifiedBy: string;
+    modifiedTime: Date;
+}

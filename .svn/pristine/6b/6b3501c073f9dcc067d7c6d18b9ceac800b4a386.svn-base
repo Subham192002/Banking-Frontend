@@ -1,0 +1,220 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { User } from 'src/app/admin/user/model/user.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { OneTimePayment } from '../../model/one-time-payment.model';
+import { PaymentService } from '../../services/payment.service';
+import { SadadBillerService } from '../../services/sadad.biller.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-verify-sadad-transaction',
+  templateUrl: './verify-sadad-transaction.component.html',
+  styleUrls: ['./verify-sadad-transaction.component.css']
+})
+export class VerifySadadTransactionComponent implements OnInit {
+  tabdata = { pageName: "SADAD_PAYMENT.LABEL.VERIFY_TRANSACTION", url: "/home/sadad/verify-transaction", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  oneTimePaymentObj: OneTimePayment = new OneTimePayment()
+  billerNameObject: any;
+  billerName: string = "";
+  billerId: string = "";
+  rejectmessage: string = "";
+  repairmessage: string = "";
+  selectedRowsForPreview: any[] = [];
+  transactionId: string;
+  userObj: User = new User();
+  constructor(private router: Router, private paymentService: PaymentService, private sadadBillerService: SadadBillerService,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('transactionId');
+    this.transactionId = window.atob(this.route.snapshot.paramMap.get('transactionId'));
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.sadadTransactionEnquiry).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getSadadTransaction();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+  getSadadTransaction() {
+    this.paymentService.getTransaction(this.transactionId).subscribe(item => {
+      // if (item) {
+      //   this.oneTimePaymentObj = item;
+      // }
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      } else {
+        this.oneTimePaymentObj = item;
+        this.paymentService.getBillerName().subscribe(data => {
+          if (this.oneTimePaymentObj.billerId) {
+            this.billerNameObject = data.filter(obj => {
+              return obj.id == this.oneTimePaymentObj.billerId;
+            })[0];
+          }
+          if (this.billerNameObject && this.billerNameObject != {}) {
+            this.billerName = this.billerNameObject.text.split("-")[1].trim();
+            this.billerId = this.billerNameObject.text.split("-")[0].trim();
+            // this.onBillerNameChange(this.billerNameObject);
+          }
+
+        });
+      }
+    }, e => {
+      console.log("error");
+    }, () => {
+      // console.log("finally")
+    });
+  }
+  verifyModal(){
+    $("#verify-instruction-modal").modal("show");
+  }
+  verify() {
+
+    let finalDat = [];
+      finalDat.push({
+        "transactionId": this.oneTimePaymentObj.transactionId,
+    });
+    // var selectedIdForVerify = {
+    //   "transactionId": this.transactionId,
+    // }
+    this.paymentService.verifyTransaction(finalDat).subscribe((item: any) => {
+      $("#verify-instruction-modal").modal("hide");
+      let finalStatus = item["details"][0];
+      if (finalStatus.status != "SUCCESS") {
+        this.commonServiceProvider.ShowToasts("", "", finalStatus.message, "Danger");
+      }
+      else {
+        this.commonServiceProvider.ShowToasts("", "", finalStatus.message, "Success");
+        this.router.navigate(['./home/sadad/transaction']);
+      }
+    }, error => {
+      console.log("error")
+    }, () => {
+      console.log("finally")
+    });
+  }
+  cancelVerify(){
+    $("#verify-instruction-modal").modal("hide");
+  }
+  rejectTransaction() {
+    this.rejectmessage = "";
+    $("#reject-instruction-modal").modal("show");
+  }
+  confirmReject() {
+    // var selectedIdForReject = {
+    //   "transactionId": this.transactionId,
+    //   "reason": this.rejectmessage
+    // }
+    let finalDat = [];
+      finalDat.push({
+        "transactionId": this.oneTimePaymentObj.transactionId,
+        "reason": this.rejectmessage
+    });
+    if (this.rejectmessage != "" && this.rejectmessage != undefined) {
+      this.paymentService.rejectTransaction(finalDat).subscribe((item: any) => {
+        $("#reject-instruction-modal").modal("hide");
+        let finalStatus = item["details"][0];
+        if (finalStatus.status.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts("", "", finalStatus.message, "Success");
+          $("#reject-instruction-modal").modal("hide");
+          this.rejectmessage = "";
+          this.router.navigate(['./home/sadad/transaction']);
+        }
+        else {
+          this.commonServiceProvider.ShowToasts("", "", finalStatus.message, "Danger");
+        }
+      }, error => {
+        console.log("error")
+      }, () => {
+        console.log("finally")
+      });
+    } else {
+      this.commonServiceProvider.ShowToasts("", "", "Please Specify a Reason For Rejecting.", "Warning");
+    }
+  }
+  cancelReject() {
+    $("#reject-instruction-modal").modal("hide");
+  }
+  confirmRepair() {
+    // var selectedIdForReject = {
+    //   "transactionId": this.transactionId,
+    //   "reason": this.rejectmessage
+    // }
+    let finalDat = [];
+      finalDat.push({
+        "transactionId": this.oneTimePaymentObj.transactionId,
+        "reason": this.repairmessage
+    });
+    if (this.repairmessage != "" && this.repairmessage != undefined) {
+      this.paymentService.repairTransaction(finalDat).subscribe((item: any) => {
+        $("#repair-instruction-modal").modal("hide");
+        let finalStatus = item["details"][0];
+        if (finalStatus.status.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts("", "", finalStatus.message, "Success");
+          $("#reject-instruction-modal").modal("hide");
+          this.rejectmessage = "";
+          this.router.navigate(['./home/sadad/transaction']);
+        }
+        else {
+          this.commonServiceProvider.ShowToasts("", "", finalStatus.message, "Danger");
+        }
+      }, error => {
+        console.log("error")
+      }, () => {
+        console.log("finally")
+      });
+    } else {
+      this.commonServiceProvider.ShowToasts("", "", "Please Specify a Reason For Repair.", "Warning");
+    }
+  }
+  cancelRepair() {
+    $("#repair-instruction-modal").modal("hide");
+  }
+  repairTransaction() {
+    this.repairmessage = "";
+    $("#repair-instruction-modal").modal("show");
+  }
+  backToList() {
+    this.router.navigate(['./home/sadad/transaction'])
+  }
+  getStatus(data) {
+    if (data && data.toLowerCase() == 'processd') {
+      return 'Pending Approval';
+    } else if (data && data.toLowerCase() == 'reject') {
+      return 'Rejected'
+    } else {
+      return data
+    }
+  }
+}

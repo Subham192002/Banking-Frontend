@@ -1,0 +1,280 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+        <div class="col-md-12">
+            <div class="grid">
+                <div class="grid-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card ipsh-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                                        {{ 'TSMMSG.SEARCH.LABEL' | translate }}
+                                    </h3>
+                                    <div class="card-tools">
+                                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                    </div>
+
+                                </div>
+                                <!-- /.card-header -->
+                                <div class="card-body">
+                                    <div class="row">
+
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="relatedReference">{{ 'TSMMSG.SEARCH.RELATED_REF' | translate
+                                                    }}</label>
+                                                <input type="text" class="form-control"
+                                                    [(ngModel)]="tsmMessageSearchObj.relatedReference"
+                                                    [placeholder]="'TSMMSG.SEARCH.RELATED_REF' | translate " value="">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="transactionReference">{{ 'TSMMSG.SEARCH.TRN_REF' | translate
+                                                    }}</label>
+                                                <input type="text" class="form-control"
+                                                    [(ngModel)]="tsmMessageSearchObj.transactionReference"
+                                                    [placeholder]="'TSMMSG.SEARCH.TRN_REF' | translate " value="">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="dateRange">{{ 'TSMMSG.SEARCH.DATE_RANGE' | translate
+                                                    }}</label>
+                                                <input type="text" class="form-control width-100" matInput
+                                                    ngxDaterangepickerMd
+                                                    [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}"
+                                                    startKey="start" endKey="end" [(ngModel)]="valueDate"
+                                                    name="valuedaterange" id="idValueDateRange"
+                                                    placeholder="{{'TSMMSG.SEARCH.DATE_RANGE' | translate}}" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="department">{{ 'TSMMSG.SEARCH.DEP' |
+                                                translate}}</label>
+                                            <select class="form-control select2" id="idDepartment" name="department"
+                                                [(ngModel)]="tsmMessageSearchObj.department">
+                                                <option value="">{{ 'FILE_SYSTEM.STATUS.SELECT' | translate }}</option>
+                                                <option *ngFor="let depart of departmentList" [value]="depart.value">
+                                                    {{depart.value}}</option>
+                                            </select>
+                                        </div>
+
+
+                                    </div>
+
+                                    <div class="row">
+
+
+                                        <div class="col-md-6">
+
+                                            <div class="form-group">
+                                              <label for="fromBank">{{ 'TSMMSG.SEARCH.FROM_BANK' | translate }}</label>
+                                              <!-- <input type="text" class="form-control" [(ngModel)]="searchObj.fromBank"
+                                                [placeholder]="'IN_TRN_ENQ.SEARCH.FROM_BANK' | translate " value=""> -->
+                                                <ng-select #fromBank [placeholder]="'TSMMSG.SEARCH.FROM_BANK' | translate"
+                                                id="to_bank_dropdown" name="fromBank" [(ngModel)]="tsmMessageSearchObj.fromBank"
+                                                [(items)]="bankIdsOut">
+                                                <ng-template ng-header-tmp>
+                                                  <input class="select-filter-input" type="text"
+                                                    (input)="fromBank.filter($event.target.value)" />
+                                                </ng-template>
+                                              </ng-select>
+                                            </div>
+
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                              <label for="toBank">{{ 'TSMMSG.SEARCH.TO_BANK' | translate }}</label>
+                                              <!-- <input type="text" class="form-control" [(ngModel)]="searchObj.fromBank"
+                                                [placeholder]="'IN_TRN_ENQ.SEARCH.FROM_BANK' | translate " value=""> -->
+                                                <ng-select #toBank [placeholder]="'TSMMSG.SEARCH.TO_BANK' | translate"
+                                                id="to_bank_dropdown" name="toBank" [(ngModel)]="tsmMessageSearchObj.toBank"
+                                                [items]="bankIdsIn">
+                                                <ng-template ng-header-tmp>
+                                                  <input class="select-filter-input" type="text"
+                                                    (input)="toBank.filter($event.target.value)" />
+                                                </ng-template>
+                                              </ng-select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label>{{'TSMMSG.SEARCH.DIR' |translate}}</label>
+                                            <div class="form-group">
+                                                <label class="switch">
+                                                    <input type="checkbox" [(ngModel)]="directionSlider" (change)="getafterBankId()">
+                                                    <!-- (change)="getbankId()" -->
+                                                    <div class="slider round">
+                                                        <span class="slideon" style="left: 38px;">{{'TSMMSG.SEARCH.OUT'
+                                                            |translate}}</span>
+                                                        <span class="slideoff" style="left: 62px;">{{'TSMMSG.SEARCH.IN'
+                                                            |translate}}</span>
+                                                    </div>
+                                                </label>
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+
+
+
+                                    <!-- <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="dateRange">{{ 'TSMMSG.SEARCH.DATE_RANGE' | translate }}</label>
+                                            <input type="text" class="form-control width-100" matInput
+                                                ngxDaterangepickerMd
+                                                [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}" startKey="start"
+                                                endKey="end" [(ngModel)]="dateRange" name="dateRange" id="dateRange"
+                                                placeholder="{{'TSMMSG.SEARCH.DATE_RANGE' | translate}}" />
+                                        </div>
+                                    </div> -->
+
+                                </div>
+                                <!-- /.card-body -->
+                                <div class="card-footer clearfix">
+                                    <button type="button" class="btn btn-primary action-btn float-right"
+                                        (click)="clear()">
+                                        {{ 'FILE_SYSTEM.BUTTONS.CLEAR' | translate }}
+                                    </button>
+                                    <button type="button" class="btn btn-primary action-btn float-right"
+                                        (click)="search()">
+                                        {{ 'FILE_SYSTEM.BUTTONS.SEARCH' | translate }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="card ipsh-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{
+                                        'TSMMSG.SEARCH.RESULT' |
+                                        translate }}
+                                    </h3>
+
+                                    <div class="card-tools">
+                                        <!-- <button type="button" class="btn btn-tool" (click)="addColumn()">
+                                            <i class="fas fa-plus-square"></i>
+                                            <div class="add-dropdown-menu"
+                                                [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                                                <div *ngFor="let head of initialHead;let i=index;">
+                                                    <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i"
+                                                        name="hide" [(ngModel)]="head.isSelected"
+                                                        (change)="showHideColoum($event,head)">
+                                                    <label for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                                                </div>
+                                                <div class="divider"></div>
+                                                <div>
+                                                    <button type="button" id="id_save1"
+                                                        class="btn btn-primary btn-block btn-sm"
+                                                        (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                                                </div>
+                                            </div>
+                                        </button>
+                                        <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                                            <i class="fas fa-save"></i>
+                                        </button> -->
+                                    </div>
+                                </div>
+                                <!-- /.card-header -->
+                                <div class="card-body">
+                                    <div class="row mb-2">
+                                        <div class="col-md-12">
+                                            <div class="bs-example">
+                                                <ul class="nav nav-pills table-status-badge">
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tsmMsgTable"
+                                            class="table table-bordered table-hover dataTable responsive ipsh-grid ">
+                                            <thead id="id-table-head">
+                                                <tr>
+                                                    <th *ngFor="let head of initialHead">{{ get(head.name) | translate
+                                                        }}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <!-- /.table-responsive -->
+                                </div>
+                                <!-- /.card-body -->
+                                <div class="card-footer clearfix">
+
+                                    <!-- <button *ngIf="screenPermissions.delFl == 'Y'" type="button"
+                                  class="btn btn-secondary action-btn float-right" (click)="delete()">
+                                  {{ 'BUTTON.DELETE' | translate }}
+                                </button> -->
+                                    <!-- <button *ngIf="screenPermissions.updFl == 'Y'" type="button"
+                                  class="btn btn-primary action-btn float-right" (click)="update()">
+                                  {{ 'BUTTON.UPDATE' | translate }}
+                                </button> -->
+                                    <button *ngIf="screenPermissions.delFl == 'Y'" type="button" class="btn btn-secondary action-btn float-right"
+                                      (click)="deleteConfirm()">
+                                      {{ 'BUTTON.DELETE' | translate }}
+                                    </button>
+                                    <button *ngIf="screenPermissions.verFl == 'Y'" type="button"
+                                        class="btn btn-secondary action-btn float-right" (click)="VerifyAccount()">
+                                        {{ 'BUTTON.VERIFY' | translate }}
+                                    </button>
+
+                                    <button *ngIf="screenPermissions.addFl == 'Y'" type="button"
+                                      class="btn btn-primary action-btn float-right" (click)="create()">
+                                      {{ 'BUTTON.CREATE' | translate }}
+                                    </button>
+
+                                </div>
+                                <!-- /.card-footer -->
+                            </div>
+                        </div>
+
+
+
+
+
+
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" data-backdrop="static" id="idNwDeleteModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{'TSMMSG.MODAL.DELETE.LABEL' | translate}}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>{{'TSMMSG.MODAL.DELETE.CONFIRMATION' | translate}}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+                        (click)="cancelDelete()"> {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="deleteTsmMessage()">
+                        {{ 'BUTTON.YES' | translate }}</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+</section>

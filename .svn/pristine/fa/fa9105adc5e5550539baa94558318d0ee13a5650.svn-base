@@ -1,0 +1,13 @@
+import { AccountDefinitionPk } from "./account-def-pk.model";
+
+export class AccountDefinition{
+
+  id: AccountDefinitionPk = new AccountDefinitionPk();
+  iban:string;
+  bban:string;
+  status:string;
+ 
+
+
+}
+

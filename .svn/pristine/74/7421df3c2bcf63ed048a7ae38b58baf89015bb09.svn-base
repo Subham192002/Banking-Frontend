@@ -1,0 +1,285 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { Router } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
+
+//entities
+import { HttpService } from 'src/app/shared/services/http.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { SadadMoi } from '../model/sadad.moi.model';
+
+
+@Injectable()
+export class SadadMOIService {
+
+  getMoiEnquiry(sadadMoiObj: SadadMoi): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("getMoiEnquiry").toString(), sadadMoiObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+  getServiceTypesList(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getMoiServiceTypesList").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+    constructor(private commonServiceProvider: CommonServiceProvider, private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) {
+
+    }
+    public getServiceListForUSer(): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.getAll<any>(this._app_config_service.getApiService("getMoiServiceListForUSer").toString())
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public getSearchAccntDropDown(): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.getAll<any>(this._app_config_service.getApiService("getSearchAccntDropDown").toString())
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public getMoiSubService(serviceType: any): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.getAll<any>(this._app_config_service.getApiService("getMoiSubService").toString() + "/" + serviceType)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public getMOIById(uniqueRef:any,bRef:any): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.getAll<any>(this._app_config_service.getApiService("getMoiById").toString()+'/'+uniqueRef+'/'+bRef)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public GetMoiDetails(uRef,bRef): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.getAll<any>(this._app_config_service.getApiService("getMoiDetails").toString()+uRef+"/"+bRef)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public loadDynamicFields(serviceType: any, applicationType:any): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.getAll<any>(this._app_config_service.getApiService("getMoiDynamicField").toString() + "/" + serviceType + "/" + applicationType)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public GetFileReference(): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.getAll<any>(this._app_config_service.getApiService("getFileReference").toString())
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+      public getAccountList(serviceType): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.getAll<any>(this._app_config_service.getApiService("getDebtAccountList").toString()+'/'+serviceType)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public moiPaymentValidate(obj: any): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.add<any>(this._app_config_service.getApiService("moiPaymentVaidate").toString(), obj)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public validateBalance(obj: any): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.add<any>(this._app_config_service.getApiService("moiValidateBalance").toString(), obj)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public moiPayment(obj: any): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.add<any>(this._app_config_service.getApiService("moiPayment").toString(), obj)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public makePayment(obj: any): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.add<any>(this._app_config_service.getApiService("moiMakePayment").toString(), obj)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public getDueAmount(obj: any): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.add<any>(this._app_config_service.getApiService("getMoiDueAmount").toString(), obj)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public verifySadadMoi(obj:any): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.verify<any>(this._app_config_service.getApiService("verifySadadMoi").toString(),obj)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public deleteMoi(param: any): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.deleteBYBody<any>(this._app_config_service.getApiService("moiDelete").toString(), param)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public CheckIsRefundApplicable(uniqueRefernce,beneficiaryId): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.getAll<any>(this._app_config_service.getApiService("checkIsRefundApplicable").toString()+uniqueRefernce+"/"+beneficiaryId)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+      public MoiRefund(obj: any): Observable<any> {
+        return Observable.create((observer) => {
+          this._httpService.add<any>(this._app_config_service.getApiService("moiRefund").toString(), obj)
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+      }
+
+
+
+
+}

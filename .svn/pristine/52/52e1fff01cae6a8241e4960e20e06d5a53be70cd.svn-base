@@ -1,0 +1,17 @@
+import { Component, OnInit, AfterViewInit } from '@angular/core';
+
+declare var $: any;
+@Component({
+    selector: 'app-update',
+    templateUrl: './update.component.html',
+    styleUrls: ['./update.component.css']
+})
+export class UpdatePayrollComponent implements OnInit {
+
+    constructor() {
+    }
+
+    ngOnInit() {
+    }
+
+}

@@ -1,0 +1,452 @@
+import { Component, OnInit } from '@angular/core';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { IbanCheckService } from '../services/iban-check.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { IBANcheck } from '../models/IBANcheck.model';
+import { IBANCheckPk } from '../models/IBANcheck-pk.model copy';
+import { TableConfig } from '../../common/models/table-config.model';
+import * as CryptoJS from 'crypto-js';
+
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-iban-check',
+  templateUrl: './iban-check.component.html',
+  styleUrls: ['./iban-check.component.css']
+})
+export class IbanCheckComponent implements OnInit {
+
+  selectedForDelete: any;
+  datatable: any;
+  coloumDropdown: boolean = false;
+  statusList: any;
+  bicList: any;
+
+  static obj: IbanCheckComponent;
+
+  initialHead: HeaderConfig[] = [
+    { name: "BIC", isSelected: false },
+    { name: "IBAN_FLAG", isSelected: false },
+    { name: "STATUS", isSelected: false }];
+
+  tabdata = { pageName: "TABNAME.IBAN_CHECK", url: "/home/parameter/IBANCheck", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  // token: any = {};
+  constructor(private _app_config_service: AppConfigurationServiceProvider, private ibanCheckService: IbanCheckService, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider) {
+    this.tableConfigOb.columnOrder = "0,1,2";
+    this.tableConfigOb.columnVisibility = "0,1,2";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+  ngOnInit(): void {
+    IbanCheckComponent.obj = this;
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.ibanCheck, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.ibanCheck, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+
+
+      $('#iban_check_bic_dropdown').val(decryptedData.bic).trigger("change");;
+      $("#iban_check_status_dropdown").val(decryptedData.status).trigger("change");
+    }
+
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      bic: $('#iban_check_bic_dropdown').val(),
+      status: $('#iban_check_status_dropdown').val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.ibanCheck, "List");
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  ngAfterViewInit() {
+
+    this.statusList = [
+      { code: "VERIFIED", display: "VERIFIED" },
+      { code: "PROCESSD", display: "PROCESSED" },
+      { code: "DELETE", display: "DELETE" }];
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.ibanCheck).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+          this.getBicData();
+          setTimeout(() => {
+            this.getPageDataFromLocal();
+          }, 100);
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("IBANCHK").subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getDatatable();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+
+  getBicData() {
+    this.ibanCheckService.getBicDropdown().subscribe(data => {
+      this.bicList = data.data;
+    }, error => {
+      this.commonServiceProvider.ShowToasts('BIC', 'Fetch', error.message, 'Danger');
+    }, () => {
+    });
+    $("#iban_check_bic_dropdown").val("0").trigger('change');
+
+  }
+
+  getDatatable() {
+    // var token = this.token;
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+    this.datatable = $('#ibanCheckList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("getIBANCheckTable"),
+      "fnServerParams": function (aoData) {
+        var dataString = IbanCheckComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": fnCallback,
+          // "error": function (e) {
+          //   //console.log(e.responseJSON);
+          //   IbanCheckComponent.obj.commonServiceProvider.ShowToasts('IBAN Check', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "bic", "bSortable": false },
+        {
+          "mDataProp": "ibanFlag", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'y')
+              return "Yes";
+            else if (data.toLowerCase() == 'n')
+              return "No";
+          }
+        },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'processd')
+              return "Pending Approval";
+            else if (data.toLowerCase() == 'verified')
+              return "Approved";
+            else if (data.toLowerCase() == 'delete')
+              return "Delete Approval";
+          }
+        }
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#ibanCheckList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+
+  getSearchInputs() {
+    let detailsForSearch: IBANcheck = new IBANcheck();
+    let id: IBANCheckPk = new IBANCheckPk();
+    if ($("#iban_check_bic_dropdown").val() !== undefined && $("#iban_check_bic_dropdown").val() !== null && $("#iban_check_bic_dropdown").val() !== "0") {
+      id.bic = $("#iban_check_bic_dropdown").val();
+      detailsForSearch.id = id;
+    }
+
+    if ($("#iban_check_status_dropdown").val() !== undefined && $("#iban_check_status_dropdown").val() !== null && $("#iban_check_status_dropdown").val() !== "0") {
+      detailsForSearch.status = $("#iban_check_status_dropdown").val();
+    }
+
+    if (Object.keys(detailsForSearch).length > 0) {
+      return JSON.stringify(detailsForSearch);
+    }
+    return "";
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.datatable.column(index).visible(false);
+      } else {
+        this.datatable.column(index).visible(true);
+      }
+    }
+  }
+
+
+  search() {
+    this.datatable.draw();
+  }
+  clear() {
+    $("#iban_check_bic_dropdown").val("0").trigger("change");
+    $("#iban_check_status_dropdown").val("0").trigger("change");
+    this.search();
+  }
+  create() {
+    this.router.navigate(['./home/parameter/createIBANCheck']);
+  }
+  update() {
+    if (this.datatable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+      // this.toastr.info("Please select a record to update.", 'IBAN Check', { positionClass: 'toast-bottom-right' });
+    } else if (this.datatable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+      // this.toastr.warning("Multiple record you can not update.", 'IBAN Check', { positionClass: 'toast-bottom-right' });
+    } else {
+
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateIBANCheck");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+      }else{
+      let bic: any = this.datatable.rows('.selected').data()[0].bic;
+      let versionNumber: any = this.datatable.rows('.selected').data()[0].versionNumber;
+      let slectedId = window.btoa(bic);
+      let selectedVersionNumber = window.btoa(versionNumber);
+      this.router.navigate(['./home/parameter/updateIBANCheck/' + slectedId + '/' + selectedVersionNumber]);
+      }
+    }
+  }
+  delete() {
+    if (this.datatable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+    } else if (this.datatable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+    } else {
+      let status = this.datatable.rows('.selected').data()[0].status;
+      if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+        this.selectedForDelete = {
+          "bic": this.datatable.rows('.selected').data()[0].bic,
+          "versionNumber": this.datatable.rows('.selected').data()[0].versionNumber
+        }
+        $("#delete-ibanCheck-modal").modal("show");
+      } else if (status && status.toLowerCase() == "delete") {
+        this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+      }
+
+    }
+  }
+  confirmDelete() {
+    this.ibanCheckService.deleteRow(this.selectedForDelete).subscribe((item: any) => {
+      this.selectedForDelete = {};
+      $("#delete-ibanCheck-modal").modal("hide");
+      this.datatable.draw();
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('IBAN Check', 'Delete', item.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('IBAN Check', 'Delete', item.message, 'Danger');
+      }
+    }, e => {
+      $("#delete-ibanCheck-detail-modal").modal("hide");
+      this.commonServiceProvider.ShowToasts('IBAN Check', 'Delete', "Error In Delete.", 'Danger');
+    }, () => {
+    });
+  }
+  cancelDelete() {
+    this.selectedForDelete = {};
+    $("#delete-ibanCheck-modal").modal("hide");
+  }
+
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.datatable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.datatable.column(index).visible(true);
+    } else {
+      this.datatable.column(index).visible(false);
+    }
+
+  }
+
+  saveChanges(val) {
+    var newOrder = this.datatable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "IBANCHK";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig("IBANCHK", this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+
+  verify() {
+    var status: any;
+    var selectedId: any;
+    let versionNumber: any;
+    if (this.datatable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.datatable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+    } else {
+      selectedId = this.datatable.rows('.selected').data()[0].bic;
+      versionNumber = this.datatable.rows('.selected').data()[0].versionNumber;
+      status = this.datatable.rows('.selected').data()[0].status;
+    }
+    if (status && status.toLowerCase() == "verified") {
+      this.commonServiceProvider.ShowToasts('IBAN Check', 'Verify', 'Already Verified !', 'Info');
+      return;
+    }
+    if (selectedId) {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifyIBANCheck");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+      }else{
+      let slectedBankId = window.btoa(selectedId);
+      let selectedVersionNumber = window.btoa(versionNumber);
+      this.router.navigate(['./home/parameter/verifyIBANCheck/' + slectedBankId + '/' + selectedVersionNumber]);
+      }
+    }
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+  get(label) {
+    return 'IBAN_CHECK.UPDATE.' + label;
+  }
+
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}
+

@@ -1,0 +1,43 @@
+import { Observable } from 'rxjs';
+import { HttpService } from 'src/app/shared/services/http.service';
+import { AppConfigurationServiceProvider } from '../../../shared/services/app.configuration.service';
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class InstantPaymentService {
+
+  constructor(private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) { }
+
+  public searchProxyDetails(proxyValue: any,type :any) : Observable<any> {
+
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getProxyDetails").toString()+"?proxyId="+proxyValue+"&type="+type)
+      .subscribe((tokenData: any) => {
+
+        observer.next(tokenData);
+      }, (error) => {
+        observer.error(error)
+      },
+        () => {
+          observer.complete()
+        });
+      });
+    }
+
+
+    public addProxyDetail(proxyObj:any): Observable<any> {
+      return Observable.create((observer) => {
+        this._httpService.add<any>(this._app_config_service.getApiService("addProxyetail").toString(),proxyObj)
+          .subscribe((tokenData: any) => {
+            observer.next(tokenData);
+          }, (error) => {
+            observer.error(error)
+          },
+            () => {
+              observer.complete()
+            });
+      });
+    }
+}

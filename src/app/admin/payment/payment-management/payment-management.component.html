@@ -1,0 +1,267 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h5 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'PAYMENT_MANAGEMNET_PARAMETER.LABEL.SEARCH' | translate  }}
+          </h5>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="transactionId">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.TRANSACTION_ID' | translate }}
+                </label>
+                <input type="text" class="form-control" id="transactionId" [(ngModel)]="searchObj.transactionId"
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.TRANSACTION_ID' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="customerId">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.CUSTOMER_ID' | translate }}
+                </label>
+                <input type="text" class="form-control" id="customerId" [(ngModel)]="searchObj.customerId"
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.CUSTOMER_ID' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="serviceType">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.TRANSACTION_TYPE' | translate }}
+                </label>
+                <ng-select #transactionType [(ngModel)]="searchObj.transactionType" [items]="transactionTypes" id="productType"
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.TRANSACTION_TYPE' | translate"  
+                  [bindLabel]="'trsType'"
+                  [bindValue]="'trsType'"
+                   [searchable]="true">
+                  <ng-template ng-header-tmp>
+                    <input class="select-filter-input" type="text" (input)="transactionType.filter($event.target.value)" />
+                  </ng-template>
+                </ng-select>
+              </div>
+
+              
+            </div>
+            <!-- /.col-md-6 -->
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="status_search">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.STATUS' | translate }}
+                </label>
+                <ng-select #status_search [(ngModel)]="searchObj.status" id="status_search"
+                  [items]="statusList" bindValue="code" bindLabel="display" [searchable]="true"
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.STATUS' | translate">
+                  <ng-template ng-header-tmp>
+                    <input class="select-filter-input" type="text" (input)="status_search.filter($event.target.value)" />
+                  </ng-template>
+                </ng-select>
+              </div>
+
+              <div class="form-group">
+                <label for="serviceType">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.PAYMENT_METHOD' | translate }}
+                </label>
+                <ng-select #paymentMethod [(ngModel)]="searchObj.paymentMethod" [items]="paymentTypes" id="paymentMethod"
+                  [placeholder]="'PAYMENT_MANAGEMNET_PARAMETER.FIELD.PAYMENT_METHOD' | translate"  
+                  [bindLabel]="'pymMeth'"
+                  [bindValue]="'pymMeth'"
+                   [searchable]="true">
+                  <ng-template ng-header-tmp>
+                    <input class="select-filter-input" type="text" (input)="paymentMethod.filter($event.target.value)" />
+                  </ng-template>
+                </ng-select>
+              </div>
+
+              <div class="form-group">
+                <label for="dateRange">
+                  {{ 'PAYMENT_MANAGEMNET_PARAMETER.FIELD.TRANSACTION_DATE' | translate }}
+                </label>
+               
+                  <input type="text" class="form-control width-100" matInput ngxDaterangepickerMd
+                    [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}"
+                    startKey="start" endKey="end" [(ngModel)]="valueDate"
+                    name="valuedaterange" id="idValueDateRange"
+                    placeholder="{{'PAYMENT_MANAGEMNET_PARAMETER.FIELD.TRANSACTION_DATE' | translate }}" />
+                
+              </div>
+              
+        
+            </div>
+           
+              
+             <!-- /.col-md-6 -->
+          </div>
+        </div>
+        <!-- ./card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+            {{ 'BUTTON.SEARCH' | translate }}
+          </button>
+        </div>
+        <!-- ./card-footer -->
+      </div>
+      <!-- ./card -->
+    </div>
+    <!-- ./col-md-12 -->
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>
+            {{ 'PAYMENT_MANAGEMNET_PARAMETER.LABEL.SEARCH_RESULT' | translate }}
+          </h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" (click)="addColumn()">
+              <i class="fas fa-plus-square"></i>
+              <div class="add-dropdown-menu" [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                <ng-container *ngFor="let head of initialHead;let i=index;">
+                  <div *ngIf="i>=0">
+                    <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide" [(ngModel)]="head.isSelected"
+                      (change)="showHideColoum($event,head)">
+                    <label class="ml-1" for=id_{{i}}>{{ get(head.name) | translate }}</label>
+                  </div>
+                </ng-container>
+                <div class="divider"></div>
+                <div>
+                  <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm" (click)="saveChanges(0)">
+                    {{ 'BUTTON.OK' | translate }}
+                  </button>
+                </div>
+              </div>
+            </button>
+            <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+              <i class="fas fa-save"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row mb-2">
+            <div class="col-md-12">
+              <div class="bs-example">
+                <ul class="nav nav-pills table-status-badge">
+                  <li class="nav-item">
+                    <a class="nav-link active" (click)="refreshByStatus(null)" >
+                      {{ 'GRIDSTATUS.ALL' | translate }}:{{ statusCountList.totalStatus }}
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link"(click)="refreshByStatus('PROCESSD')" >
+                      {{ 'GRIDSTATUS.PENDING_APPROVAL' | translate }}
+                      <span class="badge badge-light ipsh-badge-pending">
+                        {{ statusCountList.processd }}
+                      </span>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" (click)="refreshByStatus('VERIFIED')">
+                      {{ 'GRIDSTATUS.APPROVED' | translate }}
+                      <span class="badge badge-primary ipsh-badge-approve">
+                        {{ statusCountList.verified }}
+                      </span>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" (click)="refreshByStatus('DELETED')">
+                      {{ 'GRIDSTATUS.DELETED' | translate }}
+                      <span class="badge badge-primary ipsh-badge-failed">
+                        {{statusCountList.deleted}}
+                      </span>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" (click)="refreshByStatus('DELETE')">
+                      {{ 'GRIDSTATUS.DELETE_APPROVAL' | translate }}
+                      <span class="badge badge-primary ipsh-badge-delete">
+                        {{statusCountList.delete}}
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <!-- /.row mb-2 -->
+          <div class="table-responsive" onselectstart="return false;">
+            <table id="paymtMangParamTable" class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+              <thead id="id-table-head">
+                <tr>
+                  <ng-container *ngFor="let head of initialHead;let i=index;">
+                    <th> {{ get(head.name) | translate }} </th>
+                  </ng-container>
+                </tr>
+              </thead>
+            </table>
+          </div>
+          <!-- /.table-responsive -->
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" *ngIf="screenPermissions.delFl == 'Y'" class="btn btn-secondary action-btn float-right" (click)="deleteModal()" >
+            {{ 'BUTTON.DELETE' | translate }}
+          </button>
+          <button type="button" *ngIf="screenPermissions.verFl == 'Y'" class="btn btn-secondary action-btn float-right"  (click)="verify()">
+            {{ 'BUTTON.VERIFY' | translate }}
+          </button>
+          <button type="button" *ngIf="screenPermissions.updFl == 'Y'" class="btn btn-primary action-btn float-right" (click)="update()">
+            {{ 'BUTTON.UPDATE' | translate }}
+          </button>
+          <button type="button" *ngIf="screenPermissions.addFl == 'Y'" class="btn btn-primary action-btn float-right" (click)="create()" >
+            {{ 'BUTTON.CREATE' | translate }}
+          </button>
+        </div>
+        <!-- /.card-footer -->
+      </div>
+      <!-- ./card -->
+    </div>
+    <!-- ./col-md-12 -->
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+  <div class="modal fade" data-backdrop="static" id="delete-LiqManParam-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">
+            {{ 'PAYMENT_MANAGEMNET_PARAMETER.MODAL.DELETE.LABEL' | translate }}
+          </h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <!-- ./modal-header -->
+        <div class="modal-body">
+          <p>{{ 'PAYMENT_MANAGEMNET_PARAMETER.MODAL.DELETE.CONFIRMATION' | translate }}</p>
+        </div>
+        <!-- ./modal-body -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="deleteCancel()">
+            {{ 'BUTTON.NO' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="deleteConfirm()">
+            {{ 'BUTTON.YES' | translate }}
+          </button>
+        </div>
+        <!-- ./modal-footer -->
+      </div>
+      <!-- ./modal-content -->
+    </div>
+  </div>
+</section>

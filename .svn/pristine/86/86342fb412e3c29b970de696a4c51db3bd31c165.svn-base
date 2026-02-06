@@ -1,0 +1,22 @@
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+import { TemplateDefinitionComponent } from './template-definition.component';
+import { AuthGuard } from 'src/app/shared/services/auth.guard.service';
+import { TemplateDownloadComponent } from './template-download/template-download.component';
+
+
+const routes: Routes = [
+  {
+    path: '', component: TemplateDefinitionComponent, children: [
+
+      {
+        path: 'download', component: TemplateDownloadComponent
+      }
+    
+]}]
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class TemplateDefinitionRoutingModule { }

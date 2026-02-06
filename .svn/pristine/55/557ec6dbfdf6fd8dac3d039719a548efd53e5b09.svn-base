@@ -1,0 +1,107 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+      <div class="col-md-12">
+          <div class="card ipsh-card">
+              <div class="card-header">
+                  <h3 class="card-title"><i
+                          class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'LIMIT_ENQUIRY.LABEL.VERIFY' | translate }}
+                  </h3>
+
+                  <div class="card-tools">
+                      <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                          <i class="fas fa-minus"></i>
+                      </button>
+                  </div>
+              </div>
+              <!-- /.card-header -->
+              <div class="card-body">
+                  <div class="row">
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label for="bankId">{{ 'LIMIT_ENQUIRY.FORM.BANK_ID' | translate }}</label>
+                          <input type="text" class="form-control required-input" [(ngModel)]="limEnqObjNew.bankId"
+                           id="bankId" [placeholder]="'LIMIT_ENQUIRY.FORM.BANK_ID' | translate"  readonly>
+                        </div>
+
+                        <div class="form-group">
+                          <label for="productId">{{ 'LIMIT_ENQUIRY.FORM.PRODUCT_ID'  | translate }}</label>
+                          <input type="text" class="form-control required-input" [(ngModel)]="limEnqObjNew.productId"
+                                id="productId" [placeholder]="'LIMIT_ENQUIRY.FORM.PRODUCT_ID' | translate" readonly>
+                        </div>
+
+                          <div class="form-group">
+                            <label for="limitAmount">{{ 'LIMIT_ENQUIRY.FORM.LIMIT_AMOUNT'  | translate }}</label>
+                            <span class="old-record-span">{{limEnqObjOld.limitAmount}}</span>
+                            <input type="text" class="form-control required-input" [(ngModel)]="limEnqObjNew.limitAmount"
+                               id="limitAmount" [placeholder]="'LIMIT_ENQUIRY.FORM.LIMIT_AMOUNT' | translate" value="" readonly>
+                          </div>
+                      </div>
+                      <!-- /.col -->
+                      <div class="col-md-6">
+
+                        <div class="form-group">
+                          <label for="limitCat">{{ 'LIMIT_ENQUIRY.FORM.LIMIT_CAT' | translate }}</label>
+                          <input type="text" class="form-control required-input" [(ngModel)]="limEnqObjNew.limitCat"
+                            id="limitCat" [placeholder]="'LIMIT_ENQUIRY.FORM.LIMIT_CAT'| translate" value="" readonly >
+                        </div>
+
+                        <div class="form-group">
+                          <label for="limitCurrency">{{ 'LIMIT_ENQUIRY.FORM.LIMIT_CURRENCY' | translate }}</label>
+                          <span class="old-record-span">{{limEnqObjOld.limitCurrency}}</span>
+                          <input type="text" class="form-control required-input" [(ngModel)]="limEnqObjNew.limitCurrency"
+                             id="limitCurrency"  [placeholder]="'LIMIT_ENQUIRY.FORM.LIMIT_CURRENCY' | translate" value="" readonly>
+                        </div>
+
+                      </div>
+                      <!-- /.col -->
+                  </div>
+              </div>
+              <!-- /.card-body -->
+              <div class="card-footer clearfix">
+                <button type="button" class="btn btn-secondary action-btn float-right" (click)="verifyModal()">
+
+                  {{ 'BUTTON.VERIFY' | translate }}
+                </button>
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="back()">
+
+                  {{ 'BUTTON.LIST' | translate }}
+                </button>
+
+              </div>
+              <!-- /.card-footer-->
+          </div>
+      </div>
+  </div>
+  <div class="modal fade" data-backdrop="static" id="idVerifyGroupmodal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'LIMIT_ENQUIRY.MODAL.VERIFY.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p> {{ 'LIMIT_ENQUIRY.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+            (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="verifyLimEnq()">
+            {{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+      <div class="col-md-12">
+          <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+      </div>
+  </div>
+  </section>
+
+

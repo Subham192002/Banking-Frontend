@@ -1,0 +1,131 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { SadadBillerDataModel } from '../../models/sadad-biller-data-model';
+import { SadadBillerDataService } from '../../services/sadad-biller-data.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-create-sadad-biller-data',
+  templateUrl: './create-sadad-biller-data.component.html',
+  styleUrls: ['./create-sadad-biller-data.component.css']
+})
+export class CreateSadadBillerDataComponent implements OnInit {
+
+  validationMessage: any;
+  currentTabbedMenu: any = [];
+  screenPermissions: any = {};
+  currentTab: boolean = false;
+  sadadBillerDataObj: SadadBillerDataModel;
+  amtdnmtnFlag: boolean = false;
+  tabdata = { pageName: "SADAD_BILLER_DATA.LABEL.CREATE", url: "/home/parameter/createSadadBillerData", isPinned: false, isActive: true };
+
+
+  constructor(private sadadBillerDataService: SadadBillerDataService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider) {
+
+      this.sadadBillerDataObj = new SadadBillerDataModel();
+      this.sadadBillerDataObj.amtdnmtnFlag = this.amtdnmtnFlag ? 'Y' : 'N';
+    }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.sadadBillerData, "create");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+  }
+
+  savePageDataToLocal() {
+    let saveData = this.sadadBillerDataObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.sadadBillerData, "create");
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.sadadBillerData, "create");
+
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.sadadBillerDataObj = decryptedData;
+      this.amtdnmtnFlag = this.sadadBillerDataObj.amtdnmtnFlag == "Y";
+    }
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        // console.log(error.message);
+      }, () => { });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.sadadBillerData).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == "Y") {
+        setTimeout(() => {
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      // console.log(error.message);
+    }, () => { });
+  }
+
+  backToList() {
+    this.validationMessage = {};
+    this.router.navigate(['./home/parameter/sadadBillerData']);
+  }
+
+  clear() {
+    this.validationMessage = {};
+    this.amtdnmtnFlag = false;
+    this.sadadBillerDataObj = new SadadBillerDataModel();
+  }
+
+  create() {
+    this.validationMessage = {};
+    this.sadadBillerDataService.create(this.sadadBillerDataObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        this.backToList();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    }, error => {
+      this.commonServiceProvider.ShowToasts("", "", error.message, "Danger");
+    },
+    () => { });
+  }
+
+}

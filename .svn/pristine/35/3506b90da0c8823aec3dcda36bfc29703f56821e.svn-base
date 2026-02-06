@@ -1,0 +1,100 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<input type="hidden" id="id-screen" value="IBANCHK">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+
+<input type="hidden" id="id-sessionUser">
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="grid">
+        <div class="grid-body">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card ipsh-card">
+                <div class="card-header">
+                  <h3 class="card-title">
+                    <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                    {{"PRD_SRV.VIEW" | translate}}</h3>
+
+                  <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                      <i class="fas fa-minus"></i>
+                    </button>
+                  </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="status"> {{"PRD_SRV.PRD_ID" | translate}}</label>
+<input type="text" readonly class="form-control" [value]="productDetails.product_id" >
+                      </div>
+                      <div class="form-group">
+                        <label for="status"> {{"PRD_SRV.BANK_ID" | translate}}</label>
+<input type="text" readonly class="form-control" [value]="productDetails.bankid">
+                      </div>
+                      <div class="form-group">
+                        <label for="status" > {{"PRD_SRV.SRV_L1" | translate}}</label>
+<input type="text" readonly class="form-control" [value]="productDetails.service_name_l1">
+                      </div>
+                      <div class="form-group">
+                        <label for="status"> {{"PRD_SRV.MSG_TYPE" | translate}}</label>
+<input type="text" readonly class="form-control" [value]="productDetails.message_type">
+                      </div>
+
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="status"> {{"PRD_SRV.SRV_ID" | translate}}</label>
+<input type="text" readonly class="form-control" [value]="productDetails.service_id" >
+                      </div>
+
+                      <div class="form-group">
+                        <label for="status"> {{"PRD_SRV.STATUS" | translate}}</label>
+<input type="text" readonly class="form-control" [value]="productDetails.status">
+                      </div>
+                      <div class="form-group">
+                        <label for="status">{{"PRD_SRV.SRV_L2" | translate}}</label>
+<input type="text" readonly class="form-control" [value]="productDetails.service_name_l2">
+                      </div>
+                      <div class="form-group">
+                        <label for="status">{{"PRD_SRV.MSG_FMT" | translate}}</label>
+<input type="text" readonly class="form-control" [value]="productDetails.message_format">
+                      </div>
+
+
+                    </div>
+                  </div>
+                </div>
+                <div class="card-footer clearfix">
+
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="navigateBack()">
+                    {{ 'BUTTON.BACK' | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+
+
+</section>

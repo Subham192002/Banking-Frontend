@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { SadadTransactionEnquiryComponent } from './sadad-transaction-enquiry.component';
+
+describe('SadadTransactionEnquiryComponent', () => {
+  let component: SadadTransactionEnquiryComponent;
+  let fixture: ComponentFixture<SadadTransactionEnquiryComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ SadadTransactionEnquiryComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SadadTransactionEnquiryComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

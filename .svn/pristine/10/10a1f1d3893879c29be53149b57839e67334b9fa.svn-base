@@ -1,0 +1,16 @@
+export class NwDeftnDetail {
+  pshNetSrvPk:{
+    //bankId: string;
+    networkId: string;
+    versionNumber: number;
+    //service: string;
+  }
+  bankId: string;
+  //networkId: string;
+  service: string;
+  adapterType: string;
+  protocol: string;
+  adapterId: string;
+  templateId: string;
+  status: string;
+}

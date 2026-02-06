@@ -1,0 +1,185 @@
+
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{
+                        'SAMACOL.DISPLAY.CREATE_TAB' | translate }}
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="channelId">{{ 'SAMACOL.DISPLAY.PRODUCT_ID' | translate }}<a
+                                        class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.productId}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="samaCollateralCreateObj.productId"
+                                    [ngClass]="{'warring-input': validationMessage.productId != undefined}"
+                                    id="idProductId" [placeholder]="'SAMACOL.DISPLAY.PRODUCT_ID' | translate" value="">
+                            </div>
+
+<!--
+                            <div class="form-group">
+                              <label for="valueDate">{{'SAMACOL.DISPLAY.VALUE_DATE' | translate}} <a class="psh-label-requried"> *</a></label>
+                              <span class="error-msg-span">{{validationMessage.valueDate}} </span>
+                              <input readonly type="text" cibDatepicker [isMinDate]="true" [isMaxDate]="true"
+                                  class="form-control" [(ngModel)]="samaCollateralCreateObj.valueDate" id="idValueDate"
+                                  [ngClass]="{'warring-input': validationMessage.valueDate != undefined}" style="background-color: #fff;"
+                                  placeholder="{{'SAMACOL.DISPLAY.VALUE_DATE' | translate}}" value="" >
+                          </div> -->
+
+                          <div class="form-group">
+                            <label for="valueDate">{{'SAMACOL.DISPLAY.DATE' | translate}}
+                              <a style="color:red">*</a>
+                            </label>
+                            <span class="error-msg-span">{{validationMessage.valueDate}}</span>
+                            <input readonly type="text" cibDatepicker [isMinDate]="true" [isMaxDate]="true"
+                              class="form-control" [(ngModel)]="samaCollateralCreateObj.valueDate" id="idValueDate" style="background-color: #fff;"
+                              [ngClass]="{'warring-input': validationMessage.valueDate != undefined}"  [placeholder]="'SAMACOL.DISPLAY.DATE' | translate"
+                              value=""
+                              value="" (blur)="changeDate(samaCollateralCreateObj.valueDate)">
+                          </div>
+
+
+
+
+                        </div>
+                        <div class="col-md-6">
+
+
+                            <div class="form-group">
+                              <label for="transactionAmount">{{ 'SAMACOL.DISPLAY.COL_PLDG_SAMA' | translate}} <a class="psh-label-requried"> *</a></label>
+                              <span class="error-msg-span">{{validationMessage.colPldgSama}}</span>
+                              <input type="number" class="form-control" [(ngModel)]="samaCollateralCreateObj.colPldgSama"
+                                  [ngClass]="{'warring-input': validationMessage.colPldgSama != undefined}"
+                                  id="idColPldgSama" placeholder="{{ 'SAMACOL.DISPLAY.COL_PLDG_SAMA' | translate}}" value="">
+                          </div>
+
+                          <div class="form-group">
+                            <label for="transactionAmount">{{ 'SAMACOL.DISPLAY.COL_PLDS_ANCI' | translate}} <a class="psh-label-requried"> *</a></label>
+                            <span class="error-msg-span">{{validationMessage.colPldsAnci}}</span>
+                            <input type="number" class="form-control" [(ngModel)]="samaCollateralCreateObj.colPldsAnci"
+                                [ngClass]="{'warring-input': validationMessage.colPldsAnci != undefined}"
+                                id="idColPldsAnci" placeholder="{{ 'SAMACOL.DISPLAY.COL_PLDS_ANCI' | translate}}" value="">
+                        </div>
+
+
+
+                        </div>
+
+                        <div class="col-md-6">
+
+
+                          <div class="form-group">
+                            <label for="transactionAmount">{{ 'SAMACOL.DISPLAY.COMMITTED_CRLINE' | translate}} <a class="psh-label-requried"> *</a></label>
+                            <span class="error-msg-span">{{validationMessage.committedCrline}}</span>
+                            <input type="number" class="form-control" [(ngModel)]="samaCollateralCreateObj.committedCrline"
+                                [ngClass]="{'warring-input': validationMessage.committedCrline != undefined}"
+                                id="idCommittedCrline" placeholder="{{ 'SAMACOL.DISPLAY.COMMITTED_CRLINE' | translate}}" value="">
+                        </div>
+
+                        <div class="form-group">
+                          <label for="transactionAmount">{{ 'SAMACOL.DISPLAY.SAMA_RESERVE' | translate}} <a class="psh-label-requried"> *</a></label>
+                          <span class="error-msg-span">{{validationMessage.samaReserve}}</span>
+                          <input type="number" class="form-control" [(ngModel)]="samaCollateralCreateObj.samaReserve"
+                              [ngClass]="{'warring-input': validationMessage.samaReserve != undefined}"
+                              id="idSamaReserve" placeholder="{{ 'SAMACOL.DISPLAY.SAMA_RESERVE' | translate}}" value="">
+                      </div>
+
+
+
+                      </div>
+
+                      <div class="col-md-6">
+
+
+                        <div class="form-group">
+                          <label for="transactionAmount">{{ 'SAMACOL.DISPLAY.SECURED_CRLINE' | translate}} <a class="psh-label-requried"> *</a></label>
+                          <span class="error-msg-span">{{validationMessage.securedCrline}}</span>
+                          <input type="number" class="form-control" [(ngModel)]="samaCollateralCreateObj.securedCrline"
+                              [ngClass]="{'warring-input': validationMessage.securedCrline != undefined}"
+                              id="idSecuredCrline" placeholder="{{ 'SAMACOL.DISPLAY.SECURED_CRLINE' | translate}}" value="">
+                      </div>
+
+                      <div class="form-group">
+                        <label for="transactionAmount">{{ 'SAMACOL.DISPLAY.UN_LIQUID_ASSETS' | translate}} <a class="psh-label-requried"> *</a></label>
+                        <span class="error-msg-span">{{validationMessage.unLiquidAssets}}</span>
+                        <input type="number" class="form-control" [(ngModel)]="samaCollateralCreateObj.unLiquidAssets"
+                            [ngClass]="{'warring-input': validationMessage.unLiquidAssets != undefined}"
+                            id="idunLiquidAssets" placeholder="{{ 'SAMACOL.DISPLAY.UN_LIQUID_ASSETS' | translate}}" value="">
+                    </div>
+
+
+
+                    </div>
+                    <div class="col-md-6">
+
+
+                      <div class="form-group">
+                        <label for="transactionAmount">{{ 'SAMACOL.DISPLAY.OTHERS' | translate}} <a class="psh-label-requried"> *</a></label>
+                        <span class="error-msg-span">{{validationMessage.others}}</span>
+                        <input type="number" class="form-control" [(ngModel)]="samaCollateralCreateObj.others"
+                            [ngClass]="{'warring-input': validationMessage.others != undefined}"
+                            id="idOthers" placeholder="{{ 'SAMACOL.DISPLAY.OTHERS' | translate}}" value="">
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+
+
+                    <div class="form-group">
+                      <label for="transactionAmount">{{ 'SAMACOL.DISPLAY.BAL_WIT_OTH_BAN' | translate}} <a class="psh-label-requried"> *</a></label>
+                      <span class="error-msg-span">{{validationMessage.balWithOthrBnks}}</span>
+                      <input type="number" class="form-control" [(ngModel)]="samaCollateralCreateObj.balWithOthrBnks "
+                          [ngClass]="{'warring-input': validationMessage.balWithOthrBnks!= undefined}"
+                          id="idBalanceWithOtherBank" placeholder="{{ 'SAMACOL.DISPLAY.BAL_WIT_OTH_BAN' | translate}}" value="">
+                  </div>
+                </div>
+
+
+                    </div>
+
+
+
+
+
+
+
+
+
+
+                </div>
+                <div class="card-footer clearfix">
+                    <button type="button" *ngIf="screenPermissions.addFl == 'Y'" class="btn btn-primary action-btn float-right" (click)="create()">
+                        {{ 'BUTTON.ADD' | translate}}
+                    </button>
+
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                        {{ 'BUTTON.CLEAR' | translate}}
+                    </button>
+
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                        {{ 'BUTTON.LIST' | translate}}
+                    </button>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+      <div class="col-md-12">
+        <img style="width: 100%;" src="assets\resources\img\access_denied.jpg">
+      </div>
+    </div>
+</section>
+

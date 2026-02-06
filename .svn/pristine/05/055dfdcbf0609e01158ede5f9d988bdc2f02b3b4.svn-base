@@ -1,0 +1,212 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { PaymentService } from '../../services/payment.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-upload-sadad-transaction',
+  templateUrl: './upload-sadad-transaction.component.html',
+  styleUrls: ['./upload-sadad-transaction.component.css']
+})
+export class UploadSadadTransactionComponent implements OnInit {
+  tabdata = { pageName: "SADAD_PAYMENT.LABEL.PAYMENT_UPLOAD", url: "/home/sadad/upload-transaction", isPinned: false, isActive: true };
+  payrollValidationMessage: any = {};
+  paymentUploadResponse: any = {};
+  finalPayrollUploadResponse: any = {};
+  uploadFlag:boolean=false;
+  finalStatus: any = {};
+  processPayrollObj: any = { fileReference: "", fileName: "", keyList: [] };
+  constructor(private router: Router, private _app_config_service:
+    AppConfigurationServiceProvider, private paymentService: PaymentService,
+    private commonServiceProvider: CommonServiceProvider) { }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+  setNgAfterViewOnItCustom() {
+    $(".tempFileLabel").css("display", "none");
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.sadadTransactionEnquiry).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == "Y") {
+        setTimeout(() => {
+          this.setNgAfterViewOnItCustom();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+  onFileChange(event) {
+    var filePath = $("#payrollFile").val();
+    $(".tempFileLabel").text(filePath);
+    $(".tempFileLabel").css("display", "block");
+    $(".originalFileLabel").css("display", "none");
+  }
+  validated() {
+    this.commonServiceProvider.show();
+    var filePath = $("#payrollFile").val();
+    var fileType = $("#type").val();
+    if (filePath == '' || filePath == undefined || filePath == null) {
+      this.payrollValidationMessage["filePath"] = "Please upload a file";
+    } else {
+      delete this.payrollValidationMessage["filePath"];
+    }
+
+    if (fileType == '' || fileType == undefined || fileType == null) {
+      this.payrollValidationMessage["fileType"] = "Please select payroll type";
+    } else {
+      delete this.payrollValidationMessage["fileType"];
+    }
+
+    if (Object.keys(this.payrollValidationMessage).length != 0) {
+      this.commonServiceProvider.hide();
+      return true;
+    } else {
+      this.commonServiceProvider.hide();
+      return false
+    }
+
+
+  }
+  confirmWithOtp() {
+
+    // this.selectedRows.forEach(element => {
+    //     this.processPayrollObj.keyList.push({billerId:element.billerId,
+    //         billReference:element.billerRef});
+    // });
+
+    this.paymentService.ProcessBulkPaymentUpload(this.processPayrollObj).subscribe((item: any) => {
+      this.finalStatus = item;
+      this.uploadFlag=true
+      if (item.paymentUploadResponse != null || item.paymentUploadResponse != undefined) {
+        this.finalPayrollUploadResponse = item.paymentUploadResponse;
+      } else {
+        this.finalPayrollUploadResponse = {};
+      }
+
+      if (item.code.toLowerCase() == "success") {
+        //this.router.navigate(['./home/sadad/transaction']);
+        this.commonServiceProvider.ShowToasts('', 'Create', item.message, 'Success');
+      } else {
+        //this.router.navigate(['./home/sadad/transaction']);
+        this.commonServiceProvider.ShowToasts('', 'Create', item.message, 'Danger');
+      }
+
+    }, error => {
+
+    }, () => {
+
+    });
+
+
+  }
+  fileUpload() {
+    var form = document.forms[0];
+    var formData = new FormData(form);
+    if (this.validated()) {
+
+    } else {
+      this.commonServiceProvider.show();
+      // var filePath = $("#payrollFile").val();
+      // var ++++++++++++++++++++++++++++++++++++++++++ = $("#file_description").val();
+      // var fileType = $("#type").val();
+
+      // if (filePath == '' || filePath == undefined || filePath == null) {
+      //     this.commonServiceProvider.ShowToasts('', 'Create', this.commonServiceProvider.localMessages.PAYROLL_UPLOAD_WARNING_001, 'Warning');
+      // } else if (fileDescription == '' || fileDescription == undefined || fileDescription == null) {
+      //     this.commonServiceProvider.ShowToasts('', 'Create', this.commonServiceProvider.localMessages.PAYROLL_UPLOAD_WARNING_003, 'Warning');
+      // } else if (fileType == '' || fileType == undefined || fileType == null) {
+      //     this.commonServiceProvider.ShowToasts('', 'Create', this.commonServiceProvider.localMessages.PAYROLL_UPLOAD_WARNING_002, 'Warning');
+      // }
+      // else {
+
+      var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" + "tokendetails"));
+      // Ajax call for file uploaling
+      var ajaxReq = $.ajax({
+        url: this._app_config_service.getRemoteServiceBaseUrl() + 'sadad-service/onetimebillpayment/fileUpload',
+        type: 'POST',
+        data: formData,
+        cache: false,
+        contentType: false,
+        processData: false,
+        xhr: () => {
+          // Get XmlHttpRequest object
+          var xhr = $.ajaxSettings.xhr();
+          // Set onprogress event handler
+          xhr.upload.onprogress = (event) => {
+
+          };
+          return xhr;
+        },
+        beforeSend: (xhr) => {
+          xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+        }
+      });
+
+
+      ajaxReq.done((response) => {
+        // console.log(response)
+
+        if (response.code.toLowerCase() == "success") {
+          this.paymentUploadResponse = {};
+          this.paymentUploadResponse = response.paymentUploadResponse;
+          this.processPayrollObj = { fileReference: "", fileName: "", keyList: [] };
+          // this.processPayrollObj.fileReference = response.billUploadResponse.fileReference;
+          this.processPayrollObj.fileName = response.paymentUploadResponse.fileName;
+
+          setTimeout(() => {
+            this.confirmWithOtp();
+          }, 500);
+          // this.getTableConfig();
+          //this.commonServiceProvider.ShowToasts('', '', response.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', response.message, 'Danger');
+        }
+
+        this.commonServiceProvider.hide();
+
+      });
+
+      // Called on failure of file upload
+      ajaxReq.fail((jqXHR) => {
+        //console.log(jqXHR);
+        this.commonServiceProvider.hide();
+
+      });
+
+    }
+  }
+  clear() {
+    $("#payrollFile").val("");
+    $(".tempFileLabel").text("");
+    $(".tempFileLabel").css("display", "none");
+    $(".originalFileLabel").css("display", "block");
+    $("#file_description").val("");
+  }
+  backToList() {
+    this.router.navigate(['./home/sadad/transaction/']);
+  }
+
+}

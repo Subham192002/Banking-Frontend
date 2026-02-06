@@ -1,0 +1,110 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i
+                            class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'REST_SERVICE.CREATE.LABEL' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idServiceId">{{ 'REST_SERVICE.CREATE.SERVICE_ID' | translate }}</label>
+                                <span class="error-msg-span">{{validationMessage['id.serviceId']}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="restServiceDetailIdObj.serviceId"
+                                    [ngClass]="{'warring-input': validationMessage['id.serviceId'] != undefined}"
+                                    id="idServiceId" placeholder="{{ 'REST_SERVICE.CREATE.SERVICE_ID' | translate }}"
+                                    value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idServiceName">{{ 'REST_SERVICE.CREATE.SERVICE_NAME' | translate }}</label>
+                                <span class="error-msg-span">{{validationMessage.serviceName}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="restServiceDetailObj.serviceName" id="idServiceName"
+                                    [ngClass]="{'warring-input': validationMessage.serviceName != undefined}"
+                                    placeholder="{{ 'REST_SERVICE.CREATE.SERVICE_NAME' | translate }}" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+						<div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idReqJson">{{ 'REST_SERVICE.CREATE.JSON_REQUEST' | translate }}</label>
+                                <span class="error-msg-span">{{validationMessage.dstXsd}}</span>
+                               
+                                <br>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="idReqJson"
+                                        (change)="ReqJsonfileDataLoader($event)">
+                                    <label class="custom-file-label" id="idReqJsonLabel"
+                                        for="idReqJson">{{ 'REST_SERVICE.UPDATE.CHOOSE_FILE' | translate }}</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idResJson">{{ 'REST_SERVICE.CREATE.JSON_RESPONSE' | translate }}</label>
+                                <span class="error-msg-span">{{validationMessage.dstXsd}}</span>
+                                
+                                <br>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="idResJson"
+                                        (change)="ResJsonfileDataLoader($event)">
+                                    <label class="custom-file-label" id="idResJsonLabel"
+                                        for="idResJson">{{ 'REST_SERVICE.UPDATE.CHOOSE_FILE' | translate }}</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idDstUrl">{{ 'REST_SERVICE.CREATE.REST_URL' | translate }}</label>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="restServiceDetailObj.restUrl"
+                                    placeholder="{{ 'REST_SERVICE.CREATE.REST_URL' | translate }}" value="">
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                    <button type="button" *ngIf="screenPermissions.addFl == 'Y'"
+                        class="btn btn-primary action-btn float-right" (click)="addRestServiceDetail()">
+                        {{ 'BUTTON.ADD' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                        {{ 'BUTTON.LIST' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)="clear()">
+                        {{ 'BUTTON.CLEAR' | translate }}
+                    </button>
+
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+    </div>
+
+    <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+</section>

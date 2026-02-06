@@ -1,0 +1,16 @@
+export class SadadRfSearchObj {
+  billerId: string;
+  sadadPaymentId: string;
+  toAccount: string;
+  transactionDate: string;
+  status: string;
+  amount: string;
+  nationalID: string;
+  serviceId: string;
+  dateRange: any;
+  valueDateFrom: any;
+  valueDateTo: any;
+  amountFrom: number
+  amountTo: number
+
+}

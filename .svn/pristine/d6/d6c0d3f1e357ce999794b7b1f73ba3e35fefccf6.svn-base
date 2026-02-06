@@ -1,0 +1,316 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+import { SettlementHistorySearch } from '../model/SettlementHistorySearch.model';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-settlement-history',
+  templateUrl: './settlement-history.component.html',
+  styleUrls: ['./settlement-history.component.css']
+})
+export class SettlementHistoryComponent implements OnInit {
+  tabdata = { pageName: "Settlement History", url: "/home/standInProcess/settlementHistory", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  token: any = {};
+  constructor(private toastr: ToastrService, private commonServiceProvider: CommonServiceProvider, private router: Router, private _app_config_service: AppConfigurationServiceProvider) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("getSettlementHistoryTable").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5";
+    this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+  static obj: SettlementHistoryComponent;
+  screenPermissions: any = {};
+  selectedRowForDelete: string;
+  settlementHistoryTable: any;
+  coloumDropdown: boolean = false;
+  dataTableUrl: string;
+  statusList: any;
+  // bankIdCodeList: BankCodeList[];
+  // nwObject: NwDeftnDetailId = new NwDeftnDetailId();
+  dataTableOrder: string;
+  initialHead: HeaderConfig[] = [
+
+    { name: "Message ID", isSelected: false },
+    { name: "Cycle Number", isSelected: false },
+    { name: "Settlement Status", isSelected: false },
+    { name: "Currency", isSelected: false },
+    { name: "Amount", isSelected: false },
+    { name: "Payment Status", isSelected: false },
+
+  ];
+
+  ngOnInit(): void {
+    SettlementHistoryComponent.obj = this;
+    this.statusList = this.commonServiceProvider.getStatusList();
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.settlementHistory).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+          this.getTableConfig();
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.settlementHistory, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      $('#idSettlementStatusDropdown').val(decryptedData.idSettlementStatusDropdown);
+      $('#idSettlementStatusDropdown').trigger("change");
+      $('#idPaymentStatusDropdown').val(decryptedData.idPaymentStatusDropdown);
+      $('#idPaymentStatusDropdown').trigger("change");
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.settlementHistory, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.settlementHistory + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      idSettlementStatusDropdown: $('#idSettlementStatusDropdown').val(),
+      idPaymentStatusDropdown: $('#idPaymentStatusDropdown').val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.settlementHistory, "List");
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("SETLHIST").subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getSettlementHistory();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+
+  ngAfterViewInit() {
+    $('[data-toggle="tooltip"]').tooltip();
+    $(".select2").select2();
+    SettlementHistoryComponent.obj = this;
+  }
+
+  getSettlementHistory() {
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" + "tokendetails"));
+    var token = this.token;
+    this.settlementHistoryTable = $('#settlementHistoryList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": function (aoData) {
+        var dataString = SettlementHistoryComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": function (xhr) {
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": fnCallback,
+          // "error": function (e) {
+          //   SettlementHistoryComponent.obj.commonServiceProvider.ShowToasts('Settlement History', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+        });
+      },
+      // "bSort": false,
+      "sDom": 'rt<lp>',
+      "aoColumns": [
+        { "mDataProp": "messageId", "bSortable": false },
+        { "mDataProp": "cycleNumber", "bSortable": false },
+        { "mDataProp": "settlementStatus", "bSortable": false },
+        { "mDataProp": "currency", "bSortable": false },
+        {
+          "mDataProp": "amount", "bSortable": false,
+          "mRender": function (data) {
+            if (data)
+              return Number(parseFloat(data).toFixed(2)).toLocaleString('en', { minimumFractionDigits: 2 })
+            else return data;
+          }
+        },
+        { "mDataProp": "paymentStatus", "bSortable": false },
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#settlementHistoryList tbody').on('click', 'tr', (event) => {
+      //$(event.currentTarget).toggleClass('selected');
+    });
+  }
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  showHideColoum(values: any, data) {
+    //  console.log(data);
+    var newOrder = this.settlementHistoryTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.settlementHistoryTable.column(index).visible(true);
+    } else {
+      this.settlementHistoryTable.column(index).visible(false);
+    }
+
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.settlementHistoryTable.column(index).visible(false);
+      } else {
+        this.settlementHistoryTable.column(index).visible(true);
+      }
+    }
+  }
+
+  saveChanges(val) {
+    var newOrder = this.settlementHistoryTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "SETLHIST";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig("SETLHIST", this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+
+  clear() {
+    $("#idSettlementStatusDropdown").val('0');
+    $("#idPaymentStatusDropdown").val('0');
+    $(".select2").select2();
+    this.settlementHistoryTable.draw();
+
+  }
+
+  search() {
+    this.settlementHistoryTable.draw();
+  }
+
+  getSearchInputs() {
+
+    let settlementHistoryForSearch: SettlementHistorySearch = new SettlementHistorySearch();
+
+    if ($("#idSettlementStatusDropdown").val() !== undefined && $("#idSettlementStatusDropdown").val() !== null && $("#idSettlementStatusDropdown").val() !== "0") {
+      settlementHistoryForSearch.settlementStatus = $("#idSettlementStatusDropdown").val();
+    }
+    if ($("#idPaymentStatusDropdown").val() !== undefined && $("#idPaymentStatusDropdown").val() !== null && $("#idPaymentStatusDropdown").val() !== "0") {
+      settlementHistoryForSearch.paymentStatus = $("#idPaymentStatusDropdown").val();
+    }
+    if (Object.keys(settlementHistoryForSearch).length > 0) {
+      return JSON.stringify(settlementHistoryForSearch);
+    }
+    return "";
+
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

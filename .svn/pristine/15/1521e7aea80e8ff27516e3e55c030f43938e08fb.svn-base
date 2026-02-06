@@ -1,0 +1,9 @@
+export class HolidayModel {
+  id =new HolidayPK();
+}
+export class HolidayPK{
+  //bankId: string;
+  bankidId: string;
+  holiday: string;
+  //service: string;
+}

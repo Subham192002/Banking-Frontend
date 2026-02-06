@@ -1,0 +1,46 @@
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+import { AuthGuard } from 'src/app/shared/services/auth.guard.service';
+import { ReconciliationComponent } from '../psh-core/reconciliation/reconciliation.component';
+import { InterbankPayCreateComponent } from './interbank-pay/interbank-pay-create/interbank-pay-create.component';
+import { InterbankPayUpdateComponent } from './interbank-pay/interbank-pay-update/interbank-pay-update.component';
+import { InterbankPayVerifyComponent } from './interbank-pay/interbank-pay-verify/interbank-pay-verify.component';
+import { InterbankPayComponent } from './interbank-pay/interbank-pay.component';
+import { CreateOutgoingPaymentComponent } from './outgoing-customer-payment/create-outgoing-payment/create-outgoing-payment.component';
+import { OutgoingCustomerPaymentComponent } from './outgoing-customer-payment/outgoing-customer-payment.component';
+import { UpdateOutgoingCstPayComponent } from './outgoing-customer-payment/update-outgoing-cst-pay/update-outgoing-cst-pay.component';
+import { VerifyOutCstPayComponent } from './outgoing-customer-payment/verify-out-cst-pay/verify-out-cst-pay.component';
+import { ReconciliationDifferenceComponent } from './reconciliation-difference/reconciliation-difference.component';
+import { SarieStreamDefinitionComponent } from './sarie-stream-definition/sarie-stream-definition.component';
+
+import { SarieComponent } from './sarie.component';
+import { CreateTsmMessageComponent } from './tsm-message/create-tsm-message/create-tsm-message.component';
+import { DisplayTsmMessageComponent } from './tsm-message/display-tsm-message/display-tsm-message.component';
+import { TsmMessageComponent } from './tsm-message/tsm-message.component';
+import { VerifyTsmMessageComponent } from './tsm-message/verify-tsm-message/verify-tsm-message.component';
+
+const routes: Routes = [{ path: '', component: SarieComponent,
+  children: [
+    { path: "sarieStreamDefinition", canActivate:[AuthGuard], component: SarieStreamDefinitionComponent },
+    { path: "outGoingCustomerPayment", canActivate:[AuthGuard], component: OutgoingCustomerPaymentComponent },
+    { path: "createOutgoingCustPayment", component: CreateOutgoingPaymentComponent },
+    { path: "updateOutgoingCustPayment/:id", component: UpdateOutgoingCstPayComponent },
+    { path: "verifyOutgoingCustPayment/:id", component: VerifyOutCstPayComponent },
+    { path: "interbankPayment", canActivate:[AuthGuard], component: InterbankPayComponent },
+    { path: "createInterbankPayment", component: InterbankPayCreateComponent },
+    { path: "updateInterbankPayment/:id", component: InterbankPayUpdateComponent },
+    { path: "verifyInterbankPayment/:id", component: InterbankPayVerifyComponent },
+    { path: "tsmMessage", canActivate:[AuthGuard], component: TsmMessageComponent },
+    { path: "createTsmMessage", component: CreateTsmMessageComponent},
+    { path: "verifyTsmMessage/:verifyTsmObj", component: VerifyTsmMessageComponent},
+    { path: "displayTsmMessage/:displayTsmObj", component: DisplayTsmMessageComponent},
+    { path: "reconciliationDifference",  component: ReconciliationDifferenceComponent},
+
+  ],
+}];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class SarieRoutingModule { }

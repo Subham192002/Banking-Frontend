@@ -1,0 +1,64 @@
+.ipsh-topbar {
+    position: fixed;
+    z-index: 99999;
+}
+
+.ipsh-topbar .navbar{
+    box-shadow: none;
+    /* box-shadow: 0 0.46875rem 2.1875rem rgba(4, 9, 20, 0.03), 0 0.9375rem 1.40625rem rgba(4, 9, 20, 0.03), 0 0.25rem 0.53125rem rgba(4, 9, 20, 0.05), 0 0.125rem 0.1875rem rgba(4, 9, 20, 0.03); */
+}
+.main-header .nav-link {
+    height: 2rem;
+    position: relative;
+    padding: 0.2rem 1rem;
+}
+.navbar { 
+    padding: 0.5rem 0.5rem;
+}
+
+.leftarrow{
+    display: none;
+}
+
+@keyframes bounceAlpha {
+    0% {opacity: 1; transform: translateX(0px) scale(1);}
+    25%{opacity: 0; transform:translateX(10px) scale(0.9);}
+    26%{opacity: 0; transform:translateX(-10px) scale(0.9);}
+    55% {opacity: 1; transform: translateX(0px) scale(1);}
+  }
+  
+  .bounceAlpha {
+      animation-name: bounceAlpha;
+      animation-duration:1.4s;
+      animation-iteration-count:infinite;
+      animation-timing-function:linear;
+  }
+  .leftarrow i {
+    animation-name: bounceAlpha;
+    animation-duration:1.4s;
+    animation-delay:0.2s;
+    animation-iteration-count:infinite;
+    animation-timing-function:linear;
+  }
+
+  .openmenu{
+      display: none;
+  }
+
+   .ipsh-topbar {
+    left: 0;
+    right: 0;
+    top: 0;
+    margin-right: 353px;
+    margin-left: 125px;
+}
+
+ .user-panel-sign-con {
+    color: #a7a7a7;
+}
+
+.logotext{
+    font-size: 17px;
+    margin-top: 5px;
+    font-weight: 400;
+}

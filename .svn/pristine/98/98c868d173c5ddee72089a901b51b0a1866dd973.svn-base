@@ -1,0 +1,79 @@
+import { Component, OnInit } from '@angular/core';
+import { NavigationExtras, Router } from '@angular/router';
+import { MapperService } from '../services/mapper.services';
+//import { UserService } from './services/user.service';
+
+@Component({
+    selector: 'app-mapper-landing',
+    templateUrl: './landing.component.html',
+    styleUrls: ['./landing.component.css']
+})
+export class MapperLandingComponent implements OnInit {
+    tabdata = { pageName: "TABNAME.LIBRARY", url: "/home/mapper/landing", isPinned: false, isActive: true };
+
+    libData : any = [];
+    templibData:any=[];
+
+    selectedSeviceName:any="";
+    filterData:any={};
+    constructor(private mapperService: MapperService,private router: Router) {
+    }
+
+    ngOnInit() {
+       this.getMapperLibraryTree();
+       // this.userObj.group.groupId = $("#user_resistration_user_group_id").val();
+    }
+
+    getMapperLibraryTree(){
+        this.mapperService.GetMapperLibraryTree().subscribe((data: any) => {
+           // this.templibData
+            this.templibData =data;
+            this.templibData.forEach(element => {
+                element["isActive"] = false;
+            });
+            this.libData =data;
+            this.libData.forEach(element => {
+                element["isActive"] = false;
+            });
+             //this.libData =this.templibData;
+            //console.log(data);
+            //this.commonServiceProvider.ShowToasts('Mapping Tool','',data.message,'Success');
+            //this.outputList = data;
+            // this.toastr.success(item.message, 'User', { positionClass: 'toast-bottom-right' });
+        }, error => {
+            //  console.log("error")
+        }, () => {
+            // console.log("finally")
+        });
+    }
+    filterservice(){
+        if(this.selectedSeviceName==""){
+            this.libData.forEach(element => {
+                element.isActive = false;
+
+            });
+        }else{
+           // let temp = [...this.templibData];
+            this.libData = JSON.parse(JSON.stringify(this.templibData));
+            this.libData.forEach(element => {
+                element.isActive = true;
+                element.child = element.child.filter(
+                    item => item.name.includes(this.selectedSeviceName));
+            });
+        }
+
+
+    }
+
+    goToUpdate(item){
+        let slectedId = window.btoa(item.id);
+            // this.userObj['group']['groupId'] = this.userDatatable.rows('.selected').data()[0].groupId;
+            //console.log(slectedIdForUpdate);
+
+            //this.router.navigate(['./home/user/update',slectedIdForUpdate], { state: { user: slectedIdForUpdate } });
+            this.router.navigate(['./home/mapper/update', slectedId]);
+    }
+    rowClicked(item){
+        item.isActive = !item.isActive;
+    }
+}

@@ -1,0 +1,294 @@
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import * as moment from 'moment';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { BeneficiaryStandingInstruction } from '../../model/beneficiary-standing-instruction.model';
+import { BeneficiaryService } from '../../services/beneficiary.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-update-ben-si',
+  templateUrl: './update-ben-si.component.html',
+  styleUrls: ['./update-ben-si.component.css']
+})
+
+
+export class UpdateBenSiComponent implements OnInit {
+  beneficiaryObj: BeneficiaryStandingInstruction = new BeneficiaryStandingInstruction();
+  nicknameArr = [];
+  debitAccNoArr = [];
+  freqencyArr: any = [];
+  emailFlag: boolean = true;
+  retryFlag: boolean = true;
+  months: any = [];
+  dayArr: any;
+  validationMessage: any = {};
+  wiardNo: any = 1;
+  progress1: any = "";
+  progress2: any = "";
+  finalStatus: any = {};
+
+  screenPermissions: any = {};
+  selectedmonth: string;
+  selecteddate: string;
+  navigationSubscription: any;
+  selectedsId: string;
+  tabdata = { pageName: "BENEFICIARYSIAUTHORIZATIONSUMMARY.LABEL.UPDATE_BENEFICIARY_STANDARD_INSTRUCTION", url: "/home/pshCore/benSiUpdate", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  appName: string;
+
+  constructor(private cdr: ChangeDetectorRef, private _app_config_service: AppConfigurationServiceProvider, private route: ActivatedRoute, private router: Router, private beneficiaryService: BeneficiaryService, private toastr: ToastrService, private commonServiceProvider: CommonServiceProvider) {
+
+    //this.tabdata = { pageName: "Beneficiary Update", url: "/home/pshCore/benSiUpdate/:sId", isPinned: false, isActive: true };
+
+    this.freqencyArr = this.commonServiceProvider.GetFrequencyBenSi();
+    this.months = this.commonServiceProvider.GetMonths();
+
+    this.navigationSubscription = this.router.events.subscribe((e: any) => {
+      // If it is a NavigationEnd event re-initalise the component
+      if (e instanceof NavigationEnd) {
+          let ref1 = this.route.snapshot.paramMap.get("sId");
+          if (ref1 != null){
+            this.selectedsId = window.atob(ref1);
+
+      }
+    }
+    this.router.navigated = false;
+  });
+
+   }
+
+  ngOnInit(): void {
+
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.benSi).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getNickNameArray();
+          this.setNgAfterViewOnItCustom();
+        }, 100);
+      }
+    }, error => {
+      //console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getNickNameArray() {
+    this.beneficiaryService.getBeneficiaryList().subscribe((item: any) => {
+      this.nicknameArr = item;
+    }, e => {
+    }, () => {
+      this.getDebitAccArray();
+    });
+  }
+
+  getDebitAccArray() {
+    this.beneficiaryService.getAccountList().subscribe((item: any) => {
+      this.debitAccNoArr = item;
+    }, e => {
+    }, () => {
+      //this.getstandingInstructionById();
+    });
+  }
+  setNgAfterViewOnItCustom(){
+
+
+    if(this.selectedsId!=null && this.selectedsId!=undefined){
+      this.getstandingInstructionById();
+
+ }
+ else{
+   this.getPageDataFromLocal();
+ }
+
+
+
+  }
+
+  getstandingInstructionById() {
+    this.beneficiaryService.GetstandingInstructionById(this.selectedsId).subscribe((item: any) => {
+
+      this.beneficiaryObj = item;
+
+      if(this.beneficiaryObj.retryFlag =='2')
+      {this.retryFlag =false}
+      else if(this.beneficiaryObj.retryFlag =='2')
+      {this.retryFlag =true}
+      if(this.beneficiaryObj.emailFlag =='2')
+      {this.emailFlag =false}
+      else if(this.beneficiaryObj.emailFlag =='2')
+      {this.emailFlag =true}
+
+      if(this.beneficiaryObj.siFrequency == '3')
+      {
+        this.AdjustDays(this.beneficiaryObj.month)
+      }
+
+    }, e => {
+    }, () => {
+    });
+  }
+
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.benSi, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+    this.beneficiaryObj = decryptedData.beneficiaryObj;
+    this.selectedsId=decryptedData.selectedId;
+    }
+  }
+
+  validate(){}
+  backToList(){
+    this.router.navigate(['./home/pshCore/benSi']);
+  }
+  clearForm() {
+    this.validationMessage = {};
+    this.beneficiaryObj = new BeneficiaryStandingInstruction();
+    this.emailFlag = true;
+    this.retryFlag = true;
+  }
+
+  onStartDateChange(val) {
+    this.beneficiaryObj.startDate = val
+    this.beneficiaryObj.nextDebitDate = val;
+    this.beneficiaryObj.endDate = moment(this.beneficiaryObj.startDate, "DD-MM-YYYY").add(1, 'y').format('DD-MM-YYYY');
+
+  }
+
+  onEndDateChange(val) {
+    this.beneficiaryObj.endDate = val
+  }
+
+  get(label) {
+    return 'COMMONFIELD.' + label;
+  }
+
+  onMonthChange() {
+    this.beneficiaryObj.spcficDate = null;
+    this.AdjustDays(this.beneficiaryObj.month);
+  }
+
+
+  AdjustDays(month) {
+    var year = moment().format('YYYY');
+    // let month1 = parseInt(month) + 1;
+
+    this.dayArr = [];
+    var days = new Date(parseInt(year), month, 0).getDate();
+
+    for (var d = 1; d <= days; d++) {
+      this.dayArr.push(d);
+    }
+  }
+
+
+
+  amountFormat(data) {
+    let res =  (data != undefined) ? (Number(data).toFixed(2)).toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ",") : "";
+    return res;
+  }
+
+  validateBenef() {
+
+    this.validationMessage = {};
+    this.beneficiaryObj.retryFlag = this.retryFlag ? "1" : "2";
+    this.beneficiaryObj.emailFlag = this.emailFlag ? "1" : "2";
+    this.beneficiaryService.CreateValidateInstruction(this.beneficiaryObj).subscribe((item: any) => {
+
+      if (item.code.toLowerCase() == "success") {
+        this.updateBenef();
+
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    }, e => {
+    }, () => {
+    });
+
+  }
+
+  updateBenef() {
+
+    this.validationMessage = {};
+    this.beneficiaryObj.sId = this.selectedsId;
+    this.beneficiaryService.UpdatestandingInstruction(this.beneficiaryObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        this.router.navigate(['./home/pshCore/benSi']);
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    }, e => {
+    }, () => {
+    });
+
+  }
+
+
+  public ngOnDestroy() {this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.benSi, "Update");
+    }
+  }
+
+  savePageDataToLocal() {
+    let data = {
+   //data you want to preserve
+     beneficiaryObj:this.beneficiaryObj,
+     selectedId:this.selectedsId
+    }
+
+
+    this.commonServiceProvider.savePageDataWithencryption(data, ScreenIdService.screen_list.benSi, "Update");
+  }
+
+}

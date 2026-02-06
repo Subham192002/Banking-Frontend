@@ -1,0 +1,7 @@
+import { OutgoingCustPaySearch } from './outgoing-cust-pay-search';
+
+describe('OutgoingCustPaySearch', () => {
+  it('should create an instance', () => {
+    expect(new OutgoingCustPaySearch()).toBeTruthy();
+  });
+});

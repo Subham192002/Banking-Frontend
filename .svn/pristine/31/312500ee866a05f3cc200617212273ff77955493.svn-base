@@ -1,0 +1,18 @@
+export class IncomingReRouting
+{
+  comments:string;
+
+	 dep:string;
+
+	 msgNo:any;
+
+   categoryId:any;
+
+   subCategoryId:any;
+
+   curCode:any;
+
+   trnNumber:any;
+
+   caseNo:any;
+}

@@ -1,0 +1,32 @@
+//balance.module.ts
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { PayrollRoutingModule } from './payroll-routing.module';
+
+//import { ProfileComponent } from './profile/profile.component';
+import { PayrollComponent } from './payroll.component';
+import { HighlightDirective } from './directives/redcolor.directive';
+import { PayrollService } from './services/payroll.service';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { LandingComponent } from './landing/landing.component';
+import { UpdatePayrollComponent } from './update/update.component';
+import { CreatePayrollComponent } from './create/create.component';
+
+@NgModule({
+  declarations: [
+    LandingComponent,
+    UpdatePayrollComponent,
+    CreatePayrollComponent,
+    PayrollComponent,
+    HighlightDirective,
+  ],
+  imports: [
+    CommonModule,
+    PayrollRoutingModule,
+    SharedModule.forRoot()
+
+  ],
+  providers:[PayrollService]
+})
+export class PayrollModule { }

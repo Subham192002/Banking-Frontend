@@ -1,0 +1,22 @@
+import { productCodePk } from './product-code-pk.model';
+
+export class ProductCode {
+    id: productCodePk; 
+    productId:string;
+    productName:string;
+    productNameL1:string;
+    productNameL2:string;
+    proId: string;
+    verId1: string;
+    verId2: string;
+    verId3: string;
+    proTime: string;
+    ver1Time: string;
+    ver2Time: string;
+    ver3Time: string;
+    modifiedBy: string;
+    modifiedTime: string;
+    status: string;
+    statusMessage: string;
+   
+}

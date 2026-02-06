@@ -1,0 +1,13 @@
+div#page_loader {
+    position: fixed;
+    left: 0px;
+    top: 0px;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    background: url('src/assets/resources/img/ajax-loader.gif') 
+                50% 50% no-repeat rgba(67, 67, 67, 0.19);
+  }
+  .hide{
+      display: none;
+  }

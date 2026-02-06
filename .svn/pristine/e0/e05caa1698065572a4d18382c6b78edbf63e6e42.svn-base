@@ -1,0 +1,16 @@
+import { Component } from '@angular/core';
+import { NavigationExtras, Router } from '@angular/router';
+//import { UserService } from './services/user.service';
+
+@Component({
+  selector: 'app-mapper',
+  templateUrl: './mapper.component.html',
+  styleUrls: ['./mapper.component.css']
+})
+export class MapperComponent {
+
+  constructor() {
+  }
+
+
+}

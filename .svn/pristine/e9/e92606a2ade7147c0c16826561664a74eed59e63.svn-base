@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { VerifyOutCstPayComponent } from './verify-out-cst-pay.component';
+
+describe('VerifyOutCstPayComponent', () => {
+  let component: VerifyOutCstPayComponent;
+  let fixture: ComponentFixture<VerifyOutCstPayComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ VerifyOutCstPayComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(VerifyOutCstPayComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

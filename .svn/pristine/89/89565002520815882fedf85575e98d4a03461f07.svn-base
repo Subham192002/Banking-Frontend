@@ -1,0 +1,580 @@
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { ProductsServiceService } from './../../instant-payment/services/products-service.service';
+import { ErrorCode } from './../models/error-code.model';
+import { ErrorCodePK } from './../models/error-code-id.model';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import * as XLSX from 'xlsx';
+
+import { CommonServiceProvider } from './../../../shared/services/common.service';
+import { AppConfigurationServiceProvider } from './../../../shared/services/app.configuration.service';
+import { ExternalErrorCodeService } from '../services/external-error-code.service';
+import { Component, OnInit } from '@angular/core';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-external-errorcode',
+  templateUrl: './external-errorcode.component.html',
+  styleUrls: ['./external-errorcode.component.css']
+})
+export class ExternalErrorcodeComponent implements OnInit {
+  selectedRowForDelete: any;
+  errorCodeTable: any;
+  coloumDropdown: boolean = false;
+  bankIds: BankIds[];
+  serviceIds: ServiceIds[];
+  productIds: ProductIds[];
+  static obj: ExternalErrorcodeComponent;
+  screenPermissions: any = {};
+  headers: any = [];
+  parameter: any;
+  showMapping: string = "N";
+  wpsFields: any = ["Client Id", "Product Id", "Service Id", "Error Code", "Error Description"];
+ // message: any = [];
+  uploadLogs: UploadLogs[];
+
+  file: File;
+
+  initialHead: HeaderConfig[] = [
+
+    { name: "Bank ID", isSelected: true },
+    { name: "Product ID", isSelected: true },
+    { name: "Service ID", isSelected: true },
+    { name: "Error Code", isSelected: true },
+    { name: "Error Description", isSelected: true },
+    { name: "Status", isSelected: true },
+    { name: "version Number", isSelected: false }
+
+  ];
+
+  tabdata = { pageName: "External Error Code", url: "home/parameter/externalErrorCode", isPinned: false, isActive: true };
+  // token: any = {};
+
+  constructor(private externalErrorCodeService: ExternalErrorCodeService, private productsService: ProductsServiceService,
+    private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+      // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+     }
+
+  ngOnInit(): void {
+
+    ExternalErrorcodeComponent.obj = this;
+    this.checkAndGetScreenPermission()
+
+  }
+  getBankId() {
+
+    this.productsService.getAllBankId().subscribe((item: any) => {
+
+
+      console.log(item);
+      this.bankIds = item;
+
+    }, e => {
+      this.commonServiceProvider.ShowToasts('bank Id details', 'Fetch', "Swift Code Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+    $(".select2").select2();
+
+
+  }
+
+  getProductId(bankId) {
+    bankId = bankId;
+    this.productsService.getAllProductId(bankId).subscribe((item: any) => {
+      this.productIds = item;
+      $("#productId_search").val("0");
+      $("#productId_search").trigger('change');
+      $("#serviceId_search").val("0");
+      $("#serviceId_search").trigger('change');
+
+      console.log(item);
+    }, e => {
+      this.commonServiceProvider.ShowToasts('Product Details', 'Fetch', "Department Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+    $(".select2").select2();
+
+  }
+
+  getServiceId(serviceId) {
+    let bankId = $("#bankId_search").val();
+    $("#serviceId_search").val("0");
+    $("#serviceId_search").trigger('change');
+    this.productsService.getAllServiceId(bankId, serviceId).subscribe((item: any) => {
+      this.serviceIds = item;
+      console.log(item);
+    }, e => {
+      this.commonServiceProvider.ShowToasts('servic Details', 'Fetch', "Department Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+    $(".select2").select2();
+
+  }
+
+  getExternalErrorCode() {
+    // var token = this.token;
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+    this.errorCodeTable = $('#extErrorCodeTable').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": true,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: ($("#id-order").val()).split(',').map(Number)
+      },
+      sAjaxSource: this._app_config_service.getRemoteServiceBaseUrl() + 'external-errorcode-service/errorcode/definition/search',
+      "fnServerParams": function (aoData) {
+        var dataString = ExternalErrorcodeComponent.obj.getSearchInputs();
+        console.log(dataString);
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": fnCallback,
+          // "error": function (e) {
+          //   console.log(e.responseJSON);
+          //   ExternalErrorcodeComponent.obj.commonServiceProvider.ShowToasts('External Error Code Detail', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }}
+        });
+      },
+      // "bSort": false,
+      "sDom": 'rt<lp>',
+      "aoColumns": [
+        { "mDataProp": "bankId", "bSortable": false },
+        { "mDataProp": "productId", "bSortable": false },
+        { "mDataProp": "serviceId", "bSortable": false },
+        { "mDataProp": "errorCode", "bSortable": false },
+        { "mDataProp": "errorDesc", "bSortable": false },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'processd')
+              return "Pending Approval";
+            else if (data.toLowerCase() == 'delete')
+              return "Delete - Pending Approval";
+            else if (data.toLowerCase() == 'verified')
+              return "Approved";
+          },
+        },
+        { "mDataProp": "versionNumber", "bSortable": false },
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#extErrorCodeTable tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+
+
+
+
+  }
+
+  getCheckBoxesModal() {
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.errorCodeTable.column(index).visible(false);
+      } else {
+        this.errorCodeTable.column(index).visible(true);
+      }
+    }
+  }
+
+  verifyExternalErrorCode() {
+    var status: any;
+    var selectedVersionNumber: any;
+    var selectedBankId: any;
+    var selectedServiceId: any;
+    var selectedProductId: any;
+    var selectedErrorCode: any;
+
+
+
+    if (this.errorCodeTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.errorCodeTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+    } else {
+      selectedBankId = this.errorCodeTable.rows('.selected').data()[0].bankId;
+      selectedServiceId = this.errorCodeTable.rows('.selected').data()[0].serviceId;
+      selectedProductId = this.errorCodeTable.rows('.selected').data()[0].productId;
+      selectedErrorCode = this.errorCodeTable.rows('.selected').data()[0].errorCode;
+      selectedVersionNumber = this.errorCodeTable.rows('.selected').data()[0].versionNumber;
+      status = this.errorCodeTable.rows('.selected').data()[0].status;
+    }
+    if (status && status.toLowerCase() == "verified") {
+      this.commonServiceProvider.ShowToasts('External Error code', 'Verify', 'Already Verified !', 'Info');
+      return;
+    }
+
+
+    if (selectedBankId && selectedServiceId && selectedProductId && selectedErrorCode && selectedVersionNumber) {
+      console.log(selectedProductId);
+      let slectedBankId = window.btoa(selectedBankId);
+      let slectedServiceId = window.btoa(selectedServiceId);
+      let slectedProductId = window.btoa(selectedProductId);
+      let slectedErrorCode = window.btoa(selectedErrorCode);
+      let slectedVersionNumebr = window.btoa(selectedVersionNumber);
+      this.router.navigate(['./home/parameter/verifyExternalErrorCode/' + slectedBankId + '/' + slectedServiceId + '/' + slectedProductId + '/' + slectedErrorCode + '/' + slectedVersionNumebr]);
+    }
+
+
+  }
+
+  getSearch() {
+    this.errorCodeTable.draw();
+  }
+
+  createExternalErrorCode() {
+
+    this.router.navigate(['./home/parameter/craeteExternalErrorCode']);
+
+  }
+  getSearchInputs() {
+    let errorCodeForSearch: ErrorCode = new ErrorCode();
+    let errorCodeIdForSearch: ErrorCodePK = new ErrorCodePK();
+    if ($("#bankId_search").val() !== undefined && $("#bankId_search").val() !== null && $("#bankId_search").val() !== "0") {
+      errorCodeIdForSearch.bankId = $("#bankId_search").val();
+      console.log($("#bankId_search").val());
+      errorCodeForSearch.id = errorCodeIdForSearch;
+    }
+    if ($("#productId_search").val() !== undefined && $("#productId_search").val() !== null && $("#productId_search").val() !== "0") {
+      errorCodeIdForSearch.productId = $("#productId_search").val();
+      errorCodeForSearch.id = errorCodeIdForSearch;
+    }
+    if ($("#serviceId_search").val() !== undefined && $("#serviceId_search").val() !== null && $("#serviceId_search").val() !== "0") {
+      errorCodeIdForSearch.serviceId = $("#serviceId_search").val();
+      errorCodeForSearch.id = errorCodeIdForSearch;
+    }
+    if ($("#errorCode_search").val() !== undefined && $("#errorCode_search").val() !== null && $("#errorCode_search").val() !== "") {
+      errorCodeIdForSearch.errorCode = $("#errorCode_search").val();
+      errorCodeForSearch.id = errorCodeIdForSearch;
+    }
+
+    if (Object.keys(errorCodeForSearch).length > 0) {
+      return JSON.stringify(errorCodeForSearch);
+    }
+    return "";
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  showHideColoum(values: any, data) {
+    //  console.log(data);
+    var newOrder = this.errorCodeTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.errorCodeTable.column(index).visible(true);
+    } else {
+      this.errorCodeTable.column(index).visible(false);
+    }
+
+  }
+
+  saveChanges(val) {
+    var newOrder = this.errorCodeTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+  }
+
+  deleteExternalErrorCode() {
+    this.selectedRowForDelete = {};
+    if (this.errorCodeTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+    } else if (this.errorCodeTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+    } else {
+      let status = this.errorCodeTable.rows('.selected').data()[0].status;
+      if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+        this.selectedRowForDelete = {
+
+          "bankId": this.errorCodeTable.rows('.selected').data()[0].bankId,
+          "serviceId": this.errorCodeTable.rows('.selected').data()[0].serviceId,
+          "productId": this.errorCodeTable.rows('.selected').data()[0].productId,
+          "errorCode": this.errorCodeTable.rows('.selected').data()[0].errorCode,
+          "versionNumber": this.errorCodeTable.rows('.selected').data()[0].versionNumber
+        }
+        $("#delete-external-errorcode-modal").modal("show");
+      } else if (status && status.toLowerCase() == "delete") {
+        this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+      }
+    }
+  }
+
+
+  cancelDeleteExternalErrorCode() {
+    this.selectedRowForDelete = {};
+    $("#delete-external-errorcode-modal").modal("hide");
+  }
+
+  confirmExternalErrorCodeDelete() {
+
+    this.externalErrorCodeService.deleteExternalErrorCodeDetail(this.selectedRowForDelete).subscribe((item: any) => {
+      $("#delete-country-detail-modal").modal("hide");
+      this.errorCodeTable.draw();
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('External Error Code Detail', 'Delete', item.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('External Error Code', 'Delete', item.message, 'Danger');
+      }
+    }, e => {
+      $("#delete-country-detail-modal").modal("hide");
+      this.commonServiceProvider.ShowToasts('External Error Code', 'Delete', "Error In Delete.", 'Danger');
+    }, () => {
+      console.log("finally")
+    });
+  }
+
+
+  updateExternalErrorCode() {
+    if (this.errorCodeTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+    } else if (this.errorCodeTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+    } else {
+      var bankId = this.errorCodeTable.rows('.selected').data()[0].bankId;
+      var serviceId = this.errorCodeTable.rows('.selected').data()[0].serviceId;
+      var productId = this.errorCodeTable.rows('.selected').data()[0].productId;
+      var errorCode = this.errorCodeTable.rows('.selected').data()[0].errorCode;
+      var versionNumber = this.errorCodeTable.rows('.selected').data()[0].versionNumber;
+
+      let slectedBankId = window.btoa(bankId);
+      let selectedServiceId = window.btoa(serviceId);
+      let slectedProductId = window.btoa(productId);
+      let slectedErrorCode = window.btoa(errorCode);
+
+      let selectedVersionNumebr = window.btoa(versionNumber);
+
+      this.router.navigate(['./home/parameter/updateExternalErrorCode/' + slectedBankId + '/' + selectedServiceId + '/' + slectedProductId + '/' + slectedErrorCode + '/' + selectedVersionNumebr]);
+    }
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.externalErrCodeDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getExternalErrorCode();
+          this.getBankId();
+          $("#bankId_search").on("select2:select", (e) => { this.getProductId(e.params.data.id) });
+          $("#productId_search").on("select2:select", (e) => { this.getServiceId(e.params.data.id) });
+
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+  getUploadModal() {
+
+    $("#upload-con").removeClass("uploading");
+    $("#upload-con").removeClass("uploaded");
+    $("#upload-file-modal").modal("show");
+    this.uploadLogs = [];
+   // this.message = [];
+    this.headers = [];
+    this.file = null;
+    //this.message.push("INFO : Plesae choose the excel sheet...");
+    this.setToUploadLogs("info","INFO : Plesae choose the excel sheet...");
+  }
+
+
+  fileList: FileList;
+  getChanged(event) {
+    this.fileList = event.target.files;
+    this.file = event.target.files[0];
+    this.uploadLogs.pop();
+    //this.message.push("INFO : "+this.file.name+"  File choosed. Please Upload now...");
+    this.setToUploadLogs("info","INFO : "+this.file.name+"  File choosed. Please Upload now...");
+    this.showMapping = "N";
+    console.log(this.fileList);
+  }
+  name = 'This is XLSX TO JSON CONVERTER';
+  willDownload = false;
+
+  setDownload(data) {
+    this.willDownload = true;
+    setTimeout(() => {
+      const el = document.querySelector("#download");
+      el.setAttribute("href", `data:text/json;charset=utf-8,${encodeURIComponent(data)}`);
+      el.setAttribute("download", 'xlsxtojson.json');
+    }, 1000)
+  }
+  getFileContent(event) {
+    if (this.file) {
+      setTimeout(() => {
+        this.uploadLogs.pop();
+        this.setToUploadLogs("info","INFO : File is uploading....");
+       // this.message.push("INFO : File is uploading....");
+        $("#upload-con").addClass("uploading");
+
+      }, 200);
+      setTimeout(() => {
+        let workBook = null;
+        let jsonData = null;
+        const reader = new FileReader();
+        reader.readAsBinaryString(this.file);
+        reader.onload = (event) => {
+          const data = reader.result;
+          workBook = XLSX.read(data, { type: 'binary' });
+          jsonData = workBook.SheetNames.reduce((initial, name) => {
+            const sheet = workBook.Sheets[name];
+            var range = XLSX.utils.decode_range(sheet['!ref']);
+            var C, R = range.s.r;
+            for (C = range.s.c; C <= range.e.c; ++C) {
+              var cell = sheet[XLSX.utils.encode_cell({ c: C, r: R })]
+              var hdr = "UNKNOWN " + C;
+              if (cell && cell.t)
+                hdr = XLSX.utils.format_cell(cell);
+              console.log(hdr);
+              this.headers.push(hdr);
+            }
+            initial[name] = XLSX.utils.sheet_to_json(sheet);
+            return initial;
+          }, {});
+
+        }
+
+        if (this.headers) {
+          this.showMapping = "Y";
+          setTimeout(() => {
+            $(".sortable").sortable();
+          }, 300);
+
+
+
+        }
+        this.uploadLogs.pop();
+        //this.message.push("INFO : "+this.file.name+" File is uploaled Successfully");
+        this.setToUploadLogs("info","INFO : "+this.file.name+" File is uploaled Successfully");
+        this.setToUploadLogs("info","INFO :  Checking Field Mapping...");
+        this.setToUploadLogs("info","INFO :  Please Map The field...");
+       // this.message.push("INFO :  Checking Field Mapping...");
+        //this.message.push("INFO :  Please Map The field...");
+        $("#upload-con").addClass("uploaded");
+
+      }, 3000);
+      $(".sortable").sortable();
+    } else{
+      this.uploadLogs.pop();
+      this.setToUploadLogs("warn","WARN :  Please Choose the file...");
+      //this.message.push("WARN :  Please Choose the file...");
+    }
+
+   // $(".sortable").sortable();
+  }
+
+  getSaveExcelMapping() {
+    let mappedList: any = [];
+    $("#id_excel_column li").each(function (index, value) {
+      ;
+      let indexValue = parseInt(value.value);
+
+      console.log(indexValue);
+      console.log(this.mappedList);
+      mappedList.push(indexValue);
+    });
+    const uploadImageData = new FormData();
+    uploadImageData.append('ExcelSheet', this.file, this.file.name);
+
+
+    this.externalErrorCodeService.saveExcelSheet(this.file, mappedList).subscribe((item: any) => {
+      // $("#upload-file-modal").modal("hide");
+      //this.errorCodeTable.draw();
+      console.log(item);
+      if (item) {
+        this.uploadLogs = item;
+       // this.message = (item.message.split("&"));
+       // console.log(this.message);
+        //this.commonServiceProvider.ShowToasts('Excel upload', 'Delete', "suceessfully added ", 'Success');
+
+      }
+    }, e => {
+      //$("#delete-country-detail-modal").modal("hide");
+      this.commonServiceProvider.ShowToasts('Excel upload', 'Delete', "Error In Delete.", 'Danger');
+    }, () => {
+      console.log("finally");
+      $("#page_loader").hide();
+      $("#upload-con").removeClass("uploaded");
+      $("#upload-con").removeClass("uploading");
+    });
+  }
+
+  setToUploadLogs(stat:string,msg:string){
+
+     let logData = new UploadLogs();
+     logData.status = stat;
+     logData.message = msg;
+     this.uploadLogs.push(logData);
+
+  }
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}
+export class BankIds {
+  name: string;
+}
+export class ProductIds {
+  name: string;
+}
+export class ServiceIds {
+  name: string;
+}
+export class UploadLogs {
+  status : string;
+  message : string;
+
+
+
+}
+

@@ -1,0 +1,316 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { OutgoingPayment } from '../models/outgoing-payment.model';
+import { OutgoingPaymentPk } from '../models/outgoing-payment-pk.model';
+import { Moment } from 'moment';
+import { HttpClient } from '@angular/common/http';
+import { IncomingCreditTransferService } from '../services/incoming-credit-transfer.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+    selector: 'app-incoming-payment',
+    templateUrl: './incoming-payment.component.html',
+    styleUrls: ['./incoming-payment.component.css']
+})
+export class IncomingPaymentComponent implements OnInit {
+
+    dateSetting: { start: Moment, end: Moment };
+    selectedRowForDelete: any;
+    incomingPaymentTable: any;
+    coloumDropdown: boolean = false;
+    paymentStatus: any = [];
+    static obj: IncomingPaymentComponent;
+    initialHead: HeaderConfig[] = [
+        { name: "Transaction Id", isSelected: true },
+        { name: "Debitor Id", isSelected: true },
+        { name: "Ordering Account", isSelected: true },
+        { name: "Crediter Id", isSelected: true },
+        { name: "Crediter Account	", isSelected: true },
+        { name: "Transaction Amount	", isSelected: true },
+        { name: "Message Id	", isSelected: false },
+        { name: "Instruction Id	", isSelected: false },
+        { name: "Value Date ", isSelected: true },
+        { name: "Department ", isSelected: false },
+        { name: "Status", isSelected: true },
+        { name: "Description", isSelected: true }];
+
+    statusList:any;
+    tabdata = { pageName: "IncomingPayment", url: "/home/instantPayment/incomingPayment", isPinned: false, isActive: true };
+    statusThemeCode: any = 0;
+    token: any = {};
+    constructor(private http: HttpClient, private _app_config_service: AppConfigurationServiceProvider,
+        private incomingCreditTransferService: IncomingCreditTransferService, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider) {
+          this.token = this.commonServiceProvider.getUserDetailsWithToken();
+    }
+
+
+    ngOnInit() {
+        IncomingPaymentComponent.obj = this;
+        this.getThemeConfig();
+        this.statusList = this.commonServiceProvider.getStatusList();
+    }
+    ngAfterViewInit() {
+        $('[data-toggle="tooltip"]').tooltip();
+        $(".select2").select2();
+
+        var token = this.token;
+        this.incomingPaymentTable = $('#incomingPaymentList').DataTable({
+            "bProcessing": true,
+            "bDeferRender": true,
+            "ordering": true,
+            bAutoWidth: false,
+            bServerSide: true,
+            colReorder: {
+                realtime: false,
+                order: ($("#id-order").val()).split(',').map(Number)
+            },
+            sAjaxSource: this._app_config_service.getRemoteServiceBaseUrl() + 'incoming-credit-transfer-service/incomingCreditTransfer/search',
+            "fnServerParams": function (aoData) {
+                var dataString = IncomingPaymentComponent.obj.getSearchInputs();
+                aoData.push({ name: "searchParam", value: dataString });
+            },
+            "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+                oSettings.jqXHR = $.ajax({
+                    "dataType": 'json',
+                    "type": "GET",
+                    "url": sSource,
+                    "data": aoData,
+                    "beforeSend": function (xhr) {
+                        xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+                    },
+                    "success": fnCallback,
+                    "error": function (e) {
+                        console.log(e.responseJSON);
+                        IncomingPaymentComponent.obj.commonServiceProvider.ShowToasts('Department', 'Search', e.responseJSON.message, 'Danger');
+                    }
+                });
+            },
+            // "bSort": false,
+            "sDom": 'rt<lp>',
+            "aoColumns": [
+                { "mDataProp": "transactionId", "bSortable": true },
+                { "mDataProp": "debiterId", "bSortable": false },
+                { "mDataProp": "orderingCustomerAccount", "bSortable": false },
+                { "mDataProp": "crediterId", "bSortable": false },
+                { "mDataProp": "benCustomerAccount", "bSortable": false },
+                { "mDataProp": "transactionAmount", "bSortable": false },
+                { "mDataProp": "messageId", "bSortable": false },
+                { "mDataProp": "instructionId", "bSortable": false },
+                { "mDataProp": "valueDate", "bSortable": false },
+                { "mDataProp": "department", "bSortable": false },
+                {
+                    "mDataProp": "status", "bSortable": false
+                    /*  "mRender": function (data) {
+                         if (data.toLowerCase() == 'cancel' || data.toLowerCase() == 'processd')
+                             return "Pending Approval";
+                         else if (data.toLowerCase() == 'verified')
+                             return "Approved";
+                         else return data;
+                     } */
+                },
+                { "mDataProp": "statusMessage", "bSortable": false },
+            ]
+        });
+        this.getCheckBoxesModal();
+        $('#incomingPaymentList tbody').on('click', 'tr', (event) => {
+            $(event.currentTarget).toggleClass('selected');
+        });
+    }
+    getSearchInputs() {
+        //return "";
+        let octForSearch: OutgoingPayment = new OutgoingPayment();
+        octForSearch.id = new OutgoingPaymentPk();
+        if ($("#cre_acc").val() !== undefined && $("#cre_acc").val() !== null && $("#cre_acc").val() !== "") {
+            octForSearch.benCustomerAccount = $("#cre_acc").val();
+        }
+        if ($("#deb_acc_no").val() !== undefined && $("#deb_acc_no").val() !== null && $("#deb_acc_no").val() !== "") {
+            octForSearch.orderingCustomerAccount = $("#deb_acc_no").val();
+        }
+        if ($("#amount").val() !== undefined && $("#amount").val() !== null && $("#amount").val() !== "") {
+            octForSearch.transactionAmount = $("#amount").val();
+        }
+        if ($("#value_date").val() !== undefined && $("#value_date").val() !== null && $("#value_date").val() !== "") {
+            octForSearch.valueDate = $("#value_date").val();
+        }
+        if ($("#end2end_id").val() !== undefined && $("#end2end_id").val() !== null && $("#end2end_id").val() !== "") {
+            octForSearch.end2endId = $("#end2end_id").val();
+        }
+        if ($("#transaction_id").val() !== undefined && $("#transaction_id").val() !== null && $("#transaction_id").val() !== "") {
+            octForSearch.transactionId = $("#transaction_id").val();
+        }
+        if ($("#department").val() !== undefined && $("#department").val() !== null && $("#department").val() !== "") {
+            octForSearch.department = $("#department").val();
+        }
+        if ($("#status_dropdown").val() !== undefined && $("#status_dropdown").val() !== null && $("#status_dropdown").val() !== "0") {
+            octForSearch.status = $("#status_dropdown").val();
+        }
+        if (Object.keys(octForSearch).length > 0) {
+            return JSON.stringify(octForSearch);
+        }
+        return "";
+    }
+    addColumn() {
+        this.coloumDropdown = !this.coloumDropdown;
+    }
+
+    getCheckBoxesModal() {
+        for (let index = 0; index < this.initialHead.length; index++) {
+            //const element = array[index];
+            if (!this.initialHead[index].isSelected) {
+                this.incomingPaymentTable.column(index).visible(false);
+            } else {
+                this.incomingPaymentTable.column(index).visible(true);
+            }
+        }
+    }
+
+    searchDepartment() {
+        //console.log(this.octForSearch);
+        this.incomingPaymentTable.draw();
+    }
+
+
+
+    showHideColoum(values: any, data) {
+        //  console.log(data);
+        var newOrder = this.incomingPaymentTable.colReorder.order();
+        var col = parseInt(values.currentTarget.value);
+        var index = jQuery.inArray(col, newOrder);
+
+        if (data.isSelected == true) {
+            this.incomingPaymentTable.column(index).visible(true);
+        } else {
+            this.incomingPaymentTable.column(index).visible(false);
+        }
+
+    }
+
+    saveChanges(val) {
+        var newOrder = this.incomingPaymentTable.colReorder.order();
+        let visibilityValues = [];
+        for (let index = 0; index < this.initialHead.length; index++) {
+            if (this.initialHead[index].isSelected) {
+                visibilityValues.push(index);
+            }
+        }
+        if (val == 0) {
+            $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+        }
+    }
+
+    getPaymentStatus() {
+        this.paymentStatus = []
+        var selectedMessageId: any;
+        var selectedInstructionId: any;
+        if (this.incomingPaymentTable.rows('.selected').data().length == 0) {
+            this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To See Log.", 'Warning');
+        } else if (this.incomingPaymentTable.rows('.selected').data().length > 1) {
+            this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Be Choosed.", 'Warning');
+        } else {
+            selectedMessageId = this.incomingPaymentTable.rows('.selected').data()[0].messageId;
+            selectedInstructionId = this.incomingPaymentTable.rows('.selected').data()[0].instructionId;
+        }
+        if (selectedMessageId && selectedInstructionId) {
+            this.incomingCreditTransferService.getIncomingTransactionLogDetails(selectedMessageId, selectedInstructionId).subscribe(item => {
+                this.paymentStatus = item.aaData;
+                this.paymentStatus.forEach(element => {
+                    if (element.eventCode) {
+                        element.icon = "assets/resources/img/statusiconcolor/" + this.statusThemeCode + '/' + element.eventCode.toLowerCase() + '.png'
+                    }
+                });
+                if (item.code && item.code.toLowerCase != 'success') {
+                    this.commonServiceProvider.ShowToasts('Signature', '', item.message, 'Danger');
+                }
+            }, e => {
+                console.log("error");
+            }, () => {
+                // console.log("finally")
+            });
+        }
+
+    }
+    pacMessage: any;
+    getPacMessage() {
+        this.pacMessage = "";
+        var status: any;
+        var selectedMessageId: any;
+        var selectedInstructionId: any;
+        if (this.incomingPaymentTable.rows('.selected').data().length == 0) {
+            this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To See Log.", 'Warning');
+        } else if (this.incomingPaymentTable.rows('.selected').data().length > 1) {
+            this.commonServiceProvider.ShowToasts('', '', "Multiple Record Not Allowed.", 'Warning');
+        } else {
+            selectedMessageId = this.incomingPaymentTable.rows('.selected').data()[0].messageId;
+            selectedInstructionId = this.incomingPaymentTable.rows('.selected').data()[0].instructionId;
+            status = this.incomingPaymentTable.rows('.selected').data()[0].status;
+        }
+        if (selectedMessageId && selectedInstructionId) {
+            this.incomingCreditTransferService.getCreditPacMessage(selectedMessageId, selectedInstructionId).subscribe(item => {
+                if (item.code && item.code.toLowerCase != 'success') {
+                    this.commonServiceProvider.ShowToasts('Signature', '', item.message, 'Danger');
+                }
+                if (item.aaData[0]) {
+                    this.pacMessage = item.aaData[0].pacsMessage;
+                }
+            }, e => {
+                console.log("error");
+            }, () => {
+                // console.log("finally")
+            });
+        }
+    }
+    getThemeConfig() {
+        this.incomingCreditTransferService.GetThemeConfig().subscribe((item: any) => {
+            if (item.code == undefined) {
+                this.statusThemeCode = item.gridTheme;
+                this.paymentStatus.forEach(element => {
+                    if (element.icon) {
+                        element.icon = "";
+                        element.icon = "assets/resources/img/statusiconcolor/" + this.statusThemeCode + '/' + element.icon + '.png'
+                    }
+                });
+            }
+        }, error => {
+        }, () => {
+        });
+    }
+
+    returnFund() {
+        this.commonServiceProvider.ShowToasts('', '', "Operation Not Available !!", 'Info');
+    }
+    enableButtonByStatus() {
+        var status: any;
+        status = this.incomingPaymentTable.rows('.selected').data()[0].status;
+    }
+
+
+    displayOTC(){
+        var status: any;
+        var selectedMessageId: any;
+        var selectedInstructionId: any;
+        if (this.incomingPaymentTable.rows('.selected').data().length == 0) {
+            this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Display.", 'Warning');
+        } else if (this.incomingPaymentTable.rows('.selected').data().length > 1) {
+            this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Display.", 'Warning');
+        } else {
+            selectedMessageId = this.incomingPaymentTable.rows('.selected').data()[0].messageId;
+            selectedInstructionId = this.incomingPaymentTable.rows('.selected').data()[0].instructionId;
+            status = this.incomingPaymentTable.rows('.selected').data()[0].status;
+        }
+        if (selectedMessageId && selectedInstructionId) {
+            let messageId: any = window.btoa(selectedMessageId);
+            let instructionId: any = window.btoa(selectedInstructionId);
+            this.router.navigate(['./home/instantPayment/displayIncomingPayment/' + messageId + '/' + instructionId]);
+        }
+    }
+
+}
+
+export class HeaderConfig {
+    name: string;
+    isSelected: boolean;
+}

@@ -1,0 +1,160 @@
+import { Component, OnInit } from '@angular/core';
+import { IbanCheckService } from '../../services/iban-check.service';
+import { IBANcheck } from '../../models/IBANcheck.model';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { IBANCheckPk } from '../../models/IBANcheck-pk.model copy';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import * as CryptoJS from 'crypto-js';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-create-iban-check',
+  templateUrl: './create-iban-check.component.html',
+  styleUrls: ['./create-iban-check.component.css']
+})
+export class CreateIbanCheckComponent implements OnInit {
+
+  modalObj: IBANcheck = new IBANcheck();
+  modalIdObj: IBANCheckPk = new IBANCheckPk();
+  validationMessage: any;
+  ibanFlagSlider: boolean = false;
+  bicList:any;
+
+  tabdata = { pageName: "IBAN_CHECK.CREATE.LABEL", url: "/home/parameter/createIBANCheck", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  constructor(private ibanCheckService: IbanCheckService, private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+  }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.ibanCheck, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.ibanCheck, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.modalObj = decryptedData;
+      this.modalIdObj = decryptedData.id;
+      this.modalObj.id =  this.modalIdObj;
+      console.log(this.modalObj)
+      setTimeout(()=>{
+        $("#iban_check_create_bic_dropdown").val(this.modalObj.id.bic).trigger('change');
+      },300);
+      this.ibanFlagSlider = this.modalObj.ibanFlag =='Y'?true:false;
+    }
+  }
+
+  savePageDataToLocal() {
+    this.modalIdObj.bic =  $("#iban_check_create_bic_dropdown").val();
+    this.modalObj.ibanFlag = this.ibanFlagSlider ? 'Y' : 'N';
+    this.modalObj.id =  this.modalIdObj;
+    let saveData = this.modalObj;
+    console.log(saveData);
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.ibanCheck, "Create");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.ibanCheck).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          $(".select2").select2();
+          // this.getPageDataFromLocal();
+          this.getBicData();
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getBicData() {
+    $("#iban_check_create_bic_dropdown").val("0").trigger('change');
+    this.ibanCheckService.getBicDropdown().subscribe(data => {
+      this.bicList = data.data;
+    }, error => {
+      this.commonServiceProvider.ShowToasts('BIC', 'Fetch', error.message, 'Danger');
+    }, () => {
+    });
+
+  }
+  add() {
+    this.validationMessage = {};
+    this.modalIdObj.bic =   $("#iban_check_create_bic_dropdown").val() != 0 ? $("#iban_check_create_bic_dropdown").val() : undefined;
+    this.modalObj.ibanFlag = this.ibanFlagSlider ? 'Y' : 'N';
+    this.modalObj.id =  this.modalIdObj;
+    this.ibanCheckService.createRow(this.modalObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('IBAN Check', 'Create', item.message, 'Success');
+        this.clear();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('IBAN Check', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log(e.message);
+
+    }, () => {
+    });
+  }
+
+  backToList() {
+    this.router.navigate(['./home/parameter/IBANCheck']);
+    this.validationMessage = {};
+  }
+  clear() {
+    this.modalObj = new IBANcheck();
+    this.modalIdObj = new IBANCheckPk();
+    $("#iban_check_create_bic_dropdown").val("0").trigger('change');
+    this.ibanFlagSlider = false;
+    this.validationMessage = {};
+  }
+
+}

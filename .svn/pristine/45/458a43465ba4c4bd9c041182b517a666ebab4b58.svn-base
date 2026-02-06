@@ -1,0 +1,183 @@
+import { Component, OnInit } from '@angular/core';
+import { ChannelDefinitionPk } from '../../models/channel-def-pk.model';
+import { ChannelDefinition } from '../../models/channel-def.model';
+import { ChannelDefinitionService } from '../../services/channel-definition.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TranslateService } from '@ngx-translate/core';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-update-channel-def',
+  templateUrl: './update-channel-def.component.html',
+  styleUrls: ['./update-channel-def.component.css']
+})
+export class UpdateChannelDefComponent implements OnInit {
+
+  channelDefObj: ChannelDefinition = new ChannelDefinition();
+  channelDefIdObj: ChannelDefinitionPk = new ChannelDefinitionPk();
+  bankIdList: any[];
+  selectedBankId: string = "";
+  selectedChannelId: string = "";
+  selectedVersionNumber: any;
+  validationMessage: any;
+
+  channelDefObjCopy: ChannelDefinition = new ChannelDefinition();
+  fieldChangedOrNOt: string = "";
+
+  tabdata = { pageName: "CHANNEL_DEF.UPDATE.LABEL", url: "/home/parameter/updateChannelDefinition", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private channelDefService: ChannelDefinitionService, private toastr: ToastrService,
+    private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private translate: TranslateService
+    , private _app_config_service: AppConfigurationServiceProvider) {
+    this.selectedBankId = window.atob(this.route.snapshot.paramMap.get('bankId'));
+    this.selectedChannelId = window.atob(this.route.snapshot.paramMap.get('channelId'));
+    this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('bankId')+"/"
+      + this.route.snapshot.paramMap.get('channelId')+"/"+this.route.snapshot.paramMap.get('versionNumber');
+    // this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    this.validationMessage = {};
+    this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.channelDefinition, "Update");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.channelDefinition, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.channelDefObj = decryptedData;
+      this.channelDefIdObj = decryptedData.id;
+      this.channelDefObj.id = this.channelDefIdObj;
+      $("#channel_update_bankId_dropdown").val(this.channelDefIdObj.bankId).trigger("change");
+    }
+  }
+
+  savePageDataToLocal() {
+    this.channelDefIdObj.bankId = $("#channel_update_bankId_dropdown").val();
+    this.channelDefObj.id = this.channelDefIdObj;
+    let saveData = this.channelDefObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.channelDefinition, "Update");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.channelDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.updFl == 'Y') {
+        setTimeout(() => {
+          this.getBankIdData();
+          this.getChannelDef();
+          $(".select2").select2();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+  getBankIdData() {
+    this.channelDefService.getBankIdDropdown().subscribe(data => {
+      this.bankIdList = data.data;
+    }, error => {
+      this.commonServiceProvider.ShowToasts('Bank ID', 'Fetch', error.message, 'Danger');
+    }, () => {
+    });
+    $("#channel_create_bankId_dropdown").val("0").trigger('change');
+
+  }
+  getChannelDef() {
+    this.channelDefService.getChannelDefById(this.selectedBankId, this.selectedChannelId, this.selectedVersionNumber).subscribe((item: any) => {
+      this.channelDefObj = item;
+      this.channelDefIdObj = item.id;
+      this.channelDefObjCopy = Object.assign({}, item);
+      setTimeout(() => {
+        $("#channel_update_bankId_dropdown").val(this.channelDefIdObj.bankId).trigger('change');
+        this.getPageDataFromLocal();
+      }, 100);
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Channel Definition', '', item.message, 'Danger');
+      }
+    }, e => {
+      console.log(e);
+    }, () => {
+    });
+  }
+
+  updateChannelDef() {
+    this.validationMessage = {};
+    this.channelDefObj.id = this.channelDefIdObj;
+    this.channelDefObj.id.bankId = $("#channel_update_bankId_dropdown").val();
+
+    if (JSON.stringify(this.channelDefObjCopy) === JSON.stringify(this.channelDefObj)) {
+      this.commonServiceProvider.ShowToasts('Channel Definition', 'No Change', this.fieldChangedOrNOt, 'Danger');
+      return;
+    }
+
+    this.channelDefService.updateChannelDef(this.channelDefObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Channel Definition', 'Create', item.message, 'Success');
+        this.backToList();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('Channel Definition', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      this.commonServiceProvider.ShowToasts('Channel Definition', 'Create', e.message, 'Danger');
+      this.backToList();
+    }, () => {
+    });
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/channelDefinition']);
+  }
+  clear() {
+    this.channelDefObj.channelName = "";
+  }
+
+}

@@ -1,0 +1,9 @@
+export class businessDatePk {
+
+
+bankId:string;
+productId:string;
+businessDate:Date;
+versionNumber:number;
+
+}

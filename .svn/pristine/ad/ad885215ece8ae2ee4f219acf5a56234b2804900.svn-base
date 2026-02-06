@@ -1,0 +1,83 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.updFl == 'Y'">
+      <div class="col-md-12">
+          <div class="card ipsh-card">
+              <div class="card-header">
+                  <h3 class="card-title"><i
+                          class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'LIMIT_ENQUIRY.LABEL.UPDATE' | translate }}
+                  </h3>
+
+                  <div class="card-tools">
+                      <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                          <i class="fas fa-minus"></i>
+                      </button>
+                  </div>
+              </div>
+              <!-- /.card-header -->
+              <div class="card-body">
+                  <div class="row">
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label for="bankId">{{ 'LIMIT_ENQUIRY.FORM.BANK_ID' | translate }}</label>
+                          <input type="text" class="form-control required-input" [(ngModel)]="saveLimEnqObj.bankId"
+                               [ngClass]="{'warring-input': validationMessage['id.bankId'] != undefined}" id="bankId" [placeholder]="'LIMIT_ENQUIRY.FORM.BANK_ID' | translate" value="" readonly>
+                        </div>
+
+                        <div class="form-group">
+                          <label for="productId">{{ 'LIMIT_ENQUIRY.FORM.PRODUCT_ID'  | translate }}</label>
+                          <input type="text" class="form-control required-input" [(ngModel)]="saveLimEnqObj.productId"
+                               [ngClass]="{'warring-input': validationMessage['id.productId'] != undefined}" id="productId" [placeholder]="'LIMIT_ENQUIRY.FORM.PRODUCT_ID' | translate" value="" readonly>
+                        </div>
+                        <div class="form-group">
+                          <label for="limitAmount">{{ 'LIMIT_ENQUIRY.FORM.LIMIT_AMOUNT'  | translate }}</label>
+                          <input type="text" class="form-control required-input" [(ngModel)]="saveLimEnqObj.limitAmount"
+                               [ngClass]="{'warring-input': validationMessage['id.limitAmount'] != undefined}" id="limitAmount" [placeholder]="'LIMIT_ENQUIRY.FORM.LIMIT_AMOUNT' | translate" value="">
+                        </div>
+
+                      </div>
+                      <!-- /.col -->
+                      <div class="col-md-6">
+
+                        <div class="form-group">
+                          <label for="limitCat">{{ 'LIMIT_ENQUIRY.FORM.LIMIT_CAT'  | translate }}</label>
+                          <input type="text" class="form-control required-input" [(ngModel)]="saveLimEnqObj.limitCat"
+                               [ngClass]="{'warring-input': validationMessage['id.limitCat'] != undefined}" id="limitCat" [placeholder]="'LIMIT_ENQUIRY.FORM.LIMIT_CAT' | translate" value="" readonly>
+                        </div>
+                        <div class="form-group">
+                          <label for="limitCurrency">{{ 'LIMIT_ENQUIRY.FORM.LIMIT_CURRENCY' | translate }}</label>
+                          <input type="text" class="form-control required-input" [(ngModel)]="saveLimEnqObj.limitCurrency"
+                               [ngClass]="{'warring-input': validationMessage.limitCurrency != undefined}" id="limitCurrency"  [placeholder]="'LIMIT_ENQUIRY.FORM.LIMIT_CURRENCY' | translate" value="" >
+                        </div>
+
+                      </div>
+                      <!-- /.col -->
+                  </div>
+              </div>
+              <!-- /.card-body -->
+
+              <div class="card-footer clearfix">
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="update()">
+                    {{ 'BUTTON.UPDATE' | translate }}
+                </button>
+
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                    {{ 'BUTTON.CLEAR' | translate }}
+                </button>
+
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="back()">
+                  {{ 'BUTTON.LIST' | translate }}
+              </button>
+
+            </div>
+              <!-- /.card-footer-->
+          </div>
+      </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.updFl == 'N'">
+      <div class="col-md-12">
+          <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+      </div>
+  </div>
+  </section>
+

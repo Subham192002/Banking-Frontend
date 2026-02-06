@@ -1,0 +1,129 @@
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.updFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i
+                            class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'NOTIFY_DEF.UPDATE.LABEL' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="bankId">{{ 'NOTIFY_DEF.UPDATE.BANK_ID' | translate }}</label>
+                                    <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigIdObj.bankId"
+                                    id="bankId"  disabled>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="serviceId">{{ 'NOTIFY_DEF.UPDATE.SERVICE_ID' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigIdObj.serviceId"
+                                      id="serviceId"  disabled>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="errorValue">{{ 'NOTIFY_DEF.UPDATE.ERR_VAL' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigIdObj.errorValue"
+                                      id="errorValue"  disabled>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="snmpPort">{{ 'NOTIFY_DEF.UPDATE.SNMP_PORT' | translate }}</label>
+                                 <span class="error-msg-span">{{validationMessage.snmpPort}}</span>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigObj.snmpPort"
+                                    [ngClass]="{'warring-input': validationMessage.snmpPort != undefined}"id="snmpPort" placeholder="SNMP Port" value="">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="emailId">{{ 'NOTIFY_DEF.UPDATE.EMAIL' | translate }}</label>
+                                 <span class="error-msg-span">{{validationMessage.emailId}}</span>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigObj.emailId"
+                                    [ngClass]="{'warring-input': validationMessage.emailId != undefined}"id="emailId" placeholder="Email Id" value="">
+                            </div>
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+
+                            <div class="form-group">
+                                <label for="productId">{{ 'NOTIFY_DEF.UPDATE.PROD_ID' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigIdObj.productId"
+                                      id="productId"  disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="errorTag">{{ 'NOTIFY_DEF.UPDATE.ERR_TAG' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigIdObj.errorTag"
+                                      id="errorTag"  disabled>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="snmpIp">{{ 'NOTIFY_DEF.CREATE.SNMP_IP' | translate }}</label>
+                                 <span class="error-msg-span">{{validationMessage.snmpIp}}</span>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigObj.snmpIp" id="snmpIp"
+                                [ngClass]="{'warring-input': validationMessage.snmpIp != undefined}" placeholder="SNMP IP" value="">
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="smsTel">{{ 'NOTIFY_DEF.UPDATE.SMS_TEL' | translate }}</label>
+                                <span class="error-msg-span">{{validationMessage.smsTel}}</span>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigObj.smsTel"
+                                [ngClass]="{'warring-input': validationMessage.smsTel != undefined}" id="smsTel" placeholder="Tel Number" value="">
+                            </div>
+                            <label for="smsTel">{{ 'NOTIFY_DEF.UPDATE.SMS_TEL' | translate }}</label>
+                            <div class="form-group clearfix pdng_tp7">
+                                <div class="icheck-primary d-inline pdng_rt">
+                                  <input type="checkbox" id="checkboxPrimary1" (change) = "checkItem('email',$event)" [checked]="notificationConfigObj.emailNotify=='Y'" >
+                                  <label for="checkboxPrimary1">
+                                   Email
+                                  </label>
+                                </div>
+                                <div class="icheck-primary d-inline pdng_rt">
+                                  <input type="checkbox" id="checkboxPrimary2" (change) = "checkItem('sms',$event)" [checked]="notificationConfigObj.smsNotify=='Y'">
+                                  <label for="checkboxPrimary2">
+                                    SMS
+                                  </label>
+                                </div>
+                                <div class="icheck-primary d-inline pdng_rt">
+                                  <input type="checkbox" id="checkboxPrimary3" (change) = "checkItem('snmp',$event)" [checked]="notificationConfigObj.snmpNotify=='Y'">
+                                  <label for="checkboxPrimary3">
+                                    SNMP
+                                  </label>
+                                </div>
+                              </div>
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                     <button type="button" class="btn btn-primary action-btn float-right" (click)="updateNotificationDefifnition()">
+                        {{ 'BUTTON.UPDATE' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                        {{ 'BUTTON.LIST' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                        {{ 'BUTTON.CLEAR' | translate }}
+                    </button>
+
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.updFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+    </section>

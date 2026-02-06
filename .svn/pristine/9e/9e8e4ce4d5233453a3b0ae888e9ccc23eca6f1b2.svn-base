@@ -1,0 +1,94 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i
+                            class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'DEPARTMENT.CREATE.LABEL' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+
+
+
+                            <!-- <div class="form-group">
+                                <label for="departmentName">{{ 'DEPARTMENT.CREATE.BANK_CODE' | translate }}</label>
+                                <span class="error-msg-span">{{validationMessage["id.bic"]}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="departmentIdObj.bic"
+                                    [ngClass]="{'warring-input': validationMessage['id.bic'] != undefined}"
+                                    id="departmentName" placeholder="Bank ID" value="">
+                            </div> -->
+
+                            <div class="form-group">
+                                <label for="departmentName">{{ 'DEPARTMENT.CREATE.DEP_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.departmentName}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="departmentObj.departmentName"
+                                    [ngClass]="{'warring-input': validationMessage.departmentName != undefined}"
+                                    id="departmentName" [placeholder]="'DEPARTMENT.CREATE.DEP_NAME' | translate" value="">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="departmentName">{{ 'DEPARTMENT.CREATE.IPS_CODE' | translate }}</label>
+                                <!-- <span class="error-msg-span">{{validationMessage.ipsCode}}</span> -->
+                                <!-- [ngClass]="{'warring-input': validationMessage.ipsCode != undefined}" -->
+                                <input type="text" class="form-control" [(ngModel)]="departmentObj.ipsCode"
+                                    id="departmentName" [placeholder]="'DEPARTMENT.CREATE.IPS_CODE' | translate" value="">
+                            </div>
+
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="department">{{ 'DEPARTMENT.CREATE.DEP_CODE' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage["id.dep"]}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="departmentIdObj.dep"
+                                    [ngClass]="{'warring-input': validationMessage['id.dep'] != undefined}"
+                                    id="department" [placeholder]="'DEPARTMENT.CREATE.DEP_CODE' | translate" value="">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="department">{{ 'DEPARTMENT.CREATE.SARIE_DEPARTMENT' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.sarieDepartment}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="departmentObj.sarieDepartment"
+                                    [ngClass]="{'warring-input': validationMessage.sarieDepartment!= undefined}"
+                                    id="department" [placeholder]="'DEPARTMENT.CREATE.SARIE_DEPARTMENT' | translate" value="">
+                            </div>
+
+
+
+                        </div>
+                    </div>
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="addDepartment()">
+                        {{ 'BUTTON.ADD' | translate }}
+                    </button>
+                    <button type="button"  class="btn btn-primary action-btn float-right" (click)="clear()">
+                        {{ 'BUTTON.CLEAR' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                      {{ 'BUTTON.LIST' | translate }}
+                    </button>
+
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+</section>

@@ -1,0 +1,8 @@
+export class currencyCutofSearchModel {
+  bankId:string
+  productId:string
+  currencyCode:string
+  cutType:Number
+  versionNumber:Number
+  status:string
+  }

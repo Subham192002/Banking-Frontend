@@ -1,0 +1,36 @@
+export class SadadBiller {
+	nickName: string;
+	bankReference: string;
+	messageType: string;
+	dueAmount: number;
+	dueDate: Date;
+	lastPaidAmount: number;
+	lastPaidLcy: number;
+	partialAllowed: number;
+	status: string;
+	paymentStatus: string;
+	statusDcr: string;
+	verCount: number;
+	proid: string;
+	verId1: string;
+	verId2: string;
+	verId3: string;
+	dateCreated: Date;
+	dateVer1: Date;
+	dateVer2: Date;
+	dateVer3: Date;
+	fileReference: string;
+	dateRange: any;
+	billReference: string;
+	billerName: string;
+	customerId: string;
+	partialPay: number;
+	paidAmount: string;
+	billerId: string;
+	description: string;
+	oldBillerId: string;
+	oldBillRef: string;
+	dueToday: string;
+	payStatus: string;
+  billType : string;
+}

@@ -1,0 +1,9 @@
+export class StandInPaymentSearch {
+
+    transRef: string;
+    bankRef: string;
+    accountNumber: string;
+    transactionDate: string;
+    crdrFlag: string;
+    direction: string;
+}

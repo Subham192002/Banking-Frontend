@@ -1,0 +1,174 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'NWDEFN_DETAIL.VERIFY.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row new-record" *ngIf="nwDefNewObject">
+            <div class="col-md-6">
+
+              <div class="form-group">
+                <div class="form-group col-md-6" *ngIf="nwDefNewObjectPk.networkId"></div>
+                <label for="bankName">{{ 'NWDEFN_DETAIL.CREATE.NETWORK_ID' | translate }}</label>
+                <span class="old-record-span">
+                  {{nwDefOldObjectPk.networkId}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="nwDefNewObjectPk.networkId"
+                      id="network_Id" placeholder="Network ID" value="" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <div class="form-group col-md-6" *ngIf="nwDefNewObject.bankId"></div>
+                <label for="bankName">{{ 'NWDEFN_DETAIL.CREATE.BANK_ID' | translate }}</label>
+                <span class="old-record-span">
+                  {{nwDefOldObject.bankId}}</span>
+                <input type="text" class="form-control " [(ngModel)]="nwDefNewObject.bankId"
+                      id="idBankId" placeholder="Bank ID" value="" readonly>
+              </div>
+            </div>
+            </div>
+            <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <div class="form-group col-md-6" *ngIf="nwDefNewObject.service"></div>
+                <label for="domesticId">{{ 'NWDEFN_DETAIL.CREATE.SERVICE' | translate }}</label>
+                <span class="old-record-span">
+                  {{nwDefOldObject.service}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="nwDefNewObject.service"
+                         id="service" placeholder="Service" value="" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <div class="form-group col-md-6" *ngIf="nwDefNewObject.protocol"></div>
+                <label for="primaryCountry">{{ 'NWDEFN_DETAIL.CREATE.PROTOCOL' | translate }}</label>
+                <span class="old-record-span">
+                  {{nwDefOldObject.protocol}}</span>
+                <input type="text" class="form-control " [(ngModel)]="nwDefNewObject.protocol"
+                          id="idProtocol" placeholder="Protocol" value="" readonly>
+              </div>
+
+
+            </div>
+            </div>
+            <!-- /.col -->
+            <div class="row">
+            <div class="col-md-6">
+
+              <div class="form-group">
+                <div class="form-group col-md-6" *ngIf="nwDefNewObject.adapterId"></div>
+                <label>{{ 'NWDEFN_DETAIL.CREATE.ADAPTER_ID' | translate }}</label>
+                <span class="old-record-span">
+                  {{nwDefOldObject.adapterId}}</span>
+                <input type="text" class="form-control " [(ngModel)]="nwDefNewObject.adapterId"
+                         id="idadapterId" placeholder="Adapter ID" value="" readonly>
+
+              </div>
+            </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <div class="form-group col-md-6" *ngIf="nwDefNewObject.adapterType"></div>
+                  <label for="domesticId">{{'NWDEFN_DETAIL.CREATE.ADAPTER_TYPE' | translate}}</label>
+                  <span class="old-record-span">
+                    {{nwDefOldObject.adapterType}}</span>
+                  <input type="text" class="form-control " [(ngModel)]="nwDefNewObject.adapterType"
+                       id="network_Id" placeholder="Adapter Type " value="" readonly>
+                </div>
+
+            </div>
+            </div>
+            <!-- <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="bic">{{ 'NWDEFN_DETAIL.CREATE.TEMPLATE_ID' | translate }}</label>
+
+                  <input type="text" class="form-control required-input" [(ngModel)]="nWDeftnDetailObj.templateId" id="templateId"
+                         maxlength="35"  placeholder="Template ID" value="" readonly>
+                </div>
+
+
+              </div>
+            </div> -->
+
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button *ngIf="screenPermissions.verFl == 'Y'" type="button" class="btn btn-secondary action-btn float-right"
+          (click)="rejectModal()">
+          {{ 'BUTTON.REJECT' | translate }}
+        </button>
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="verifyModal()">
+            {{ 'BUTTON.APPROVE' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+
+
+        </div>
+
+        <div class="modal fade" data-backdrop="static" id="verify-confirmation-modal" tabindex="-1" role="dialog">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h4 class="modal-title">{{ 'NWDEFN_DETAIL.MODAL.VERIFY.LABEL' | translate }}</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body">
+                <p> {{ 'NWDEFN_DETAIL.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="verifyNwDeftnDetail()"> {{ 'BUTTON.YES' | translate }}</button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="modal fade" data-backdrop="static" id="idRejectNwModal" tabindex="-1" role="dialog">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h4 class="modal-title">{{ 'NWDEFN_DETAIL.MODAL.REJECT.LABEL' | translate }}</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body">
+                <p> {{ 'NWDEFN_DETAIL.MODAL.REJECT.CONFIRMATION' | translate }}</p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+                  (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="rejectNwDefinition()">
+                  {{ 'BUTTON.YES' | translate }}</button>
+              </div>
+            </div>
+            <!-- /.modal-content -->
+          </div>
+          <!-- /.modal-dialog -->
+        </div>
+
+
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+</section>

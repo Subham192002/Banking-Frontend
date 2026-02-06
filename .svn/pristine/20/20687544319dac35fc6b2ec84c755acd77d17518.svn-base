@@ -1,0 +1,200 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { DepartmentPk } from 'src/app/admin/parameter/models/department-pk.model';
+import { DepartmentService } from '../../services/department.service';
+import { Department } from 'src/app/admin/parameter/models/department.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+
+declare var $: any;
+@Component({
+  selector: 'app-verify-department',
+  templateUrl: './verify-department.component.html',
+  styleUrls: ['./verify-department.component.css']
+})
+export class VerifyDepartmentComponent implements OnInit {
+  selectedBic: string;
+  slectedVersionNumber: string;
+  departmentOldObj: Department = new Department();
+  departmentIdOldObj: DepartmentPk = new DepartmentPk();
+  selectedDep: string;
+  departmentNewObj: Department = new Department();
+  departmentIdNewObj: DepartmentPk = new DepartmentPk();
+  recordStatus: string;
+  selectedRowForDelete: any;
+  screenPermissions: any = {};
+  navigationSubscription: any;
+  tabdata = { pageName: "DEPARTMENT.VERIFY.LABEL", url: "/home/parameter/verifyDepartment", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  constructor(private departmentService: DepartmentService, private toastr: ToastrService, private router: Router,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+
+    /*  this.router.routeReuseStrategy.shouldReuseRoute = function(){
+       return false;
+    } */
+    this.navigationSubscription = this.router.events.subscribe((e: any) => {
+      // If it is a NavigationEnd event re-initalise the component
+      if (e instanceof NavigationEnd) {
+        this.selectedBic = window.atob(this.route.snapshot.paramMap.get('bic'));
+        this.selectedDep = window.atob(this.route.snapshot.paramMap.get('dep'));
+        this.slectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+        this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('bic')+"/"+
+          this.route.snapshot.paramMap.get('dep')+"/"+this.route.snapshot.paramMap.get('versionNumber');
+        this.router.navigated = false;
+        this.checkAndGetScreenPermission();
+      }
+    });
+
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+
+  }
+  ngOnDestroy() {
+    // avoid memory leaks here by cleaning up after ourselves. If we
+    // don't then we will continue to run our initialiseInvites()
+    // method on every navigationEnd event.
+    if (this.navigationSubscription) {
+      this.navigationSubscription.unsubscribe();
+    }
+
+  }
+  getData() {
+    this.departmentService.getToBeVerifiedData(this.selectedBic, this.selectedDep).subscribe(item => {
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('Department', 'Verify', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.departmentOldObj = item.oldObj;
+          if (item.oldObj.id) {
+            this.departmentIdOldObj = item.oldObj.id;
+            this.departmentOldObj.id = this.departmentIdOldObj;
+          }
+        }
+        if (item.newObj) {
+          this.departmentNewObj = item.newObj;
+          if (item.newObj && item.newObj.status) {
+            this.recordStatus = item.newObj.status;
+          }
+          if (item.newObj.id) {
+            this.departmentIdNewObj = item.newObj.id;
+            this.departmentNewObj.id = this.departmentIdNewObj;
+          }
+        }
+      }
+    }, err => { })
+  }
+  verifyDepartment() {
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.selectedRowForDelete = {};
+      this.selectedRowForDelete = {
+        "bic": this.selectedBic,
+        "dep": this.selectedDep,
+        "versionNumber": this.slectedVersionNumber
+      }
+      this.departmentService.deleteDepartment(this.selectedRowForDelete).subscribe((item: any) => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Department', 'Verify', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Department', 'Verify', item.message, 'Danger');
+        }
+        this.backToList();
+
+      }, e => {
+        $("#verify-confirmation-modal").modal("hide");
+        this.commonServiceProvider.ShowToasts('Department', 'Delete', "Deletion Failed.", 'Danger');
+        console.log(e.message)
+      }, () => {
+
+      });
+    } else {
+      var id = {
+        "bic": this.selectedBic,
+        "dep": this.selectedDep,
+        "versionNumber": this.slectedVersionNumber
+      };
+      this.departmentService.verifyDepartment(id).subscribe(data => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Department', 'Verify', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Department', 'Verify', data.message, 'Danger');
+        }
+        this.backToList();
+      }, (e) => {
+        $("#verify-confirmation-modal").modal("hide");
+        console.log(e.message)
+      }, () => {
+
+      })
+    }
+  }
+  rejectDepartment() {
+    if (this.selectedBic) {
+      var id = {
+        "bic": this.selectedBic,
+        "dep": this.selectedDep,
+        "versionNumber": this.slectedVersionNumber
+      };
+      this.departmentService.rejectDepartment(id).subscribe(data => {
+        $("#reject-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Department', 'Reject', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Department', 'Reject', data.message, 'Danger');
+        }
+        this.backToList()
+      }, (e) => {
+        $("#reject-confirmation-modal").modal("hide");
+        console.log(e.message)
+      })
+    }
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        //this.screenPermissions = item
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.department).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == 'Y') {
+        setTimeout(() => {
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/department']);
+  }
+  verifyModal() {
+    $("#verify-confirmation-modal").modal("show");
+  }
+  rejectModal() {
+    $("#reject-confirmation-modal").modal("show");
+  }
+  cancelConfirmation() {
+    this.selectedRowForDelete = {};
+    $("#verify-confirmation-modal").modal("hide");
+    $("#reject-confirmation-modal").modal("hide");
+  }
+}

@@ -1,0 +1,276 @@
+
+<section class="content" id="id-enter">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="grid">
+                <div class="grid-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card ipsh-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                                        {{ 'INCRTG.SEARCH.LABEL' | translate }}
+                                    </h3>
+                                    <div class="card-tools">
+                                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                    </div>
+
+                                </div>
+                                <!-- /.card-header -->
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="department">{{ 'INCRTG.SEARCH.DEPARTMENT' | translate
+                                                    }}</label>
+                                                    <ng-select [(ngModel)]="searchObj.dep "  name="dep">
+                                                      <ng-option *ngFor="let item of depObj" [value]="item.value">{{
+                                                        item.value }}
+                                                      </ng-option>
+
+                                                    </ng-select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                          <div class="form-group">
+                                              <label for="messageType">{{ 'INCRTG.SEARCH.MESSAGE_TYPE' | translate }}<a class="psh-label-requried"></a></label>
+                                              <input type="text" class="form-control required-input" [(ngModel)]="searchObj.msgType"
+                                                   id="messageType" [placeholder]="'INCRTG.SEARCH.MESSAGE_TYPE' | translate" value="">
+                                            </div>
+                                      </div>
+
+                                    </div>
+                                    <div class="row">
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="fromDate">{{ 'INCRTG.SEARCH.FROM_DATE' | translate }}<a class="psh-label-requried"></a></label>
+                                            <input type="text"
+                                              placeholder="{{'INCRTG.SEARCH.FROM_DATE' | translate}}"
+                                              class="form-control cib-date-form-control" cibDatepicker   dateFormat="dd-mm-yyyy"
+                                              id="fromDate" />
+                                          </div>
+                                      </div>
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="toDate">{{ 'INCRTG.SEARCH.TO_DATE' | translate }}<a class="psh-label-requried"></a></label>
+                                            <input type="text"
+                                              placeholder="{{'INCRTG.SEARCH.TO_DATE' | translate}}"
+                                              class="form-control cib-date-form-control" cibDatepicker   dateFormat="dd-mm-yyyy"
+                                              id="toDate" />
+                                          </div>
+                                      </div>
+                                    </div>
+                                    <div class="row">
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="messageType">{{ 'INCRTG.SEARCH.TRANS_REF' | translate }}<a class="psh-label-requried"></a></label>
+                                            <input type="text" class="form-control required-input" [(ngModel)]="searchObj.trnNumber"
+                                                 id="channelId" [placeholder]="'INCRTG.SEARCH.TRANS_REF' | translate" value="">
+                                          </div>
+                                      </div>
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="relRef">{{ 'INCRTG.SEARCH.REL_REF' | translate }}<a class="psh-label-requried"></a></label>
+                                            <input type="text" class="form-control required-input" [(ngModel)]="searchObj.field21"
+                                                id="relRef" [placeholder]="'INCRTG.SEARCH.REL_REF' | translate" value="">
+                                          </div>
+                                      </div>
+                                    </div>
+                                    <div class="row">
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="fromAmount">{{ 'INCRTG.SEARCH.FROM_AMOUNT' | translate }}<a class="psh-label-requried"></a></label>
+                                            <input type="text" class="form-control required-input" [(ngModel)]="searchObj.amount"
+                                                 id="fromAmount" [placeholder]="'INCRTG.SEARCH.FROM_AMOUNT' | translate" value="">
+                                          </div>
+                                      </div>
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="toAmount">{{ 'INCRTG.SEARCH.TO_AMOUNT' | translate }}<a class="psh-label-requried"></a></label>
+                                            <input type="text" class="form-control required-input" [(ngModel)]="searchObj.amount"
+                                                id="toAmount" [placeholder]="'INCRTG.SEARCH.TO_AMOUNT' | translate" value="">
+                                          </div>
+                                      </div>
+                                    </div>
+                                    <div class="row">
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="currency">{{ 'INCRTG.SEARCH.CURRENCY' | translate }}<a class="psh-label-requried"></a></label>
+                                            <input type="text" class="form-control required-input" [(ngModel)]="searchObj.curCode"
+                                                id="currency" [placeholder]="'INCRTG.SEARCH.CURRENCY' | translate" value="">
+                                          </div>
+                                      </div>
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="status">{{ 'INCRTG.SEARCH.STATUS' | translate
+                                                }}</label>
+                                            <ng-select #status [placeholder]="'INCRTG.SEARCH.STATUS' | translate"
+                                                 name="status"[(ngModel)]="searchObj.status"[items]="statusList" bindLabel="display" bindValue="code">
+                                                <ng-template ng-header-tmp>
+                                                    <input class="select-filter-input" type="text"
+                                                        (input)="status.filter($event.target.value)" />
+                                                </ng-template>
+                                            </ng-select>
+                                        </div>
+                                    </div>
+                                    </div>
+                                    <div class="row">
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="sortBy">{{ 'INCRTG.SEARCH.SORT_BY' | translate }}<a class="psh-label-requried"></a></label>
+                                            <ng-select #orderBy [placeholder]="'INCRTG.SEARCH.STATUS' | translate"
+                                            name="orderBy"[(ngModel)]="searchObj.orderBy"[items]="orderByStatus" bindLabel="display" bindValue="code">
+                                           <ng-template ng-header-tmp>
+                                               <input class="select-filter-input" type="text"
+                                                   (input)="orderBy.filter($event.target.value)" />
+                                           </ng-template>
+                                       </ng-select>
+                                          </div>
+                                      </div>
+                                      <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="fromBic">{{ 'INCRTG.SEARCH.FROM_BIC' | translate }}<a class="psh-label-requried"></a></label>
+                                            <input type="text" class="form-control required-input" [(ngModel)]="searchObj.fromBic"
+                                                id="fromBic" [placeholder]="'INCRTG.SEARCH.FROM_BIC' | translate" value="">
+                                          </div>
+                                      </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer clearfix">
+                                    <button type="button" class="btn btn-primary action-btn float-right"
+                                        (click)="clear()">
+                                        {{ 'INCRTG.BUTTONS.CLEAR' | translate }}
+                                    </button>
+                                    <button type="button" class="btn btn-primary action-btn float-right"
+                                        (click)="search()">
+                                        {{ 'INCRTG.BUTTONS.SEARCH' | translate }}
+                                    </button>
+                                </div>
+
+                            </div>
+
+                        </div>
+                        <div class="col-md-12">
+                            <div class="card ipsh-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{
+                                        'INCRTG.SEARCH.RESULT' |
+                                        translate }}
+                                    </h3>
+
+                                    <div class="card-tools">
+                                        <!-- <button type="button" class="btn btn-tool" (click)="addColumn()">
+                                    <i class="fas fa-plus-square"></i>
+                                    <div class="add-dropdown-menu"
+                                        [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                                        <div *ngFor="let head of initialHead;let i=index;">
+                                            <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i"
+                                                name="hide" [(ngModel)]="head.isSelected"
+                                                (change)="showHideColoum($event,head)">
+                                            <label for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                                        </div>
+                                        <div class="divider"></div>
+                                        <div>
+                                            <button type="button" id="id_save1"
+                                                class="btn btn-primary btn-block btn-sm"
+                                                (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                                        </div>
+                                    </div>
+                                </button>
+                                <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                                    <i class="fas fa-save"></i>
+                                </button> -->
+                                    </div>
+                                </div>
+                                <!-- /.card-header -->
+                                <div class="card-body">
+                                    <div class="row mb-2">
+                                        <div class="col-md-12">
+                                            <div class="bs-example">
+                                                <ul class="nav nav-pills table-status-badge">
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="incomingRoutingTable"
+                                            class="table table-bordered table-hover dataTable responsive ipsh-grid ">
+                                            <thead id="id-table-head">
+                                                <tr>
+                                                    <th *ngFor="let head of initialHead">{{ get(head.name) |
+                                                        translate
+                                                        }}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <!-- /.table-responsive -->
+                                </div>
+                                <!-- /.card-body -->
+                                <div class="card-footer clearfix">
+
+                                    <!-- <button *ngIf="screenPermissions.delFl == 'Y'" type="button"
+                          class="btn btn-secondary action-btn float-right" (click)="delete()">
+                          {{ 'BUTTON.DELETE' | translate }}
+                        </button> -->
+                                    <!-- <button *ngIf="screenPermissions.updFl == 'Y'" type="button"
+                          class="btn btn-primary action-btn float-right" (click)="update()">
+                          {{ 'BUTTON.UPDATE' | translate }}
+                        </button> -->
+                                    <button type="button" class="btn btn-secondary action-btn float-right"
+                                        (click)="disApprove()">
+                                        {{ 'INCRTG.BUTTONS.DISAPPROVE' | translate }}
+
+                                    </button>
+                                    <button *ngIf="screenPermissions.verFl == 'Y'" type="button"
+                                        class="btn btn-secondary action-btn float-right" (click)="approve()">
+                                        {{ 'INCRTG.BUTTONS.APPROVE' | translate }}
+
+                                    </button>
+
+                                    <button *ngIf="screenPermissions.addFl == 'Y'" type="button"
+                                        class="btn btn-primary action-btn float-right" (click)="complete()">
+                                        {{ 'INCRTG.BUTTONS.COMPLETE' | translate }}
+
+                                    </button>
+
+
+                                </div>
+                                <!-- /.card-footer -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" data-backdrop="static" id="idNwDeleteModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{'ALMSYS.MODAL.DELETE.LABEL' | translate}}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>{{'ALMSYS.MODAL.DELETE.CONFIRMATION' | translate}}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+                        (click)="cancelDelete()"> {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="deleteAlmSys()">
+                        {{ 'BUTTON.YES' | translate }}</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+</section>

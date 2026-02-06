@@ -1,0 +1,76 @@
+<div class="sidebar shadow">
+    <div class="text-center">
+        <img src="assets/resources/img/logo/D360-logo-primary.png" style="width: 90px;" />
+    </div>
+    <div style="cursor: pointer;" class="text-center dashboard-menu" *ngFor="let item of menuObj;">
+
+        <div class="sidebarsubmenu p-2 rounded">
+
+            <div class="sidebar-menu-group ml-0">
+                <ul class="list-unstyled mb-0">
+                    <ng-container *ngFor="let subMenu of item.childMenu;let j = index;">
+                        <li class="media" *ngIf="j < 12" (click)="goTo(item,subMenu.url)">
+
+
+                            <!-- <i class="" [ngClass]="subMenu.css"></i> -->
+                            <span class="media-icon">
+                <img [src]="'assets/resources/img/sidemenu/'+subMenu.id+'.svg'">
+              </span>
+                            <div class="media-body small">
+                                <h6 class="mt-0">
+                                    {{subMenu.name}}
+
+                                </h6>
+
+                            </div>
+                            <!-- <i class="far fa-star fav"></i> -->
+                        </li>
+
+                    </ng-container>
+                </ul>
+            </div>
+
+            <div class="sidebar-menu-group ml-0" *ngIf="item.childMenu.length > 10">
+                <ul class="list-unstyled mb-0">
+                    <ng-container *ngFor="let subMenu of item.childMenu;let j = index;">
+                        <li class="media" *ngIf="j >= 12 && j < 23" (click)="goTo(item,subMenu.url)">
+
+                            <!-- <i class="" [ngClass]="subMenu.css"></i> -->
+                            <span class="media-icon">
+                <img [src]="'assets/resources/img/sidemenu/'+subMenu.id+'.svg'">
+              </span>
+                            <div class="media-body small">
+                                <h6 class="mt-0">
+                                    {{subMenu.name}}
+
+                                </h6>
+
+                            </div>
+                            <!-- <i class="far fa-star fav"></i> -->
+                        </li>
+
+                    </ng-container>
+                </ul>
+            </div>
+
+
+
+        </div>
+
+
+        <div class="dashboard-menu-item " [ngClass]="{'active':item.active}">
+
+
+            <i style="font-size: 1.5rem;" [ngClass]="item.css"></i>
+            <p class="m-0" style="font-size: 0.8rem;"> {{item.name}}
+
+            </p>
+        </div>
+
+    </div>
+
+
+
+
+
+</div>

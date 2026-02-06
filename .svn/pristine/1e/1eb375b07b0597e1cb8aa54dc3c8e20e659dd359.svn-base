@@ -1,0 +1,341 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{
+            'SADAD.DETAILS.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <ul class="ipsh-nav nav nav-pills nav-justified" id="pills-tab" role="tablist">
+            <li class="nav-item" (click)="getAddInfo()">
+              <a class="nav-link no-left-margin active" id="pills-message-tab" data-toggle="pill" href="#pills-message"
+                role="tab" aria-controls="pills-message" aria-selected="true">{{
+                'SADAD.DETAILS.TAB_1' | translate }}</a>
+            </li>
+            <li class="nav-item" (click)="getAccountDetails()">
+              <a class="nav-link" id="pills-account-tab" data-toggle="pill" href="#pills-account" role="tab"
+                aria-controls="pills-account" aria-selected="false">{{
+                'SADAD.DETAILS.TAB_2' | translate }}</a>
+            </li>
+            <li class="nav-item" (click)="getEvents()">
+              <a class="nav-link" id="pills-events-tab" data-toggle="pill" href="#pills-events" role="tab"
+                aria-controls="pills-events" aria-selected="false">{{
+                'SADAD.DETAILS.TAB_3' | translate }}</a>
+            </li>
+            <li class="nav-item" (click)="getAddInfo()">
+              <a class="nav-link" id="pills-other-tab" data-toggle="pill" href="#pills-other" role="tab"
+                aria-controls="pills-other" aria-selected="false">{{
+                'SADAD.DETAILS.TAB_4' | translate }}</a>
+            </li>
+          </ul>
+          <div class="ipsh-tab-content tab-content" id="pills-tabContent">
+            <div class="tab-pane fade show active" id="pills-message" role="tabpanel"
+            aria-labelledby="pills-message-tab">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="card ipsh-card">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col md-12">
+                        <fieldset class="ipsh-fieldset" style="
+                                              min-width: 0;
+                                              padding: 0.5rem;
+                                              margin: 0;
+                                              border: 1px solid #c7c7c7; ">
+                          <legend style="    width: auto;
+
+                                              font-size: 1.2rem;">
+                            {{ 'SADAD.DETAILS.SADAD_TRN' | translate }}
+                          </legend>
+                          <div class="row">
+                            <div class="col-md-6">
+                              <dl class="row">
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.SADAD_PAYMENT_ID' | translate }}</dt>
+                                <dd class="col-sm-7">{{dataObj.id?.sadadPaymentId}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.TRANSACTION_AMOUNT' | translate }}</dt>
+                                <dd class="col-sm-7" *ngIf="dataObj.transactionAmount">
+                                  {{amountFormat(dataObj.transactionAmount)+" "+dataObj.currencyCode}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.CREATED_DATE' | translate }}</dt>
+                                <dd class="col-sm-7" *ngIf="dataObj.dateCre">{{dateFormat(dataObj.dateCre)}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.ODR_CUS_NAME' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.orderingCustomerName}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.INSTRUCTUIION_UUID' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.instructionUuid}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.BILLINGACC' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.billingAccount}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.CHANNEL_ID' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.channelId}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.MOI_SER_CODE' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.moiServiceCode}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.MOI_BEN_ID' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.moiBenefeciaryId}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.REFUND_INITIATED' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.refundInitiated ? 'YES' : 'NO'}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.ORDERING_ACCOUNT' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.orderingCustomerAccount}}
+                                </dd>
+                                
+                              </dl>
+                            </div>
+                            <div class="col-md-6">
+                              <dl class="row">
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.CUST_REF' | translate }}</dt>
+                                <dd class="col-sm-7">{{dataObj.customerReference}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.BANK_REF' | translate }}</dt>
+                                <dd class="col-sm-7">{{dataObj.bankReference}}
+                                </dd>
+                                <dt class="col-sm-5" *ngIf="dataObj.status">
+                                  {{ 'SADAD.FORM.STATUS' | translate }}</dt>
+                                <dd class="col-sm-7" *ngIf="dataObj.status">{{dataObj.status}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.STATUS_DESCRIPTION' | translate }}</dt>
+                                <dd class="col-sm-7">{{dataObj.statusDcr}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.CURR_CODE' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.currencyCode}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.PRODUCT_ID' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.productId}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.SERVICE_ID' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.serviceId}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.BILL_NUMBER' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.billNumber}}
+                                </dd>
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'SADAD.FORM.SADAD_PAY_METHOD' | translate }}
+                                </dt>
+                                <dd class="col-sm-7">{{dataObj.sadadPaymentMethod}}
+                                </dd>
+
+                              </dl>
+                            </div>
+                          </div>
+                        </fieldset>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            </div>
+
+
+            <div class="tab-pane fade" id="pills-account" role="tabpanel" aria-labelledby="pills-account-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'SADAD.DETAILS.LABEL_TAB2' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="table-responsive">
+                                <table id="standinPaymentsList"
+                                  class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                                  <thead id="id-table-head">
+                                    <tr>
+                                      <th *ngFor="let head of initialHead">{{ get(head.name) | translate }}</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr *ngFor="let item of accountDataObj">
+                                      <td>{{item.transRef}}</td>
+                                      <td>{{item.bankRef}}</td>
+                                      <td>{{item.accountNumber}}</td>
+                                      <td>{{item.transactionDate}}</td>
+                                      <td>{{item.curCode}}</td>
+                                      <td>{{amountFormat(item.transactionAmount)}}</td>
+                                      <td><span class="badge badge-success" *ngIf="item.crdrFlag=='C'">Credited</span>
+                                        <span class="badge badge-danger badge-debit" *ngIf="item.crdrFlag=='D'">
+                                          Debited</span>
+                                      </td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="pills-events" role="tabpanel" aria-labelledby="pills-events-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'SADAD.DETAILS.LABEL_TAB3' | translate }}
+                            </legend>
+                            <div class="row">
+                              <table class="table" id="idEventsPsrTable" style="overflow-x: scroll;">
+                                <thead>
+                                  <tr>
+                                    <th scope="col"> </th>
+                                    <th scope="col">{{
+                                      'SADAD.DETAILS.PSR_TIME' | translate }}</th>
+                                    <th scope="col">{{
+                                      'SADAD.DETAILS.PSR_ID' | translate }}</th>
+                                    <!--   <th scope="col">{{
+                                      'SADAD.DETAILS.EVENT_DCR' | translate }}</th> -->
+                                    <th scope="col">{{
+                                      'SADAD.DETAILS.EVENT_ID' | translate }}</th>
+                                    <th scope="col">{{
+                                      'SADAD.DETAILS.PSR_DCR' | translate }}</th>
+                                    <th scope="col">{{
+                                      'SADAD.DETAILS.ESB_MESSAGE' | translate }}</th>
+                                    <th scope="col">{{
+                                      'SADAD.DETAILS.RES_STATUS' | translate }}</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr *ngFor="let ps of eventDataObj" (click)="selectRow(ps)">
+                                    <th scope="row" style="padding: 0;"><img [src]="ps.icon" style="width: 28px;"></th>
+                                    <td>{{formatDateTime(ps.psrDatetime)}}</td>
+                                    <td>{{ps.id.psrId}}</td>
+                                    <!--  <td>{{ps.eventDcr}}</td> -->
+                                    <td>{{ps.id.eventId}}</td>
+                                    <td>{{ps.psrDcreng}}</td>
+                                    <td>{{formatEsbMessage(ps.msgFile)}}</td>
+                                    <td><span class="badge badge-primary"
+                                        [class.ipsh-badge-success]="ps.respStatus && ps.respStatus.toUpperCase() == 'SUCCESS'"
+                                        [class.ipsh-badge-reject]="!ps.respStatus || ps.respStatus.toUpperCase() != 'SUCCESS'">{{ps.respStatus}}</span>
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-pane fade" id="pills-other" role="tabpanel" aria-labelledby="pills-other-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'SADAD.DETAILS.LABEL_TAB4' | translate }}
+                            </legend>
+                            <div class="row">
+                              <textarea readonly cols="30" rows="30"
+                                style="height: 100%;width: 100%;"></textarea>
+                                <!-- <textarea readonly cols="30" rows="30"
+                                style="height: 100%;width: 100%;">{{additionalInfo}}</textarea> -->
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+           <!-- /.card-body -->
+           <div class="card-footer clearfix">
+            <button type="button" *ngIf="downloadBtnVisiblity" class="btn btn-secondary action-btn float-right"
+              (click)="downloadEventMessage()">
+              {{ 'BUTTON.DOWNLOAD' | translate }}
+            </button>
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+              {{ 'BUTTON.LIST' | translate }}
+            </button>
+          </div>
+          <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+</section>

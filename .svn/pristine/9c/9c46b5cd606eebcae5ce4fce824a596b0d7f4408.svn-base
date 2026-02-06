@@ -1,0 +1,184 @@
+import { Component, OnInit } from '@angular/core';
+import { Department } from 'src/app/admin/parameter/models/department.model';
+import { DepartmentService } from '../../services/department.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { DepartmentPk } from 'src/app/admin/parameter/models/department-pk.model';
+import { BicDetailService } from '../../services/bic-detail.service';
+import { BicDetail } from '../../models/bic-detail.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import * as CryptoJS from 'crypto-js';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+    selector: 'app-create-department',
+    templateUrl: './create-department.component.html',
+    styleUrls: ['./create-department.component.css']
+})
+export class CreateDepartmentComponent implements OnInit {
+
+    departmentObj: Department = new Department();
+    departmentIdObj: DepartmentPk = new DepartmentPk();
+    validationMessage: any;
+    bicplusData: BicDetail[];
+    isReadonly = false;
+    tabdata = { pageName: "DEPARTMENT.CREATE.LABEL", url: "/home/parameter/createDepartment", isPinned: false, isActive: true };
+    currentTabbedMenu: any = [];
+    currentTab: boolean = false;
+    constructor(private departmentService: DepartmentService, private bicDetailService: BicDetailService, private toastr: ToastrService,
+        private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+    }
+
+    ngOnInit() {
+        this.checkAndGetScreenPermission();
+        this.validationMessage = {};
+    }
+
+    getBicPlusData() {
+        this.bicDetailService.getAllVerifiedBic().subscribe((item: any) => {
+            this.bicplusData = item;
+        }, e => {
+            this.commonServiceProvider.ShowToasts('SgnatureLimit', 'Fetch', "Swift Code Fetch Error.", 'Danger');
+            console.log(e.message);
+        }, () => {
+        });
+        $(".select2").select2();
+        $("#bic_dropdown").val("0");
+        $("#bic_dropdown").trigger('change');
+        $("#bic_dropdown").on("select2:select", (e) => { this.checkForAltntId(e.params.data.id) });
+        // setTimeout(() => {
+        //   this.getPageDataFromLocal();
+        //  }, 200);
+    }
+    addDepartment() {
+        this.validationMessage = {};
+       // this.departmentIdObj.bic = $("#bic_dropdown").val() != "0" ? $("#bic_dropdown").val() : "";
+        this.departmentObj.id = this.departmentIdObj;
+        this.departmentService.createDepartment(this.departmentObj).subscribe((item: any) => {
+            if (item.code.toLowerCase() == "success") {
+                this.clear();
+                this.commonServiceProvider.ShowToasts('Department', 'Create', item.message, 'Success');
+            } else {
+                if (item.details) {
+                    item.details.forEach(element => {
+                        var key = Object.keys(element)[0];
+                        this.validationMessage[key] = element[key];
+                    });
+                }
+                this.commonServiceProvider.ShowToasts('Department', 'Create', item.message, 'Danger');
+            }
+        }, e => {
+            console.log(e.message)
+        }, () => {
+        });
+    }
+
+
+    backToList() {
+        this.router.navigate(['./home/parameter/department']);
+    }
+
+    clear() {
+        $("#bic_dropdown").val("0");
+        $("#bic_dropdown").trigger('change');
+        this.validationMessage = {};
+        this.departmentObj = new Department();
+        this.departmentIdObj = new DepartmentPk();
+    }
+
+    checkAndGetScreenPermission() {
+        let userDetails = this.commonServiceProvider.userInfo;
+        if (Object.keys(userDetails).length === 0) {
+            this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+                //this.screenPermissions = item
+                console.log(item)
+                this.getscreenButtonsActions(item);
+            }, error => {
+                console.log(error.message);
+
+            }, () => {
+            });
+        } else {
+            this.getscreenButtonsActions(userDetails)
+        }
+    }
+    screenPermissions: any = {};
+    getscreenButtonsActions(item) {
+        this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.department).subscribe((item: any) => {
+            this.screenPermissions = item;
+            if (item.addFl == 'Y') {
+                setTimeout(() => {
+                   // this.getBicPlusData();
+                   this.getPageDataFromLocal();
+                }, 100);
+            }
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    }
+
+    public ngOnDestroy() {
+      this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+      if (this.currentTabbedMenu != null) {
+        for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+          if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+            this.currentTab = true;
+            break;
+          }
+        }
+      }
+      if (this.currentTab) {
+        this.savePageDataToLocal();
+      } else {
+        this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.department, "Create");
+      }
+    }
+
+    getPageDataFromLocal() {
+      let decryptedData: any = {};
+      decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.department, "Create");
+      if (!jQuery.isEmptyObject(decryptedData)) {
+        this.departmentObj = decryptedData;
+        this.departmentIdObj = decryptedData.id;
+        this.departmentObj.id = this.departmentIdObj;
+        $("#bic_dropdown").val(decryptedData.id.bic);
+        $("#bic_dropdown").trigger('change');
+        let bics = decryptedData.id.bic;
+        //if else is to make alternateId field readOnly
+        if ((bics.charAt(4) == "S" || bics.charAt(4) == "s") && (bics.charAt(5) == "A" || bics.charAt(5) == "a")){
+          this.isReadonly = true;
+        }else{
+          this.isReadonly = false;
+        }
+      }
+    }
+
+    savePageDataToLocal() {
+      this.departmentIdObj.bic = $("#bic_dropdown").val();
+      this.departmentObj.id = this.departmentIdObj;
+      let saveData = this.departmentObj;
+      console.log(saveData);
+      this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.department, "Create");
+    }
+
+    checkForAltntId(bic: string) {
+        var randomVal = Math.floor(Math.random() * (99999 - 10000 + 1));
+        if ((bic.charAt(4) == "S" || bic.charAt(4) == "s") && (bic.charAt(5) == "A" || bic.charAt(5) == "a")) {
+            var newAltnId = bic.charAt(4) + bic.charAt(5) + "SABB" + randomVal;
+            this.departmentObj.alternativeId = newAltnId;
+            this.isReadonly = true;
+        }
+        else {
+            this.departmentObj.alternativeId = "";
+            this.isReadonly = false;
+
+        }
+    }
+
+
+}

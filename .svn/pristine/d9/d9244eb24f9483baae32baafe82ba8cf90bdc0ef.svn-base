@@ -1,0 +1,320 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { HttpService } from 'src/app/shared/services/http.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SadadBillerService {
+
+  constructor(private commonServiceProvider: CommonServiceProvider, private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) { }
+  public getBillerName(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getBillerNamesOneTimePayment").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+  public getAccountList(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getAccountListStandingInstruction").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public validateStandingInstruction(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("validateSI").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  
+  public BulkUploadSadadMoi(data): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("bulkUploadSadadMoi").toString(),data)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getStandingInstrtuction(sid: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getSi").toString()+'/'+sid)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public createStandingInstrtuction(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createSI").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public rejectStandingInstrtuction(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("rejectStandingInstrtuction").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public BulkUploadStandingInstruction(data): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("bulkUploadStandingInstruction").toString(),data)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public verifyStandingInstrtuction(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("verifyStandingInstrtuction").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+  public updateStandingInstrtuction(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.update<any>(this._app_config_service.getApiService("updateSi").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public validateBiller(oneTimePaymentObj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("billerValidate").toString(), oneTimePaymentObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public createBiller(oneTimePaymentObj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createSadadBiller").toString(), oneTimePaymentObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getBillerDetailById(billerId: any, billerReference: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getBillerById").toString() + '/' + billerId + '/' + billerReference)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public repairBiller(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("repairSadadBiller").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public rejectBiller(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("rejectSadadBiller").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public verifyBiller(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("verifySadadBiller").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public updateBiller(oneTimePaymentObj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.update<any>(this._app_config_service.getApiService("updateSadadBiller").toString(), oneTimePaymentObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getAccountListBulkBillPayment(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getAccountListBulkPayment").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getPaybleBills(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("intiateBulkPayment").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public validateBulkBillPayment(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("validateBulkPayment").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public processBulkBillPayment(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("processBulkPayment").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public ProcessBillUpload(data: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("processBillUpload").toString(), data)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+}

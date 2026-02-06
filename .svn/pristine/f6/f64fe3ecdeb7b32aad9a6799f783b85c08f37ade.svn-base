@@ -1,0 +1,257 @@
+import { Component, OnInit } from '@angular/core';
+import { EventPk } from '../../models/event-pk';
+import { EventCode } from '../../models/event-code';
+import { EventCodeService } from '../../services/event-code.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import * as fileSaver from 'file-saver';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TranslateService } from '@ngx-translate/core';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-event-code-update',
+  templateUrl: './event-code-update.component.html',
+  styleUrls: ['./event-code-update.component.css']
+})
+export class EventCodeUpdateComponent implements OnInit {
+
+  tempObj: any;
+  path: String;
+  eventPkObj: EventPk = new EventPk();
+  idObj: EventPk = new EventPk();
+  eventObj: EventCode = new EventCode();
+  validationMessage: any;
+  fileList2: FileList;
+  constrains: string;
+  uploadFlag: String = 'False';
+  fileName: String;
+
+  eventObjCopy: EventCode = new EventCode();
+  fieldChangedOrNOt: string = "";
+  tabdata = { pageName: "EVENT_CODE.UPDATE", url: "/home/parameter/eventCodeUpdate", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private toastr: ToastrService, private eventCodeService: EventCodeService,
+    private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private translate: TranslateService
+    , private _app_config_service: AppConfigurationServiceProvider) {
+    this.tempObj = window.atob(this.route.snapshot.paramMap.get('id'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('id');
+    this.eventPkObj = JSON.parse(this.tempObj);
+  }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+    this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.eventCodeDefinition, "Update");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.eventCodeDefinition, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.eventObj = decryptedData;
+      $("#idProductId").val(this.eventObj.productId);
+      $("#idServiceId").val(this.eventObj.serviceId);
+      $("#idLabel2").text(this.eventObj.fileName);
+    }
+  }
+
+  savePageDataToLocal() {
+    this.eventObj.productId = $('#idProductId').val();
+    this.eventObj.serviceId = $('#idServiceId').val();
+    let saveData = this.eventObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.eventCodeDefinition, "Update");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.eventCodeDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.updFl == 'Y') {
+        setTimeout(() => {
+          this.getEventCodeDetails();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getEventCodeDetails() {
+    this.eventCodeService.getEventCodeById(this.eventPkObj).subscribe((item: any) => {
+      this.eventObj = item;
+
+      this.path = item.logo;
+      $("#idLabel2").text(item.fileName);
+
+      if (item) {
+        this.eventPkObj = item.eventPk;
+        this.idObj = item.eventPk;
+        this.eventObjCopy = Object.assign({}, item);
+
+      }
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Event Code', '', item.message, 'Danger');
+      }
+      this.getPageDataFromLocal();
+
+    }, e => {
+      console.log(e.message);
+    }, () => {
+      // console.log("finally")
+    });
+  }
+
+  fileDataLoader2(event) {
+    this.uploadFile2(event);
+
+  }
+
+  uploadFile2(event) {
+    this.fileList2 = event.target.files;
+    if (this.fileList2[0].size > 1000000) {
+      // this.toastr.warning("Logo Size Exceeds 1 MB Please upload another file", '', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Logo Size Exceeds 1 MB Please Upload Another File.", 'Warning');
+      this.fileList2 = null;
+    } else {
+      $("#idLabel2").text(this.fileList2[0].name);
+      this.eventObj.fileName = this.fileList2[0].name;
+    }
+  }
+  update() {
+
+    if (JSON.stringify(this.eventObjCopy) === JSON.stringify(this.eventObj)) {
+
+      this.commonServiceProvider.ShowToasts('Event Code', 'No Change', this.fieldChangedOrNOt, 'Danger');
+      return;
+    }
+
+    this.eventObj.version = this.idObj.version;
+    this.eventObj.bic = this.idObj.bic;
+    this.eventObj.productId = this.idObj.productId;
+    this.eventObj.serviceId = this.idObj.serviceId;
+    this.eventObj.eventCode = this.idObj.eventCode;
+    let formData = new FormData();
+    let file2: File;
+    if (this.fileList2 == null || this.fileList2 == undefined) {
+      this.eventObj.logo = null;
+
+      formData.append("logoFile", null);
+    } else {
+      file2 = this.fileList2[0];
+      formData.append("logoFile", file2);
+    }
+    var obj = [];
+    obj.push(this.eventObj);
+    formData.append("EventCode", JSON.stringify(obj));
+
+
+
+
+    this.eventCodeService.updateEventCode(formData).subscribe((item: any) => {
+      $("#page_loader").show();
+      if (item.body.code == 'True') {
+        this.commonServiceProvider.ShowToasts('Event Code', 'Create', item.body.message, 'Success');
+        this.back();
+      } else {
+        this.commonServiceProvider.ShowToasts('Event Code', 'Create', item.body.message, 'Danger');
+      }
+      if (item.body.details) {
+        item.body.details.forEach(element => {
+          var key = Object.keys(element)[0];
+          this.validationMessage[key] = element[key];
+        });
+        //console.log(this.validationMessage);
+      }
+
+    }, e => {
+      console.log(e.message);
+      $("#page_loader").hide();
+    }, () => {
+      console.log("finally")
+      $("#page_loader").hide();
+    });
+  }
+  clear() {
+    this.eventObj = new EventCode();
+    this.validationMessage = {};
+    $("#idLabel2").text('Choose File');
+
+  }
+  back() {
+    this.router.navigate(['./home/parameter/eventCodeLanding']);
+    this.validationMessage = {};
+
+  }
+
+  fileDownload(fileIndex) {
+    //console.log(this.downloadUrl);
+    this.eventCodeService.fileDownload(this.eventPkObj).subscribe((item: any) => {
+      if (item !== null) {
+        const contentType: string = item.type;
+        const filename = item.fileName;
+        var byteString = atob(item.data);
+        var ab = new ArrayBuffer(byteString.length);
+        var ia = new Uint8Array(ab);
+        for (var i = 0; i < byteString.length; i++) {
+          ia[i] = byteString.charCodeAt(i);
+        }
+        const blob = new Blob([ab], { type: contentType });
+        fileSaver.saveAs(blob, filename);
+      } else {
+        this.commonServiceProvider.ShowToasts('Event Code', 'File Download', "Error In File Download.", 'Danger');
+      }
+      $("#page_loader").hide();
+    }, error => {
+      $("#page_loader").hide();
+      this.commonServiceProvider.ShowToasts('Event Code', 'File Download', error.message, 'Danger');
+
+    }, () => {
+      $("#page_loader").hide();
+      //console.log("finally")
+    });
+  }
+
+}

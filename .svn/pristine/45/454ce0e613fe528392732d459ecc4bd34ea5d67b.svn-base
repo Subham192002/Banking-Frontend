@@ -1,0 +1,94 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { StandinPayment } from '../../model/standinPayment.model';
+import { StandinPaymentPk } from '../../model/standinPaymentPk.model';
+import { StandinPaymentsServiceService } from '../../services/standin-payments-service.service';
+
+@Component({
+  selector: 'app-display-standin-payments',
+  templateUrl: './display-standin-payments.component.html',
+  styleUrls: ['./display-standin-payments.component.css']
+})
+export class DisplayStandinPaymentsComponent implements OnInit {
+  tabdata = {pageName: "Stand In Payments", url: "/home/standInProcess/displayStandinPayments", isPinned: false, isActive: true};
+  standinPaymentObj: StandinPayment = new StandinPayment();
+  standinPaymentPkObj: StandinPaymentPk = new StandinPaymentPk();
+  messageId: string;
+  instructionId: string;
+  credit: string;
+  debit: string;
+  screenPermissions: any = {};
+
+  constructor(private standinPaymentService: StandinPaymentsServiceService, private toastr: ToastrService, private router: Router,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+
+      this.messageId = window.atob(this.route.snapshot.paramMap.get('messageId'));
+      this.instructionId = window.atob(this.route.snapshot.paramMap.get('instructionId'));
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.standinPayments).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          this.getStandinPayment();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getStandinPayment(){
+    this.standinPaymentService.display(this.messageId, this.instructionId).subscribe(item => {
+    this.standinPaymentObj = item;
+    if(this.standinPaymentObj.crediterId == null || this.standinPaymentObj.crediterId ==""){
+      this.credit = this.standinPaymentObj.benCustomerAccount;
+    }else{
+      this.credit = this.standinPaymentObj.crediterId;
+    }
+    if(this.standinPaymentObj.debiterId == null || this.standinPaymentObj.debiterId ==""){
+      this.debit = this.standinPaymentObj.orderingCustomerAccount;
+    }else{
+      this.debit = this.standinPaymentObj.debiterId;
+    }
+    //this.proxyCall(item.benCustomerAccount);
+    if (item.code && item.code.toLowerCase != 'success') {
+      this.commonServiceProvider.ShowToasts('Stand In Payments', '', item.message, 'Danger');
+    }
+    }, e => {
+      console.log("error");
+    }, () => {
+      // console.log("finally")
+    });
+  }
+
+  backToList() {
+    this.router.navigate(['./home/standInProcess/standinPayments']);
+  }
+
+}

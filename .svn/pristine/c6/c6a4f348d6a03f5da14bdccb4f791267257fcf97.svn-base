@@ -1,0 +1,35 @@
+export class UltimateCreditorDetails {
+
+  ultmtCdtrName:string;
+  ultmtCdtrAdrType:string;
+  ultmtCdtrStreetName:string;
+  ultmtCdtrBuildNum:string;
+  ultmtCdtrPostCode:string;
+  ultmtCdtrTownName:string;
+  ultmtCdtrCtrySubDiv:string;
+  ultmtCdtrCtry:string;
+  ultmtCdtrAdrLine1:string;
+  ultmtCdtrAdrLine2:string;
+  ultmtCdtrAdrLine3:string;
+  ultmtCdtrAdrLine4:string;
+  ultmtCdtrAdrLine5:string;
+  ultmtCdtrAdrLine6:string;
+  ultmtCdtrAdrLine7:string;
+  ultmtCdtrId:string;
+  ultmtBirthDate:Date;
+  ultmtCdtrProvOfBirth:string;
+  ultmtCdtrCityOfBirth:string;
+  ultmtCdtrCtryOfBirth:string;
+  ultmtCdtrPrivateId:string;
+  ultmtCdtrSchCode:string;
+  ultmtCdtrSchPtpry:string;
+  ultmtCdtrSchIssuer:string;
+  ultmtCdtrCtryOfRes:string;
+  ultmtCdtrNamePrefix:string;
+  ultmtCdtrConName:string;
+  ultmtCdtrPhone:string;
+  ultmtCdtrMobile:string;
+  ultmtCdtrFax:string;
+  ultmtCdtrEmail:string;
+  ultmtCdtrOtherDetail:string;
+}

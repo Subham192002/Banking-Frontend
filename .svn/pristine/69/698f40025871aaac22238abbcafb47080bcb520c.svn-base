@@ -1,0 +1,208 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import * as moment from 'moment';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { IncomingControlMessagesService } from '../../services/incoming-control-messages.service';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-display-incoming-control-messages',
+  templateUrl: './display-incoming-control-messages.component.html',
+  styleUrls: ['./display-incoming-control-messages.component.css']
+})
+export class DisplayIncomingControlMessagesComponent implements OnInit {
+
+  tabdata = { pageName: "INCOMING_CONTROL_MESSAGES.DISPLAY.LABEL", url: "/home/pshCore/displayIncomingControlMessages/", isPinned: false, isActive: true };
+  selectedIndex: number;
+  index: string;
+  pshReference: string;
+  pshReference2: string;
+  currentTabbedMenu: any = [];
+  screenPermissions: any = {};
+  dataObj: any = {};
+  currentTab: boolean = false;
+  navigationSubscription: any;
+  searchObj: any='';
+  constructor(
+    private route: ActivatedRoute,
+    private commonServiceProvider: CommonServiceProvider,
+    private router: Router,
+    private incomingControlMessagesService: IncomingControlMessagesService,
+  ) {
+    this.navigationSubscription = this.router.events.subscribe((e: any) => {
+      if (e instanceof NavigationEnd) {
+        let ref1 = this.route.snapshot.paramMap.get("pshReferenceForDisplay");
+        let ref2 = this.route.snapshot.paramMap.get("indexForDisplay");
+        if (ref1 != null) {
+          this.pshReference2 = window.atob(
+            this.route.snapshot.paramMap.get("pshReferenceForDisplay")
+          );
+        }
+        if (ref2 != null) {
+          this.index = window.atob(
+            this.route.snapshot.paramMap.get("indexForDisplay")
+          );
+        }
+      }
+    });
+    this.tabdata.url = this.tabdata.url + this.route.snapshot.paramMap.get("pshReferenceForDisplay") + "/" + this.route.snapshot.paramMap.get('indexForDisplay');
+
+  }
+
+  ngOnInit(): void {
+       
+    this.selectedIndex = parseInt(this.index);
+    this.pshReference = this.pshReference2;
+    console.log(this.selectedIndex);
+    console.log(this.pshReference);
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      console.log("calling save page data local");
+      
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.incomingControlMessages, "Display");
+    }
+  }
+
+
+
+  checkTabPinAndRedirect(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  savePageDataToLocal() {
+    let saveData ={
+      data : this.dataObj,
+      index : this.selectedIndex
+    } ;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.incomingControlMessages, "Update");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+      }, () => { });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId,
+      ScreenIdService.screen_list.incomingControlMessages)
+      .subscribe((item: any) => {
+        this.screenPermissions = item;
+        if (item.dspFl == "Y") {
+          setTimeout(() => {
+            window.scrollTo(0, 0);
+            this.getPageDataFromLocal();
+            this.getData();
+          }, 10);
+        }else{
+          this.getPageDataFromLocal();
+        }
+      }, error => {
+        console.log(error.message);
+      }, () => { });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.incomingControlMessages, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      //get preserved data
+      this.dataObj = decryptedData;
+      this.selectedIndex = decryptedData.index;
+      this.pshReference2=decryptedData.data.pshReference;      
+    }
+  }
+
+  getData() {
+    this.incomingControlMessagesService.getIncomingControlMessagesDetail(this.pshReference2)
+      .subscribe((resp) => {
+        this.dataObj = resp;
+      }, err => {
+        this.commonServiceProvider.ShowToasts('IncomingControlMessages', 'Display', "An Error Occurred.", 'Danger');
+      });
+  }
+
+  formatDate(data) {
+    return data ? moment(data).format("DD-MM-YYYY") : "";
+  }
+
+  backToList() {
+    this.router.navigate(['./home/pshCore/incomingControlMessages']);
+  }
+
+  next() {
+    ++this.selectedIndex;
+    this.incomingControlMessagesService
+      .getDataByIndex(this.searchObj, this.selectedIndex)
+      .subscribe(
+        (data) => {
+          if (data?.aaData?.length == 1) {
+            this.pshReference2 = data.aaData[0].pshReference;
+            this.getData();
+          } else {
+            --this.selectedIndex;
+            this.commonServiceProvider.ShowToasts('', '', "No Next Record Found.", 'Info');
+          }
+        },
+        () => { }
+      );
+
+  }
+  previous() {
+    var decrementedIndex = --this.selectedIndex;
+    if (decrementedIndex < 0) {
+      this.commonServiceProvider.ShowToasts('', '', "No Previous Record Found.", 'Info');
+    } else {
+
+      this.incomingControlMessagesService
+        .getDataByIndex(this.searchObj, decrementedIndex)
+        .subscribe(
+          (data) => {
+            if (data?.aaData?.length == 1) {
+              this.pshReference2 = data.aaData[0].pshReference;
+              this.getData();
+            } else {
+              ++this.selectedIndex;
+              this.commonServiceProvider.ShowToasts('', '', "No Previous Record Found.", 'Info');
+            }
+          },
+          () => { }
+        );
+    }
+  }
+  
+}

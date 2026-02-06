@@ -1,0 +1,50 @@
+import { BeneficiaryPk } from './beneficiaryPk.model';
+
+export class Beneficiary {
+  customerId:string
+  userId:string
+  registrationId: string;
+  benName: string;
+  benBic: string;
+  paymentType: string;
+  status: string;
+  nickName: string;
+  charity: string ;
+  address1: string;
+  address2: string;
+  address3: string;
+  address4: string;
+  city: string;
+  state: string;
+  country: string;
+  zip: string;;
+  tele: string;
+  mobNo: string;
+  fax: string;
+  email: string;
+  accessType: string;
+  limit: string;
+  payType: string
+  bnkName: string;
+  bnkBranch: String
+  bnkAddress: string;
+  bnkCity: string;
+  bnkZip: string
+  bnkCountry: string
+  accountNumber: string
+  confirmAccountNumber: string
+  accountCCY: string
+  pop: string
+  otp: string;
+  proxyId:string;
+  routingCode:string;
+  commissionType:string;
+  maskingFlag: string;
+
+  constructor() {
+      this.charity="2"
+      this.payType="1"
+      this.limit="0.0"
+      this.maskingFlag="N"
+   }
+}

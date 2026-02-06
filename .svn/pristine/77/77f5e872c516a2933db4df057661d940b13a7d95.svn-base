@@ -1,0 +1,128 @@
+import { Component, OnInit } from '@angular/core';
+import { LimitEnquiry } from '../../models/limit-enquiry';
+// import { LimitEnquiryPk } from '../../models/limit-enquiry-pk';
+import { LimitEnquiryService } from '../../services/limit-enquiry.service';
+import { ToastrService } from 'ngx-toastr';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+
+declare var $: any;
+@Component({
+  selector: 'app-verify-limit-enquiry',
+  templateUrl: './verify-limit-enquiry.component.html',
+  styleUrls: ['./verify-limit-enquiry.component.css']
+})
+export class VerifyLimitEnquiryComponent implements OnInit {
+
+  tempObj: any;
+  tabdata = { pageName: "LIMIT_ENQUIRY.LABEL.VERIFY", url: "/home/parameter/verifyLimitEnquiry", isPinned: false, isActive: true };
+  limEnqObjOld: LimitEnquiry = new LimitEnquiry();
+  limEnqObjNew: LimitEnquiry = new LimitEnquiry();
+  recordStatus: String;
+  dirStr: string;
+  acTypedropDwn: any[];
+  limitCurrency: any;
+  limitAmount: any;
+
+  constructor(private limitEnquiryService: LimitEnquiryService, private toastr: ToastrService, private router: Router,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+    this.tempObj = window.atob(this.route.snapshot.paramMap.get('verifyLimEnqObj'));
+    this.limEnqObjNew = JSON.parse(this.tempObj);
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('verifyLimEnqObj');
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        // console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.limitEnquiry).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      // console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+  getData() {
+    this.limitEnquiryService.getVerifyLimitEnquiryById(this.limEnqObjNew.bankId, this.limEnqObjNew.productId, this.limEnqObjNew.limitCat).subscribe((item: any) => {
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Limit Enquiry', '', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.limEnqObjOld = item.oldObj;
+          this.recordStatus = this.limEnqObjNew.status;
+        }
+        if (item.newObj) {
+
+          this.limEnqObjNew.limitAmount = item.newObj.limitAmount;
+          this.limEnqObjNew.limitCurrency = item.newObj.limitCurrency;
+          this.recordStatus = this.limEnqObjNew.status;
+        }
+      }
+
+    }, (e) => {
+      console.log(e.message);
+    }, () => {
+      // console.log("finally")
+    });
+  }
+
+  back() {
+    this.router.navigate(["./home/parameter/limitEnquiry"]);
+  }
+
+  verifyModal() {
+    $("#idVerifyGroupmodal").modal("show");
+  }
+
+  cancelConfirmation() {
+    $("#verify-confirmation-modal").modal("hide");
+  }
+
+  verifyLimEnq() {
+
+    $("#idVerifyGroupmodal").modal("hide");
+
+    this.limitEnquiryService.verifyLimitEnquiry(this.limEnqObjNew).subscribe((item: any) => {
+
+      if (item.code == 'True') {
+        this.commonServiceProvider.ShowToasts('Limit Enquiry', 'Verify', item.message, 'Success');
+        this.router.navigate(['./home/parameter/limitEnquiry']);
+      } else {
+        this.commonServiceProvider.ShowToasts('Limit Enquiry', 'Verify', item.message, 'Danger');
+      }
+    }, (error) => {
+      this.commonServiceProvider.ShowToasts('Limit Enquiry', 'Verify', error.message, 'Danger');
+    }, () => {
+      // Optional completion handler
+    });
+  }
+}
+
+
+

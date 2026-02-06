@@ -1,0 +1,7 @@
+import { NotificationDefinitionSearch } from './notification-definition-search';
+
+describe('NotificationDefinitionSearch', () => {
+  it('should create an instance', () => {
+    expect(new NotificationDefinitionSearch()).toBeTruthy();
+  });
+});

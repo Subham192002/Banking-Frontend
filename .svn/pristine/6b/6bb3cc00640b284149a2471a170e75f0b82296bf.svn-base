@@ -1,0 +1,413 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{
+            'PAYROLL_DETAIL.DISPLAY.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <ul class="ipsh-nav nav nav-pills nav-justified" id="pills-tab" role="tablist">
+            <li class="nav-item" (click)="getAddInfo()">
+              <a class="nav-link no-left-margin active" id="pills-message-tab" data-toggle="pill" href="#pills-message"
+                role="tab" aria-controls="pills-message" aria-selected="true">{{
+                'PAYROLL_DETAIL.DISPLAY.TAB_1' | translate }}</a>
+            </li>
+           
+            <li class="nav-item" (click)="getEvents()">
+              <a class="nav-link" id="pills-events-tab" data-toggle="pill" href="#pills-events" role="tab"
+                aria-controls="pills-events" aria-selected="false">{{
+                'PAYROLL_DETAIL.DISPLAY.TAB_3' | translate }}</a>
+            </li>
+            <li class="nav-item" (click)="getAdditionalInfo()">
+              <a class="nav-link" id="pills-other-tab" data-toggle="pill" href="#pills-other" role="tab"
+                aria-controls="pills-other" aria-selected="false">{{
+                'PAYROLL_DETAIL.DISPLAY.TAB_4' | translate }}</a>
+            </li>
+          </ul>
+          <div class="ipsh-tab-content tab-content" id="pills-tabContent">
+            <div class="tab-pane fade show active" id="pills-message" role="tabpanel"
+              aria-labelledby="pills-message-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'PAYROLL_DETAIL.DISPLAY.PAY_HDR_DET' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.FILE_REF' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.id.fileReference}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.PSH_REF' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">{{dataObj.id.pshReference}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.CUST_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.customerId}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.CUST_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.customerName}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.VALUE_DATE' | translate }}</dt>
+                                  <dd class="col-sm-7" *ngIf="dataObj.valueDate">{{dateFormat(dataObj.valueDate)}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.UPLOAD_DATE' | translate }}</dt>
+                                  <dd class="col-sm-7" *ngIf="dataObj.uploadDate">{{dateFormat(dataObj.uploadDate)}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2"> 
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.DEBIT_DATE' | translate }}</dt>
+                                  <dd class="col-sm-7" *ngIf="dataObj.debitDate">{{dateFormat(dataObj.debitDate)}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.DEBIT_ACCOUNT' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.debitAccount}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.TOTAL_PROCESSED_AMOUNT' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.totalProcessedAmount}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.TOTAL_REJECTED_AMOUNT' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.totalRejectedAmount}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.TOTAL_DEBIT_AMOUNT' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.totalDebitAmount}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.CUST_ADD1' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.customerAddress1}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.CUST_ADD2' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.customerAddress2}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.CUST_ADD3' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.customerAddress3}}
+                                  </dd>
+
+                                
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row">
+                                 
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.TOTAL_REC_COUNT' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.totalRecordCount}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.NARRATIVE' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.narrative}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.EST_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.establishmentId}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.TOTAL_AMOUNT' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.totalAmount}}
+                                  </dd>
+
+                                  <dt class="col-sm-5" *ngIf="dataObj.status">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.STATUS' | translate }}</dt>
+                                  <dd class="col-sm-7" *ngIf="dataObj.status">{{dataObj.status}}
+                                  </dd>
+                                  <dt class="col-sm-5" *ngIf="dataObj.status">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.STATUS_DCR' | translate }}</dt>
+                                  <dd class="col-sm-7" *ngIf="dataObj.statusDesc">{{dataObj.statusDesc}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.PAY_TYPE' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.paymentType}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.PAYMENT_DESC' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.paymentDescription}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.MOI_ESTABLISHMENT_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.molEstablishmentId}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.TOTAL_ACC_TO_ACC' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.totalAcc2Acc}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.TOTAL_DOMESTIC' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.totalDomestic}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.TOTAL_SWIFT' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.totalSwift}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'PAYROLL_DETAIL.DISPLAY.TOTAL_REJECTED' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.totalRejected}}
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+
+                        </div>
+                      </div>
+                      
+                      
+                      
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="pills-account" role="tabpanel" aria-labelledby="pills-account-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'OUT_TRN_ENQ.DISPLAY.LABEL_TAB2' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="table-responsive">
+                                <table id="standinPaymentsList"
+                                  class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                                  <thead id="id-table-head">
+                                    <tr>
+                                      <th *ngFor="let head of initialHead">{{ get(head.name) | translate }}</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr *ngFor="let item of accountDataObj">
+                                      <td>{{item.transRef}}</td>
+                                      <td>{{item.bankRef}}</td>
+                                      <td>{{item.accountNumber}}</td>
+                                      <td>{{item.transactionTime}}</td>
+                                      <td>{{item.curCode}}</td>
+                                      <td>{{amountFormat(item.transactionAmount)}}</td>
+                                      <td><span class="badge badge-success" *ngIf="item.crdrFlag=='C'">Credited</span>
+                                        <span class="badge badge-danger badge-debit" *ngIf="item.crdrFlag=='D'">
+                                          Debited</span>
+                                      </td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="pills-events" role="tabpanel" aria-labelledby="pills-events-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'PAYROLL_DETAIL.DISPLAY.LABEL_TAB3' | translate }}
+                            </legend>
+                            <div class="row">
+                              <table class="table" id="idEventsPsrTable" style="overflow-x: scroll;">
+                                <thead>
+                                  <tr>
+                                    <th scope="col"> </th>
+                                    <th scope="col">{{
+                                      'PAYROLL_DETAIL.DISPLAY.PSR_TIME' | translate }}</th>
+                                    <th scope="col">{{
+                                      'PAYROLL_DETAIL.DISPLAY.PSR_ID' | translate }}</th>
+                                    <!--   <th scope="col">{{
+                                      'OUT_TRN_ENQ.DISPLAY.EVENT_DCR' | translate }}</th> -->
+                                    <th scope="col">{{
+                                      'PAYROLL_DETAIL.DISPLAY.EVENT_ID' | translate }}</th>
+                                    <th scope="col">{{
+                                      'PAYROLL_DETAIL.DISPLAY.PSR_DCR' | translate }}</th>
+                                    <th scope="col">{{
+                                      'PAYROLL_DETAIL.DISPLAY.ESB_MESSAGE' | translate }}</th>
+                                    <th scope="col">{{
+                                      'PAYROLL_DETAIL.DISPLAY.RES_STATUS' | translate }}</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr *ngFor="let ps of eventDataObj" (click)="selectRow(ps)">
+                                    <th scope="row" style="padding: 0;"><img [src]="ps.icon" style="width: 28px;"></th>
+                                    <td>{{formatDateTime(ps.psrDatetime)}}</td>
+                                    <td>{{ps.id.psrId}}</td>
+                                    <!--  <td>{{ps.eventDcr}}</td> -->
+                                    <td>{{ps.id.eventId}}</td>
+                                    <td>{{ps.psrDcreng}}</td>
+                                    <td>{{formatEsbMessage(ps.msgFile)}}</td>
+                                    <td><span class="badge badge-primary"
+                                        [class.ipsh-badge-success]="ps.respStatus && ps.respStatus.toUpperCase() == 'SUCCESS'"
+                                        [class.ipsh-badge-reject]="!ps.respStatus || ps.respStatus.toUpperCase() != 'SUCCESS'">{{ps.respStatus}}</span>
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </fieldset>
+
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="pills-other" role="tabpanel" aria-labelledby="pills-other-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'OUT_TRN_ENQ.DISPLAY.LABEL_TAB4' | translate }}
+                            </legend>
+                            <div class="row">
+                              <textarea readonly cols="30" rows="30"
+                                style="height: 100%;width: 100%;">{{additionalInfo}}</textarea>
+                            </div>
+                          </fieldset>
+
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" *ngIf="downloadBtnVisiblity" class="btn btn-secondary action-btn float-right"
+            (click)="downloadEventMessage()">
+            {{ 'BUTTON.DOWNLOAD' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="routeToRecordDetails()">
+            {{ 'BUTTON.DETAILS' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" data-backdrop="static" id="idCancelModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'OUT_TRN_ENQ.MODAL.CANCEL_MODAL.TITLE' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <p>{{ 'OUT_TRN_ENQ.MODAL.CANCEL_MODAL.MESSAGE' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelCancelPay()">{{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmCancelPay()">{{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+
+  <div class="modal fade" data-backdrop="static" id="idVerifyCancelModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'OUT_TRN_ENQ.MODAL.VERIFY_MODAL.TITLE' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <p>{{ 'OUT_TRN_ENQ.MODAL.VERIFY_MODAL.MESSAGE' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelVerifyPay()">{{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmVerifyPay()">{{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

@@ -1,0 +1,388 @@
+import { Component, OnInit } from '@angular/core';
+import { StatusCountModel } from '../models/status-count.model';
+import { LimitEnquiry } from '../models/limit-enquiry';
+import { TableConfig } from '../../common/models/table-config.model';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-limit-enquiry',
+  templateUrl: './limit-enquiry.component.html',
+  styleUrls: ['./limit-enquiry.component.css']
+})
+export class LimitEnquiryComponent implements OnInit {
+  lmtEnqTable: any;
+  coloumDropdown: boolean = false;
+  dataTableUrl: string;
+  validationMessage: any = {}
+  static obj: LimitEnquiryComponent;
+  statusCountList: StatusCountModel = new StatusCountModel();
+  searchObj: LimitEnquiry=new LimitEnquiry();
+
+  initialHead: HeaderConfig[] = [
+    { name: "BANK_ID", isSelected: false },
+    { name: "PRODUCT_ID", isSelected: false },
+    { name: "LIMIT_CAT", isSelected: false },
+    { name: "LIMIT_AMOUNT", isSelected: false },
+    { name: "LIMIT_CURRENCY", isSelected: false },
+    { name: "STATUS", isSelected: false }
+  ];
+
+  tabdata = { pageName: "TABNAME.LIMIT_ENQUIRY", url: "/home/parameter/limitEnquiry", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private _app_config_service: AppConfigurationServiceProvider, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("getLimitEnquiryTable").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5";
+  }
+
+  ngOnInit(): void {
+
+    LimitEnquiryComponent.obj = this;
+    this.checkAndGetScreenPermission();
+  }
+  ngAfterViewInit() {;
+    this.searchObj = new LimitEnquiry();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.limitEnquiry).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          this.getPageDataFromLocal();
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.limitEnquiry, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      // pin preservastion get data
+      this.searchObj = decryptedData;
+      $('#limCat_search').val(decryptedData.limitCat);
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.limitEnquiry, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.chaOnboard + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    // pin preservation save data
+    let saveData =
+    {
+      limitCat: $('#limCat_search').val(),
+    }
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.limitEnquiry, "List");
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig(ScreenIdService.screen_list.limitEnquiry).subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getLimitEnquiry();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+  refreshByStatus(status: string) {
+    this.searchObj.status = status;
+    this.search();
+  }
+
+  getSearchInputs() {
+    if (Object.keys(this.searchObj).length > 0) {
+      return JSON.stringify(this.searchObj);
+    }
+    return "";
+  }
+
+  getLimitEnquiry() {
+    this.lmtEnqTable = $('#idLimEnq').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": function (aoData) {
+        var dataString = JSON.stringify(LimitEnquiryComponent.obj.searchObj);
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          	"beforeSend": (xhr) => {
+             let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+             xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+           },
+          "success": (data) => {
+            this.commonServiceProvider.setStatusCount(this.statusCountList, data.countByStatus);
+            fnCallback(data);
+          },
+          // "error": function (e) {
+          //   this.commonServiceProvider.ShowToasts('', '', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }
+          }
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "bankId", "bSortable": false },
+        { "mDataProp": "productId", "bSortable": false },
+        { "mDataProp": "limitCat", "bSortable": false },
+        { "mDataProp": "limitAmount", "bSortable": false },
+        { "mDataProp": "limitCurrency", "bSortable": false },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data == 'PROCESSD') {
+              return '<span class="badge badge-primary ipsh-badge-pending">Pending Approval</span>';
+            } else if (data == 'DELETE') {
+              return '<span class="badge badge-primary ipsh-badge-pending">Pending Delete Approval</span>';
+            } else if (data == 'VERIFIED') {
+              return '<span class="badge badge-primary ipsh-badge-approve">Approved</span>'
+            } else if (data == 'REJECT') {
+              return '<span class="badge badge-primary ipsh-badge-reject">Rejected</span>'
+            } else if (data == 'REPAIR') {
+              return '<span class="badge badge-primary ipsh-badge-repair">Repair</span>'
+            } else if (data == 'DELETED') {
+              return '<span class="badge badge-primary ipsh-badge-delete">Deleted</span>'
+            }
+            return data;
+          }
+        }
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#idLimEnq tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.lmtEnqTable.column(index).visible(false);
+      } else {
+        this.lmtEnqTable.column(index).visible(true);
+      }
+    }
+  }
+
+
+  search() {
+    this.lmtEnqTable.draw();
+  }
+  clear() {
+    this.searchObj = new LimitEnquiry();
+    $("#limCat_search").val("").trigger("change");
+
+    this.statusCountList= new StatusCountModel();
+    this.lmtEnqTable.draw();
+
+  }
+  update() {
+    if (this.lmtEnqTable.rows(".selected").data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+    } else if (this.lmtEnqTable.rows(".selected").data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+    } else {
+        let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateLimitEnquiry");
+        if (isPinned) {
+          this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+        }
+        else {
+            let versionNumber: any = this.lmtEnqTable.rows(".selected").data()[0].versionNumber;
+            let bankId: any =this.lmtEnqTable.rows(".selected").data()[0].bankId;
+            let productId: any = this.lmtEnqTable.rows(".selected").data()[0].productId;
+            let limitCat:any=this.lmtEnqTable.rows(".selected").data()[0].limitCat;
+
+
+            this.searchObj.bankId=bankId;
+            this.searchObj.productId=productId;
+            this.searchObj.versionNumber=versionNumber;
+            this.searchObj.limitCat=limitCat;
+            let updateLmtObj = window.btoa(JSON.stringify( this.searchObj));
+
+            this.router.navigate(["./home/parameter/updateLimitEnquiry/", updateLmtObj ]);
+    }
+  }
+}
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.lmtEnqTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.lmtEnqTable.column(index).visible(true);
+    } else {
+      this.lmtEnqTable.column(index).visible(false);
+    }
+
+  }
+  saveChanges(val) {
+    var newOrder = this.lmtEnqTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = ScreenIdService.screen_list.limitEnquiry;
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig(ScreenIdService.screen_list.limitEnquiry, this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+
+  verify() {
+    if (this.lmtEnqTable.rows(".selected").data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.lmtEnqTable.rows(".selected").data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+    } else {
+        let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifyLimitEnquiry");
+        if (isPinned) {
+          this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+        }
+        else {
+            var status: any;
+            status = this.lmtEnqTable.rows(".selected").data()[0].status;
+            let bankId: any =this.lmtEnqTable.rows(".selected").data()[0].bankId;
+            let productId: any = this.lmtEnqTable.rows(".selected").data()[0].productId;
+            let limitCat:any=this.lmtEnqTable.rows(".selected").data()[0].limitCat;
+
+            this.searchObj.bankId=bankId;
+            this.searchObj.productId=productId;
+            this.searchObj.limitCat=limitCat;
+            if (status == "VERIFIED") {
+                  this.commonServiceProvider.ShowToasts("Limit Enquiry", "Verify", "Limit Enquiry Already Verified !", "Info");
+                } else {
+                  let verifyLimEnqObj = window.btoa(JSON.stringify(this.searchObj));
+                  this.router.navigate(["./home/parameter/verifyLimitEnquiry", verifyLimEnqObj]);
+                }
+        }
+    }
+  }
+
+  get(label) {
+    return 'LIMIT_ENQUIRY.FORM.' + label;
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

@@ -1,0 +1,17 @@
+export class OtherDetails {
+
+  instructionId:string;
+  paymentTypeCode:string;
+  localInstProp:string;
+  instForCdtrAgnt:string;
+  remId:string;
+  remMethod:string;
+  eletronicAddress:string;
+  unstructRemInfo:string;
+  structRemInfoNum:string;
+  structRemRelatedDate:Date;
+  addressRemInfo:string;
+  charges:number;
+  vat:number;
+  requestId:string;
+}

@@ -1,0 +1,7 @@
+import { currencyCutofDefModelPK } from './currency-cutof-def-pk.model';
+import { Time } from "@angular/common";
+
+export class currencyCutOfDefModel {
+  id: currencyCutofDefModelPK=new currencyCutofDefModelPK();
+  cutOfTime:string;
+}

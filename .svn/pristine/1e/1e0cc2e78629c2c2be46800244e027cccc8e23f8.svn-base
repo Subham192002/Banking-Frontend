@@ -1,0 +1,5 @@
+export class Bic {
+    bic:string
+    bankName:string
+
+}

@@ -1,0 +1,474 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { RestService } from '../models/rest-service';
+import { RestServiceDefinitionService } from '../services/rest-service-definition.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { RestServicePK } from '../models/rest-service-pk';
+import { TableConfig } from '../../common/models/table-config.model';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-rest-service',
+  templateUrl: './rest-service.component.html',
+  styleUrls: ['./rest-service.component.css']
+})
+export class RestServiceComponent implements OnInit {
+  selectedRowForDelete: any;
+  restServiceDetailsTable: any;
+  coloumDropdown: boolean = false;
+  dataTableUrl: string;
+
+  static obj: RestServiceComponent;
+  initialHead: HeaderConfig[] = [
+      { name: "Service ID", isSelected: false },
+      { name: "Service Name", isSelected: false },
+      { name: "Status", isSelected: false },
+     ];
+  tabdata = { pageName: "Rest Service Definition", url: "/home/parameter/restService", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  // token: any = {};
+
+  constructor( private toastr: ToastrService,
+    private router: Router,
+    private commonServiceProvider: CommonServiceProvider,
+    private _app_config_service: AppConfigurationServiceProvider,
+    private restServiceDefService: RestServiceDefinitionService) {
+       this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("restServiceDataTableUrl").toString();
+       this.tableConfigOb.columnOrder = "0,1,2";
+       this.tableConfigOb.columnVisibility = "0,1,2";
+      //  this.token = this.commonServiceProvider.getUserDetailsWithToken();
+      }
+
+  ngOnInit(){
+    this.checkAndGetScreenPermission();
+    RestServiceComponent.obj = this;
+  }
+
+  ngAfterViewInit() {
+
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.restServiceDefinition, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.restServiceDefinition, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+
+
+      $('#idServiceId').val(decryptedData.serviceId);
+      $('#idServiceName').val(decryptedData.serviceName);
+    }
+
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      serviceId: $('#idServiceId').val(),
+      serviceName: $('#idServiceName').val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.restServiceDefinition, "List");
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tabbedMenus"));
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.restServiceDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+
+          this.getPageDataFromLocal();
+
+          this.getTableConfig()
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("RESTSERDF").subscribe((item: any) => {
+        if (item.code == undefined) {
+            this.tableConfigOb = item;
+        }
+        this.restServiceDefintion();
+    }, error => {
+
+    }, () => {
+
+    });
+}
+
+restServiceDefintion(){
+  // $('input').on('keypress', function (event) {
+  //     var regex = new RegExp("^[a-zA-Z0-9]+$");
+  //     var key = String.fromCharCode(!event.charCode ? event.which : event.charCode);
+  //     if (!regex.test(key)) {
+  //        event.preventDefault();
+  //        return false;
+  //     }
+  //   });
+  //  $('[data-toggle="tooltip"]').tooltip();
+  //  $(".select2").select2();
+  // var token = this.token;
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+    this.restServiceDetailsTable = $('#idRestServiceDetailList').DataTable({
+        "bProcessing": true,
+        "bDeferRender": true,
+        "ordering": true,
+        bAutoWidth: false,
+        bServerSide: true,
+        colReorder: {
+            realtime: false,
+            order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+        },
+        sAjaxSource: this.dataTableUrl,
+        "fnServerParams": function (aoData) {
+            var dataString = RestServiceComponent.obj.getSearchInputs();
+            aoData.push({ name: "searchParam", value: dataString });
+        },
+        "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+            oSettings.jqXHR = $.ajax({
+                "dataType": 'json',
+                "type": "GET",
+                "url": sSource,
+                "data": aoData,
+                "beforeSend": (xhr) => {
+                  let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+                    xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+                },
+                "success": fnCallback,
+                // "error": function (e) {
+                //     //console.log(e.responseJSON);
+                //     RestServiceComponent.obj.commonServiceProvider.ShowToasts('Rest Service Detail', 'Search', e.responseJSON.message, 'Danger');
+                // }
+                "error": (e) => {
+                  if (e.status == "403" || e.status == "401") {
+                    this.commonServiceProvider.GoToErrorHandling(e);
+                  }}
+            });
+        },
+        // "bSort": false,
+        "sDom": 'rt<lp>',
+        "aoColumns": [
+            { "mDataProp": "serviceId", "bSortable": false },
+            { "mDataProp": "serviceName", "bSortable": false },
+            {
+                "mDataProp": "status", "bSortable": false,
+                "mRender": function (data) {
+                    if (data.toLowerCase() == 'processd')
+                        return "Pending Approval";
+                    else if (data.toLowerCase() == 'verified')
+                        return "Approved";
+                    else if (data.toLowerCase() == 'deleted')
+                        return "Deleted";
+                    else if (data.toLowerCase() == 'delete') {
+                        return "Delete Approval"; }
+                },
+            },
+
+        ]
+    });
+    this.getCheckBoxesModal();
+    $('#idRestServiceDetailList tbody').on('click', 'tr', (event) => {
+        $(event.currentTarget).toggleClass('selected');
+    });
+}
+
+  getSearchInputs() {
+    let restServiceDetailForSearch: RestService = new RestService();
+    let restServiceDetailIdForSearch: RestServicePK = new RestServicePK();
+    if ($("#idServiceId").val() !== undefined && $("#idServiceId").val() !== null && $("#idServiceId").val() !== "") {
+      restServiceDetailIdForSearch.serviceId = $("#idServiceId").val();
+    }
+    if ($("#idServiceName").val() !== undefined && $("#idServiceName").val() !== null && $("#idServiceName").val() !== "") {
+      restServiceDetailForSearch.serviceName = $("#idServiceName").val();
+    }
+    //console.log(restServiceDetailForSearch)
+
+    if (Object.keys(restServiceDetailForSearch).length > 0 || Object.keys(restServiceDetailIdForSearch).length > 0) {
+        restServiceDetailForSearch.id = restServiceDetailIdForSearch;
+        return JSON.stringify(restServiceDetailForSearch);
+    }
+    return "";
+}
+addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+}
+
+getCheckBoxesModal() {
+  let visibilityValues = [];
+  visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+  for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+  }
+  for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+          this.restServiceDetailsTable.column(index).visible(false);
+      } else {
+          this.restServiceDetailsTable.column(index).visible(true);
+      }
+  }
+}
+
+searchRestServiceDetail() {
+  this.restServiceDetailsTable.draw();
+}
+createRestServiceDetail() {
+  this.router.navigate(['./home/parameter/restServiceCreate']);
+}
+viewRestServiceDetail() {
+    var status: any;
+    var selectedServiceId: any;
+    if (this.restServiceDetailsTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To View.", 'Warning');
+        // this.toastr.info("Please select a record to view.", 'Rest Service', { positionClass: 'toast-bottom-right' });
+    } else if (this.restServiceDetailsTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot View.", 'Warning');
+        // this.toastr.info("Multiple record you can not viewed", 'Rest Service', { positionClass: 'toast-bottom-right' });
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/restServiceView");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For View.", 'Warning');
+      }else{
+        selectedServiceId= this.restServiceDetailsTable.rows('.selected').data()[0].serviceId;
+        let selectedServiceIdView = window.btoa(selectedServiceId);
+        let selectedVersionNumber: any = this.restServiceDetailsTable.rows('.selected').data()[0].versionNumber;
+        let versionNumber =  window.btoa(selectedVersionNumber);
+        this.router.navigate(['./home/parameter/restServiceView/' + selectedServiceIdView + '/' + versionNumber]);
+      }
+    }
+  }
+updateRestServiceDetail() {
+  if (this.restServiceDetailsTable.rows('.selected').data().length == 0) {
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+      // this.toastr.info("Please select a record to update.", 'Rest Service', { positionClass: 'toast-bottom-right' });
+  } else if (this.restServiceDetailsTable.rows('.selected').data().length > 1) {
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+      // this.toastr.warning("Multiple record you can not update.", 'Rest Service', { positionClass: 'toast-bottom-right' });
+
+  } else {
+
+    let status = this.restServiceDetailsTable.rows('.selected').data()[0].status;
+      if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+        let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/restServiceUpdate");
+        if (isPinned) {
+          this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+        }else{
+          var serviceId = this.restServiceDetailsTable.rows('.selected').data()[0].serviceId;
+          let slectedServiceId = window.btoa(serviceId);
+          let selectedVersionNumber: any = this.restServiceDetailsTable.rows('.selected').data()[0].versionNumber;
+          let versionNumber =  window.btoa(selectedVersionNumber);
+          this.router.navigate(['./home/parameter/restServiceUpdate/' + slectedServiceId + '/' + versionNumber]);
+        }
+      } else if (status && status.toLowerCase() == "deleted") {
+          this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+      }
+  }
+}
+
+deleteRestServiceDetail() {
+  this.selectedRowForDelete = {};
+  if (this.restServiceDetailsTable.rows('.selected').data().length == 0) {
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+      // this.toastr.info("Please select a record to delete.", 'Rest Service', { positionClass: 'toast-bottom-right' });
+  } else if (this.restServiceDetailsTable.rows('.selected').data().length > 1) {
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+      // this.toastr.warning("Multiple record you can not delete.", 'Rest Service', { positionClass: 'toast-bottom-right' });
+  } else {
+      let status = this.restServiceDetailsTable.rows('.selected').data()[0].status;
+      if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+          this.selectedRowForDelete = {
+            "serviceId": this.restServiceDetailsTable.rows('.selected').data()[0].serviceId,
+            "versionNumber": this.restServiceDetailsTable.rows('.selected').data()[0].versionNumber
+          }
+          $("#idDeleteRestServiceDetails").modal("show");
+      } else if (status && status.toLowerCase() == "delete") {
+          this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+      }
+  }
+}
+confirmDeleteRestServiceDetail() {
+  console.log(this.selectedRowForDelete)
+
+  this.restServiceDefService.deleteRestServiceDetail(this.selectedRowForDelete).subscribe((item: any) => {
+      $("#idDeleteRestServiceDetails").modal("hide");
+      this.restServiceDetailsTable.draw();
+      if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Rest Service Detail', 'Delete', item.message, 'Success');
+          this.restServiceDetailsTable.draw();
+      } else {
+          this.commonServiceProvider.ShowToasts('Rest Service Detail', 'Delete', item.message, 'Danger');
+      }
+  }, e => {
+      $("#idDeleteRestServiceDetails").modal("hide");
+      this.commonServiceProvider.ShowToasts('Rest Service Detail', 'Delete', "Error In Delete.", 'Danger');
+  }, () => {
+      //console.log("finally")
+  });
+}
+cancelDeleteRestServiceDetail() {
+  this.selectedRowForDelete = {};
+  $("#idDeleteRestServiceDetails").modal("hide");
+}
+
+
+showHideColoum(values: any, data) {
+  var newOrder = this.restServiceDetailsTable.colReorder.order();
+  var col = parseInt(values.currentTarget.value);
+  var index = jQuery.inArray(col, newOrder);
+
+  if (data.isSelected == true) {
+      this.restServiceDetailsTable.column(index).visible(true);
+  } else {
+      this.restServiceDetailsTable.column(index).visible(false);
+  }
+
+}
+
+saveChanges(val) {
+  var newOrder = this.restServiceDetailsTable.colReorder.order();
+  let visibilityValues = [];
+  for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+          visibilityValues.push(index);
+      }
+  }
+
+  if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+  }
+  if(visibilityValues.length == 0){
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+  }
+  else{
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "WEBSERDF";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig("WEBSERDF", this.tableConfigOb).subscribe((item: any) => {
+
+          if (item.code == "SUCCESS") {
+              this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+          } else {
+              this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+          }
+      }, error => {
+
+      }, () => {
+
+      });
+  }
+
+}
+
+verifyRestServiceDetail() {
+  var status: any;
+  var selectedServiceId: any;
+  if (this.restServiceDetailsTable.rows('.selected').data().length == 0) {
+    this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+      // this.toastr.info("Please select a record to verify.", 'Rest Service', { positionClass: 'toast-bottom-right' });
+  } else if (this.restServiceDetailsTable.rows('.selected').data().length > 1) {
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+      // this.toastr.warning("Multiple record you can not verify", 'Rest Service', { positionClass: 'toast-bottom-right' });
+  } else {
+    selectedServiceId = this.restServiceDetailsTable.rows('.selected').data()[0].serviceId;
+      status = this.restServiceDetailsTable.rows('.selected').data()[0].status;
+  }
+  if (status && status.toLowerCase() == "verified" || status && status.toLowerCase() == "deleted") {
+      this.commonServiceProvider.ShowToasts('Rest Service Detail', 'Verify', 'Already Verified !', 'Info');
+      return;
+  }
+
+  if (selectedServiceId) {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/restServiceVerify");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+      }else{
+        let selectedServiceIdIdVerify = window.btoa(selectedServiceId);
+        let selectedVersionNumber: any = this.restServiceDetailsTable.rows('.selected').data()[0].versionNumber;
+        let versionNumber =  window.btoa(selectedVersionNumber);
+        this.router.navigate(['./home/parameter/restServiceVerify/' + selectedServiceIdIdVerify + '/' + versionNumber]);
+      }
+    }
+}
+clearRestServiceDetail(){
+  $("#idServiceId").val("");
+  $("#idServiceName").val("");
+  this.restServiceDetailsTable.draw();
+
+}
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

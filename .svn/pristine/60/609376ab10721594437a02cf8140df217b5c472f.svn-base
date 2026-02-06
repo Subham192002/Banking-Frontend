@@ -1,0 +1,20 @@
+import { ChannelOnboardingProduct } from "./channel-onboarding-product.model";
+
+export class ChannelOnboarding{
+    bankId : string;
+    channelId : string;
+    versionNumber : number;
+    status : string;
+    direction : string ="I";
+    allowBackDate: string = "N";
+    allowFutureDate: string = "N";
+    allowWarehouse: string = "N";
+    debitComputation: string = "V";
+    sanChk: string = "N";
+    accounting: string = "N";
+    crossCurAllowed: string = "1";
+    actPostCuttoff: string = "P";
+    possibleDuplicate: string = "R";
+    details: ChannelOnboardingProduct[] = [];
+    serviceLimit: number;
+}

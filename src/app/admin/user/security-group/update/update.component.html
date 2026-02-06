@@ -1,0 +1,89 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+<div class="row" *ngIf="screenPermissions.updFl == 'Y'">
+    <div class="col-md-12">
+        <div class="card ipsh-card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{'SECURITY_GROUP.UPDATE.LABEL' | translate}}</h3>
+
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="idGroupIdUpdate">{{'SECURITY_GROUP.SEARCH.GROUP_ID' | translate}}<a class="requiredField"> *</a></label>
+                            <span class="error-msg-span">{{validationMessage.groupId}}</span>
+                            <input type="text" readonly="readonly" class="form-control" [(ngModel)]="groupObj1.groupId" id="idGroupIdUpdate"
+                                placeholder="{{'SECURITY_GROUP.SEARCH.GROUP_ID' | translate}}" value="" name="groupIdUpdate"
+                                [ngClass]="{'warring-input': validationMessage.groupId != undefined}">
+                        </div>
+                        <!-- /.form-group -->
+
+                        <div class="form-group">
+                            <label for="idHomeScreenUpdate">{{'SECURITY_GROUP.CREATE.HOME_SCREEN' | translate}}<a class="requiredField"> *</a></label>
+                            <span class="error-msg-span">{{validationMessage.homeScreenUrl}}</span>
+                            <select class="form-control select2" id="idHomeScreenUpdate" name="homeScreenUrlUpdate"
+                            [ngClass]="{'warring-input': validationMessage.homeScreenUrl != undefined}">
+                                <!-- <option value="/user/welcomePages" selected>/user/welcomePages</option> -->
+                                <option value="">Select</option>
+                                <option *ngFor="let homeScreenUrl of homeScreenUrlList" [value]="homeScreenUrl.value">{{homeScreenUrl.value}}</option>
+
+                            </select>
+
+                        </div>
+                        <!-- /.form-group -->
+                    </div>
+                    <!-- /.col -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="idGroupNameUpdate">{{'SECURITY_GROUP.CREATE.GROUP_NAME' | translate}}<a class="requiredField"> *</a></label>
+                            <span class="error-msg-span">{{validationMessage.groupName}}</span>
+                            <input type="text" class="form-control" [(ngModel)]="groupObj1.groupName" id="idGroupNameUpdate"
+                                placeholder="{{'SECURITY_GROUP.CREATE.GROUP_NAME' | translate}}" value="" name="groupName"
+                                [ngClass]="{'warring-input': validationMessage.groupName != undefined}">
+                        </div>
+
+
+                        <!-- /.form-group -->
+
+                    </div>
+                    <!-- /.col -->
+                </div>
+            </div>
+            <!-- /.card-body -->
+            <div class="card-footer clearfix">
+                <button type="button"  *ngIf="screenPermissions.updFl == 'Y'" class="btn btn-primary action-btn float-right" (click)="updateGroup()">
+
+                  {{'BUTTON.UPDATE' | translate}}
+                </button>
+
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+
+                  {{'BUTTON.CLEAR' | translate}}
+                </button>
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="backToGroup()">
+
+                  {{'BUTTON.LIST' | translate}}
+                </button>
+
+            </div>
+            <!-- /.card-footer-->
+        </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.updFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>
+
+
+

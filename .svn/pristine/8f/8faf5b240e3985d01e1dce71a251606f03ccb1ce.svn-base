@@ -1,0 +1,161 @@
+
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i
+                            class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'NOTIFY_DEF.CREATE.LABEL' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+
+
+
+                            <div class="form-group">
+                                <label for="bankId">{{ 'NOTIFY_DEF.SEARCH.BANK_ID' | translate }}</label>
+                                <span class="error-msg-span">{{validationMessage["id.bankId"]}}</span>
+                                <select class="form-control select2 required-input" id="bankId_search" name="bankId"
+                                [ngClass]="{'warring-input': validationMessage['id.bankId'] != undefined}">
+                                        <option value="0">-Select-</option>
+                                        <option *ngFor="let bicObj of bankIds" [value]="bicObj">{{bicObj}}
+                                        </option>
+                                    </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="serviceId">{{ 'NOTIFY_DEF.CREATE.SERVICE_ID' | translate }}</label>
+								<span class="error-msg-span">{{validationMessage["id.serviceId"]}}</span>
+                                <select class="form-control select2" id="serviceId_search" name="serviceId"
+								[ngClass]="{'warring-input': validationMessage['id.serviceId'] != undefined}" >
+                                        <option value="0">-Select-</option>
+                                        <option *ngFor="let srvObj of serviceIds" [value]="srvObj">{{srvObj}}
+                                        </option>
+                                    </select>
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="errorValue">{{ 'NOTIFY_DEF.CREATE.ERR_VAL' | translate }}</label>
+                                 <span class="error-msg-span">{{validationMessage["id.errorValue"]}}</span>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigIdObj.errorValue"
+                                [ngClass]="{'warring-input': validationMessage['id.errorValue'] != undefined}" id="errorValue" placeholder="Error Value" value="" >
+                            </div>
+                            <div class="form-group">
+
+
+                                <label for="snmpPort">{{ 'NOTIFY_DEF.CREATE.SNMP_PORT' | translate }}</label>
+                                 <span class="error-msg-span">{{validationMessage.snmpPort}}</span>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigObj.snmpPort"
+                                [ngClass]="{'warring-input': validationMessage.snmpPort != undefined}" id="snmpPort" placeholder="SNMP Port" value="" >
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="smsTel">{{ 'NOTIFY_DEF.CREATE.SMS_TEL' | translate }}</label>
+                                 <span class="error-msg-span">{{validationMessage.smsTel}}</span>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigObj.smsTel"
+                                [ngClass]="{'warring-input': validationMessage.smsTel != undefined}" id="smsTel" placeholder="Tel. Number" value="" >
+                            </div>
+
+
+
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+
+                           <div class="form-group">
+                                <label for="productId">{{ 'NOTIFY_DEF.CREATE.PROD_ID' | translate }}</label>
+								 <span class="error-msg-span">{{validationMessage["id.productId"]}}</span>
+                                <select class="form-control select2" id="productId_search" name="productId"
+								[ngClass]="{'warring-input': validationMessage['id.productId'] != undefined}">
+                                        <option value="0">-Select-</option>
+                                        <option *ngFor="let prdObj of productIds" [value]="prdObj">{{prdObj}}
+                                        </option>
+                                    </select>
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="errorTag">{{ 'NOTIFY_DEF.CREATE.ERR_TAG' | translate }}</label>
+                                 <span class="error-msg-span">{{validationMessage["id.errorTag"]}}</span>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigIdObj.errorTag"
+                                [ngClass]="{'warring-input': validationMessage['id.errorTag'] != undefined}" id="errorTag" placeholder="Error Tag" value="" >
+                            </div>
+
+
+
+                            <div class="form-group">
+
+                                <label for="snmpIp">{{ 'NOTIFY_DEF.CREATE.SNMP_IP' | translate }}</label>
+                                 <span class="error-msg-span">{{validationMessage.snmpIp}}</span>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigObj.snmpIp"
+                                [ngClass]="{'warring-input': validationMessage.snmpIp != undefined}" id="snmpIp" placeholder="SNMP IP" value="" >
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="emailId">{{ 'NOTIFY_DEF.CREATE.EMAIL' | translate }}</label>
+                                 <span class="error-msg-span">{{validationMessage.emailId}}</span>
+                                <input type="text" class="form-control required-input" [(ngModel)]="notificationConfigObj.emailId"
+                                [ngClass]="{'warring-input': validationMessage.emailId != undefined}" id="emailId" placeholder="Email Id" value="" >
+                            </div>
+
+                            <label for="smsTel">{{ 'NOTIFY_DEF.UPDATE.NOTIFY' | translate }}</label>
+                            <div class="form-group clearfix pdng_tp7">
+                                <div class="icheck-primary d-inline pdng_rt">
+                                  <input type="checkbox" id="checkboxPrimary1" (change) = "checkItem('email',$event)" [checked]="notificationConfigObj.emailNotify=='Y'" >
+                                  <label for="checkboxPrimary1">
+                                   Email
+                                  </label>
+                                </div>
+                                <div class="icheck-primary d-inline pdng_rt">
+                                  <input type="checkbox" id="checkboxPrimary2" (change) = "checkItem('sms',$event)" [checked]="notificationConfigObj.smsNotify=='Y'">
+                                  <label for="checkboxPrimary2">
+                                    SMS
+                                  </label>
+                                </div>
+                                <div class="icheck-primary d-inline pdng_rt">
+                                  <input type="checkbox" id="checkboxPrimary3" (change) = "checkItem('snmp',$event)" [checked]="notificationConfigObj.snmpNotify=='Y'">
+                                  <label for="checkboxPrimary3">
+                                    SNMP
+                                  </label>
+                                </div>
+                              </div>
+
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="addNotificationDef()">
+                        {{ 'BUTTON.ADD' | translate }}
+                    </button>
+                     <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                        {{ 'BUTTON.LIST' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                        {{ 'BUTTON.CLEAR' | translate }}
+                    </button>
+
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+    </section>

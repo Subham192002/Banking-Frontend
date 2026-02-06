@@ -1,0 +1,107 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<input type="hidden" id="id-screen" value="STNDINPY">
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+      <div class="col-md-12">
+          <div class="card ipsh-card">
+              <div class="card-header">
+                  <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                    {{'STANDIN_PAYMENTS.DISPLAY.LABEL' | translate}}
+                  </h3>
+
+                  <div class="card-tools">
+                      <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                          <i class="fas fa-minus"></i>
+                      </button>
+                  </div>
+              </div>
+              <!-- /.card-header -->
+              <div class="card-body">
+                  <!-- NEW Record -->
+                  <div class="row new-record">
+                      <div class="form-group col-md-6">
+                          <label>{{ 'STANDIN_PAYMENTS.DISPLAY.DEBITOR_INFO' | translate }}</label>
+                          <input type="text" class="form-control"
+                              [(ngModel)]="debit"
+                              placeholder="Debitor ID/Account Number" value="" readonly>
+                      </div>
+
+                      <div class="form-group col-md-6">
+                          <label>{{ 'STANDIN_PAYMENTS.DISPLAY.CREDITOR_INFO' | translate }}</label>
+                          <input type="text" class="form-control" [(ngModel)]="credit"
+                              placeholder="Crediter ID/Account Number" value="" readonly>
+                      </div>
+
+                      <div class="col-md-6 form-group">
+                          <label>{{ 'STANDIN_PAYMENTS.DISPLAY.TO_BANK' | translate }}</label>
+                          <input type="text" class="form-control" [(ngModel)]="standinPaymentObj.creditorBic"
+                              placeholder="To Bank" value="" readonly>
+                      </div>
+
+                      <div class="col-md-6 form-group">
+                          <label>{{ 'STANDIN_PAYMENTS.DISPLAY.AMOUNT' | translate }}</label>
+                          <input type="number" class="form-control" [(ngModel)]="standinPaymentObj.transactionAmount"
+                              placeholder="Amount" value="" readonly>
+                      </div>
+
+                      <div class="col-md-6 form-group">
+                          <label>{{ 'STANDIN_PAYMENTS.DISPLAY.TRANSACTION_REF' | translate }}</label>
+                          <input type="text" class="form-control" [(ngModel)]="standinPaymentObj.transactionId"
+                              placeholder="transactionId" value="" readonly>
+                      </div>
+
+                      <div class="col-md-6 form-group">
+                          <label>{{ 'STANDIN_PAYMENTS.DISPLAY.END2END_ID' | translate }}</label>
+                          <input type="text" class="form-control" [(ngModel)]="standinPaymentObj.end2endId"
+                             placeholder="End to End Reference number" value="" readonly>
+                      </div>
+
+                      <div class="col-md-6 form-group">
+                          <label
+                              >{{ 'STANDIN_PAYMENTS.DISPLAY.STATUS' | translate }}</label>
+                          <input type="text" class="form-control" [(ngModel)]="standinPaymentObj.status"
+                              placeholder="Status" value="" readonly>
+                      </div>
+
+                      <div class="col-md-6 form-group">
+                          <label>{{ 'STANDIN_PAYMENTS.DISPLAY.REMITTANCE_INFO' | translate }}</label>
+                          <input type="text" class="form-control" [(ngModel)]="standinPaymentObj.remittanceInfo"
+                              placeholder="Remittance Info" value="" readonly>
+                      </div>
+
+                      <div class="col-md-6 form-group">
+                          <label
+                              >{{ 'STANDIN_PAYMENTS.DISPLAY.STATUS_MESSAGE' | translate }}</label>
+                          <input type="text" class="form-control" [(ngModel)]="standinPaymentObj.statusMessage"
+                              placeholder="Status Message" value="" readonly>
+                      </div>
+
+                      <div class="col-md-6 form-group">
+                          <label>{{ 'STANDIN_PAYMENTS.DISPLAY.USER_COMMENT' | translate }}</label>
+                          <input type="text" class="form-control" [(ngModel)]="standinPaymentObj.userComment"
+                              placeholder="User Comment" value="" readonly>
+                      </div>
+
+                  </div>
+                  <!-- /.col -->
+              </div>
+              <!-- /.card-body -->
+              <div class="card-footer clearfix">
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                      {{ 'BUTTON.LIST' | translate }}
+                  </button>
+              </div>
+              <!-- /.card-footer-->
+          </div>
+      </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+        <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

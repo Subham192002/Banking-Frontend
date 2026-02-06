@@ -1,0 +1,115 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+            {{ 'STANDING_INST.LABEL.STAND_INST_BULK_UPLOAD' | translate }}
+          </h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body pt-2" *ngIf="!uploadFlag">
+          <form action="fileUpload" method="post" enctype="multipart/form-data" id="id_payroll_file_upload">
+            <div class="row mt-1">
+              <input type="hidden" name="type" id="type" value="XLS">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="benefrefnum" class="ipsh-float-left">
+                    {{ 'STANDING_INST.FORM.FILE_PATH' | translate }}
+                  </label>
+                  <span class="error-msg-span ipsh-float-right">{{payrollValidationMessage.filePath}}</span>
+                  <div class="custom-file">
+                    <input type="file" name="file" class="custom-file-input" id="payrollFile"
+                      aria-describedby="inputGroupFileAddon01" (change)="onFileChange($event)">
+                    <label class="custom-file-label originalFileLabel" for="payrollFile">
+                      {{'STANDING_INST.FORM.CHOOSE_FILE' | translate }}
+                    </label>
+                    <label class="custom-file-label tempFileLabel" for="payrollFile"></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card-body pt-2" *ngIf="uploadFlag">
+          <div class="row mt-1">
+              <div class="col-md-12">
+
+                  <table class="table table-bordered display-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">
+                              {{ 'STANDING_INST.FORM.BILLER_ID' | translate }}
+                          </th>
+                          <th scope="col">
+                              {{ 'STANDING_INST.FORM.BILLER_REFERENCE_NUMBER' | translate }}
+                          </th>
+                          <th scope="col">
+                              {{ 'STANDING_INST.FORM.STATUS' | translate }}
+                          </th>
+                          <th scope="col">
+                              {{ 'STANDING_INST.FORM.MESSAGE' | translate }}
+                          </th>
+
+                      </tr>
+                      </thead>
+                      <tbody>
+                          <tr *ngFor="let item of finalStatus.details;let j=index;">
+                              <td>{{item.billerId}}</td>
+                              <td>{{item.billReference}}</td>
+                              <td>
+                                <ng-container *ngIf="item.status != 'SUCCESS'">
+                                  <span class="badge badge-primary ipsh-badge-reject">{{item.status}}</span>
+                              </ng-container>
+                              <ng-container *ngIf="item.status == 'SUCCESS'">
+                                  <span class="badge badge-primary ipsh-badge-success">{{item.status}}</span>
+                              </ng-container>
+
+
+                              </td>
+                              <td>{{item.message}}</td>
+
+                          </tr>
+                      </tbody>
+                  </table>
+
+
+              </div>
+          </div>
+      </div>
+
+        <!-- /.card-body -->
+        <div class="card-footer clearfix" >
+          <button type="button" *ngIf="!uploadFlag" class="btn btn-secondary action-btn float-right" (click)="fileUpload()">
+            {{ 'BUTTON.UPLOAD' | translate}}
+          </button>
+          <button type="button" *ngIf="!uploadFlag" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate}}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate}}
+          </button>
+        </div>
+        <!-- /.card-footer -->
+      </div>
+      <!-- /.card -->
+    </div>
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+    <div class="col-md-12">
+      <img style="width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+</section>
+

@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { DisplayIncomingRoutingComponent } from './display-incoming-routing.component';
+
+describe('DisplayIncomingRoutingComponent', () => {
+  let component: DisplayIncomingRoutingComponent;
+  let fixture: ComponentFixture<DisplayIncomingRoutingComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ DisplayIncomingRoutingComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(DisplayIncomingRoutingComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

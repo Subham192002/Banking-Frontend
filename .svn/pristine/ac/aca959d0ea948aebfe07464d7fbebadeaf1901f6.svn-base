@@ -1,0 +1,544 @@
+import { DatePipe } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { OutgoingCustPay } from '../../models/outgoing-cust-pay';
+import { OutgoingCstPayService } from '../../services/outgoing-cst-pay.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-update-outgoing-cst-pay',
+  templateUrl: './update-outgoing-cst-pay.component.html',
+  styleUrls: ['./update-outgoing-cst-pay.component.css']
+})
+export class UpdateOutgoingCstPayComponent implements OnInit {
+
+  selectedref: any;
+  tabdata = { pageName: "SARIE_OUT_CST_PAY.UPDATE", url: "/home/sarie/updateOutgoingCustPayment", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  sbFlag: string;
+  currentTab: boolean = false;
+  validationMessage: any;
+  bankIdList: any = [];
+  benBicList: any = [];
+  cstPayObj: OutgoingCustPay = new OutgoingCustPay();
+  popList:any = [];
+  popValueList:any = [];
+  popOther:boolean = false;
+  otPop1: string;
+  payPrioritySlider: boolean = false;
+  defaultBic = {};
+  serviceIdList: any = [];
+
+  isReadOnly57A: boolean = false;
+  isReadOnly57D: boolean = false;
+  isReadOnly57C: boolean = false;
+  accountWithInstitutionIdA: any;
+  accountWithInstitutionIdD: any;
+  accountWithInstitutionIdC: any;
+
+  orderindDetReadOnlyFlag:boolean = true;
+
+  serviceIdForWhichAddressIsOptional = "RTGS_BO"
+
+  constructor(private datepipe: DatePipe,private outgoingCstPayService: OutgoingCstPayService, private toastr: ToastrService,
+    private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private translate: TranslateService
+    , private _app_config_service: AppConfigurationServiceProvider) {
+    this.selectedref = window.atob(this.route.snapshot.paramMap.get('id'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('id');
+   }
+
+  ngOnInit(): void {
+    window.scroll(0, 0);
+    this.checkAndGetScreenPermission();
+    this.validationMessage = {};
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.outgoingCustomerPayment, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.outgoingCustomerPayment, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.cstPayObj = decryptedData.cstPayObj;
+      this.validationMessage = decryptedData.validationMessage;
+      // this.sbFlag = decryptedData.sbFlag;
+      this.payPrioritySlider = decryptedData.sbFlag == 1 ? true : false;
+      // $("#idBankId").val(decryptedData.bankId).trigger("change");
+      $("#idBenBic").val(decryptedData.beneficiaryBankCode).trigger("change");
+      this.accountWithInstitutionIdA = decryptedData.accountWithInstitutionIdA;
+      this.accountWithInstitutionIdD = decryptedData.accountWithInstitutionIdD;
+      this.accountWithInstitutionIdC = decryptedData.accountWithInstitutionIdC;
+      this.isReadOnly57A = decryptedData.isReadOnly57A;
+      this.isReadOnly57D = decryptedData.isReadOnly57D;
+      this.isReadOnly57C = decryptedData.isReadOnly57C;
+    }
+  }
+
+  savePageDataToLocal() {
+    let sbFlagVal = this.payPrioritySlider ? 1 : 2;
+    let saveData = {
+      cstPayObj: this.cstPayObj,
+      validationMessage: this.validationMessage,
+      // sbFlag: this.sbFlag,
+      sbFlag: sbFlagVal,
+      // bankId: $("#idBankId").val(),
+      beneficiaryBankCode: $("#idBenBic").val(),
+      accountWithInstitutionIdA: this.accountWithInstitutionIdA,
+      accountWithInstitutionIdD: this.accountWithInstitutionIdD,
+      accountWithInstitutionIdC: this.accountWithInstitutionIdC,
+      isReadOnly57A: this.isReadOnly57A,
+      isReadOnly57D: this.isReadOnly57D,
+      isReadOnly57C: this.isReadOnly57C
+    }
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.outgoingCustomerPayment, "Create");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.outgoingCustomerPayment).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.updFl == 'Y') {
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          this.sbFlag="2";
+          this.getBankIdList();
+          setTimeout(() => {
+            this.getBenBicList();
+            this.getPop();
+            this.getServiceId();
+          }, 100);
+          setTimeout(() => {
+            this.getDataById();
+          }, 100);
+          $(".select2").select2();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getDataById() {
+    this.outgoingCstPayService.getDataForUpdate(this.selectedref).subscribe((item: any) => {
+      this.cstPayObj = item;
+
+      /*as per new requirement validation for debit acc needed only if it starts with SA
+        so if acc not start with SA, item.accountHolderName and all details will be "" and so enable those fields*/
+        if(this.cstPayObj.orderingCustomerAccount){
+          let dbtAcc = this.cstPayObj.orderingCustomerAccount;
+          if(dbtAcc. slice(0, 2) != "SA"){
+            this.orderindDetReadOnlyFlag = false;
+          }
+        }
+
+      let accountId = this.cstPayObj.accountWithInstitutionId;
+      if (accountId) {
+        if (accountId.replace(/[^/]/g, "").length == 2) {
+          if(this.cstPayObj.accountWithInstitutionBic) {
+            this.isReadOnly57A = false;
+            this.isReadOnly57D = true;
+            this.isReadOnly57C = true;
+            this.accountWithInstitutionIdA = this.cstPayObj.accountWithInstitutionId;
+          } else {
+            if (this.cstPayObj.sbFlag == 1) {
+              this.isReadOnly57D = false;
+              this.isReadOnly57A = true;
+              this.isReadOnly57C = true;
+              this.accountWithInstitutionIdD = this.cstPayObj.accountWithInstitutionId;
+            } else {
+              this.isReadOnly57A = false;
+              this.isReadOnly57D = true;
+              this.isReadOnly57C = true;
+              this.accountWithInstitutionIdA = this.cstPayObj.accountWithInstitutionId;
+            }
+          }
+        } else if (accountId.replace(/[^/]/g, "").length == 1) {
+          if(this.cstPayObj.accountWithInstitutionBic) {
+            this.isReadOnly57A = false;
+            this.isReadOnly57D = true;
+            this.isReadOnly57C = true;
+            this.accountWithInstitutionIdA = this.cstPayObj.accountWithInstitutionId;
+          } else {
+            if (this.cstPayObj.sbFlag == 1 && (this.cstPayObj.accountWithInstitutionDet1 ||
+                this.cstPayObj.accountWithInstitutionDet2 || this.cstPayObj.accountWithInstitutionDet3 ||
+                this.cstPayObj.accountWithInstitutionName)) {
+              this.isReadOnly57D = false;
+              this.isReadOnly57A = true;
+              this.isReadOnly57C = true;
+              this.accountWithInstitutionIdD = this.cstPayObj.accountWithInstitutionId;
+            } else {
+              this.isReadOnly57C = false;
+              this.isReadOnly57D = true;
+              this.isReadOnly57A = true;
+              this.accountWithInstitutionIdC = this.cstPayObj.accountWithInstitutionId;
+            }
+          }
+        }
+      } else if (this.cstPayObj.accountWithInstitutionBic) {
+        this.isReadOnly57A = false;
+        this.isReadOnly57D = true;
+        this.isReadOnly57C = true;
+      } else if (this.cstPayObj.accountWithInstitutionDet1 || this.cstPayObj.accountWithInstitutionDet2 ||
+                  this.cstPayObj.accountWithInstitutionDet3 || this.cstPayObj.accountWithInstitutionName ) {
+        this.isReadOnly57D = false;
+        this.isReadOnly57A = true;
+        this.isReadOnly57C = true;
+      }
+
+      this.payPrioritySlider = this.cstPayObj.sbFlag == 1 ? true : false;
+      setTimeout(() => {
+        // $("#idBankId").val(item.bankId).attr("selected", "selected");
+        // $('#idBankId').trigger('change');
+        $("#idBenBic").val(item.beneficiaryBankCode).attr("selected", "selected");
+        $('#idBenBic').trigger('change');
+
+        console.log(this.popValueList.includes('INV'));
+        console.log(this.popValueList.includes('sfs'));
+        if(this.popValueList.includes(item.pop)){
+          $("#idPop").val(item.pop).attr("selected", "selected");
+          $('#idPop').trigger('change');
+        }else{
+          // $("#idPop").val("Other").attr("selected", "selected");
+          // $('#idPop').trigger('change');
+          let otPop = item.pop
+          console.log(otPop)
+          $("#idOtherPop").val(otPop);
+          this.cstPayObj.pop = "Other"
+          this.popOther = true;
+          console.log(otPop)
+          this.otPop1 = otPop
+        }
+
+      }, 100);
+      this.cstPayObj.valueDate = this.datepipe.transform(item.valueDate, 'dd-MM-yyyy');
+      this.getPageDataFromLocal();
+      //$("#idBankId").val(item.bankId);
+      //$("#idBenBic").val(item.beneficiaryBankCode);
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  // getDebitAccountList() {
+  //   this.outgoingCstPayService.getDebitAccDropdown().subscribe((item: any) => {
+  //     this.debitAccNoArr = item;
+  //   }, error => {
+  //     console.log(error.message);
+  //   }, () => {
+  //   });
+  // }
+
+  getBenBicList() {
+    this.outgoingCstPayService.getBenbicList2().subscribe((item: any) => {
+      let index = item.findIndex(x => x.value === this.defaultBic['value']);
+      if(index != -1){
+        item.splice(index, 1);
+        this.benBicList = item;
+      }else{
+        this.benBicList = item;
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  getBankIdList() {
+
+    this.outgoingCstPayService.getBanIdDropdown2().subscribe((item: any) => {
+      this.bankIdList = item;
+      this.defaultBic = item[0];
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+
+  }
+
+  update() {
+    this.cstPayObj.pshReference = this.selectedref;
+    console.log(this.selectedref);
+
+    // this.cstPayObj.sbFlag = (this.sbFlag == "1") ? 1 : 2;
+    this.cstPayObj.sbFlag = this.payPrioritySlider ? 1 : 2;
+    // this.cstPayObj.bankId = $("#idBankId").val();
+    this.cstPayObj.bankId = this.defaultBic["value"];
+    this.cstPayObj.beneficiaryBankCode = $("#idBenBic").val();
+    this.cstPayObj.valueDate = $("#idValueDate").val();
+    this.cstPayObj.beneficiaryBankCode = $("#idBenBic").val();
+
+    let otPop = this.cstPayObj.pop;
+    if(this.cstPayObj.pop=="Other"){
+      console.log(">><<<<<")
+      otPop = this.otPop1
+    }
+    this.cstPayObj.pop = otPop;
+
+
+    if (this.cstPayObj.accountWithInstitutionBic == "") {
+      this.cstPayObj.accountWithInstitutionBic = null;
+    }
+
+    if (this.cstPayObj.accountWithInstitutionName == "") {
+      this.cstPayObj.accountWithInstitutionName = null;
+    }
+
+    this.cstPayObj.accountWithInstitutionIdC = null;
+    this.cstPayObj.accountWithInstitutionId = null;
+
+    if (!this.isReadOnly57D && this.accountWithInstitutionIdD) {
+      this.cstPayObj.accountWithInstitutionId = this.accountWithInstitutionIdD;
+    } else if (!this.isReadOnly57A && this.accountWithInstitutionIdA) {
+      this.cstPayObj.accountWithInstitutionId = this.accountWithInstitutionIdA;
+    } else if (!this.isReadOnly57C && this.accountWithInstitutionIdC) {
+      this.cstPayObj.accountWithInstitutionIdC = this.accountWithInstitutionIdC;
+    }
+
+    this.outgoingCstPayService.update(this.cstPayObj).subscribe((item: any) => {
+      this.validationMessage = {};
+      if(item.code.toLowerCase() == "success") {
+        this.router.navigate(['./home/sarie/outGoingCustomerPayment'])
+        this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Update', item.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Update', item.message, 'Danger');
+        item.details.forEach(element => {
+          var key = Object.keys(element)[0];
+          // this.validationMessage[key] = element[key];
+          if(this.popOther==true && key=='pop'){
+            this.validationMessage['pop1'] = element[key];
+          } else{
+            this.validationMessage[key] = element[key];
+          }
+        });
+      }
+    }, error => {
+      console.log(error.message);
+      this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Update', error.message, 'Danger');
+    }, () => {
+    });
+
+  }
+
+  back() {
+    this.router.navigate(['./home/sarie/outGoingCustomerPayment']);
+  }
+
+  getServiceId() {
+    this.outgoingCstPayService.getServiceId()
+    .subscribe((resp)=>{
+      this.serviceIdList = resp;
+    },err=>{
+      this.commonServiceProvider.ShowToasts('', '', "An Error Occurred.", 'Danger');
+    });
+  }
+
+  clear() {
+    const transactionReference=this.cstPayObj.transactionReference;
+    this.cstPayObj = new OutgoingCustPay();
+    this.cstPayObj.transactionReference =transactionReference;
+    // this.sbFlag = "2";
+    this.payPrioritySlider = false
+
+    this.accountWithInstitutionIdD = null;
+    this.accountWithInstitutionIdA = null;
+    this.accountWithInstitutionIdC = null;
+    this.isReadOnly57A = false;
+    this.isReadOnly57D = false;
+    this.isReadOnly57C = false;
+    // $("#idBankId").val('');
+    // $("#idBenBic").val('0');
+    $("#idBenBic").val('0').trigger("change");
+    $("#idValueDate").val('');
+    this.cstPayObj.pshReference = this.selectedref;
+    this.popOther = false;
+  }
+
+  getAccDetails(){
+    this.outgoingCstPayService.getAccDetails(this.cstPayObj.orderingCustomerAccount).subscribe(item => {
+      this.validationMessage = {};
+      this.orderindDetReadOnlyFlag = true;
+      if(item.code == "VALERRCOD"){
+        this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Create', item.message, 'Danger');
+        this.validationMessage["orderingCustomerAccount"]=item.details[0].orderingInstiAccount;
+        this.cstPayObj.orderingCustomerName = "";
+        this.cstPayObj.orderingCustomerDet1 = "";
+        this.cstPayObj.orderingCustomerDet2 = "";
+        this.cstPayObj.orderingCustomerDet3 = "";
+        this.cstPayObj.currencyCode = "";
+      }else{
+        this.validationMessage["orderingCustomerAccount"]=undefined;
+        this.cstPayObj.orderingCustomerName = item.accountHolderName;
+        this.cstPayObj.orderingCustomerDet1 = item.orderingInstiDet1;
+        this.cstPayObj.orderingCustomerDet2 = item.orderingInstiDet2;
+        this.cstPayObj.orderingCustomerDet3 = item.orderingInstiDet3;
+        this.cstPayObj.currencyCode = item.currencyCode;
+        /*as per new requirement validation for debit acc needed only if it starts with SA
+        so if acc not start with SA, item.accountHolderName and all details will be "" and so enable those fields*/
+        if(!item.accountHolderName && !item.orderingInstiDet1 && !item.orderingInstiDet2 &&
+          !item.orderingInstiDet3 && !item.currencyCode){
+            this.orderindDetReadOnlyFlag = false;
+          }
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  validateBenAccNum(){
+    this.outgoingCstPayService.getIbanValidate(this.cstPayObj.beneficiaryCustomerAccount).subscribe(item => {
+      this.validationMessage = {};
+      if(item.code == "VALERRCOD"){
+        this.commonServiceProvider.ShowToasts('Outgoing Customer Payment', 'Create', item.message, 'Danger');
+        this.validationMessage["beneficiaryCustomerAccount"]=item.details[0].orderingInstiAccount
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  getPop(){
+    this.outgoingCstPayService.getPop().subscribe((item: any) => {
+      this.popList = item;
+
+      let i=0
+      for(i=0;i<this.popList.length;i++){
+        this.popValueList.push(this.popList[i].value);
+      }
+      console.log( this.popValueList)
+
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  changeDate(e){
+    if(!$("#idValueDate").val()){
+      $("#idValueDate").val(e);
+    }else {
+      this.cstPayObj.valueDate = $("#idValueDate").val();
+    }
+  }
+
+  changePop(event){
+    console.log(event)
+    if(event=="Other"){
+      this.cstPayObj.pop = "Other";
+      this.popOther = true;
+    } else{
+      this.cstPayObj.pop = event;
+      this.popOther = false;
+    }
+  }
+
+  onChangePayPriority() {
+    if(!this.payPrioritySlider && !this.isReadOnly57D) {
+      this.accountWithInstitutionIdD = null;
+      this.cstPayObj.accountWithInstitutionId = null;
+      this.cstPayObj.accountWithInstitutionName = null;
+      this.cstPayObj.accountWithInstitutionDet1 = null;
+      this.cstPayObj.accountWithInstitutionDet2 = null;
+      this.cstPayObj.accountWithInstitutionDet3 = null;
+      this.isReadOnly57A = false;
+      this.isReadOnly57D = false;
+      this.isReadOnly57C = false;
+    }
+  }
+
+  onChangeDisableFields(section) {
+    this.validationMessage.accountWithInstitutionId = null;
+    this.validationMessage.accountWithInstitutionId = undefined;
+    if (section == "0") {
+      if (this.accountWithInstitutionIdA || this.cstPayObj.accountWithInstitutionBic) {
+        this.isReadOnly57D = true;
+        this.isReadOnly57C = true;
+        this.isReadOnly57A = false;
+      } else {
+        this.isReadOnly57D = false;
+        this.isReadOnly57C = false;
+      }
+    } else if (section == "1") {
+      if (this.accountWithInstitutionIdD || this.cstPayObj.accountWithInstitutionName || this.cstPayObj.accountWithInstitutionDet1 ||
+          this.cstPayObj.accountWithInstitutionDet2 || this.cstPayObj.accountWithInstitutionDet3) {
+        this.isReadOnly57A = true;
+        this.isReadOnly57C = true;
+        this.isReadOnly57D = false;
+      } else {
+        this.isReadOnly57A = false;
+        this.isReadOnly57C = false;
+      }
+    } else if (section == "2") {
+      if (this.accountWithInstitutionIdC) {
+        this.isReadOnly57A = true;
+        this.isReadOnly57D = true;
+        this.isReadOnly57C = false;
+      } else {
+        this.isReadOnly57A = false;
+        this.isReadOnly57D = false;
+      }
+    }
+  }
+  setBicDropDown() {
+    if (this.cstPayObj.beneficiaryCustomerAccount.substring(0, 2) == "SA") {
+      if (this.cstPayObj.beneficiaryCustomerAccount.length >= 6) {
+
+        this.outgoingCstPayService.getBic(this.cstPayObj.beneficiaryCustomerAccount.substring(4, 6)).subscribe(item => {
+          if (item.bic != null) {
+            $("#idBenBic").val(item.bic).trigger("change");
+          } else {
+            $("#idBenBic").val('0').trigger("change");
+          }
+        }, error => {
+          // console.log(error.message);
+        }, () => {
+        });
+      }
+
+    }else {
+      $("#idBenBic").val('0').trigger("change");
+    }
+
+  }
+
+}

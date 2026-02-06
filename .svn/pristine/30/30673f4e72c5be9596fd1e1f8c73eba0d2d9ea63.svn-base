@@ -1,0 +1,280 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { NwDeftnDetail } from '../../models/network-definition-model';
+import { NwDeftnDetailId } from '../../models/network-definition-id';
+import { NetworkDefinitionService } from '../../services/network-definition.service';
+import { BankCodeList } from '../../models/bank-id-list';
+import { TranslateService } from '@ngx-translate/core';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+
+declare var $: any;
+declare var jQuery: any;
+
+
+@Component({
+  selector: 'app-update-net-def',
+  templateUrl: './update-net-def.component.html',
+  styleUrls: ['./update-net-def.component.css']
+})
+export class UpdateNetDefComponent implements OnInit {
+
+  static obj: UpdateNetDefComponent;
+  slectedbankId: string = "";
+  selectednetworkId: string = "";
+  selectedservice: string = "";
+  nWDeftnDetailObj: NwDeftnDetail = new NwDeftnDetail();
+  nwDeftnDetailIdObj: NwDeftnDetailId = new NwDeftnDetailId();
+  validationMessage: any;
+  adapterIds: any;
+  bankIdCodeList: BankCodeList[];
+  bankId: string;
+  protocol: string;
+  tempObj1: any;
+
+  nWDeftnDetailObjCopy: NwDeftnDetail = new NwDeftnDetail();
+  fieldChangedOrNOt: string = "";
+
+  tabdata = { pageName: "NWDEFN_DETAIL.UPDATE.LABEL", url: "/home/parameter/updateNwDeftnDetail", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private commonServiceProvider: CommonServiceProvider, private router: Router, private route: ActivatedRoute, private nwDeftnDetailService: NetworkDefinitionService, private translate: TranslateService) {
+
+    this.tempObj1 = window.atob(this.route.snapshot.paramMap.get('networkId'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('networkId');
+    this.nwDeftnDetailIdObj = JSON.parse(this.tempObj1);
+    this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.networkDefinition, "Update");
+    }
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      adapterType : $('#adapterType').val(),
+      protocol : $('#idProtocol').val(),
+      adapterId : $('#idAdapterId').val(),
+      bankId : $('#bank_Id').val(),
+      networkId : this.nwDeftnDetailIdObj.networkId,
+      service : this.nWDeftnDetailObj.service
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.networkDefinition, "Update");
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.networkDefinition, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.nwDeftnDetailIdObj.networkId = decryptedData.networkId;
+      this.nWDeftnDetailObj.service = decryptedData.service;
+      $('#bank_Id').val(decryptedData.bankId).trigger("change");
+      $('#idProtocol').val(decryptedData.protocol).trigger("change");
+      $('#adapterType').val(decryptedData.adapterType).trigger("change");
+      setTimeout(() => {
+        $('#idAdapterId').val(decryptedData.adapterId).trigger("change");
+      }, 100);
+    }
+  }
+
+  AfterViewInit() {
+    // tslint:disable-next-line: only-arrow-functions
+    $('#idProtocol').change(function (params: any) {
+      let protocol = $('#idProtocol').val();
+      if (protocol != UpdateNetDefComponent.obj.protocol.substring(0, 1)) {
+        UpdateNetDefComponent.obj.nWDeftnDetailObj.adapterId = '';
+      }
+      UpdateNetDefComponent.obj.getDropDown(protocol);
+      $('#idAdapterId').val('').change();
+
+    });
+  }
+  getDropDown(protocol: string) {
+    this.adapterIds = [];
+    if (protocol == 'S') {
+      protocol = 'SOAP';
+    } else if (protocol == 'R') {
+      protocol = 'REST';
+    }
+    this.nwDeftnDetailService.getAdapterIdDropDown(protocol).subscribe((item: any) => {
+      this.adapterIds = item.adapterIds;
+      if (this.nWDeftnDetailObj.adapterId != '') {
+        setTimeout(() => {
+          $('#idAdapterId').val(this.nWDeftnDetailObj.adapterId).trigger('change');
+        }, 100);
+      }
+    }, e => {
+      console.log(e.message);
+
+    }, () => {
+      console.log("finally")
+    });
+
+  }
+
+
+  getNwDefnDetail() {
+    this.validationMessage = {};
+    this.nwDeftnDetailService.getNwDefnDetailById(this.nwDeftnDetailIdObj).subscribe((item: any) => {
+      this.AfterViewInit();
+      this.nWDeftnDetailObj = item;
+      this.nwDeftnDetailIdObj = item.pshNetSrvPk;
+      this.nWDeftnDetailObjCopy = Object.assign({}, item);
+      setTimeout(() => {
+        $("#bank_Id").val(item.bankId).attr("selected", "selected");
+        $('#bank_Id').trigger('change');
+      }, 100);
+      $("#adapterType").val(item.adapterType);
+      $('#adapterType').trigger('change');
+      this.protocol = item.protocol;
+      $("#idProtocol").val(this.protocol.substring(0, 1)).attr("selected", "selected");
+      $('#idProtocol').trigger('change');
+
+      if (item.code && item.code != 'success') {
+        this.commonServiceProvider.ShowToasts('Bic Detail', '', item.message, 'Danger');
+      }
+    }, e => {
+      console.log(e);
+    }, () => {
+      // console.log("finally")
+    });
+
+  }
+
+  updateDefnDetail() {
+    this.nWDeftnDetailObj.pshNetSrvPk = this.nwDeftnDetailIdObj;
+    this.nWDeftnDetailObj.adapterType = $('#adapterType').val();
+    this.nWDeftnDetailObj.protocol = $('#idProtocol').val();
+    if (this.nWDeftnDetailObj.protocol == 'M') {
+      this.nWDeftnDetailObj.protocol = 'MQM';
+    } else if (this.nWDeftnDetailObj.protocol == 'T') {
+      this.nWDeftnDetailObj.protocol = 'TCP/IP';
+    } else if (this.nWDeftnDetailObj.protocol == 'F') {
+      this.nWDeftnDetailObj.protocol = 'FILE';
+    } else if (this.nWDeftnDetailObj.protocol == 'W') {
+      this.nWDeftnDetailObj.protocol = 'WEB';
+    } else if (this.nWDeftnDetailObj.protocol == 'S') {
+      this.nWDeftnDetailObj.protocol = 'SOAP';
+    } else if (this.nWDeftnDetailObj.protocol == 'R') {
+      this.nWDeftnDetailObj.protocol = 'REST';
+    }
+    this.nWDeftnDetailObj.adapterId = $('#idAdapterId').val();
+    this.bankId = $('#bank_Id').val();
+    if (this.bankId.length > 0) {
+      this.nWDeftnDetailObj.bankId = $('#bank_Id').val();
+    }
+
+    if (JSON.stringify(this.nWDeftnDetailObjCopy) === JSON.stringify(this.nWDeftnDetailObj)) {
+      this.commonServiceProvider.ShowToasts('', 'No Change', this.fieldChangedOrNOt, 'Danger');
+      return;
+    }
+
+    this.nwDeftnDetailService.updateNwDeftnDetail(this.nWDeftnDetailObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.router.navigate(['./home/parameter/networkDefinition']);
+        this.commonServiceProvider.ShowToasts('Network Definition', 'Update', item.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('Network Definition', 'Update', item.message, 'Danger');
+      }
+      item.details.forEach(element => {
+        var key = Object.keys(element)[0];
+        this.validationMessage[key] = element[key];
+      });
+    }, error => {
+      this.commonServiceProvider.ShowToasts('Network Definition', 'Update', error.message, 'Danger');
+    }, () => {
+      console.log("finally")
+    });
+
+
+  }
+
+
+
+
+  backToList() {
+    this.router.navigate(['./home/parameter/networkDefinition']);
+    this.validationMessage = {};
+  }
+
+  clear() {
+
+    $('#idProtocol').val('').trigger("change");
+    $('#idAdapterId').val('').trigger("change");
+    $('#adapterType').val('I').trigger("change");
+    $("#bank_Id").val('').trigger("change");
+    $('#adapterType').val('I').trigger("change");
+    this.nWDeftnDetailObj.templateId = null;
+    this.nWDeftnDetailObj.protocol = null;
+    this.nWDeftnDetailObj.adapterId = null;
+    this.nWDeftnDetailObj.bankId = null;
+    this.nWDeftnDetailObj.service = null;
+
+  }
+
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.adapterIds = [];
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.networkDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $(".select2").select2();
+          this.getNwDefnDetail();
+          this.nwDeftnDetailService.getBankIdLstHeaders().subscribe(data => {
+            this.bankIdCodeList = data.bankIdCodeList;
+          }, error => {
+            this.commonServiceProvider.ShowToasts('Country Header', 'Fetch', error.message, 'Danger');
+          }, () => {
+          });
+          UpdateNetDefComponent.obj = this;
+          setTimeout(()=>{
+            this.getPageDataFromLocal();
+          }, 100);
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+}

@@ -1,0 +1,756 @@
+import { Component, OnInit, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router, NavigationStart } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { PlatformLocation } from '@angular/common';
+import { Subscription, fromEvent } from 'rxjs';
+import { WorkflowService } from '../../services/workflow.service';
+
+declare var $: any;
+declare let LeaderLine: any;
+declare var jsPlumb: any;
+@Component({
+    selector: 'app-mappingtool-create',
+    templateUrl: './mappingtool-create.component.html',
+    styleUrls: ['./mappingtool-create.component.css']
+})
+export class MappingToolCreateComponent implements OnInit {
+
+    tabdata = { pageName: "WORKFLOW_SEARCH.CREATE.LABEL", url: "/home/workflow/workflowlist", isPinned: false, isActive: true };
+    workflowName : "";
+    countryCode: "";
+    productId : "";
+    workflowDescription : "";
+    path:"";
+    workflowItems = [
+        {
+            Name: "Network",
+            Isactive: false,
+            items: [
+                {
+                    Name: "SOAP", url: "assets/resources/img/soap.png", isActive: false
+                },
+                {
+                    Name: "REST", url: "assets/resources/img/rest.png", isActive: false
+                },
+                {
+                    Name: "FILE", url: "assets/resources/img/file.png", isActive: false
+                },
+                {
+                    Name: "TCP/IP", url: "assets/resources/img/tcpip.png", isActive: false
+                },
+                {
+                    Name: "FTP", url: "assets/resources/img/ftp.png", isActive: false
+                }, {
+                    Name: "HTTP", url: "assets/resources/img/http.png", isActive: false
+                },
+                {
+                    Name: "HTTPS", url: "assets/resources/img/https.png", isActive: false
+                },
+                {
+                    Name: "MAIL", url: "assets/resources/img/email.png", isActive: false
+                },
+                // {
+                //     Name: "Map", url: "assets/resources/img/map.png", isActive: false
+                // },
+                // {
+                //     Name: "Pacs008Engine", url: "assets/resources/img/engine.png", isActive: false
+                // },
+                {
+                    Name: "MQM", url: "assets/resources/img/ibmmq.png", isActive: false
+                },
+                {
+                    Name: "ExitAndReturn", url: "assets/resources/img/exit.png", isActive: false
+                }
+
+
+            ]
+        },
+        {
+            Name: "Custom",
+            Isactive: false,
+            items: [
+                {
+                    Name: "Java", url: "assets/resources/img/java.png", isActive: false
+                },
+                {
+                    Name: "Timer", url: "assets/resources/img/timer.png", isActive: false
+                },
+                {
+                    Name: "Arrow", url: "assets/resources/img/arrow.png", isActive: false
+                }
+            ]
+        },
+        {
+            Name: "Services",
+            Isactive: false,
+            items: [
+                {
+                    Name: "CiCvalidation", url: "assets/resources/img/cicvalidation.png", isActive: false
+                },
+                {
+                    Name: "AccountValidation", url: "assets/resources/img/accountvalidation.png", isActive: false
+                },
+                {
+                    Name: "AccountBalance", url: "assets/resources/img/accountbalance.png", isActive: false
+                },
+                {
+                    Name: "FinancialPosting", url: "assets/resources/img/financialposting.png", isActive: false
+                }
+            ]
+        },
+        {
+            Name: "Business",
+            Isactive: false,
+            items: [
+                {
+                    Name: "Retry", url: "assets/resources/img/retry.png", isActive: false
+                },
+                {
+                    Name: "Repair", url: "assets/resources/img/repair.png", isActive: false
+                },
+                {
+                    Name: "Enrich", url: "assets/resources/img/iso.png", isActive: false
+                },
+                {
+                    Name: "Throtling", url: "assets/resources/img/throtling.png", isActive: false
+                }
+            ]
+        },
+        {
+            Name: "Decision",
+            Isactive: false,
+            items: [
+                {
+                    Name: "Decision", url: "assets/resources/img/decision.png", isActive: false
+                }
+            ]
+        },
+        {
+            Name: "Sadad",
+            Isactive: false,
+            items: [
+                {
+                    Name: "SadadInquiry", url: "assets/resources/img/sadadinquiry.png", isActive: false
+                },
+                {
+                    Name: "SadadPayment", url: "assets/resources/img/sadadpayment.png", isActive: false
+                },
+            ]
+        }
+    ];
+    networkMapArr: any = [];
+    serviceMapArr: any = [];
+    customMapArr: any = [];
+    connectorPaintStyle = {
+        strokeWidth: 2,
+        stroke: "#61B7CF",
+        joinstyle: "round",
+        outlineStroke: "white",
+        outlineWidth: 2
+    };
+    // .. and this is the hover style.
+    connectorHoverStyle = {
+        strokeWidth: 3,
+        stroke: "#216477",
+        outlineWidth: 5,
+        outlineStroke: "white"
+    };
+    endpointHoverStyle = {
+        fill: "#216477",
+        stroke: "#216477"
+    };
+    endpointOptions: any;
+    jsplumb: any;
+    test: any;
+    rawJsonData: any;
+    isPropertyPanelEmpty: boolean = true;
+    //  iconname: any;
+    panelPropData: any = [];
+    middleContainerData: any = {
+
+        Basic:[
+            {name:"Start",icon: "assets/resources/img/start.png", id: "Basic-Start-0.000000", left: "30px", top: "250px", parent: "Basic", type: "Start", attributes: [] },
+            {name:"Stop",icon: "assets/resources/img/stop.png", id: "Basic-Stop-1.111111", left: "900px", top: "250px", parent: "Basic", type: "Stop", attributes: [] }
+
+        ],
+        Network: [],
+        Custom: [],
+        Services: [],
+        Business: [],
+        Decision: [],
+        Sadad: []
+    }
+
+    loadData = {
+        components: [
+            {
+                parent: "Network",
+                type: "SOAP",
+                id: "Network-SOAP-0.14096018283523448",
+                icon: "http://localhost:4200/assets/resources/img/soap.png",
+                left: "66.8125px",
+                top: "95px",
+                attributes: []
+            }, {
+                parent: "Network",
+                type: "REST",
+                id: "Network-REST-0.7643180273261252",
+                icon: "http://localhost:4200/assets/resources/img/rest.png",
+                left: "314.813px",
+                top: "98px",
+                attributes: []
+            }
+
+        ],
+        connections: [
+            {
+                "sourceId": "Network-SOAP-Right-0.14096018283523448",
+                "destinationId": "Network-REST-Top-0.7643180273261252",
+                "label": ""
+            }
+        ]
+    }
+    selectedType: any = "";
+    selectedName: any = "";
+    selectedPosition: any;
+    constructor(private toastr: ToastrService,
+        private router: Router, private commonServiceProvider: CommonServiceProvider, location: PlatformLocation,
+         private cdr: ChangeDetectorRef, private workflowService : WorkflowService) {
+
+        this.endpointOptions = {
+            endpoint: "Dot",
+            paintStyle: { fill: "#7AB02C", radius: 7 },
+            isSource: true,
+            isTarget: true,
+            connectorStyle: this.connectorPaintStyle,
+            hoverPaintStyle: this.endpointHoverStyle,
+            connectorHoverStyle: this.connectorHoverStyle,
+            connector: ["Flowchart", { stub: [40, 60], gap: 10, cornerRadius: 5, alwaysRespectStubs: true }],
+            dragOptions: {},
+            overlays: [
+                ["Label", {
+                    location: [0.5, 1.5],
+                    label: "",
+                    cssClass: "endpointSourceLabel",
+                    visible: true
+                }]
+            ]
+        };
+    }
+
+
+    ngOnInit() {
+
+    }
+
+    ngAfterViewInit() {
+        // this.commonServiceProvider.GetMapPropertyFromLocal().subscribe((item: any) => {
+        //     this.rawJsonData = item;
+        //     this.jspl();
+        // });
+
+        this.rawJsonData = this.commonServiceProvider.getMapperJsonData();
+        this.jspl();
+    }
+
+    jspl() {
+        jsPlumb.ready(() => {
+
+            this.jsplumb = jsPlumb.getInstance({
+                // default drag options
+                DragOptions: { cursor: 'pointer', zIndex: 2000 },
+                // the overlays to decorate each connection with.  note that the label overlay uses a function to generate the label text; in this
+                // case it returns the 'labelText' member that we set on each connection in the 'init' method below.
+                ConnectionOverlays: [
+                    ["Arrow", {
+                        location: 1,
+                        visible: true,
+                        width: 11,
+                        length: 11,
+                        id: "ARROW",
+                        events: {
+                            click: function (event) { //console.log(event);alert("you clicked on the arrow overlay")
+                            }
+                        }
+                    }],
+                    ["Label", {
+                        location: 0.1,
+                        id: "label",
+                        cssClass: "aLabel",
+                        events: {
+                            tap: function () { //console.log(event);alert("you tapped on the arrow overlay")
+                            }
+                        }
+                    }]
+                ]
+            });
+
+            this.jsplumb.bind("connectionDragStop", function (connection) {
+                // console.log("connection " + connection.id + " was dragged");
+            });
+
+            //this.jsplumb.setContainer($('#mapper-grid-body1'));
+
+            this.jsplumb.addEndpoint('item1', this.endpointOptions, { anchor: "TopCenter", uuid: "asdasdasd" + Math.random() });
+            this.jsplumb.addEndpoint('item1', this.endpointOptions, { anchor: "BottomCenter", uuid: "sadasdasdasd" + Math.random() });
+            this.jsplumb.addEndpoint('item1', this.endpointOptions, { anchor: "LeftMiddle", uuid: "asdasxcvxdasd" + Math.random() });
+            this.jsplumb.addEndpoint('item1', this.endpointOptions, { anchor: "RightMiddle", uuid: "sadasdxcvvasdasd" + Math.random() });
+           $("#item1").remove();
+           this.jsplumb.reset();
+
+        this.middleContainerData.Basic.forEach((element,pos) => {
+            setTimeout(() => {
+                if(pos == 0){
+
+                    this.setdraggable(this.middleContainerData.Basic[0].parent,this.middleContainerData.Basic[0].type,"0.000000")
+              //  }, 500);
+                }
+                else{
+                   // setTimeout(() => {
+                    this.setdraggable(this.middleContainerData.Basic[1].parent,this.middleContainerData.Basic[1].type,"1.111111")
+
+               }
+
+            }, 500);
+
+        });
+
+
+        });
+
+    }
+
+    showhide(wfi, status) {
+        this.workflowItems.forEach(element => {
+            element.Isactive = false;
+        });
+        wfi.Isactive = status;
+        this.networkDragDrop();
+    }
+
+
+    networkDragDrop() {
+        let position = 1;
+        let i = 0;
+        $(".netwokitem, .serviceitem, .customitem, .businessitem, .decisionitem, .sadaditem").draggable({
+            helper: "clone"
+        });
+        $(".mapper-grid-body").droppable({
+            accept: ".netwokitem , .serviceitem, .customitem, .businessitem, .decisionitem, .sadaditem",
+            classes: {
+                "ui-droppable-active": "ui-state-active",
+                "ui-droppable-hover": "ui-state-hover"
+            },
+            drop: (event, ui) => {
+                let name = $(ui.draggable[0]).next().text().replace(/[()]/g, '');
+                let url = ui.draggable[0].src;
+                let leftPosition = ui.position.left + "px";
+                let topPosition = ui.position.top - 40 + "px";
+                let type = $(ui.draggable[0]).attr("type");
+                let randomnumber = Math.random();
+                let data;
+                var node = "";
+                let rawJsonData;
+
+
+                if (this.rawJsonData[type] == undefined) {
+                    rawJsonData = { icon: url, id: type + "-" + name + "-" + randomnumber, left: leftPosition, top: topPosition, parent: type, type: name, name:name, attributes: [] };
+                }
+                else if (this.rawJsonData[type][name] == undefined) {
+                    rawJsonData = { icon: url, id: type + "-" + name + "-" + randomnumber, left: leftPosition, top: topPosition, parent: type, type: name, name:name, attributes: [] };
+                } else {
+                    this.rawJsonData[type][name].icon = url;
+                    this.rawJsonData[type][name].id = type + "-" + name + "-" + randomnumber;
+                    this.rawJsonData[type][name].left = leftPosition;
+                    this.rawJsonData[type][name].top = topPosition;
+                    this.rawJsonData[type][name].parent = type;
+                    this.rawJsonData[type][name].type = name;
+
+                    this.rawJsonData[type][name]['name'] = name;
+                    rawJsonData = JSON.parse(JSON.stringify(this.rawJsonData[type][name]));
+                }
+
+                this.middleContainerData[type].push(rawJsonData);
+                $("#mapper-grid-body1").append(node);
+
+                setTimeout(() => {
+                    this.setdraggable(type,name,randomnumber);
+                    // // console.log(this.jsplumb)
+                    // var node = document.getElementById(type + "-" + name + "-" + randomnumber);
+                    // this.jsplumb.draggable($('.customdrag'), {
+                    //     stop: (event, ui) => {
+
+                    //         let type = $(event.el).next().attr("type");
+                    //         let position = $(event.el).next().attr("position");
+                    //         let left = $(event.el).css("left");
+                    //         let top = $(event.el).css("top");
+                    //         this.middleContainerData[type][position].left = left;
+                    //         this.middleContainerData[type][position].top = top;
+                    //     }
+                    // });
+
+                    // this.jsplumb.addEndpoint($(node), this.endpointOptions, { anchor: "TopCenter", uuid: type + "-" + name + "-" + "Top-" + randomnumber });
+                    // this.jsplumb.addEndpoint($(node), this.endpointOptions, { anchor: "BottomCenter", uuid: type + "-" + name + "-" + "Bottom-" + randomnumber });
+                    // this.jsplumb.addEndpoint($(node), this.endpointOptions, { anchor: "LeftMiddle", uuid: type + "-" + name + "-" + "Left-" + randomnumber });
+                    // this.jsplumb.addEndpoint($(node), this.endpointOptions, { anchor: "RightMiddle", uuid: type + "-" + name + "-" + "Right-" + randomnumber });
+
+                    // this.jsplumb.bind("click", function (conn, originalEvent) {
+                    //     conn.toggleType("basic");
+                    // });
+
+                    // this.jsplumb.bind("connectionDrag", function (connection) {
+                    //     //  console.log("connection " + connection.id + " is being dragged. suspendedElement is ", connection.suspendedElement, " of type ", connection.suspendedElementType);
+                    // });
+
+                    // this.jsplumb.bind("connectionDragStop", function (connection) {
+                    //     // console.log("connection " + connection.id + " was dragged");
+                    //     let inputConnectionId = "input" + connection.id;
+                    //     connection.getOverlay("label").setLabel("<input class='text-uppercase input-condition' type='text' id='" + inputConnectionId + "' style='width:20px' value='' />");
+                    //     // $(".input-condition").on("keyup", function (e) {
+                    //     //     e.target.value = e.target.value.toUpperCase();
+                    //     //     if (e.target.value.length > 1) {
+                    //     //         e.preventDefault();
+                    //     //         $(this).val(e.target.value.charAt(0));
+                    //     //     } else {
+                    //     //         if (e.target.value != "Y" && e.target.value != "N") {
+                    //     //             e.preventDefault();
+                    //     //             $(this).val("");
+                    //     //         }
+                    //     //     }
+
+                    //     // });
+
+                    //     this.checkInputCondition();
+                    // });
+
+                    // this.jsplumb.bind("connectionMoved", function (params) {
+                    //     // console.log("connection " + params.connection.id + " was moved");
+                    // });
+
+                    // $(".customdrag").click(() => {
+                    //     this.jsplumb.deleteEndpoint();
+                    // })
+                }, 100);
+            }
+        });
+    }
+
+    setdraggable(type,name,randomnumber){
+           console.log(type)
+           console.log(name)
+          var node = document.getElementById(type + "-" + name + "-" + randomnumber);
+          this.jsplumb.draggable($('.customdrag'), {
+              stop: (event, ui) => {
+
+                  let type = $(event.el).children(0).attr("type");
+                  let position = $(event.el).children(0).attr("position");
+                  let left = $(event.el).css("left");
+                  let top = $(event.el).css("top");
+                  this.middleContainerData[type][position].left = left;
+                  this.middleContainerData[type][position].top = top;
+                  console.log( this.middleContainerData[type])
+              }
+          });
+
+          this.jsplumb.addEndpoint($(node), this.endpointOptions, { anchor: "TopCenter", uuid: type + "-" + name + "-" + "Top-" + randomnumber });
+          this.jsplumb.addEndpoint($(node), this.endpointOptions, { anchor: "BottomCenter", uuid: type + "-" + name + "-" + "Bottom-" + randomnumber });
+          this.jsplumb.addEndpoint($(node), this.endpointOptions, { anchor: "LeftMiddle", uuid: type + "-" + name + "-" + "Left-" + randomnumber });
+          this.jsplumb.addEndpoint($(node), this.endpointOptions, { anchor: "RightMiddle", uuid: type + "-" + name + "-" + "Right-" + randomnumber });
+
+          this.jsplumb.bind("click", function (conn, originalEvent) {
+              conn.toggleType("basic");
+          });
+
+          this.jsplumb.bind("connectionDrag", function (connection) {
+              //  console.log("connection " + connection.id + " is being dragged. suspendedElement is ", connection.suspendedElement, " of type ", connection.suspendedElementType);
+          });
+
+          this.jsplumb.bind("connectionDragStop", function (connection) {
+              // console.log("connection " + connection.id + " was dragged");
+              let inputConnectionId = "input" + connection.id;
+              connection.getOverlay("label").setLabel("<input class='text-uppercase input-condition' type='text' id='" + inputConnectionId + "' style='width:20px' value='' />");
+              // $(".input-condition").on("keyup", function (e) {
+              //     e.target.value = e.target.value.toUpperCase();
+              //     if (e.target.value.length > 1) {
+              //         e.preventDefault();
+              //         $(this).val(e.target.value.charAt(0));
+              //     } else {
+              //         if (e.target.value != "Y" && e.target.value != "N") {
+              //             e.preventDefault();
+              //             $(this).val("");
+              //         }
+              //     }
+
+              // });
+
+              this.checkInputCondition();
+          });
+
+          this.jsplumb.bind("connectionMoved", function (params) {
+              // console.log("connection " + params.connection.id + " was moved");
+          });
+
+          $(".customdrag").click(() => {
+              this.jsplumb.deleteEndpoint();
+          })
+    }
+
+    checkInputCondition(){
+        $(".input-condition").on("keyup", function (e) {
+            e.target.value = e.target.value.toUpperCase();
+            if (e.target.value.length > 1) {
+                e.preventDefault();
+                $(this).val(e.target.value.charAt(0));
+            } else {
+                if (e.target.value != "Y" && e.target.value != "N") {
+                    e.preventDefault();
+                    $(this).val("");
+                }
+            }
+
+        });
+    }
+
+    activate(item, pos) {
+
+        this.middleContainerData.Network.forEach((element) => {
+
+
+            element.isActive = false;
+        });
+
+        this.middleContainerData.Services.forEach(element => {
+            element.isActive = false;
+        });
+
+        this.middleContainerData.Custom.forEach(element => {
+            element.isActive = false;
+        });
+
+        this.middleContainerData.Decision.forEach(element => {
+            element.isActive = false;
+        });
+
+        this.middleContainerData.Business.forEach(element => {
+            element.isActive = false;
+        });
+
+        this.middleContainerData.Sadad.forEach(element => {
+            element.isActive = false;
+        });
+
+        item.isActive = true;
+        this.selectedName = JSON.parse(JSON.stringify(item.name));
+        this.selectedType = JSON.parse(JSON.stringify(item.parent));
+        this.selectedPosition = JSON.parse(JSON.stringify(pos));
+        console.log(this.selectedType);
+        item.attributes.forEach(element => {
+            element.fields.forEach(element1 => {
+                if (element1.type == "combo") {
+                    // element1.data = [ {
+                    //     "srvName": "CIBAramcoPacs008",
+                    //     "fldName": "CIBAramcoPacs008"
+                    // },
+                    // {
+                    //     "srvName": "Soap service 1",
+                    //     "fldName": "Soap service 1"
+                    // },
+                    // {
+                    //     "srvName": "Soap service 2",
+                    //     "fldName": "Soap service 2"
+                    // }];
+                    this.commonServiceProvider.GetDyanamicDropDownValuesForMap(element1).subscribe((data: any) => {
+                        element1.data = data;
+                        //console.log(item);
+                    });
+                }
+            });
+        });
+
+        this.isPropertyPanelEmpty = false;
+        setTimeout(() => {
+            this.panelPropData = item.attributes;
+            setTimeout(() => {
+
+                $(".select2").select2();
+            }, 100);
+            //$(".select2").select2();
+        }, 300);
+
+
+    }
+
+    getDropDownValues(item) {
+        this.commonServiceProvider.GetMapPropertyFromLocal().subscribe((data: any) => {
+            item.data = data;
+        });
+    }
+    onRightClick() {
+
+    }
+    removeNode(item, pos) {
+
+        this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Top-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+        this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Bottom-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+        this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Left-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+        this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Right-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+
+        this.middleContainerData[item.parent] = this.middleContainerData[item.parent].filter(obj => obj !== item);
+        this.panelPropData = [];
+    }
+
+    save() {
+        $("#workflowmodal").modal("show");
+
+    }
+    clear() {
+
+        this.middleContainerData.Network.forEach(item => {
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Top-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Bottom-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Left-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Right-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+        });
+        this.middleContainerData.Services.forEach(item => {
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Top-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Bottom-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Left-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Right-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+        });
+        this.middleContainerData.Custom.forEach(item => {
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Top-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Bottom-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Left-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Right-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+        });
+
+        this.middleContainerData.Business.forEach(item => {
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Top-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Bottom-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Left-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Right-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+        });
+
+        this.middleContainerData.Decision.forEach(item => {
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Top-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Bottom-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Left-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Right-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+        });
+
+        this.middleContainerData.Sadad.forEach(item => {
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Top-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Bottom-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Left-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+            this.jsplumb.deleteEndpoint(item.parent + "-" + item.type + "-" + "Right-" + item.id.replace(item.parent + "-" + item.type + "-", ""));
+        });
+
+        this.middleContainerData.Network = [];
+        this.middleContainerData.Services = [];
+        this.middleContainerData.Custom = [];
+        this.middleContainerData.Business = [];
+        this.middleContainerData.Decision = [];
+        this.middleContainerData.Sadad = [];
+
+        this.panelPropData = [];
+    }
+
+    radioChange(item, event) {
+        item.value = "";
+        item.value = event.currentTarget.innerText;
+
+        this.cdr.detectChanges();
+    }
+    checkboxChange(parent, item, event) {
+       // // item.value = "";
+       // // item.value = event;
+      //  console.log(item);
+        if (event.target.checked) {
+            parent.fields[3].isDisabled = true;
+        } else {
+            parent.fields[3].isDisabled = false;
+        }
+
+        this.cdr.detectChanges();
+    }
+    saveWorkflow(){
+        let finalObj = { components: [], connections: [] };
+        this.middleContainerData.Basic.forEach(element => {
+            finalObj.components.push(element);
+        });
+
+        this.middleContainerData.Network.forEach(element => {
+            finalObj.components.push(element);
+        });
+        this.middleContainerData.Services.forEach(element => {
+            finalObj.components.push(element);
+        });
+        this.middleContainerData.Custom.forEach(element => {
+            finalObj.components.push(element);
+        });
+
+        this.middleContainerData.Business.forEach(element => {
+            finalObj.components.push(JSON.parse(JSON.stringify(element)));
+        });
+
+        this.middleContainerData.Decision.forEach(element => {
+            finalObj.components.push(JSON.parse(JSON.stringify(element)));
+        });
+
+        this.middleContainerData.Sadad.forEach(element => {
+            finalObj.components.push(JSON.parse(JSON.stringify(element)));
+        });
+
+        $.each(this.jsplumb.getConnections(), function (idx, connection) {
+            let connectionUuids = connection.getUuids();
+            finalObj.connections.push({ sourceId: connectionUuids[0], destinationId: connectionUuids[1], label: $("#input" + connection.id).val() });
+        });
+
+
+        finalObj.components.forEach(element => {
+            element.attributes.forEach(innerelement => {
+                innerelement.fields.forEach(innerelement1 => {
+                    if (innerelement1.data != undefined) {
+                        if(innerelement1.type != "check"){
+                            delete innerelement1.data;
+                        }
+
+                    }
+                });
+            });
+        });
+        console.log(finalObj);
+        var encodedMetaData = btoa(JSON.stringify(finalObj));
+        let workflowObj = {};
+        workflowObj = {
+            name: this.workflowName,
+            description: this.workflowDescription,
+            productId: this.productId,
+            countryCode: this.countryCode,
+            path:this.path,
+            metaData: encodedMetaData
+        };
+console.log(workflowObj);
+        this.workflowService.SaveWorkflow(workflowObj).subscribe((data: any) => {
+           // console.log(data);
+            if (data.code.toLowerCase() == "success") {
+                this.commonServiceProvider.ShowToasts('', 'Create', data.message, 'Success');
+                this.router.navigate(['./home/workflow/workflowlist']);
+            } else {
+                this.commonServiceProvider.ShowToasts('', 'Create', data.message, 'Danger');
+            }
+        }, error => {
+
+        }, () => {
+            $("#workflowmodal").modal("hide");
+        });
+    }
+
+    list(){
+        this.router.navigate(['./home/workflow/workflowlist']);
+    }
+    addFields(field,value){
+        field.value = field.value + " _ " + value + " _ ";
+    }
+}

@@ -1,0 +1,76 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.updFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i
+              class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'CHANNEL_DEF.UPDATE.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="country_code_dropdown">{{ 'CHANNEL_DEF.UPDATE.BANK_ID' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage['id.bankId']}}</span>
+                <select class="form-control select2 required-input" id="channel_update_bankId_dropdown" name="bankId"
+                  [(ngModel)]="channelDefIdObj.bankId"
+                  [ngClass]="{'warring-input': validationMessage['id.bankId'] != undefined}" disabled>
+                  <option value="0">Select</option>
+                  <option *ngFor="let cd of bankIdList" [value]="cd.id">{{cd.name}}
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="referenceId">{{ 'CHANNEL_DEF.UPDATE.CHANNEL_ID' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage['id.channelId']}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="channelDefIdObj.channelId"
+                  [ngClass]="{'warring-input': validationMessage['id.channelId'] != undefined}" id="channelId_update"
+                  placeholder="{{ 'CHANNEL_DEF.UPDATE.CHANNEL_ID' | translate }}" value="" disabled>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="bankName">{{ 'CHANNEL_DEF.UPDATE.CHANNEL_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.channelName}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="channelDefObj.channelName"
+                  [ngClass]="{'warring-input': validationMessage.channelName != undefined}" id="channelName_update"
+                  placeholder="{{ 'CHANNEL_DEF.UPDATE.CHANNEL_NAME' | translate }}" value="">
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="updateChannelDef()">
+            {{ 'BUTTON.UPDATE' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.updFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

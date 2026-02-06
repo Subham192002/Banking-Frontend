@@ -1,0 +1,43 @@
+.tableScroll{
+  height: 300px;
+  overflow-y: scroll;
+}
+.message.blue {
+  display: block;
+  background: url(http://202.88.237.252/SARIEARCHIVE/resources/css/../gfx/icon-info.png) no-repeat 10px 8px #E9F3F8;
+  border: 1px solid #BBD7E4;
+  color: #136bc5;
+}
+.message {
+  position: relative;
+  display: inline-block;
+  margin: 0 20px 20px 0;
+  padding: 10px 35px;
+  clear: both;
+  cursor: pointer;
+  -moz-box-shadow: 1px 1px 0 #e6e6e6;
+  -webkit-box-shadow: 1px 1px 0 #e6e6e6;
+  box-shadow: 1px 1px 0 #e6e6e6;
+  -ms-filter: "progid:DXImageTransform.Microsoft.Shadow(Strength=1, Direction=135, Color='#e6e6e6')";
+  filter: progid:DXImageTransform.Microsoft.Shadow(Strength=1, Direction=135, Color='#e6e6e6');
+  zoom: 1;
+}
+.message.inner {
+  margin: 0 0 20px;
+}
+table tbody tr {
+  border: 1px solid #e6e6e6;
+}
+.formlabel {
+  margin-top: 5px;
+  padding: 4px;
+  width: 85px;
+  float: left;
+  font-weight: bold;
+  font-size: 12px;
+  margin-left: 10px;
+}
+.big{
+  width: 31%;
+  padding: 7px;
+}

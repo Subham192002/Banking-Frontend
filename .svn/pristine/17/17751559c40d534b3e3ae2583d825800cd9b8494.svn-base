@@ -1,0 +1,192 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.updFl == 'Y'">
+      <div class="col-md-12">
+          <div class="card ipsh-card">
+              <div class="card-header">
+                  <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'MQM_DEFINITION.UPDATE.LABEL' | translate }}</h3>
+
+                  <div class="card-tools">
+                      <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                          <i class="fas fa-minus"></i>
+                      </button>
+                  </div>
+              </div>
+              <!-- /.card-header -->
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+
+                    <div class="form-group">
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.CON_ID' | translate }}</label>
+                      <span class="error-msg-span">{{validationMessage['mqmDefinitionEntityPk.connectionId']}}</span>
+                      <input type="text" class="form-control required-input" [(ngModel)]="mqmObjectPk.connectionId"
+                       id="bic" placeholder="{{ 'MQM_DEFINITION.CREATE.CON_ID' | translate }}" id="idConnectionId" readonly="readonly"
+                       [ngClass]="{'warring-input': validationMessage['mqmDefinitionEntityPk.connectionId'] != undefined}">
+                    </div>
+
+                    <div class="form-group">
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.CON_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.connectionName}}</span>
+                      <input type="text" class="form-control required-input" id="idConnectionName"
+                      [(ngModel)]="mqmObject1.connectionName" placeholder="{{ 'MQM_DEFINITION.CREATE.CON_NAME' | translate }}"
+                      [ngClass]="{'warring-input': validationMessage.connectionName != undefined}">
+                    </div>
+
+
+                    <div class="form-group">
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.CON_TYPE' | translate }}</label><br>
+
+                      <div class="icheck-primary icheck-inline">
+                        <input type="radio" id="idConTypeS" name="connectionType" value="S"/>
+                        <label for="idConTypeS">{{ 'MQM_DEFINITION.BUTTON.SENDING' | translate }}</label>
+                    </div>
+                    <div class="icheck-primary icheck-inline">
+                        <input type="radio" id="idConTypeR" name="connectionType" value="R"/>
+                        <label for="idConTypeR">{{ 'MQM_DEFINITION.BUTTON.RECEIVING' | translate }}</label>
+                    </div>
+                    <div class="icheck-primary icheck-inline">
+                      <input type="radio" id="idConTypeB" name="connectionType" value="B"/>
+                      <label for="idConTypeB">{{ 'MQM_DEFINITION.BUTTON.BOTH' | translate }}</label>
+                    </div>
+                    </div>
+
+                    <!-- <div class="form-group">
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.QTYPE' | translate }}</label><br>
+
+                      <div class="icheck-primary icheck-inline">
+                        <input type="radio" id="idQTypeR" name="queueType" value="R"/>
+                        <label for="idQTypeR">Remote Queue</label>
+                    </div>
+                    <div class="icheck-primary icheck-inline">
+                        <input type="radio" id="idQTypeL" name="queueType" value="L"/>
+                        <label for="idQTypeL">Local Queue</label>
+                    </div>
+                    <div class="icheck-primary icheck-inline">
+                      <input type="radio" id="idQTypeA" name="queueType" value="A"/>
+                      <label for="idQTypeA">Alias Queue</label>
+                    </div>
+                    </div> -->
+
+                    <div class="form-group">
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.QNAME' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.queueName}}</span>
+                      <input type="text" class="form-control required-input" id="idQName"
+                      [(ngModel)]="mqmObject1.queueName" placeholder="{{ 'MQM_DEFINITION.CREATE.QNAME' | translate }}"
+                      [ngClass]="{'warring-input': validationMessage.queueName != undefined}">
+                    </div>
+
+
+                    <div class="form-group">
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.QMANAGER_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.queueManagerName}}</span>
+                      <input type="text" class="form-control required-input" id="idQManagerName"
+                      [(ngModel)]="mqmObject1.queueManagerName" placeholder="{{ 'MQM_DEFINITION.CREATE.QMANAGER_NAME' | translate }}"
+                      [ngClass]="{'warring-input': validationMessage.queueManagerName != undefined}">
+                    </div>
+
+                    <div class="form-group">
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.SERVER_IP' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.serverIp}}</span>
+                      <input type="text" class="form-control required-input" id="idServerIp"
+                      [(ngModel)]="mqmObject1.serverIp"  [ngClass]="{'warring-input': validationMessage.serverIp != undefined}" placeholder="{{ 'MQM_DEFINITION.CREATE.SERVER_IP' | translate }}" maxlength="25">
+                    </div>
+
+                  </div>
+                  <!-- /.col -->
+                  <div class="col-md-6">
+
+                    <!-- <div class="form-group">
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.SERVER_IP' | translate }}</label>
+
+                      <input type="text" class="form-control required-input" id="idServerIp"
+                      [(ngModel)]="mqmObject1.serverIp" placeholder="Server Ip" maxlength="25">
+                    </div> -->
+
+                    <div class="form-group">
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.PORT' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.port}}</span>
+                      <input type="text" class="form-control required-input" id="idPort"
+                      [(ngModel)]="mqmObject1.port" [ngClass]="{'warring-input': validationMessage.port != undefined}" placeholder="{{ 'MQM_DEFINITION.CREATE.PORT' | translate }}">
+                    </div>
+
+                    <div class="form-group">
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.RQ_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.responseQueueName}}</span>
+                      <input type="text" class="form-control required-input" id="idRQName"
+                      [(ngModel)]="mqmObject1.responseQueueName" placeholder="{{ 'MQM_DEFINITION.CREATE.RQ_NAME' | translate }}"
+                      [ngClass]="{'warring-input': validationMessage.responseQueueName != undefined}">
+                    </div>
+
+                    <div class="form-group">
+
+
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.QTYPE' | translate }}</label><br>
+
+                      <div class="icheck-primary icheck-inline">
+                        <input type="radio" id="idQTypeR" name="queueType" value="R"/>
+                        <label for="idQTypeR">{{ 'MQM_DEFINITION.BUTTON.REMOTE_QUEUE' | translate }}</label>
+                    </div>
+                    <div class="icheck-primary icheck-inline">
+                        <input type="radio" id="idQTypeL" name="queueType" value="L"/>
+                        <label for="idQTypeL">{{ 'MQM_DEFINITION.BUTTON.LOCAL_QUEUE' | translate }}</label>
+                    </div>
+                    <div class="icheck-primary icheck-inline">
+                      <input type="radio" id="idQTypeA" name="queueType" value="A"/>
+                      <label for="idQTypeA">{{ 'MQM_DEFINITION.BUTTON.ALIAS_QUEUE' | translate }}</label>
+                    </div>
+                    </div>
+
+
+                    <div class="form-group">
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.RQ_MANAGER_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.responseQueueManagerName}}</span>
+                      <input type="text" class="form-control required-input" id="idRQManagerName"
+                      [(ngModel)]="mqmObject1.responseQueueManagerName" placeholder="{{ 'MQM_DEFINITION.CREATE.RQ_MANAGER_NAME' | translate }}"
+                      [ngClass]="{'warring-input': validationMessage.responseQueueManagerName != undefined}">
+                    </div>
+
+
+                    <div class="form-group">
+                      <label for="mqm">{{ 'MQM_DEFINITION.CREATE.NOTES' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.notes}}</span>
+                      <input type="text" class="form-control required-input" id="idNotes"
+                      [(ngModel)]="mqmObject1.notes" placeholder="{{ 'MQM_DEFINITION.CREATE.NOTES' | translate }}" maxlength="100"
+                      [ngClass]="{'warring-input': validationMessage.notes != undefined}">
+                    </div>
+
+                  </div>
+                  <!-- /.col -->
+                </div>
+              </div>
+              <!-- /.card-body -->
+              <div class="card-footer clearfix">
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="updateMqm()">
+
+                    {{ 'BUTTON.UPDATE' | translate }}
+                  </button>
+
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+
+                    {{ 'BUTTON.CLEAR' | translate }}
+                  </button>
+
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="backToMqm()">
+
+                    {{ 'BUTTON.LIST' | translate }}
+                  </button>
+
+              </div>
+              <!-- /.card-footer-->
+          </div>
+      </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.updFl == 'N'">
+      <div class="col-md-12">
+        <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+      </div>
+    </div>
+  </section>
+
+
+

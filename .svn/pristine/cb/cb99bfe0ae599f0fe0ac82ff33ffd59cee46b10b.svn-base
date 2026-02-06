@@ -1,0 +1,251 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { ParameterRoutingModule } from './parameter-routing.module';
+import { ParameterComponent } from './parameter.component';
+import { CountryDetailComponent } from './country-setup/country-detail.component';
+import { UserService } from '../user/services/user.service';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { CreateCountryDetailComponent } from './country-setup/create-country-detail/create-country-detail.component';
+import { UpdateCountryDetailComponent } from './country-setup/update-country-detail/update-country-detail.component';
+import { DepartmentComponent } from './department/department.component';
+import { CreateDepartmentComponent } from './department/create-department/create-department.component';
+import { UpdateDepartmentComponent } from './department/update-department/update-department.component';
+import { SignatureLimitComponent } from './signature-limit/signature-limit.component';
+import { CreateSignatureLimitComponent } from './signature-limit/create-signature-limit/create-signature-limit.component';
+import { UpdateSignatureLimitComponent } from './signature-limit/update-signature-limit/update-signature-limit.component';
+import { VerifyCountryDetailComponent } from './country-setup/verify-country-detail/verify-country-detail.component';
+import { VerifyDepartmentComponent } from './department/verify-department/verify-department.component';
+import { VerifySignatureLimitComponent } from './signature-limit/verify-signature-limit/verify-signature-limit.component';
+import { ProductCodeComponent } from './product-code/product-code.component';
+import { CreateProductcodeComponent } from './product-code/create-productcode/create-productcode.component';
+import { UpdateProductCodeComponent } from './product-code/update-product-code/update-product-code.component';
+import { VerifyProductCodeComponent } from './product-code/verify-product-code/verify-product-code.component';
+import { CreateBicDetailComponent } from './bicDbDetails/create-bic-detail/create-bic-detail.component';
+import { UpdateBicDetailComponent } from './bicDbDetails/update-bic-detail/update-bic-detail.component';
+import { VerifyBicDetailComponent } from './bicDbDetails/verify-bic-detail/verify-bic-detail.component';
+import { BicLandingComponent } from './bicDbDetails/bic-landing/bic-landing.component';
+import { FileSystemLandingComponent } from './file-system/file-system-landing/file-system-landing.component';
+import { FileSystemCreateComponent } from './file-system/file-system-create/file-system-create.component';
+import { FileSystemUpdateComponent } from './file-system/file-system-update/file-system-update.component';
+import { FileSystemService } from './services/file-system.service';
+import { FileSystemVerifyComponent } from './file-system/file-system-verify/file-system-verify.component';
+import { NetworkDefinitionComponent } from './network-definition/network-definition.component';
+import { CreateNetDefComponent } from './network-definition/create-net-def/create-net-def.component';
+import { UpdateNetDefComponent } from './network-definition/update-net-def/update-net-def.component';
+import { VerifyNetDefComponent } from './network-definition/verify-net-def/verify-net-def.component';
+import { NetworkDefinitionService } from './services/network-definition.service';
+import { MqmLandingComponent } from './mqm-definition/mqm-landing/mqm-landing.component';
+import { MqmCreateComponent } from './mqm-definition/mqm-create/mqm-create.component';
+import { MqmUpdateComponent } from './mqm-definition/mqm-update/mqm-update.component';
+import { MqmVerifyComponent } from './mqm-definition/mqm-verify/mqm-verify.component';
+import { WebServiceComponent } from './web-service/web-service.component';
+import { WebServiceCreateComponent } from './web-service/web-service-create/web-service-create.component';
+import { WebServiceUpdateComponent } from './web-service/web-service-update/web-service-update.component';
+import { WebServiceVerifyComponent } from './web-service/web-service-verify/web-service-verify.component';
+import { WebServiceViewComponent } from './web-service/web-service-view/web-service-view.component';
+import { EventCodeLandingComponent } from './event-code/event-code-landing/event-code-landing.component';
+import { EventCodeCreateComponent } from './event-code/event-code-create/event-code-create.component';
+import { EventCodeVerifyComponent } from './event-code/event-code-verify/event-code-verify.component';
+import { EventCodeUpdateComponent } from './event-code/event-code-update/event-code-update.component';
+import { CreateChannelDefComponent } from './channel-definition/create-channel-def/create-channel-def.component';
+import { UpdateChannelDefComponent } from './channel-definition/update-channel-def/update-channel-def.component';
+import { VerifyChannelDefComponent } from './channel-definition/verify-channel-def/verify-channel-def.component';
+import { ChannelDefinitionComponent } from './channel-definition/channel-definition.component';
+import { CreateTcpIpDefComponent } from './tcp-ip-definition/create-tcp-ip-def/create-tcp-ip-def.component';
+import { UpdateTcpIpDefComponent } from './tcp-ip-definition/update-tcp-ip-def/update-tcp-ip-def.component';
+import { TcpIpDefinitionComponent } from './tcp-ip-definition/tcp-ip-definition.component';
+import { VerifyTcpIpDefComponent } from './tcp-ip-definition/verify-tcp-ip-def/verify-tcp-ip-def.component';
+import { IbanCheckComponent } from './iban-check/iban-check.component';
+import { CreateIbanCheckComponent } from './iban-check/create-iban-check/create-iban-check.component';
+import { UpdateIbanCheckComponent } from './iban-check/update-iban-check/update-iban-check.component';
+import { VerifyIbanCheckComponent } from './iban-check/verify-iban-check/verify-iban-check.component';
+import { CurrencySpreadComponent } from './currency-spread/currency-spread.component';
+import { CreateCurrencySpreadComponent } from './currency-spread/create-currency-spread/create-currency-spread.component';
+import { UpdateCurrencySpreadComponent } from './currency-spread/update-currency-spread/update-currency-spread.component';
+import { VerifyCurrencySpreadComponent } from './currency-spread/verify-currency-spread/verify-currency-spread.component';
+import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
+import { ExternalErrorcodeComponent } from './external-errorcode/external-errorcode.component';
+import { CreateExternalErrorcodeComponent } from './external-errorcode/create-external-errorcode/create-external-errorcode.component';
+import { UpdateExternalErrorcodeComponent } from './external-errorcode/update-external-errorcode/update-external-errorcode.component';
+import { VerifyExternalErrorcodeComponent } from './external-errorcode/verify-external-errorcode/verify-external-errorcode.component';
+import { NotificationDefinitionComponent } from './notification-definition/notification-definition.component';
+import { VerifyNotificationDefComponent } from './notification-definition/verify-notification-def/verify-notification-def.component';
+import { CreateNotificationDefComponent } from './notification-definition/create-notification-def/create-notification-def.component';
+import { UpdateNotificationDefComponent } from './notification-definition/update-notification-def/update-notification-def.component';
+import { DisplayNotificationDefComponent } from './notification-definition/display-notification-def/display-notification-def.component';
+import { NotificationsMessagesComponent } from './notifications-messages/notifications-messages.component';
+import { ServiceStatusComponent } from './service-status/service-status.component';
+import { RestServiceComponent } from './rest-service/rest-service.component';
+import { RestServiceCreateComponent } from './rest-service/rest-service-create/rest-service-create.component';
+import { RestServiceViewComponent } from './rest-service/rest-service-view/rest-service-view.component';
+import { CurrencyCutofDefinitionComponent } from './currency-cutof-definition/currency-cutof-definition.component';
+import { CreateCurrencyCutofComponent } from './currency-cutof-definition/create-currency-cutof/create-currency-cutof.component';
+import { UpdateCurencyCutofComponent } from './currency-cutof-definition/update-curency-cutof/update-curency-cutof.component';
+import { VerifyCurrencyCutofComponent } from './currency-cutof-definition/verify-currency-cutof/verify-currency-cutof.component';
+
+import { BusinessDateComponent } from './business-date/business-date.component';
+import { CreatebusinessdateComponent } from './business-date/createbusinessdate/createbusinessdate.component';
+import { UpdateBusinessdateComponent } from './business-date/update-businessdate/update-businessdate.component';
+import { VerifyBusinessdateComponent } from './business-date/verify-businessdate/verify-businessdate.component';
+import { DisplayBusinessdateComponent } from './business-date/display-businessdate/display-businessdate.component';
+import { AccountDefinitionComponent } from './account-definition/account-definition.component';
+import { CreateAccountDefComponent } from './account-definition/create-account-def/create-account-def.component';
+import { UpdateAccountDefComponent } from './account-definition/update-account-def/update-account-def.component';
+import { VerifyAccountDefComponent } from './account-definition/verify-account-def/verify-account-def.component';
+
+
+import { ProductAndServiceComponent } from './product-and-service/product-and-service.component';
+import { ViewProductsServicesComponent } from './product-and-service/view-products-services/view-products-services.component';
+import { HolidaysComponent } from './holidays/holidays.component';
+import { CreateHolidayComponent } from './holidays/create-holiday/create-holiday.component';
+import { VerifyHolidayComponent } from './holidays/verify-holiday/verify-holiday.component';
+import { UpdateHolidayComponent } from './holidays/update-holiday/update-holiday.component';
+import { ChannelOnboardingComponent } from './channel-onboarding/channel-onboarding.component';
+import { CreateChannelOnboardingComponent } from './channel-onboarding/create-channel-onboarding/create-channel-onboarding.component';
+import { UpdateChannelOnboardingComponent } from './channel-onboarding/update-channel-onboarding/update-channel-onboarding.component';
+import { VerifyChannelOnboardingComponent } from './channel-onboarding/verify-channel-onboarding/verify-channel-onboarding.component';
+import { DisplayChannelOnboardingComponent } from './channel-onboarding/display-channel-onboarding/display-channel-onboarding.component';
+import { AuthGuard } from 'src/app/shared/services/auth.guard.service';
+import { AlmSystemComponent } from './alm-system/alm-system.component';
+import { CreateAlmSystemComponent } from './alm-system/create-alm-system/create-alm-system.component';
+import { UpdateAlmSystemComponent } from './alm-system/update-alm-system/update-alm-system.component';
+import { VerifyAlmSystemComponent } from './alm-system/verify-alm-system/verify-alm-system.component';
+import { SadadBillerDataComponent } from './sadad-biller-data/sadad-biller-data.component';
+import { CreateSadadBillerDataComponent } from './sadad-biller-data/create-sadad-biller-data/create-sadad-biller-data.component';
+import { UpdateSadadBillerDataComponent } from './sadad-biller-data/update-sadad-biller-data/update-sadad-biller-data.component';
+import { VerifySadadBillerDataComponent } from './sadad-biller-data/verify-sadad-biller-data/verify-sadad-biller-data.component';
+import { LimitEnquiryComponent } from './limit-enquiry/limit-enquiry.component';
+import { UpdateLimitEnquiryComponent } from './limit-enquiry/update-limit-enquiry/update-limit-enquiry.component';
+import { VerifyLimitEnquiryComponent } from './limit-enquiry/verify-limit-enquiry/verify-limit-enquiry.component';
+
+
+
+
+
+
+@NgModule({
+  declarations: [
+    ParameterComponent,
+    CountryDetailComponent,
+    CreateCountryDetailComponent,
+    UpdateCountryDetailComponent,
+    DepartmentComponent,
+    CreateDepartmentComponent,
+    UpdateDepartmentComponent,
+    SignatureLimitComponent,
+    CreateSignatureLimitComponent,
+    UpdateSignatureLimitComponent,
+    VerifyCountryDetailComponent,
+    VerifyDepartmentComponent,
+    VerifySignatureLimitComponent,
+    ProductCodeComponent,
+    CreateProductcodeComponent,
+    UpdateProductCodeComponent,
+    VerifyProductCodeComponent,
+    CreateBicDetailComponent,
+    UpdateBicDetailComponent,
+    VerifyBicDetailComponent,
+    BicLandingComponent,
+    FileSystemLandingComponent,
+    FileSystemCreateComponent,
+    FileSystemUpdateComponent,
+    FileSystemVerifyComponent,
+    NetworkDefinitionComponent,
+    CreateNetDefComponent,
+    UpdateNetDefComponent,
+    VerifyNetDefComponent,
+    MqmLandingComponent,
+    MqmCreateComponent,
+    MqmUpdateComponent,
+    MqmVerifyComponent,
+    WebServiceComponent,
+    WebServiceCreateComponent,
+    WebServiceUpdateComponent,
+    WebServiceVerifyComponent,
+    WebServiceViewComponent,
+    EventCodeLandingComponent,
+    EventCodeCreateComponent,
+    EventCodeVerifyComponent,
+    EventCodeUpdateComponent,
+    CreateChannelDefComponent,
+    UpdateChannelDefComponent,
+    VerifyChannelDefComponent,
+    ChannelDefinitionComponent,
+    CreateTcpIpDefComponent,
+    UpdateTcpIpDefComponent,
+    TcpIpDefinitionComponent,
+    VerifyTcpIpDefComponent,
+    IbanCheckComponent,
+    CreateIbanCheckComponent,
+    UpdateIbanCheckComponent,
+    VerifyIbanCheckComponent,
+    CurrencySpreadComponent,
+    CreateCurrencySpreadComponent,
+    UpdateCurrencySpreadComponent,
+    VerifyCurrencySpreadComponent,
+    ExternalErrorcodeComponent,
+    CreateExternalErrorcodeComponent,
+    UpdateExternalErrorcodeComponent,
+    VerifyExternalErrorcodeComponent,
+    NotificationDefinitionComponent,
+    VerifyNotificationDefComponent,
+    CreateNotificationDefComponent,
+    UpdateNotificationDefComponent,
+    DisplayNotificationDefComponent,
+    NotificationsMessagesComponent,
+    ServiceStatusComponent,
+    RestServiceComponent,
+    RestServiceCreateComponent,
+    RestServiceViewComponent,
+    CurrencyCutofDefinitionComponent,
+    CreateCurrencyCutofComponent,
+    UpdateCurencyCutofComponent,
+    VerifyCurrencyCutofComponent,
+    BusinessDateComponent,
+    CreatebusinessdateComponent,
+    UpdateBusinessdateComponent,
+    VerifyBusinessdateComponent,
+    DisplayBusinessdateComponent,
+    AccountDefinitionComponent,
+    CreateAccountDefComponent,
+    UpdateAccountDefComponent,
+    VerifyAccountDefComponent,
+    ProductAndServiceComponent,
+    ViewProductsServicesComponent,
+    HolidaysComponent,
+    CreateHolidayComponent,
+    VerifyHolidayComponent,
+    UpdateHolidayComponent,
+    ChannelOnboardingComponent,
+    CreateChannelOnboardingComponent,
+    UpdateChannelOnboardingComponent,
+    VerifyChannelOnboardingComponent,
+    DisplayChannelOnboardingComponent,
+    AlmSystemComponent,
+    CreateAlmSystemComponent,
+    UpdateAlmSystemComponent,
+    VerifyAlmSystemComponent,
+    SadadBillerDataComponent,
+    CreateSadadBillerDataComponent,
+    UpdateSadadBillerDataComponent,
+    VerifySadadBillerDataComponent,
+    LimitEnquiryComponent,
+    UpdateLimitEnquiryComponent,
+    VerifyLimitEnquiryComponent
+
+  ],
+  imports: [
+    CommonModule,
+    ParameterRoutingModule,
+    SharedModule.forRoot(),
+    NgxDaterangepickerMd.forRoot(),
+
+
+
+
+
+  ],
+  providers:[UserService, FileSystemService, NetworkDefinitionService,AuthGuard]
+})
+export class ParameterModule { }

@@ -1,0 +1,298 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+
+    <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'SADAD_MOI.SEARCH.LABEL' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+
+                        <div class="col-md-6">
+
+                            <div class="form-group">
+                                <label for="serviceType">{{ 'SADAD_MOI.FORM.SERVICE_TYPE' | translate }}</label>
+                                <ng-select #serviceType [(ngModel)]="moiSearchObj.serviceType" [items]="serviceListForUser" bindValue="serviceType" bindLabel="serviceName" [placeholder]="'SADAD_MOI.FORM.SERVICE_TYPE' | translate" (change)="onServiceTypeChange($event)" [searchable]="true">
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="serviceListForUser.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <label for="requestType">{{ 'SADAD_MOI.FORM.REQUEST_TYPE' | translate }}</label>
+                                <ng-select #requestType [(ngModel)]="moiSearchObj.requestType" [items]="requestTypeList" bindValue="code" bindLabel="value" [placeholder]="'SADAD_MOI.FORM.REQUEST_TYPE' | translate" [searchable]="true">
+
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="requestTypeList.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+
+                            <!-- /.form-group -->
+
+                            <div class="form-group">
+                                <label for="debitReferenceNumber">{{ 'SADAD_MOI.FORM.DEBIT_REFERENCE_NUMBER' | translate }}</label>
+                                <!-- <input type="text" class="form-control" id="idUserName" placeholder="User Name" value=""> -->
+                                <input type="text" class="form-control" id="fileRef" [(ngModel)]="moiSearchObj.fileRef" placeholder="{{ 'SADAD_MOI.FORM.DEBIT_REFERENCE_NUMBER' | translate }}" value="">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="referenceNumber">{{ 'SADAD_MOI.FORM.REFERENCE_NUMBER' | translate }}</label>
+                                <!-- <input type="text" class="form-control" id="idUserName" placeholder="User Name" value=""> -->
+                                <input type="text" class="form-control" id="bankReference" [(ngModel)]="moiSearchObj.debitRefNo" placeholder="{{ 'SADAD_MOI.FORM.REFERENCE_NUMBER' | translate }}" value="">
+                            </div>
+
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="applicationType">{{ 'SADAD_MOI.FORM.APPLICATION_TYPE' | translate }}</label>
+                                <ng-select #applicationType [(ngModel)]="moiSearchObj.applicationType" [items]="subServiceListForUser" bindValue="applicationType" bindLabel="applicationName" [placeholder]="'SADAD_MOI.FORM.APPLICATION_TYPE' | translate" (change)="onApplicationTypeChange($event)"
+                                    [searchable]="true">
+
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="subServiceListForUser.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <label for="debitAccountNumber">{{ 'SADAD_MOI.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}</label>
+                                <input type="text" class="form-control"   [(ngModel)]="moiSearchObj.debitAcc" placeholder="{{ 'SADAD_MOI.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}" value="">
+                                <!-- <ng-select #debitAcc [items]="debitAccNoArr" [(ngModel)]="moiSearchObj.debitAcc" [placeholder]="'SADAD_MOI.FORM.DEBIT_ACCOUNT_NUMBER' | translate" [searchable]="true" bindLabel="value" bindValue="key">
+
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="debitAccNoArr.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select> -->
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <label for="billReferenceNumber">{{ 'SADAD_MOI.FORM.BILL_REFERENCE_NAME' | translate }}</label>
+                                <!-- <input type="text" class="form-control" id="idUserName" placeholder="User Name" value=""> -->
+                                <input type="text" class="form-control" id="billRef" [(ngModel)]="moiSearchObj.billRef" placeholder="{{ 'SADAD_MOI.FORM.BILL_REFERENCE_NAME' | translate }}" value="">
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+
+                    </div>
+
+                </div>
+                 <!-- /.card-body -->
+                 <div class="card-footer clearfix">
+                    <!-- <button type="button" class="btn btn-info float-right"><i class="fas fa-plus-square"></i> Add
+                                    item</button> -->
+                   <button type="button" class="btn btn-primary action-btn float-right" (click)=" clearSearch()">
+                   {{ 'BUTTON.CLEAR' | translate }}
+                      </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+
+                      {{ 'BUTTON.SEARCH' | translate }}
+                    </button>
+
+
+                </div>
+                <!-- /.card-footer-->
+
+            </div>
+        </div>
+        <div class="col-md-12">
+            <!-- <div class="">
+                            <div class="grid-header">
+                                <div class="col-md-10" style="padding-right: 0px; padding-left: 0px">
+                                    <span class="grid-title">User Search Results</span>
+                                </div>
+
+                            </div>
+                            <div class="">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <table id="userList"
+                                            class="table table-bordered table-hover dataTable responsive nowrap">
+                                            <thead id="id-table-head">
+                                                <tr>
+
+                                                    <th *ngFor="let head of initialHead">{{head.name}}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class=" float-right btn_data ">
+                                    <div class="Col-md-12 bn_00">
+                                        <div class="x_line"></div>
+                                        <div class="pull-right ">
+
+
+                                            <button type="button" class="btn btn-success btn-sm addUser"
+                                                id="ie-user-search-add" (click)="createUser()">Create</button>
+
+                                            <button type="button" class="btn btn-success btn-sm editUser"
+                                                id="ie-user-search-edit" (click)="updateUser()">Update</button>
+
+                                            <button type="button" class="btn btn-success btn-sm deleteUser"
+                                                id="ie-user-search-delete" (click)="Verify()">Verify</button>
+
+                                            <button type="button" class="btn btn-warning btn-sm"
+                                                id="ie-user-search-delete" (click)="deleteUser()">Delete</button>
+
+
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div> -->
+
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'SADAD_MOI.RESULT.LABEL' | translate }}</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" (click)="addColumn()">
+                            <i class="fas fa-plus-square"></i>
+                            <div class="add-dropdown-menu"
+                                [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                                <ng-container *ngFor="let head of initialHead;let i=index;">
+                                <!-- <div *ngIf="i>1"> -->
+                                <div>
+                                    <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                                        [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                                    <label class="ml-1" for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                                </div>
+                            </ng-container>
+                                <div class="divider"></div>
+                                <div>
+                                    <!-- <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                                        >OK</button> -->
+                                        <button type="button" class="btn btn-primary btn-block btn-sm" (click)="saveChanges(0)"><i></i>
+                                        {{ 'BUTTON.OK' | translate }}</button>
+                                </div>
+                            </div>
+                        </button>
+                        <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                            <i class="fas fa-save"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+
+                    <div class="row mb-2">
+                        <div class="col-md-12">
+                            <div class="bs-example">
+                                 <ul class="nav nav-pills table-status-badge">
+                                    <li class="nav-item">
+                                        <a class="nav-link active" (click)="refreshByStatus('')">{{ 'GRIDSTATUS.ALL' | translate }}:{{statusCountList.totalStatus}}</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" (click)="refreshByStatus('PROCESSD')">{{ 'GRIDSTATUS.PENDING_APPROVAL' | translate }}
+                                            <span
+                                                class="badge badge-light ipsh-badge-pending">{{statusCountList.processd}}</span></a>
+                                    </li>
+
+                                    <li class="nav-item" >
+                                        <a class="nav-link" (click)="refreshByStatus('VERIFIED')">{{ 'GRIDSTATUS.APPROVED' | translate }} <span
+                                            class="badge badge-primary ipsh-badge-approve">{{statusCountList.verified}}</span></a>
+                                    </li>
+                                     <li class="nav-item" >
+                                        <a class="nav-link" (click)="refreshByStatus('REJECT')">{{ 'GRIDSTATUS.REJECTED' | translate }} <span
+                                                        class="badge badge-primary ipsh-badge-reject">2</span></a>
+                                    </li>
+                                 </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="sadadMoiTable"
+                            class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                            <thead id="id-table-head">
+                                <tr>
+                                    <!-- <th><input type="checkbox" id="id-all" (click)="checkAll($event)"></th>
+                                                <th *ngFor="let head of initialHead">{{ get(head.name) | translate }}</th>
+                                                 ----check box datatbel----!!!!
+                                                <input type="checkbox" id="id-all" (click)="checkAll($event)">
+                                             -->
+                                    <ng-container *ngFor="let head of initialHead;let i=index;">
+                                        <!-- <th *ngIf="i==0">
+                                        </th>
+                                        <th *ngIf="i==1"></th> -->
+
+                                        <!-- <th *ngIf="i>1">{{ get(head.name) | translate }}
+                                        </th> -->
+                                        <th>
+                                          {{ get(head.name) | translate }}
+                                        </th>
+                                    </ng-container>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- /.table-responsive -->
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                    <!-- <a href="javascript:void(0)" class="btn btn-sm btn-info float-left">Place New Order</a> -->
+                    <!-- <a href="javascript:void(0)"
+                                    class="btn btn-sm btn-secondary float-right action-btn" (click)="deleteUser()">Delete</a>
+                                <a href="javascript:void(0)" class="btn btn-sm btn-secondary action-btn float-right" (click)="Verify()">Verify
+                                    Orders</a>
+                                <a href="javascript:void(0)" class="btn btn-sm btn-secondary action-btn float-right" (click)="updateUser()">Update
+                                    Orders</a>
+                                <a href="javascript:void(0)" class="btn btn-sm btn-secondary action-btn float-right" (click)="createUser()">Create
+                                    Orders</a> -->
+
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)="upload()" >
+
+                      {{ 'BUTTON.UPLOAD' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)="refund()" >
+
+                      {{ 'BUTTON.REFUND' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)="verify()" >
+
+                      {{ 'BUTTON.VERIFY' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)="display()">
+
+                      {{ 'BUTTON.DISPLAY' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="create()">
+
+                      {{ 'BUTTON.CREATE' | translate }}
+                    </button>
+                </div>
+                <!-- /.card-footer -->
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+        <div class="col-md-12">
+          <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+      </div>
+</section>

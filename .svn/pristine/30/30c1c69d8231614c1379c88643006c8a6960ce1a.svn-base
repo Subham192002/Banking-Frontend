@@ -1,0 +1,144 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { HttpService } from 'src/app/shared/services/http.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class TsmMessageService {
+
+  constructor(private commonServiceProvider: CommonServiceProvider, private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) { }
+
+  public CreateTsmMessage(createObj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createTSMMessage").toString(), createObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getTsmMessage(
+    bankId: any,
+    channelId: any,
+    pshReference: any
+  ): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getTSMMessage")
+            .toString() +
+          bankId +
+          "/" +
+          channelId +
+          "/" +
+          pshReference
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public verifyTsmMessage(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("verifyTsmMessage").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+  deleteTsmMsg(obj: any) :Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.delete<any>(this._app_config_service.getApiService("deletetsmMessage").toString(), obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getBankId(){
+    return Observable.create((observer) => {
+        this._httpService.getAll<any>(this._app_config_service.getApiService("getBankId").toString())
+          .subscribe((tokenData: any) => {
+            observer.next(tokenData);
+          }, (error) => {
+            observer.error(error)
+          },
+            () => {
+              observer.complete()
+            });
+      });
+  }
+
+  public GetThemeConfig(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getThemeConfig").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+        () => {
+          observer.complete()
+        });
+    });
+  }
+
+  public getEventDetail(bankId: any, pshReference: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .getAll<any>(
+          this._app_config_service
+            .getApiService("getTsmMessageEventDetails")
+            .toString() + bankId + "/" + pshReference
+        ).subscribe(
+          (tokenData: any) => { observer.next(tokenData); },
+          (error) => { observer.error(error); },
+          () => { observer.complete(); }
+        );
+    });
+  }
+
+  public getSwiftMessage(intermediateId: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.get(this._app_config_service.getApiService("getTsmMessageAdditionalInfo")
+      .toString(), "O/" + intermediateId
+      ).subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        },(error) => {
+          observer.error(error);
+        },() => {
+          observer.complete();
+        });
+    });
+  }
+}

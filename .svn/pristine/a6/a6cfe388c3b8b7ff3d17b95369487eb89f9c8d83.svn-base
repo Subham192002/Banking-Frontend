@@ -1,0 +1,162 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { Router } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
+import 'rxjs/Rx';
+//entities
+import { HttpService } from 'src/app/shared/services/http.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+
+
+@Injectable()
+export class MapperService {
+    constructor(private commonServiceProvider: CommonServiceProvider, private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) {
+
+    }
+
+
+    public GetIndividualSoapServicesForMapTool(data): Observable<any> {
+        return Observable.create((observer) => {
+            this._httpService.getAll<any>(this._app_config_service.getApiService("soapServicesForMapTool").toString() + data)
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    this.commonServiceProvider.GoToErrorHandling(error);
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+    public GetWsdlParcersForMapTool(): Observable<any> {
+        return Observable.create((observer) => {
+            this._httpService.getAll<any>(this._app_config_service.getApiService("wsdlServicesForMapTool").toString())
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    this.commonServiceProvider.GoToErrorHandling(error);
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+    public GetIndividualWsdlParcersForMapTool(data, protocol): Observable<any> {
+        let url = "";
+        console.log(protocol);
+        switch (protocol) {
+            case "SOAP": {
+                url =this._app_config_service.getApiService("wsdlIndividualServicesForMapTool").toString()+ data;
+                break;
+            }
+            case "INTERNAL": {
+                url =this._app_config_service.getApiService("soapServicesForMapTool").toString()+ data;
+                break;
+            }
+            case "REST": {
+                url =this._app_config_service.getApiService("restServiceTreeForMapTool").toString()+ data;
+                break;
+            }
+            case "SWIFT": {
+                url =this._app_config_service.getApiService("swiftServicesForMapTool").toString()+ "?direction=I&messageType="+data;
+                break;
+            }
+            default:
+                break;
+        }
+        return Observable.create((observer) => {
+            this._httpService.getAll<any>(url)
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    this.commonServiceProvider.GoToErrorHandling(error);
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+    public SaveMapToolMappings(data): Observable<any> {
+        return Observable.create((observer) => {
+            this._httpService.add<any>(this._app_config_service.getApiService("saveMapToolMappings").toString(), data)
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    this.commonServiceProvider.GoToErrorHandling(error);
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+    public GetMapperLibrary(): Observable<any> {
+        return Observable.create((observer) => {
+            this._httpService.getAll<any>(this._app_config_service.getApiService("getMapperLibrary").toString())
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    this.commonServiceProvider.GoToErrorHandling(error);
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+    public GetMapperLibraryTree(): Observable<any> {
+        return Observable.create((observer) => {
+            this._httpService.getAll<any>(this._app_config_service.getApiService("getMapperLibraryTree").toString())
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    this.commonServiceProvider.GoToErrorHandling(error);
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+    public GetSavedMapToolMappings(data): Observable<any> {
+        return Observable.create((observer) => {
+            this._httpService.getAll<any>(this._app_config_service.getApiService("getSavedMapToolMappings").toString() + data)
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    this.commonServiceProvider.GoToErrorHandling(error);
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+    public GetNetworkListByAdapterType(data, sourceType): Observable<any> {
+        return Observable.create((observer) => {
+            this._httpService.getAll<any>(this._app_config_service.getApiService("getNetworkListByAdapterType").toString() + data + "/" + sourceType)
+                .subscribe((tokenData: any) => {
+                    observer.next(tokenData);
+                }, (error) => {
+                    this.commonServiceProvider.GoToErrorHandling(error);
+                    observer.error(error)
+                },
+                    () => {
+                        observer.complete()
+                    });
+        });
+    }
+
+
+
+
+}

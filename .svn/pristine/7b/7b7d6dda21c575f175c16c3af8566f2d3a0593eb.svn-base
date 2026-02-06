@@ -1,0 +1,109 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { HttpService } from 'src/app/shared/services/http.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class TcpIpDefinitionService {
+
+  updateRow(param:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.update<any>(this._app_config_service.getApiService("updateTcpIpDefinition").toString(),param)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  verifyRow(param:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("verifyTcpIpDefinition").toString(),param)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+  public reject(obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("rejectTcpIpDef").toString(),obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+  getToBeVerifiedData(selectedId: string): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getTcpIpDefVerifyById").toString() + "/" + selectedId )
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  getDataById(selectedId: string,selectedVersionNumber:string): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getByCompositeId<any>(this._app_config_service.getApiService("getTcpIpDefById").toString()+'/'+selectedId+'/'+selectedVersionNumber)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  createRow(param:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createTcpIpDefinition").toString(),param)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+  deleteRow(param: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.deleteBYBody<any>(this._app_config_service.getApiService("deleteTcpIpDefinition").toString(),param)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  constructor(private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) {
+
+  }
+}

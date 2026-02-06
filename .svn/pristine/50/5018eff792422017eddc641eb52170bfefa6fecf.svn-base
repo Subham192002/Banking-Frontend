@@ -1,0 +1,236 @@
+import { AccountDefinition } from './../../models/account-def-model';
+import { AccountDefinitionPk } from './../../models/account-def-pk.model';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { AccountDefinitionService } from '../../services/account-definition.service';
+import { TranslateService } from '@ngx-translate/core';
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-update-account-def',
+  templateUrl: './update-account-def.component.html',
+  styleUrls: ['./update-account-def.component.css']
+})
+export class UpdateAccountDefComponent implements OnInit {
+  tempObj: any;
+
+
+  tabdata = { pageName: "ACCOUNT_DEFINITION.UPDATE.LABEL", url: "/home/parameter/updateAccountDefinition", isPinned: false, isActive: true };
+  validationMessage: any;
+  screenPermissions: any = {};
+  accDefPkObj: AccountDefinitionPk = new AccountDefinitionPk();
+  accDefIdObj: AccountDefinitionPk = new AccountDefinitionPk();
+  fieldChangedOrNOt: string = "";
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  saveAcDefObj: AccountDefinition = new AccountDefinition();
+  AcDefObjCopy: AccountDefinition = new AccountDefinition();
+  dir:any;
+  serviceId:any;
+  serviceIdList: any;
+  acTypedropDwn: any[];
+  accountType: any;
+
+
+  constructor(private accountDefintionService:AccountDefinitionService, private translate: TranslateService, private route: ActivatedRoute, private _app_config_service: AppConfigurationServiceProvider, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider) {
+    this.tempObj = window.atob(this.route.snapshot.paramMap.get('updateAccDefObj'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('updateAccDefObj');
+    this.accDefPkObj = JSON.parse(this.tempObj);
+   }
+
+
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+    this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+  }
+
+  ngAfterViewInit(): void {
+    this.serviceIdList = [
+      { code: "RTGS", display: "RTGS" },
+    { code: "SARIE", display: "IPS" }
+    ]
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.accountDefinition, "Update");
+    }
+  }
+  savePageDataToLocal() {
+    let saveData = this.saveAcDefObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.accountDefinition, "Update");
+  }
+  getAcTypeDropDownData() {
+    this.accountDefintionService.getAcTypeDropDwn().subscribe((item: any) => {
+         this.acTypedropDwn = item.data;
+    }, e => {
+
+        // console.log("error");
+    }, () => {
+        // console.log("finally")
+    });
+    $("#idAccountType").val("0");
+
+    setTimeout(() => {
+      this.getPageDataFromLocal();
+    }, 100);
+
+  }
+
+
+
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          // console.log(error.message);
+        },
+        () => { }
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId,ScreenIdService.screen_list.accountDefinition).subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.updFl == "Y") {
+            setTimeout(() => {
+              $(".select2").select2();
+              this.getAccountDefinitionData();
+              this.getAcTypeDropDownData();
+            }, 100);
+          }
+        },
+        (error) => {
+          // console.log(error.message);
+        },
+        () => { }
+      );
+  }
+
+  getAccountDefinitionData() {
+
+    let versionNumber = this.accDefPkObj.versionNumber;
+    let bankId = this.accDefPkObj.bankId;
+    let productId = this.accDefPkObj.productId;
+    let direction = this.accDefPkObj.direction;
+    let accountType = this.accDefPkObj.accountType;
+    let serviceId = this.accDefPkObj.serviceId;
+
+    this.accountDefintionService.getAccountDefintionById(bankId, versionNumber,productId,direction,accountType,serviceId)
+      .subscribe(
+        (item: any) => {
+          this.saveAcDefObj = item;
+          if(this.saveAcDefObj.id.direction == "O"){
+            this.dir = "Outgoing"
+          }else{
+            this.dir = "Incoming"
+          }
+          if(this.saveAcDefObj.id.serviceId == "RTGS"){
+            this.serviceId = "RTGS"
+          }else{
+            this.serviceId = "IPS"
+          }
+          this.acTypedropDwn.forEach(element => {
+            if(element.name == this.saveAcDefObj.id.accountType){
+              this.accountType = element.id
+            }
+
+          });
+          // console.log(this.saveAcDefObj);
+          this.AcDefObjCopy = Object.assign({}, item);
+          if (item) {
+            this.accDefIdObj = item;
+            this.getPageDataFromLocal();
+          }
+          if (item.code && item.code.toLowerCase != "success") {
+            this.commonServiceProvider.ShowToasts("Account Definition", "", item.message, "Danger");
+          }
+        },
+        (e) => {
+          // console.log(e.message);
+        },
+        () => {
+        }
+      );
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.accountDefinition, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.saveAcDefObj = decryptedData;
+    }
+  }
+
+  update() {
+    this.validationMessage = {};
+    //  this.saveAcDefObj.id.serviceId =   $("#serviceId").val();
+    if (JSON.stringify(this.AcDefObjCopy) === JSON.stringify(this.saveAcDefObj)) {
+      this.commonServiceProvider.ShowToasts('Account Definition', 'No Change', this.fieldChangedOrNOt, 'Danger');
+      return;
+    }
+    this. accountDefintionService.updateAccountDefinition(this.saveAcDefObj).subscribe(
+      (item: any) => {
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts("Account Definition", "Create", item.message, "Success");
+          this.back();
+        } else {
+          this.commonServiceProvider.ShowToasts("Account Definition", "Create", item.message, "Danger");
+        }
+        item.details.forEach(element => {
+          var key = Object.keys(element)[0];
+          this.validationMessage[key] = element[key];
+        });
+      },
+      (e) => {
+        // console.log(e.message);
+        this.commonServiceProvider.ShowToasts("Account Definition", "Create", e.message, "Danger");
+      },
+      () => {
+      }
+
+    );
+  }
+  back() {
+    this.router.navigate(["./home/parameter/accountDefinition"]);
+  }
+
+  clear() {
+    this.accDefPkObj = this.saveAcDefObj.id;
+    this.validationMessage ={};
+    this.saveAcDefObj = new AccountDefinition();
+    this.saveAcDefObj.id = this.accDefPkObj;
+
+  }
+
+
+
+}

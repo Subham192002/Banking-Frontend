@@ -1,0 +1,219 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="grid">
+        <div class="grid-body">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card ipsh-card">
+                <div class="card-header">
+                  <h3 class="card-title">
+                    <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                    {{'SAMA_LIQUIDITY_REPORT.SAMA_LIQUIDITY_REPORT' |translate}}
+                  </h3>
+
+                  <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                      <i class="fas fa-minus"></i>
+                    </button>
+                  </div>
+                </div>
+                <!-- /.card-header -->
+
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                          <label for="valueDate">{{ 'SAMA_LIQUIDITY_REPORT.REPORT_GENERATED_DATE' | translate }}</label>
+                          <input type="text" cibDatepicker isMinDate="true" class="form-control" id="value_date"
+                          [placeholder]="'SAMA_LIQUIDITY_REPORT.REPORT_GENERATED_DATE' | translate" [(ngModel)]="salireSearchObj.reportGeneratedDate">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="valueDate">{{ 'SAMA_LIQUIDITY_REPORT.REPORT_GENERATED_YEAR' | translate }}</label>
+                        <input type="text" cibDatepicker isMinDate="true" startView="decade" minViewMode="years" dateFormat="yyyy" class="form-control" id="value_year"
+                        [placeholder]="'SAMA_LIQUIDITY_REPORT.REPORT_GENERATED_YEAR' | translate" [(ngModel)]="salireSearchObj.reportGeneratedYear">
+                      </div>
+                  </div>
+
+                  </div>
+                </div>
+                <div class="card-footer clearfix">
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                    {{ 'BUTTON.CLEAR' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+                    {{ 'BUTTON.SEARCH' | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+      <div class="col-md-12">
+        <div class="card ipsh-card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i> {{'SAMA_LIQUIDITY_REPORT.SRCH_RSLT' |translate}}
+            </h3>
+            <div class="card-tools">
+              <button type="button" class="btn btn-tool" (click)="addColumn()">
+                <i class="fas fa-plus-square"></i>
+                <div class="add-dropdown-menu"
+                  [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                  <ng-container *ngFor="let head of initialHead;let i=index;">
+                    <div>
+                      <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                        [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                      <label class="ml-1" for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                    </div>
+                  </ng-container>
+                  <div class="divider"></div>
+                  <div>
+
+                    <button type="button" class="btn btn-primary btn-block btn-sm" (click)="saveChanges(0)"><i></i>
+                      {{ 'BUTTON.OK' | translate }}</button>
+                  </div>
+                </div>
+              </button>
+              <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                <i class="fas fa-save"></i>
+              </button>
+            </div>
+
+
+          </div>
+          <!-- /.card-header -->
+
+          <div class="card-body">
+
+            <div class="row mb-2">
+              <div class="col-md-12">
+                <div class="bs-example">
+
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table id="dataTable" class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                <thead id="id-table-head">
+                  <tr>
+
+
+                    <ng-container *ngFor="let head of initialHead;let i=index;">
+
+
+                      <th>{{ get(head.name) | translate }}
+                      </th>
+                    </ng-container>
+                  </tr>
+                </thead>
+                <tbody>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+          <!-- /.card-body -->
+          <div class="card-footer clearfix">
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="generateReportPopup()">
+              {{ 'BUTTON.GENERATE_REPORT' | translate }}
+            </button>
+
+          </div>
+          <!-- /.card-footer -->
+        </div>
+      </div>
+
+    </div>
+
+
+
+
+
+
+
+
+    <div class="modal fade" data-backdrop="static" id="generate-report-modal" tabindex="-1" role="dialog">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title">
+              {{ 'SAMA_LIQUIDITY_REPORT.GENERATE_REPORT_MODAL.LABEL' | translate }}
+            </h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <!-- ./modal-header -->
+          <div class="modal-body">
+
+
+              <div class="col-md-12">
+
+              <div class="row" >
+
+                <div class="col-md-12">
+
+                  <div class="form-group">
+                    <label for="status">{{ 'SAMA_LIQUIDITY_REPORT.GENERATE_REPORT_MODAL.GENERATE_DATE_RANGE' | translate }}</label>
+                    <input  type="text" class="form-control width-100" matInput ngxDaterangepickerMd
+                    [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}" startKey="start" endKey="end" [(ngModel)]="reportGenerateRange"
+                   [maxDate]="maxDate"
+                    name="reportDateRange" id="idReportDateRange" placeholder="{{'SAMA_LIQUIDITY_REPORT.GENERATE_REPORT_MODAL.DATE_RANGE' | translate}}" />
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+
+
+
+
+
+
+
+
+          </div>
+          <!-- ./modal-body -->
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary action-btn float-right" (click)=cancelGenerateReport()>
+              {{ 'BUTTON.CANCEL' | translate }}
+            </button>
+            <button type="button" class="btn btn-primary action-btn float-right" (click)=generateReport()>
+              {{ 'BUTTON.GENERATE_REPORT' | translate }}
+            </button>
+          </div>
+          <!-- ./modal-footer -->
+        </div>
+        <!-- ./modal-content -->
+      </div>
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

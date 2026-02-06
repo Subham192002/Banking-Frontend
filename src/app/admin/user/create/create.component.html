@@ -1,0 +1,145 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+
+<div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+    <div class="col-md-12">
+        <div class="card ipsh-card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'SECUSER.CREATE.LABEL' | translate}}</h3>
+
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userId">{{ 'SECUSER.CREATE.USER_ID' | translate}}<a class="psh-label-requried">*</a></label>
+                            <span class="error-msg-span">{{validationMessage.userId}}</span>
+                            <input type="text" class="form-control" [(ngModel)]="userObj.userId" [ngClass]="{'warring-input': validationMessage.userId != undefined}" id="userId"
+                                placeholder="{{ 'SECUSER.CREATE.USER_ID' | translate}}" value="">
+                        </div>
+                        <div class="form-group">
+                            <label for="bankId">{{ 'SECUSER.CREATE.BANK_ID' | translate}}<a class="psh-label-requried">*</a></label>
+                            <span class="error-msg-span">{{validationMessage.bankId}}</span>
+                            <select class="form-control select2" id="user_registration_user_bank_id" [ngClass]="{'warring-input': validationMessage.bankId != undefined}" name="bankId"
+                                >
+                                <option value="">{{ 'SECUSER.SELECT' | translate}}</option>
+                                <option [value]="bankId">{{bankId}}</option>
+                            </select>
+
+                        </div>
+                        <div class="form-group">
+                            <label for="userEmailId">{{ 'SECUSER.CREATE.EMAIL_ID' | translate}}<a class="psh-label-requried">*</a></label>
+                            <span class="error-msg-span">{{validationMessage.emailId}}</span>
+                            <input type="email" class="form-control" [(ngModel)]="userObj.emailId" [ngClass]="{'warring-input': validationMessage.emailId != undefined}"id="userEmailId"
+                                placeholder="{{ 'SECUSER.CREATE.EMAIL_ID' | translate}}" value="">
+                        </div>
+
+                        <!-- /.form-group -->
+                        <div class="form-group">
+                            <label for="user_resistration_user_group_id">{{ 'SECUSER.CREATE.USER_GROUP' | translate}}<a class="psh-label-requried">*</a></label>
+                            <span class="error-msg-span">{{validationMessage.groupId}}</span>
+                            <select class="form-control select2" id="user_resistration_user_group_id" [ngClass]="{'warring-input': validationMessage.groupId != undefined}" name="groupId"
+                                >
+                                <option value="0">{{ 'SECUSER.SELECT' | translate}}</option>
+                                <option *ngFor="let gdd of groupDropdown" [value]="gdd">{{gdd}}</option>
+                            </select>
+
+                        </div>
+
+                        <!-- <div class="form-group">
+                            <label for="password">{{ 'SECUSER.CREATE.PASSWORD' | translate}}<a class="psh-label-requried">*</a></label>
+                            <span class="error-msg-span">{{validationMessage.password}}</span>
+                            <input  class="form-control" [(ngModel)]="userObj.password" [ngClass]="{'warring-input': validationMessage.password != undefined}"id="secret"
+                                placeholder="{{ 'SECUSER.CREATE.PASSWORD' | translate}}" value="" type="password">
+                        </div> -->
+
+                        <!-- /.form-group -->
+                    </div>
+                    <!-- /.col -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="userName">{{ 'SECUSER.CREATE.USER_NAME' | translate}}<a class="psh-label-requried">*</a></label>
+                            <span class="error-msg-span">{{validationMessage.userName}}</span>
+                            <input type="text" class="form-control" [(ngModel)]="userObj.userName" [ngClass]="{'warring-input': validationMessage.userName != undefined}" id="userName"
+                                placeholder="{{ 'SECUSER.CREATE.USER_NAME' | translate}}" value="">
+                        </div>
+                        <div class="form-group">
+                            <label for="cellnumber">{{ 'SECUSER.CREATE.MOBILE_NO' | translate}}</label>
+                            <span class="error-msg-span">{{validationMessage.cellNo}}</span>
+                            <input type="text" class="form-control" [(ngModel)]="userObj.cellNo" [ngClass]="{'warring-input': validationMessage.cellNo != undefined}" id="cellnumber"
+                                placeholder="{{ 'SECUSER.CREATE.MOBILE_NO' | translate}}" value="">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="user_resistration_user_group_id">{{ 'SECUSER.CREATE.DEPARTMENT' | translate}}<a class="psh-label-requried">*</a></label>
+                            <span class="error-msg-span">{{validationMessage.orgDept}}</span>
+                            <select class="form-control select2" id="idDepartment" [ngClass]="{'warring-input': validationMessage.orgDept != undefined}" name="department"
+                                >
+                                <option value="">{{ 'SECUSER.SELECT' | translate}}</option>
+                                <option *ngFor="let dep of departmentList" [value]="dep.value">{{dep.value}}</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="">{{ 'SECUSER.CREATE.USER_TYPE.LABEL' | translate}}</label><br>
+                            <span class="error-msg-span">{{validationMessage.userType}}</span>
+                            <div class="">
+                                <div class="icheck-primary icheck-inline">
+                                    <!-- <input type="radio" id="chb1" value="1" name="userType" checked/> -->
+                                    <input type="radio" id="chb1" value="1" name="userType" [(ngModel)]="userObj.userType"/>
+                                    <label for="chb1">{{ 'SECUSER.CREATE.USER_TYPE.ADMIN' | translate}}</label>
+                                </div>
+                                <div class="icheck-primary icheck-inline">
+                                    <!-- <input type="radio" id="chb2" value="2" name="userType"/> -->
+                                    <input type="radio" id="chb2" value="2" name="userType" [(ngModel)]="userObj.userType"/>
+                                    <label for="chb2">{{ 'SECUSER.CREATE.USER_TYPE.GENERAL' | translate}}</label>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- <div class="form-group" id="confirmPassword">
+                                <label for="confirmPassword">{{ 'SECUSER.CREATE.CONFIRMPWD' | translate}}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.confirmPassword}}</span>
+                                <input  class="form-control" [(ngModel)]="userObj.confirmPassword" [ngClass]="{'warring-input': validationMessage.confirmPassword != undefined}"id="confirmSecret"
+                                placeholder="{{ 'SECUSER.CREATE.CONFIRMPWD' | translate}}" value="" type="password">
+                        </div> -->
+                    </div>
+                    <!-- /.col -->
+                </div>
+            </div>
+            <!-- /.card-body -->
+            <div class="card-footer clearfix">
+                <button type="button"  *ngIf="screenPermissions.addFl == 'Y'" class="btn btn-primary action-btn float-right" (click)="addUser()">
+                  {{ 'BUTTON.ADD' | translate}}
+                </button>
+
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                  {{ 'BUTTON.CLEAR' | translate}}
+                </button>
+
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="backToUser()">
+                  {{ 'BUTTON.LIST' | translate}}
+                </button>
+
+            </div>
+            <!-- /.card-footer-->
+        </div>
+    </div>
+</div>
+<div class="row" *ngIf="screenPermissions.addFl == 'N'">
+  <div class="col-md-12">
+    <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+  </div>
+</div>
+
+</section>
+
+
+
+

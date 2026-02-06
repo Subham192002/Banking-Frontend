@@ -1,0 +1,116 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { User } from 'src/app/admin/user/model/user.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { OneTimePayment } from '../../model/one-time-payment.model';
+import { PaymentService } from '../../services/payment.service';
+import { SadadBillerService } from '../../services/sadad.biller.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-display-sadad-transaction',
+  templateUrl: './display-sadad-transaction.component.html',
+  styleUrls: ['./display-sadad-transaction.component.css']
+})
+export class DisplaySadadTransactionComponent implements OnInit {
+  tabdata = { pageName: "SADAD_PAYMENT.LABEL.DISPLAY_TRANSACTION", url: "/home/sadad/display-transaction", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  transactionId: string;
+  userObj: User = new User();
+  billerNameObject: any;
+  billerName: string = "";
+  billerId: string = "";
+  oneTimePaymentObj: OneTimePayment = new OneTimePayment();
+  constructor(private router: Router,private paymentService:PaymentService,private sadadBillerService: SadadBillerService,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider,private _app_config_service: AppConfigurationServiceProvider) {
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('transactionId');
+    let id=this.route.snapshot.paramMap.get('transactionId');
+    this.transactionId=window.atob(id)
+  }
+
+  ngOnInit(){
+    this.checkAndGetScreenPermission();
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.sadadTransactionEnquiry).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          this.getSadadTransaction();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+  getSadadTransaction() {
+    this.paymentService.getTransaction(this.transactionId).subscribe(item => {
+      // if (item) {
+      //   this.oneTimePaymentObj = item;
+      // }
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }else{
+        this.oneTimePaymentObj = item;
+        this.paymentService.getBillerName().subscribe(data => {
+          if (this.oneTimePaymentObj.billerId) {
+            this.billerNameObject = data.filter(obj => {
+              return obj.id == this.oneTimePaymentObj.billerId;
+            })[0];
+          }
+          if (this.billerNameObject && this.billerNameObject != {}) {
+            this.billerName = this.billerNameObject.text.split("-")[1].trim();
+            this.billerId = this.billerNameObject.text.split("-")[0].trim();
+           // this.onBillerNameChange(this.billerNameObject);
+          }
+
+        });
+      }
+    }, e => {
+      console.log("error");
+    }, () => {
+      // console.log("finally")
+    });
+  }
+  backToList() {
+    this.router.navigate(['./home/sadad/transaction']);
+  }
+
+  getStatus(data) {
+    if (data.toLowerCase() == 'processd') {
+      return 'Pending Approval';
+    } else if (data.toLowerCase() == 'delete') {
+      return 'Pending Approval';
+    } else if (data.toLowerCase() == 'verified') {
+      return 'Approved'
+    } else if (data.toLowerCase() == 'reject') {
+      return 'Rejected'
+    } else if (data.toLowerCase() == 'deleted') {
+      return 'Deleted'
+    } else if (data.toLowerCase() == 'repair') {
+      return 'Repair'
+    } else {
+      return data
+    }
+  }
+}

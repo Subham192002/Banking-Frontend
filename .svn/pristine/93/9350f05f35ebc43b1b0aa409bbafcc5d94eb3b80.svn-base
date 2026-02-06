@@ -1,0 +1,166 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { BicDetail } from '../../parameter/models/bic-detail.model';
+import { BicDetailService } from '../../parameter/services/bic-detail.service';
+import { InstantPaymentService } from '../services/instant-payment.service';
+import { AppConfigurationServiceProvider } from './../../../shared/services/app.configuration.service';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-proxy-enquiry',
+  templateUrl: './proxy-enquiry.component.html',
+  styleUrls: ['./proxy-enquiry.component.css']
+})
+export class ProxyEnquiryComponent implements OnInit {
+  tabdata = { pageName: "TABNAME.PROXY_ENQUIRY", url: "/home/instantPayment/proxyEnquiry", isPinned: false, isActive: true };
+  proxyHeaderList: any = [];
+  status: boolean = false;
+  resultMessage: string = "Search result will show here";
+  isNotExist: String;
+  enable: boolean = false;
+  regType: string;
+  searchProxyValue: string;
+  bicplusData: BicDetail[];
+  bicList: { "SAMBSARIXXX", "SABBSARXXX", "RHJISARXXX" };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  proxyType: string = "MN";
+  constructor(private instantPaymentService: InstantPaymentService, private toastr: ToastrService, private bicDetailService: BicDetailService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) { }
+
+  ngOnInit(): void {
+    $(".select2").select2();
+    this.checkAndGetScreenPermission();
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.proxyEnquiry).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.proxyEnquiry, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      $('#proxy_id').val(decryptedData.proxy_id);
+      this.proxyType = decryptedData.proxyType;
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.proxyEnquiry, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.proxyEnquiry + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      proxyType: $('input[name="connType"]:checked').val(),
+      proxy_id: $('#proxy_id').val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.proxyEnquiry, "List");
+  }
+
+  searchProxyDetails() {
+    var proxyType = $('input[name="connType"]:checked').val();
+
+    this.instantPaymentService.searchProxyDetails(this.searchProxyValue, proxyType).subscribe((item: any) => {
+      console.log(item);
+      this.proxyHeaderList = item;
+      if (this.proxyHeaderList.length > 0) {
+        this.status = true;
+      }
+      else {
+        this.resultMessage = "No data found for the above search criteria";
+        this.status = false;
+
+      }
+    }, err => {
+      this.status = false;
+      console.log(err);
+    })
+
+  }
+
+  cancelConfirmation() {
+
+    $("#print-confirmation-modal").modal("hide");
+    $("#pdfdownload-confirmation-modal").modal("hide");
+  }
+
+  showPrintModal() {
+    $("#print-confirmation-modal").modal("show");
+  }
+  showPDFDownloadModal() {
+    $("#pdfdownload-confirmation-modal").modal("show");
+  }
+
+
+
+  /* AddProxyDet() {
+    this.instantPaymentService.addProxyDetail(this.proxyHeader).subscribe((item: any) => {
+      console.log(item);
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Proxy Detail', 'Create', item.message, 'Success');
+        this.isNotExist = "";
+      } else {
+        this.commonServiceProvider.ShowToasts('Proxy Detail', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error")
+
+    }, () => {
+      console.log("finally")
+    });
+  } */
+  getBicPlusData() {
+    this.bicDetailService.getAllVerifiedBic().subscribe((item: any) => {
+      this.bicplusData = item;
+    }, e => {
+      this.commonServiceProvider.ShowToasts('Country', 'Fetch', "Swift Code Fetch Error.", 'Danger');
+    }, () => {
+    });
+    $("#bic_dropdown").val("0").trigger('change');
+  }
+}

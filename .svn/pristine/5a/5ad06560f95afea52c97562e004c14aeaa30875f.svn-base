@@ -1,0 +1,253 @@
+<app-tab [data]="tabdata"></app-tab>
+<input type="hidden" id="id-order" value="6,3,0,2,1,4,5">
+<input type="hidden" id="id-visibility" value="1,2,3,4,5,6">
+<input type="hidden" id="id-screen" value="SECACUSR">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+
+<input type="hidden" id="id-sessionUser">
+
+<section class="content" id="id-enter">
+    <div class="ipsh-nav-con">
+        <ul class="ipsh-nav nav nav-pills nav-justified" id="pills-tab" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link no-left-margin active" id="pills-search-tab" data-toggle="pill" href="#pills-search"
+                    role="tab" aria-controls="pills-search" aria-selected="true">1. Search Screen</a>
+            </li>
+            <li class="nav-item" (click)="getPaymentStatus()">
+                <a class="nav-link" id="pills-status-tab" data-toggle="pill" href="#pills-status" role="tab"
+                    aria-controls="pills-status" aria-selected="false">2. Status of the Payment</a>
+            </li>
+            <li class="nav-item" (click)="getPacMessage()">
+                <a class="nav-link" id="pills-message-tab" data-toggle="pill" href="#pills-message" role="tab"
+                    aria-controls="pills-message" aria-selected="false">3. Pacs 008 Message</a>
+            </li>
+        </ul>
+        <div class="ipsh-tab-content tab-content" id="pills-tabContent">
+            <!-- Search tab -->
+            <div class="tab-pane fade show active" id="pills-search" role="tabpanel" aria-labelledby="pills-search-tab">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="grid">
+                            <div class="grid-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="card ipsh-card">
+                                            <div class="card-header">
+                                                <h3 class="card-title">
+                                                    <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+                                                    {{ 'INCOMING_TRANSACTION.SEARCH.LABEL' | translate }}</h3>
+
+                                                <div class="card-tools">
+                                                    <button type="button" class="btn btn-tool"
+                                                        data-card-widget="collapse">
+                                                        <i class="fas fa-minus"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <!-- /.card-header -->
+                                            <div class="card-body">
+                                                <div class="row">
+                                                   
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label
+                                                                for="creAcc">{{ 'INCOMING_TRANSACTION.SEARCH.CREDITOR_INFO' | translate }}</label>
+                                                            <input type="text" class="form-control" id="cre_acc"
+                                                                placeholder="Creditor Account number" value="">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label
+                                                                for="debAcc">{{ 'INCOMING_TRANSACTION.SEARCH.DEBITOR_INFO' | translate }}</label>
+                                                            <input type="text" class="form-control" id="deb_acc_no"
+                                                                placeholder="Debitor Account number" value="">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label
+                                                                for="amount">{{ 'INCOMING_TRANSACTION.SEARCH.AMOUNT' | translate }}</label>
+                                                            <input type="number" class="form-control" id="amount"
+                                                                placeholder="Amount" value="">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label
+                                                                for="valueDate">{{ 'INCOMING_TRANSACTION.SEARCH.VALUE_DATE' | translate }}</label>
+                                                            <input type="date" class="form-control" id="value_date"
+                                                                placeholder="Value Date" value="">
+                                                        </div>
+                                                    </div>
+                                                    <!-- <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label
+                                                                for="valueDate">{{ 'INCOMING_TRANSACTION.SEARCH.VALUE_DATE' | translate }}</label>
+                                                            <input type="text" class="form-control" matInput
+                                                                ngxDaterangepickerMd
+                                                                [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}"
+                                                                startKey="start" endKey="end" [(ngModel)]="dateSetting"
+                                                                name="valueDate" id="value_date"
+                                                                placeholder="Value Date" />
+                                                        </div>
+                                                    </div> -->
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label
+                                                                for="end2endId">{{ 'INCOMING_TRANSACTION.SEARCH.END2END_ID' | translate }}</label>
+                                                            <input type="text" class="form-control" id="end2end_id"
+                                                                placeholder="End2End Id " value="">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label
+                                                                for="transactionId">{{ 'INCOMING_TRANSACTION.SEARCH.TRANSACTION_ID' | translate }}</label>
+                                                            <input type="text" class="form-control" id="transaction_id"
+                                                                placeholder="Transaction Id " value="">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label
+                                                                for="department">{{ 'INCOMING_TRANSACTION.SEARCH.DEP' | translate }}</label>
+                                                            <input type="text" class="form-control" id="department"
+                                                                placeholder="Department " value="">
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="form-group">
+                                                            <label
+                                                                for="status">{{ 'INCOMING_TRANSACTION.SEARCH.STATUS' | translate }}</label>
+                                                                <select class="form-control select2 required-input" id="status_dropdown" name="status">
+                                                                    <option value="0">-Select-</option>
+                                                                    <option *ngFor="let status of statusList"                                                                        
+                                                                    [value]="status.code">{{status.display}}
+                                                                    </option>
+                                                                </select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="card-footer clearfix">
+                                                <button type="button" class="btn btn-primary action-btn float-right"
+                                                    (click)="searchDepartment()">
+                                                    {{ 'BUTTON.SEARCH' | translate }}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="card ipsh-card">
+                                            <div class="card-header">
+                                                <h3 class="card-title">
+                                                    <i
+                                                        class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'INCOMING_TRANSACTION.RESULT.LABEL' | translate }}
+                                                </h3>
+
+                                                <div class="card-tools">
+                                                    <button type="button" class="btn btn-tool" (click)="addColumn()">
+                                                        <i class="fas fa-plus-square"></i>
+                                                        <div class="add-dropdown-menu"
+                                                            [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                                                            <div *ngFor="let head of initialHead;let i=index;">
+                                                                <input type="checkbox" id=id_{{i}} class="filled-in"
+                                                                    [value]="i" name="hide"
+                                                                    [(ngModel)]="head.isSelected"
+                                                                    (change)="showHideColoum($event,head)">
+                                                                <label for=id_{{i}}> {{head.name}}</label>
+                                                            </div>
+                                                            <div class="divider"></div>
+                                                            <div>
+                                                                <button type="button" id="id_save1"
+                                                                    class="btn btn-primary btn-block btn-sm"
+                                                                    (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                                                            </div>
+                                                        </div>
+                                                    </button>
+                                                    <button type="button" class="btn btn-tool">
+                                                        <i class="fas fa-save"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <!-- /.card-header -->
+                                            <div class="card-body">
+                                                <div class="table-responsive">
+                                                    <table id="incomingPaymentList"
+                                                        class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                                                        <thead id="id-table-head">
+                                                            <tr>
+                                                                <th *ngFor="let head of initialHead">{{head.name}}</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <!-- /.table-responsive -->
+                                            </div>
+                                            <!-- /.card-body -->
+                                            <div class="card-footer clearfix">                                               
+                                                <button type="button" class="btn btn-primary action-btn float-right"
+                                                    (click)="displayOTC()">
+                                                    {{ 'BUTTON.DISPLAY' | translate }}
+                                                </button>
+                                            </div>
+                                            <!-- /.card-footer -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Search tab end -->
+            <!-- Status tab -->
+            <div class="tab-pane fade" id="pills-status" role="tabpanel" aria-labelledby="pills-status-tab">
+                <div class="status-div">
+                    <div class="status-div-lable">
+                        <span style="font-weight: 500;"> Status of thr payment</span>
+                    </div>
+                    <div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th scope="col"> </th>
+                                    <th scope="col">Date Time</th>
+                                    <th scope="col">Description</th>
+                                    <th scope="col">User Id</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let ps of paymentStatus">
+                                    <th scope="row" style="padding: 0;"><img [src]="ps.icon"></th>
+                                    <td>{{ps.logDate}}</td>
+                                    <td>{{ps.logInfo}}</td>
+                                    <td>{{ps.userId}}</td>
+                                    <td>{{ps.eventCode}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- Status tab end-->
+            <!-- message tab -->
+            <div class="tab-pane fade" id="pills-message" role="tabpanel" aria-labelledby="pills-message-tab">
+                <textarea name="" id="" cols="30" rows="30" style="height: 100%;
+                width: 100%;">
+                        {{pacMessage}}
+                </textarea>
+            </div>
+            <!-- message tab end-->
+        </div>
+    </div>
+
+
+</section>

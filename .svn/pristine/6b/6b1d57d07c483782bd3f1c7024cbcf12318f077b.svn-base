@@ -1,0 +1,248 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TranslateService } from '@ngx-translate/core';
+import { NotificationDefinitionSearch } from '../../models/notification-definition-search';
+import { NotificationDefinitionPk } from '../../models/notification-definition-pk';
+import { NotificationDefinitionService } from '../../services/notification-definition.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-update-notification-def',
+  templateUrl: './update-notification-def.component.html',
+  styleUrls: ['./update-notification-def.component.css']
+})
+export class UpdateNotificationDefComponent implements OnInit {
+  tempObj1: any;
+  validationMessage: any;
+  notifObject1: NotificationDefinitionSearch = new NotificationDefinitionSearch();
+  notifObjectPk: NotificationDefinitionPk = new NotificationDefinitionPk();
+
+  notifObjCopy: NotificationDefinitionSearch = new NotificationDefinitionSearch();
+  fieldChangedOrNOt: string = "";
+  groupTypeSlider: boolean = true;
+  tabdata = { pageName: "NOTIFICATION_DEFINITION.UPDATE.LABEL", url: "/home/parameter/updateNotifDef", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  nType: string;
+  constructor(private notDefinitionService: NotificationDefinitionService, private toastr: ToastrService, private router: Router,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private translate: TranslateService, private _app_config_service: AppConfigurationServiceProvider) {
+    this.tempObj1 = window.atob(this.route.snapshot.paramMap.get('id'));
+    this.notifObjectPk = JSON.parse(this.tempObj1);
+    console.log(this.notifObjectPk);
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('id');
+  }
+
+  ngOnInit() {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+    this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+        // this.getUpdateData();
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.notifDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.updFl == 'Y') {
+        this.getUpdateData();
+        setTimeout(() => {
+          this. getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.notifDefinition, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.notifObject1 = decryptedData;
+      $('#idMapperId').val( this.notifObject1.notificationDefinitionPk.mappingId);
+      $('#idMessage').val(this.notifObject1.message);
+      this.nType = this.notifObject1.nType;
+      if(this.nType=="SNMP"){
+        $('#idSNIP').show();
+      }else{
+        $('#idSNIP').hide();
+      }
+      $('#idMappingElement').val(this.notifObject1.mappingElement);
+      $('#idCellNo').val(this.notifObject1.cellNo);
+      $('#idEmailId').val(this.notifObject1.email);
+      $('#idMappingValue').val(this.notifObject1.mappingValue);
+      $('#idSnmpIp').val(this.notifObject1.snmpIp);
+      $('#idCellNo').val(this.notifObject1.cellNo);
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.notifDefinition, "Update");
+      // localStorage.setItem(ScreenIdService.screen_list.notifDefinition + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    var mappingId = $('#idMapperId').val();
+    var message = $('#idMessage').val();
+    var nType = $("input[name='nType']:checked").val();
+
+    var mappingElement = $('#idMappingElement').val();
+    var mappingValue = $('#idCellNo').val();
+    var email = $('#idEmailId').val();
+    var mappingValue = $('#idMappingValue').val();
+    var snmpIp = $('#idSnmpIp').val();
+    var cellNo = $('#idCellNo').val();
+    //console.log(snmpIp);
+
+
+    this.notifObjectPk.mappingId = mappingId;
+    this.notifObjectPk.versionNumber = 1;
+    this.notifObject1.notificationDefinitionPk = this.notifObjectPk;
+    this.notifObject1.message = message;
+    this.notifObject1.nType = nType;
+    this.notifObject1.mappingElement = mappingElement;
+    this.notifObject1.mappingValue = mappingValue;
+    this.notifObject1.email = email;
+    this.notifObject1.cellNo = cellNo;
+    this.notifObject1.snmpIp = snmpIp;
+    this.notifObject1.notificationDefinitionPk = this.notifObjectPk;
+    let saveData = this.notifObject1;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.notifDefinition, "Update");
+  }
+
+  getUpdateData() {
+    this.notDefinitionService.getUpdateDataById1(this.notifObjectPk).subscribe((item: any) => {
+      console.log(item);
+      if (item) {
+        this.notifObject1 = item;
+        this.notifObjectPk = item.notificationDefinitionPk;
+        this.notifObjCopy = Object.assign({}, item);
+       this.nType = this.notifObject1.nType ;
+        if(item.nType=="SNMP"){
+          $('#idSNIP').show();
+        }else{
+          $('#idSNIP').hide();
+        }
+        //$("input[name='queueType'][value='" + this.notifObject1.queueType + "']").prop('checked', true);
+      }
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Notification Definition', 'Notification', item.message, 'Danger');
+      }
+    }, error => {
+      console.log(error.message);
+      this.commonServiceProvider.ShowToasts('Notification Definition', 'Notification', error.message, 'Danger');
+    }, () => {
+      // console.log("finally")
+    });
+  }
+  slide(){
+    var groupType =this.groupTypeSlider ? 'SNMP' : 'EMAIL';
+    console.log(groupType);
+    if(groupType=='SNMP'){
+
+    }
+  }
+  showSNMP(){
+    //console.log($("input[name='nType']:checked").val());
+    if($("input[name='nType']:checked").val()=='SNMP'){
+      //console.log("kkk");
+      //$('#idSnmpIp').prop('disabled',false);
+      $('#idSNIP').show();
+    }
+      }
+
+hideSNMP(){
+        if($("input[name='nType']:checked").val()=='EMAIL'){
+          //console.log("kkk");
+          //$('#idSnmpIp').prop('disabled',true);
+          $('#idSNIP').hide();
+        }
+      }
+  updateNotifDef() {
+    this.validationMessage = {};
+    this.notifObject1.notificationDefinitionPk.mappingId = this.notifObjectPk.mappingId;
+    this.notifObject1.nType = $('input[name="nType"]:checked').val();
+    //this.notifObject1.queueType = $('input[name="queueType"]:checked').val();
+    if (JSON.stringify(this.notifObjCopy) === JSON.stringify(this.notifObject1)) {
+      this.commonServiceProvider.ShowToasts('Notification Definition', 'No Change', this.fieldChangedOrNOt, 'Danger');
+      return;
+    }
+    this.notDefinitionService.updateNotifDef(this.notifObject1).subscribe((item: any) => {
+
+      if (item.code == "SUCCESS") {
+        this.commonServiceProvider.ShowToasts('Notification Definition', 'Notification', item.message, 'Success');
+        this.router.navigate(['./home/parameter/notificationDefinition']);
+      } else {
+        this.commonServiceProvider.ShowToasts('Notification Definition', 'removegradeModArr', item.message, 'Danger');
+      }
+      if(item.details){
+        item.details.forEach(element => {
+          var key = Object.keys(element)[0];
+          this.validationMessage[key] = element[key];
+        });
+      }
+
+      //this.router.navigate(['./home/user']);
+    }, error => {
+      this.commonServiceProvider.ShowToasts('Notification Definition', 'Notification', error.message, 'Danger');
+    }, () => {
+      //console.log("finally")
+    });
+  }
+
+  backToNotif() {
+    this.router.navigate(['./home/parameter/notificationDefinition']);
+    this.validationMessage = {};
+  }
+
+
+  clear() {
+    var mapId = this.notifObjectPk.mappingId;
+    let verNo: any = this.notifObjectPk.versionNumber;
+    this.notifObject1 = new NotificationDefinitionSearch();
+    this.notifObjectPk.mappingId = mapId;
+    this.notifObjectPk.versionNumber = verNo;
+    this.notifObject1.notificationDefinitionPk = this.notifObjectPk;
+    $("input[name='nType']").prop('checked', false);
+    //$("input[name='queueType']").prop('checked', false);
+    this.validationMessage = {};
+  }
+}

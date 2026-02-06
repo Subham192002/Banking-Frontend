@@ -1,0 +1,25 @@
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+import { StandInProcessComponent } from './stand-in-process.component';
+import { AccountDetailsComponent } from './account-details/account-details.component';
+import { StandinPaymentsComponent } from './standin-payments/standin-payments.component';
+import { DisplayStandinPaymentsComponent } from './standin-payments/display-standin-payments/display-standin-payments.component';
+import { SettlementHistoryComponent } from './settlement-history/settlement-history.component';
+import { AuthGuard } from 'src/app/shared/services/auth.guard.service';
+
+
+const routes: Routes = [
+  { path:'', component: StandInProcessComponent, children: [
+    {path:'accountDetails', canActivate:[AuthGuard], component:  AccountDetailsComponent},
+    {path:'standinPayments', canActivate:[AuthGuard], component: StandinPaymentsComponent},
+    {path:'displayStandinPayments/:messageId/:instructionId', component: DisplayStandinPaymentsComponent},
+    {path:'settlementHistory', canActivate:[AuthGuard], component: SettlementHistoryComponent},
+    ]
+  }
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class StandInProcessRoutingModule { }

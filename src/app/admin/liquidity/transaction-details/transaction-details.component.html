@@ -1,0 +1,181 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{
+            'TRN_DET.DISPLAY.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <ul class="ipsh-nav nav nav-pills nav-justified" id="pills-tab" role="tablist">
+            <li class="nav-item">
+              <a class="nav-link no-left-margin active outIcon "  (click)="refreshIncomingDatatable()" id="pills-incomingTran-tab" data-toggle="pill"
+                href="#pills-incomingTran" role="tab" aria-controls="pills-incomingTran" aria-selected="true"> <i class="in-icon">{{
+                  'TRN_DET.DISPLAY.TAB_1' | translate }}</i></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="pills-outgoingTran-tab" (click)="refreshOutgoingDatatable()" data-toggle="pill" href="#pills-outgoingTran" role="tab"
+                aria-controls="pills-outgoingTran" aria-selected="false"><i class="out-icon">{{
+                  'TRN_DET.DISPLAY.TAB_2' | translate }}</i></a>
+            </li>
+          </ul>
+          <div class="ipsh-tab-content tab-content" id="pills-tabContent">
+            <div class="tab-pane fade show active" id="pills-incomingTran" role="tabpanel"
+              aria-labelledby="pills-message-tab">
+
+
+
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-header">
+                      <h3 class="card-title">
+                        <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'TRN_DET.RESULT.INC_TRN' |
+                        translate }}
+                      </h3>
+
+                      <div class="card-tools">
+                        <button type="button" class="btn btn-tool" (click)="addColumnIncoming()">
+                          <i class="fas fa-plus-square"></i>
+                          <div class="add-dropdown-menu"
+                            [ngClass]="{'dropdown-menu-show': coloumDropdownInc,'dropdown-menu-hide': !coloumDropdownInc}">
+                            <div *ngFor="let head of initialHeadInc;let i=index;">
+                              <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                                [(ngModel)]="head.isSelected" (change)="showHideColoumIncoming($event,head)">
+                              <label for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                            </div>
+                            <div class="divider"></div>
+                            <div>
+                              <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                                (click)="saveChangesIncoming(0)">{{ 'BUTTON.OK' | translate }}</button>
+                            </div>
+                          </div>
+                        </button>
+                        <button type="button" class="btn btn-tool" (click)="saveChangesIncoming(1)">
+                          <i class="fas fa-save"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                      <div class="table-responsive">
+                        <table id="incTrnDetTable"
+                          class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                          <thead id="id-table-head">
+                            <tr>
+                              <th *ngFor="let head of initialHeadInc">{{ get(head.name) | translate }}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                          </tbody>
+                        </table>
+                      </div>
+                      <!-- /.table-responsive -->
+                    </div>
+                    <!-- /.card-body -->
+
+                    <div class="card-footer clearfix">
+                      <button type="button" class="btn btn-primary action-btn float-right" (click)="back()">
+                        {{ 'BUTTON.BACK' | translate }}
+                      </button>
+
+                    </div>
+                    <!-- /.card-footer -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+            <div class="tab-pane fade" id="pills-outgoingTran" role="tabpanel" aria-labelledby="pills-account-tab">
+
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-header">
+                      <h3 class="card-title">
+                        <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'TRN_DET.RESULT.OUT_TRN' |
+                        translate }}
+                      </h3>
+
+                      <div class="card-tools">
+                        <button type="button" class="btn btn-tool" (click)="addColumnOutgoing()">
+                          <i class="fas fa-plus-square"></i>
+                          <div class="add-dropdown-menu"
+                            [ngClass]="{'dropdown-menu-show': coloumDropdownOut,'dropdown-menu-hide': !coloumDropdownOut}">
+                            <div *ngFor="let head of initialHeadOut;let i=index;">
+                              <input type="checkbox" id=id_out_{{i}} class="filled-in" [value]="i" name="hide"
+                                [(ngModel)]="head.isSelected" (change)="showHideColoumOutgoing($event,head)">
+                              <label for=id_out_{{i}}> {{ get(head.name) | translate }}</label>
+                            </div>
+                            <div class="divider"></div>
+                            <div>
+                              <button type="button" id="id_save2" class="btn btn-primary btn-block btn-sm"
+                                (click)="saveChangesOutgoing(0)">{{ 'BUTTON.OK' | translate }}</button>
+                            </div>
+                          </div>
+                        </button>
+                        <button type="button" class="btn btn-tool" (click)="saveChangesOutgoing(1)">
+                          <i class="fas fa-save"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                      <div class="table-responsive">
+                        <table id="outTrnDetTable"
+                          class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                          <thead id="id-table-head">
+                            <tr>
+                              <th *ngFor="let head of initialHeadOut">{{ get(head.name) | translate }}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                          </tbody>
+                        </table>
+                      </div>
+                      <!-- /.table-responsive -->
+                    </div>
+                    <!-- /.card-body -->
+                    <div class="card-footer clearfix">
+                      <button type="button" class="btn btn-primary action-btn float-right" (click)="back()">
+                        {{ 'BUTTON.BACK' | translate }}
+                      </button>
+
+                    </div>
+
+                    <!-- /.card-footer -->
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+
+          </div>
+
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+</section>

@@ -1,0 +1,14 @@
+export class ChannelOnboardingSearch{
+    status : string;
+    channelId : string;
+    direction : string;
+    allowBackDate: string;
+    allowFutureDate: string;
+    allowWarehouse: string;
+    debitComputation: string;
+    sanChk: string;
+    accounting: string;
+    crossCurAllowed: string;
+    actPostCuttoff: string;
+    possibleDuplicate: string;
+}

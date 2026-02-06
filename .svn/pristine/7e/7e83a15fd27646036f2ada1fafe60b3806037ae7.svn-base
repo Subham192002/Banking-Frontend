@@ -1,0 +1,250 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+
+import { SadadBillerService } from '../../services/sadad.biller.service';
+import { SadadMOIService } from '../../services/sadad.moi.service';
+import { SadadMoi } from '../../model/sadad.moi.model';
+import { TableConfig } from 'src/app/admin/common/models/table-config.model';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-sadad-verify',
+  templateUrl: './sadad-verify.component.html',
+  styleUrls: ['./sadad-verify.component.css']
+})
+export class SadadVerifyComponent implements OnInit {
+
+  tabdata = { pageName: "SADAD_MOI.LABEL.VERIFY_MOI", url: "/home/sadad/verifySadadMoi", isPinned: false, isActive: true };
+  routerReceivedData: any;
+  selectedRows:any;
+  data:any;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  slecteduniqueRef: string = "";
+  slectedbenefRefNumber: string = "";
+
+
+  constructor(private router: Router, private route: ActivatedRoute, private sadadBillerService: SadadBillerService,
+    private moiService: SadadMOIService,private commonServiceProvider: CommonServiceProvider,private _app_config_service: AppConfigurationServiceProvider) {
+    //   this.routerReceivedData = this.router.getCurrentNavigation().extras.state as any;
+    // if (this.routerReceivedData) {
+    //   this.selectedRows = this.routerReceivedData.selectedRows[0];
+
+
+    // }
+    let slecteduniqueRefTemp=this.route.snapshot.paramMap.get('uRef');
+    let slectedbenefRefNumberTemp= this.route.snapshot.paramMap.get('bRef');
+    this.slecteduniqueRef = window.atob(this.route.snapshot.paramMap.get('uRef'));
+    this.slectedbenefRefNumber = window.atob(this.route.snapshot.paramMap.get('bRef'));
+   // console.log(this.slecteduniqueRef);
+    //console.log(this.slectedbenefRefNumber);
+    this.tabdata.url = this.tabdata.url + '/' + slecteduniqueRefTemp + '/' + slectedbenefRefNumberTemp;
+    this.getPageDataFromLocal();
+    this.moiService.getMOIById(this.slecteduniqueRef, this.slectedbenefRefNumber).subscribe(data =>{
+     // console.log(data);
+
+      this.statusChange(data)
+      this.selectedRows = data
+    })
+    // this.data = this.selectedRows.status;
+    // this.statusChange(this.data);
+    // this.reqTypeChange(this.selectedRows.reqestType)
+
+     }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+   statusChange(data) {
+    if (data.status == 'PROCESSD') {
+      data.status = "pending approval";
+    } else if (data.status == 'DELETE') {
+      data.status = "pending approval";
+    } else if (data.status == 'VERIFIED') {
+      data.status = "Approved";
+    } else if (data.status == 'REJECT') {
+      data.status = "Rejected";
+    } else if (data.status == 'DELETED') {
+      data.status = "Deleted";
+    }
+
+  }
+  reqTypeChange(data){
+    if(data ==1){
+      this.selectedRows.reqestType="MOI Payment Request"
+    }else{
+      this.selectedRows.reqestType="MOI Refund Request"
+    }
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+        this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+            //this.screenPermissions = item
+           // console.log(item)
+            this.getscreenButtonsActions(item);
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    } else {
+        this.getscreenButtonsActions(userDetails)
+    }
+}
+screenPermissions: any = {};
+getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.sadadMOIsummary).subscribe((item: any) => {
+        this.screenPermissions = item;
+       // console.log(item);
+        if (item.verFl == 'Y') {
+            setTimeout(() => {
+            //  console.log("inside time out");
+                this.setNgAfterViewOnItCustom();
+            }, 100);
+        }
+    }, error => {
+        console.log(error.message);
+
+    }, () => {
+    });
+}
+setNgAfterViewOnItCustom(){
+
+
+ // console.log(this.selectedRows)
+
+}
+public ngOnDestroy() {
+  this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+  if (this.currentTabbedMenu != null) {
+    for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+      if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+        this.currentTab = true;
+        break;
+      }
+    }
+  }
+  if (this.currentTab) {
+    this.savePageDataToLocal();
+  } else {
+    this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.sadadMOIsummary, "Verify");
+  }
+
+}
+savePageDataToLocal() {
+  let data = {
+   //data you want to preserve
+  selectedRows: this.selectedRows
+}
+//console.log(data.selectedRows);
+  this.commonServiceProvider.savePageDataWithencryption(data, ScreenIdService.screen_list.sadadMOIsummary, "Verify");
+}
+getPageDataFromLocal() {
+  let decryptedData: any = {};
+  decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.sadadMOIsummary, "Verify");
+  if (!jQuery.isEmptyObject(decryptedData)) {
+//get preserved data
+    this.selectedRows = decryptedData.selectedRows;
+   // console.log(decryptedData.selectedRows)
+  }
+}
+backToList() {
+  this.router.navigate(['./home/sadad/MOISummary']);
+}
+
+verifyTransaction() {
+  $("#verify-instruction-modal").modal("show");
+}
+
+cancelVerify() {
+  $("#verify-instruction-modal").modal("hide");
+  }
+
+confirmVerify() {
+  var selectedIdForVerify:any = []
+   selectedIdForVerify.push({
+    "uniqueRefernce": this.selectedRows.uniqueRef,
+    "field1": this.selectedRows.field1,
+
+  }) ;
+ // console.log(selectedIdForVerify)
+  this.moiService.verifySadadMoi(selectedIdForVerify).subscribe((item: any) => {
+   // console.log(item);
+    let finalStatus = item["details"][0];
+    if (finalStatus.status != "SUCCESS") {
+      this.commonServiceProvider.ShowToasts("", "", finalStatus.message, "Danger");
+    }
+    else {
+      this.commonServiceProvider.ShowToasts("", "", finalStatus.message, "Success");
+     // this.commonServiceProvider.sendMessage("refresh");
+    }
+    $("#verify-instruction-modal").modal("hide");
+  }, error => {
+    console.log("error")
+  }, () => {
+    //console.log("finally")
+  });
+}
+
+rejectTransaction() {
+  $("#reject-instruction-modal").modal("show");
+}
+
+
+rejectmessage: string = "";
+confirmReject() {
+let finaldata = [];
+
+  finaldata.push({
+    "uniqueRefernce": this.selectedRows.uniqueRef,
+    "field1": this.selectedRows.benefRefNumber,
+    "reason": this.rejectmessage
+
+});
+
+var selectedIdForVerify = {
+  "bulkMoiHdr": finaldata
+}
+
+// var selectedIdForReject = {
+//   "uniqueRefernce": this.uniqueRef,
+//   "reason": this.rejectmessage
+// }
+if (this.rejectmessage != "" && this.rejectmessage != undefined) {
+   this.moiService.deleteMoi(selectedIdForVerify).subscribe((item: any) => {
+   // console.log(item);
+    $("#reject-instruction-modal").modal("hide");
+    let finalStatus = item["details"][0];
+    if (finalStatus.status.toLowerCase() == "success") {
+      this.commonServiceProvider.ShowToasts("", "", finalStatus.message, "Success");
+      $("#reject-instruction-modal").modal("hide");
+      this.rejectmessage = "";
+    }
+    else {
+      this.commonServiceProvider.ShowToasts("", "", finalStatus.message, "Danger");
+      $("#reject-instruction-modal").modal("hide");
+    }
+
+
+
+  }, error => {
+    console.log("error")
+  }, () => {
+   // console.log("finally")
+  });
+} else {
+  this.commonServiceProvider.ShowToasts("", "", "Please Specify a Reason For Rejecting.", "Warning");
+}
+}
+cancelReject() {
+$("#reject-instruction-modal").modal("hide");
+}
+}

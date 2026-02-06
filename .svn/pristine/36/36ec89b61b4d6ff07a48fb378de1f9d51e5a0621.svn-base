@@ -1,0 +1,246 @@
+import { Component, OnInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { CurrencySpread } from '../../models/currency-spread.model';
+import { CurrencySpreadPk } from '../../models/currency-spread-pk.model';
+import {CurrencySpreadService} from '../../services/currency-spread.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { DatePipe } from '@angular/common';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+
+declare var $: any;
+@Component({
+  selector: 'app-verify-currency-spread',
+  templateUrl: './verify-currency-spread.component.html',
+  styleUrls: ['./verify-currency-spread.component.css']
+})
+export class VerifyCurrencySpreadComponent implements OnInit {
+
+
+
+  currSpreadOldObj: CurrencySpread = new CurrencySpread();
+  currSpreadIdOldObj: CurrencySpreadPk = new CurrencySpreadPk();
+  currSpreadNewObj: CurrencySpread = new CurrencySpread();
+  currSpreadIdNewObj: CurrencySpreadPk = new CurrencySpreadPk();
+
+  dropDwn: any[];
+  screenPermissions: any = {};
+  selectedClientId :string;
+  selectedChannelId:string;
+  selectedCurCode:string;
+  selectedVersionNumber:string;
+  selectedRowForDelete: any;
+  recordStatus:any;
+  pipe = new DatePipe('en-US');
+  tabdata = { pageName: "CURRENCY-SPREAD.VERIFY.LABEL", url: "/home/parameter/verifyCurrencySpread", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private commonServiceProvider: CommonServiceProvider,private router: Router,private route: ActivatedRoute,private currencySpreadService:CurrencySpreadService) {
+
+    this.selectedClientId = window.atob(this.route.snapshot.paramMap.get('clientId'));
+    this.selectedChannelId = window.atob(this.route.snapshot.paramMap.get('channelId'));
+    this.selectedCurCode = window.atob(this.route.snapshot.paramMap.get('currCode'));
+    this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('clientId') + "/"+
+      this.route.snapshot.paramMap.get('channelId')+"/"+this.route.snapshot.paramMap.get('currCode')+"/"+
+      this.route.snapshot.paramMap.get('versionNumber');
+
+   }
+
+  ngAfterViewIntit(){
+
+  }
+  ngOnInit(): void {
+
+    this.checkAndGetScreenPermission();
+
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.department).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == 'Y') {
+        setTimeout(() => {
+          this.getData();
+            $(".select2").select2();
+         }, 100);
+
+
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getDropDownData() {
+    this.currencySpreadService.getAllVerifiedDropDwn().subscribe((item: any) => {
+         this.dropDwn = item.data;
+
+
+    }, e => {
+
+        console.log("error"+e);
+    }, () => {
+
+    });
+
+
+
+
+  }
+
+
+
+getData() {
+  this.currencySpreadService.getToBeVerifiedData(this.selectedClientId,this.selectedChannelId,this.selectedCurCode).subscribe(item => {
+    if (item.code && item.code.toLowerCase() != "success") {
+      this.commonServiceProvider.ShowToasts('Channel Definition', 'Verify', item.message, 'Danger');
+    } else {
+      if (item.oldObj) {
+        this.currSpreadOldObj = item.oldObj;
+        this.currSpreadOldObj.expiryDate =this.pipe.transform( item.oldObj.expiryDate, 'dd-MM-yyyy');
+        if (item.oldObj.id) {
+          this.currSpreadIdOldObj = item.oldObj.id;
+          this.currSpreadOldObj.id = this.currSpreadIdOldObj;
+        }
+      }
+      if (item.newObj) {
+
+        this.currSpreadNewObj = item.newObj;
+        this.currSpreadNewObj.expiryDate =this.pipe.transform( item.newObj.expiryDate, 'dd-MM-yyyy');
+        if (item.newObj && item.newObj.status) {
+          this.recordStatus = item.newObj.status;
+          this.currSpreadNewObj.status = (this.currSpreadNewObj.status=="PROCESSD")?"PROCESSD":this.currSpreadNewObj.status;
+        }
+        if (item.newObj.id) {
+          this.currSpreadIdNewObj = item.newObj.id;
+          this.currSpreadNewObj.id = this.currSpreadIdNewObj;
+        }
+      }
+    }
+   }, e => {
+    console.log("error"+e);
+   })
+}
+
+
+
+ backToList() {
+    this.router.navigate(['./home/parameter/currency-spread']);
+  }
+
+
+
+  verifyModal() {
+    $("#verify-confirmation-modal").modal("show");
+  }
+  rejectModal() {
+    $("#reject-confirmation-modal").modal("show");
+  }
+  cancelConfirmation() {
+    this.selectedRowForDelete = {};
+    $("#verify-confirmation-modal").modal("hide");
+    $("#reject-confirmation-modal").modal("hide");
+  }
+
+
+  rejectCurrSpread(){
+    if (this.selectedClientId) {
+      var id = {
+        "clientId":this.selectedClientId,
+        "channelId": this.selectedChannelId,
+        "currCode": this.selectedCurCode,
+        "versionNumber": this.selectedVersionNumber
+      };
+      this.currencySpreadService.rejectCurrSpread(id).subscribe(data => {
+        $("#reject-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Department', 'Reject', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Department', 'Reject', data.message, 'Danger');
+        }
+      }, e =>  {
+        $("#reject-confirmation-modal").modal("hide");
+        console.log('some error'+e)
+      },() => {
+        this.backToList();
+
+      });
+    }
+  }
+
+
+
+
+  verifyCurrSpread(){
+
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.selectedRowForDelete = {};
+      this.selectedRowForDelete = {
+        "clientId":this.selectedClientId,
+        "channelId": this.selectedChannelId,
+        "currCode": this.selectedCurCode,
+        "versionNumber": this.selectedVersionNumber
+      }
+
+      this.currencySpreadService.deleteCurrencySprd(this.selectedRowForDelete).subscribe((item: any) => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Currency Spread', 'Verify', item.message, 'Success');
+          this.router.navigate(['./home/parameter/currency-spread']);
+        } else {
+          this.commonServiceProvider.ShowToasts('Currency Spread', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#verify-confirmation-modal").modal("hide");
+        this.commonServiceProvider.ShowToasts('Currency Spread', 'Delete', "Error In Delete.", 'Danger');
+      }, () => {
+
+      });
+    } else {
+      var id = {
+        "clientId":this.selectedClientId,
+        "channelId": this.selectedChannelId,
+        "currCode": this.selectedCurCode,
+        "versionNumber": this.selectedVersionNumber
+      };
+      this.currencySpreadService.verifyCurrSpread(id).subscribe(data => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Currency Spread', 'Verify', data.message, 'Success');
+
+        } else {
+          this.commonServiceProvider.ShowToasts('Currency Spread', 'Verify', data.message, 'Danger');
+        }
+      }, e =>  {
+        $("#verify-confirmation-modal").modal("hide");
+        console.log('some error'+e)
+      }, () => {
+        this.backToList();
+
+      });
+        }
+  }
+
+}

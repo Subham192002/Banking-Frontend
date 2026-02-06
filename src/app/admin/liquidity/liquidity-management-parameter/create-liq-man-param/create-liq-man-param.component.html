@@ -1,0 +1,189 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h5 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.LABEL.CREATE' |
+            translate }}
+          </h5>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body pt-2">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="productType">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.PRODUCT_TYPE' | translate }} <a
+                    class="psh-label-requried">*</a>
+                </label>
+                <span class="error-msg-span">{{validationMessage['id.productType']}}</span>
+                <ng-select #productType [(ngModel)]="dataObj.id.productType" [items]="productTypes" id="productType"
+                  [ngClass]="{'warring-input': validationMessage['id.productType'] != undefined}"
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.PRODUCT_TYPE' | translate" [searchable]="true">
+                  <ng-template ng-header-tmp>
+                    <input class="select-filter-input" type="text" (input)="productType.filter($event.target.value)" />
+                  </ng-template>
+                </ng-select>
+              </div>
+              
+              <div class="form-group">
+                <label for="limitAccount">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.LIMIT_ACCOUNT' | translate }}
+                </label>
+                <span class="error-msg-span">{{validationMessage?.limitAccount}}</span>
+                <input type="text" class="form-control" id="limitAccount" [(ngModel)]="dataObj.limitAccount"
+                  [ngClass]="{'warring-input': validationMessage?.limitAccount != undefined}"
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.LIMIT_ACCOUNT' | translate " value="">
+              </div>
+              <div class="form-group">
+                <label for="openigLimit">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.OPENING_LIMIT' | translate }}
+                  <a class="psh-label-requried">*</a>
+                </label>
+                <span class="error-msg-span">{{validationMessage?.openingLimit}}</span>
+                <input type="number" class="form-control" id="openingLimit" [(ngModel)]="dataObj.openingLimit"
+                  [ngClass]="{'warring-input': validationMessage?.openingLimit != undefined}"
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.OPENING_LIMIT' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="nostroAccount">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.NOSTRO_ACCOUNT' | translate }}
+                </label>
+                <span class="error-msg-span">{{validationMessage?.nostroAccount}}</span>
+                <input type="text" class="form-control" id="nostroAccount" [(ngModel)]="dataObj.nostroAccount"
+                  [ngClass]="{'warring-input': validationMessage?.nostroAccount != undefined}"
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.NOSTRO_ACCOUNT' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="alertPercentage">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_PERCENTAGE' | translate }} <a
+                    class="psh-label-requried">*</a>
+                </label>
+                <span class="error-msg-span">{{validationMessage?.alertPercentage}}</span>
+                <input type="number" class="form-control" id="alertPercentage" [(ngModel)]="dataObj.alertPercentage"
+                  [ngClass]="{'warring-input': validationMessage?.alertPercentage != undefined}"
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_PERCENTAGE' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="alertSms">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_SMS' | translate }}
+                </label>
+                <span class="error-msg-span">{{validationMessage?.alertSms}}</span>
+                <input type="text" class="form-control" id="alertSms" [(ngModel)]="dataObj.alertSms"
+                [ngClass]="{'warring-input': validationMessage?.alertSms != undefined}"
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_SMS' | translate " value="">
+              </div>
+              <label for="holdFlag">{{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.STATUS' | translate }}</label>
+              <div class="form-group">
+                
+                  <!-- <span class="error-msg-span">{{validationMessage?.payHoldFlag}}</span> -->
+                  <label class="switch"><input type="checkbox" [(ngModel)]="payHoldFlag" id="holdFlag">
+                    <div class="slider round">
+                      <span class="slideon" style="left: 32px;">{{
+                        'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.HOLD' | translate }}</span>
+                      <span class="slideoff" style="left: 64px;">{{
+                        'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.RTC' | translate }}</span>
+                    </div>
+                  </label>
+                </div>
+                
+            </div>
+            <!-- /.col-md-6 -->
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="currencyCode">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.CURRENCY_CODE' | translate }} <a
+                    class="psh-label-requried">*</a>
+                </label>
+                <span class="error-msg-span">{{validationMessage['id.currencyCode']}}</span>
+                <input type="text" class="form-control" id="currencyCode" [(ngModel)]="dataObj.id.currencyCode"
+                  [ngClass]="{'warring-input': validationMessage['id.currencyCode'] != undefined}"
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.CURRENCY_CODE' | translate " value="">
+              </div>
+              <div class="form-group">
+                <label for="vostroAccount">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.VOSTRO_ACCOUNT' | translate }}
+                </label>
+                <span class="error-msg-span">{{validationMessage?.vostroAccount}}</span>
+                <input type="text" class="form-control" id="vostroAccount" [(ngModel)]="dataObj.vostroAccount"
+                  [ngClass]="{'warring-input': validationMessage?.vostroAccount != undefined}"
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.VOSTRO_ACCOUNT' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="prefundLimit">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.PREFUND_LIMIT' | translate }} <a
+                    class="psh-label-requried">*</a>
+                </label>
+                <span class="error-msg-span">{{validationMessage?.prefundLimit}}</span>
+                <input type="number" class="form-control" id="prefundLimit" [(ngModel)]="dataObj.prefundLimit"
+                  [ngClass]="{'warring-input': validationMessage?.prefundLimit != undefined}"
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.PREFUND_LIMIT' | translate " value="">
+              </div>
+              
+
+             
+
+              <div class="form-group">
+                <label for="alertEmail">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_EMAIL' | translate }} <a
+                    class="psh-label-requried">*</a>
+                </label>
+                <span class="error-msg-span">{{validationMessage?.alertEmail}}</span>
+                <input type="text" class="form-control" id="alertEmail" [(ngModel)]="dataObj.alertEmail"
+                  [ngClass]="{'warring-input': validationMessage?.alertEmail != undefined}"
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_EMAIL' | translate " value="">
+              </div>
+              <div class="form-group">
+                <label for="alertPercentagePayHold">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_PER_PAY_HOLD' | translate }} <a
+                    class="psh-label-requried">*</a>
+                </label>
+                <span class="error-msg-span">{{validationMessage?.alertPercentagePayHold}}</span>
+                <input type="number" class="form-control" id="alertPercentagePayHold"
+                  [(ngModel)]="dataObj.alertPercentagePayHold"
+                  [ngClass]="{'warring-input': validationMessage?.alertPercentagePayHold != undefined}"
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_PER_PAY_HOLD' | translate " value="">
+              </div>
+            </div>
+            <!-- /.col-md-6 -->
+          </div>
+        </div>
+        <!-- ./card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="create()">
+            {{ 'BUTTON.ADD' | translate}}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate}}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate}}
+          </button>
+        </div>
+        <!-- /.card-footer -->
+      </div>
+      <!-- ./card -->
+    </div>
+    <!-- ./col-md-12 -->
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+    <div class="col-md-12">
+      <img style="width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+
+</section>

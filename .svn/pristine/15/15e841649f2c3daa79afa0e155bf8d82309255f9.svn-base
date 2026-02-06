@@ -1,0 +1,168 @@
+import { Observable } from 'rxjs';
+import { HttpService } from './../../../shared/services/http.service';
+import { AppConfigurationServiceProvider } from './../../../shared/services/app.configuration.service';
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class NotificationDefinitionService {
+
+  constructor(private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) { }
+
+
+  public createNotificationDefinition(notificationConfigObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createNotificationDef").toString(),notificationConfigObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+
+  }
+
+
+  public getToBeVerifiedNotifyDefData(item: any,item2: any,item3 :any,item4: any,item5: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getToBeVerifiedNotifyDefData").toString()+"?bankId="+item+"&serviceId="+item2+"&productId="+item3+"&errorValue="+item4+"&errorTag="+item5)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public deleteNotifyDefDetail(param:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.deleteBYBody<any>(this._app_config_service.getApiService("deleteNotifyDefDetail").toString(),param)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public verifyNotifyDefDetails(obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("verifyNotificationDefDetails").toString(),obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error);console.log(error);
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public deleteNotificationDefDetail(param:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.deleteBYBody<any>(this._app_config_service.getApiService("deleteNotificationDefDetail").toString(),param)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public getNotificationDefById(id1:any,id2:any,id3: any,id4:any,id5:any,id6: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getByCompositeId<any>(this._app_config_service.getApiService("getNotificationDefById").toString()+id1+'/'+id2+'/'+id3+'/'+id4+'/'+id5+'/'+id6)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+}
+
+public updatNotificationDefDetail(productCodeOnj:any): Observable<any> {
+  return Observable.create((observer) => {
+    this._httpService.update<any>(this._app_config_service.getApiService("updatNotificationDefDetail").toString(),productCodeOnj)
+      .subscribe((tokenData: any) => {
+        observer.next(tokenData);
+      }, (error) => {
+        observer.error(error)
+      },
+        () => {
+          observer.complete()
+        });
+  });
+}
+
+
+public rejectNotificationDef(obj:any): Observable<any> {
+  return Observable.create((observer) => {
+    this._httpService.verify<any>(this._app_config_service.getApiService("rejectNotificationDef").toString(),obj)
+      .subscribe((tokenData: any) => {
+        observer.next(tokenData);
+      }, (error) => {
+        observer.error(error)
+      },
+        () => {
+          observer.complete()
+        });
+  });
+}
+
+public getErroMessageById(id1:any,id2:any,id3: any,id4:any,id5:any): Observable<any> {
+  return Observable.create((observer) => {
+    this._httpService.getByCompositeId<any>(this._app_config_service.getApiService("getErroMessageById").toString()+id1+'/'+id2+'/'+id3+'/'+id4+'/'+id5)
+      .subscribe((tokenData: any) => {
+        observer.next(tokenData);
+      }, (error) => {
+        observer.error(error)
+      },
+        () => {
+          observer.complete()
+        });
+  });
+}
+
+
+public downloadResponseXml(id1:any,id2:any,id3: any,id4:any,id5:any): Observable<any> {
+  console.log("hiiiiii");
+  return Observable.create((observer) => {
+    this._httpService.getdownLoadXml(this._app_config_service.getApiService("downloadResponseXml").toString()+id1+'/'+id2+'/'+id3+'/'+id4+'/'+id5)
+      .subscribe((tokenData: any) => {
+        // var file = new Blob([tokenData], { type: 'text/xml' });            
+        // var fileURL = URL.createObjectURL(file);
+       // window.open(fileURL);
+       console.log(tokenData);
+        observer.next(tokenData);
+      }, (error) => {
+        observer.error(error);
+        console.log(error);
+      },
+        () => {
+          observer.complete();
+          console.log("complete");
+        });
+  });
+}
+}

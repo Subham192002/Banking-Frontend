@@ -1,0 +1,368 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
+import { TemplateDownload } from '../models/templateDownload.model';
+import { TemplateDownloadPk } from '../models/templateDownloadPk.model';
+import { TemplateDownloadService } from '../services/template-download.service';
+import { TranslateService } from '@ngx-translate/core';
+
+declare var $: any;
+declare var jQuery: any;
+
+
+
+@Component({
+  selector: 'app-template-download',
+  templateUrl: './template-download.component.html',
+  styleUrls: ['./template-download.component.css']
+})
+export class TemplateDownloadComponent implements OnInit {
+  tabdata = { pageName: "TABNAME.TEMPLATE_DOWNLOAD", url: "/home/templateDefinition/download", isPinned: false, isActive: true };
+
+  validationMessage: any;
+  currentTabbedMenu: any = [];
+  subTypeDropDown: any = [];
+  screenPermissions:any = {};
+  currentTab: boolean = false;
+  selected : any =[]
+  tempDwnObjSubtype : any;
+  selectedService : any
+  isSave: boolean = false;
+  filedValues: any[] = [];
+  selectedOrder: any[] = [];
+  sortBy: number;
+  sortPosition: number;
+  dataExist: boolean = false;
+  clientIdList: any[] = [];
+  trusteeFlag: boolean = false;
+  collectionFlag: boolean = false;
+  productListArr: any = [];
+  downloadFormat: string;
+  selectedScreen : any;
+  available: any[] = [];
+  selectedMenu:any;
+  tempDwnObj: TemplateDownload;
+  typeDropDown: any;
+
+  constructor(private commonServiceProvider: CommonServiceProvider , private tempdwnService  : TemplateDownloadService , private translate :TranslateService) {
+    this.tempDwnObj = new TemplateDownload();
+    this.tempDwnObj.id = new TemplateDownloadPk();
+  }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();    
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.templateDefinition, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.templateDefinition, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.tempDwnObj = decryptedData.tempDwnObj;
+      this.selectedService = decryptedData.selectedService
+      this.selectedScreen = decryptedData.selectedScreen
+      this.subTypeDropDown=decryptedData.subTypeDropDown
+    }
+  }
+
+  savePageDataToLocal() {
+    let saveData = {
+      selectedService: this.selectedService,
+      selectedScreen: this.selectedScreen,
+      tempDwnObj : this.tempDwnObj,
+      subTypeDropDown :this.subTypeDropDown
+     
+    };
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.templateDefinition, "Create");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, "TEMPDWN").subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getServiceDropDown();
+          this.getPageDataFromLocal()
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getServiceDropDown(){
+      this.tempdwnService.getServiceDropDown().subscribe((item: any) => {
+        if(item.code){
+          this.typeDropDown=item.data
+        }
+      }, error => {
+        console.log(error);
+      }, () => {
+      });
+
+
+  }
+
+  getScreenIdDropDown(){
+    this.tempdwnService.getScreenIdDropDown(this.selectedService).subscribe((item: any) => {
+    this.subTypeDropDown = item.data
+    }, error => {
+      console.log(error);
+    }, () => {
+    });
+
+  }
+
+  clear(){
+    this.selectedService = undefined;
+    this.selectedScreen = undefined;
+    this.subTypeDropDown= [];
+    this.tempDwnObj = new TemplateDownload();
+    this.tempDwnObj.id = new TemplateDownloadPk();
+
+  }
+
+next(){
+  let language =this.translate.currentLang;
+  this.validationMessage = {};
+      this.tempdwnService.ValidateTempdwn(this.tempDwnObj).subscribe((item: any) => {
+        if (item.code.toLowerCase() == "success") {          
+          this.getTab2Data();
+          $('#pills-select-fields-tab').tab('show');
+
+        } else {
+          if (item.details) {
+            if (!this.selectedService){    
+              if(language=='ar'){
+                this.validationMessage.type = "لا يمكن أن يكون النوع فارغًا";
+              }else{
+                this.validationMessage.type = "Type cannot be empty";
+              }
+              
+            }
+            item.details.forEach(element => {
+              var key = Object.keys(element)[0];
+              if (key == "templateName" || key == "id.screenId")
+                this.validationMessage[key] = element[key];
+            });
+          }
+
+          if (Object.keys(this.validationMessage).length > 0)
+            this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+          else this.getTab2Data();
+        }
+      }, e => {
+      }, () => {
+      });
+
+
+}
+
+
+next2(){
+  this.selectedOrder = [];
+  for (let i of this.selected) {
+    this.selectedOrder.push(this.filedValues.indexOf(i));
+  }
+  this.sortBy = $('input[name="sortRbtn"]:checked').val();
+  this.sortBy = this.filedValues.indexOf(this.selected[this.sortBy]);
+  if (this.selectedOrder.length == 0)
+    this.commonServiceProvider.ShowToasts('', '',"Select atleast one field!", 'Warning');
+  else if (this.sortBy == -1)
+    this.commonServiceProvider.ShowToasts('', '', "Select a field to sort By", 'Warning');
+  else {
+    this.tempDwnObj.selectedFields = JSON.stringify(this.selectedOrder);
+    this.tempDwnObj.sortBy = this.sortBy.toString();
+
+    $('#pills-save-tab').tab('show');
+  }
+
+
+}
+
+
+back(){
+  $('#pills-define-template-tab').tab('show');
+}
+
+
+prev(){
+  $('#pills-select-fields-tab').tab('show');
+}
+
+save(){
+  this.tempDwnObj.id.screenId = this.selectedScreen
+  this.selectedOrder = [];
+  this.validationMessage = {};
+  this.tempDwnObj.downloadFormat = $('input[name="saveRbtn"]:checked').val();
+
+    this.tempdwnService.saveTemplateDwn(this.tempDwnObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.tempDwnObj = new TemplateDownload();
+        this.tempDwnObj.id = new TemplateDownloadPk();
+        this.selectedScreen = null;
+        this.subTypeDropDown= [];
+        this.sortBy = null;
+        this.selectedService = null;
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        $('#pills-define-template-tab').tab('show');
+
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    }, e => {
+    }, () => {
+    });
+  // $('#pills-save-tab').tab('show');
+}
+
+getTab2Data() {
+  this.tempdwnService.getFieldNames(this.selectedScreen).subscribe((item: any) => {
+    if (item.code.toLowerCase() == "success") {
+      this.filedValues = Object.values(item.data);
+      this.available = Object.values(item.data); 
+      this.selected = [];
+      if (this.dataExist) {
+        this.available = [];
+        let tempArray = JSON.parse(this.tempDwnObj.selectedFields);
+        for (let index in this.filedValues) {
+          if (tempArray.filter(e => e == index)[0] == undefined) {
+            this.available.push(this.filedValues[index]);
+          }
+        }
+        for (let item of tempArray) {
+          this.selected.push(this.filedValues[item]);
+        }
+      }
+
+    } else {
+      this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+    }
+  }, error => {
+    console.log(error);
+  }, () => {
+
+  });
+}
+
+  drop(event: CdkDragDrop<string[]>) {
+    if (event.previousContainer === event.container) {
+      moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+      setTimeout(() => {
+        if (this.tempDwnObj.sortBy != null && this.tempDwnObj.sortBy != "") {
+          let index = this.selected.indexOf(this.filedValues[this.tempDwnObj.sortBy]);
+          $('#srt_' + index).prop("checked", true);
+        }
+      }, 100);
+    } else {
+      transferArrayItem(event.previousContainer.data,
+        event.container.data,
+        event.previousIndex,
+        event.currentIndex);
+    }
+    
+  }
+  selectedType(){
+    this.getScreenIdDropDown();
+  }
+
+  selectAll() {
+    for (let item of this.available)
+      this.selected.push(item);
+    this.available = [];
+  }
+
+  deselectAll() {
+    for (let item of this.selected)
+      this.available.push(item);
+    this.selected = [];
+  }
+
+  onSelected2Click(i) {
+    if (i == $('input[name="sortRbtn"]:checked').val()) {
+      $('#srt_' + i).prop("checked", false);
+      this.tempDwnObj.sortBy = null;
+    }
+    this.available.push(this.selected[i]);
+    this.selected.splice(i, 1);
+  }
+
+  onSortSelect(i) {
+    this.sortBy = $('input[name="sortRbtn"]:checked').val();    
+    this.sortPosition = this.sortBy;    
+    this.sortBy = this.filedValues.indexOf(this.selected[this.sortBy]);
+
+    this.tempDwnObj.sortBy = this.sortBy.toString();
+    window.scrollTo(0, 0);
+  }
+
+  onAvailableClick(i) {
+    this.selected.push(this.available[i]);
+    this.available.splice(i, 1);
+  }
+
+
+
+  onScreenSelect(){
+    this.tempDwnObj.id.screenId = this.selectedScreen;
+    this.tempdwnService.getSavedData(this.selectedScreen).subscribe((item: any) => {
+      if (!item.code) {
+        this.tempDwnObj = item;
+        this.dataExist = true;
+      } else {
+        let temId = this.tempDwnObj.id;
+        let temName = this.tempDwnObj.templateName;
+        this.tempDwnObj = new TemplateDownload();
+        this.tempDwnObj.id = temId;
+        this.tempDwnObj.templateName = temName;
+        this.dataExist = false;
+      }
+    }, error => {
+      console.log(error);
+    }, () => {
+    });
+  }
+}

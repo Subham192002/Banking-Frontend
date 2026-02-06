@@ -1,0 +1,147 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'NOTIFICATION_DEFINITION.DISPLAY.LABEL' | translate }}</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-6">
+
+                        <div class="form-group">
+                          <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.MAPPER_ID' | translate }}</label>
+                          <span class="error-msg-span">{{validationMessage['notificationDefinitionPk.mappingId']}}</span>
+                          <input type="text" class="form-control required-input" [placeholder]="'NOTIFICATION_DEFINITION.CREATE.MAPPER_ID' | translate" value="" id="idMapperId"
+                            required="required" [(ngModel)]="notifObjectPk.mappingId"
+                            [ngClass]="{'warring-input': validationMessage['notificationDefinitionPk.mappingId'] != undefined}" readonly="readonly" >
+                        </div>
+
+
+
+
+                        <div class="form-group">
+                          <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.NOT_TYPE.LABEL' | translate }}</label><br>
+                          <span class="error-msg-span">{{validationMessage.nType}}</span>
+                          <div class="icheck-primary icheck-inline" >
+                            <input type="radio" id="idNTypeS" name="nType" value="SNMP"
+                              [ngClass]="{'warring-input': validationMessage.nType != undefined}" disabled  />
+                            <label for="idNTypeS">{{ 'NOTIFICATION_DEFINITION.CREATE.NOT_TYPE.SNMP' | translate }}</label>
+                          </div>
+                          <div class="icheck-primary icheck-inline" >
+                            <input type="radio" id="idNTypeE" name="nType" value="EMAIL"
+                              [ngClass]="{'warring-input': validationMessage.nType != undefined}" disabled  />
+                            <label for="idNTypeE">{{ 'NOTIFICATION_DEFINITION.CREATE.NOT_TYPE.EMAIL' | translate }}</label>
+                          </div>
+                         <!--  <div class="form-group">
+                              <label class="switch"><input type="checkbox" [(ngModel)]="groupTypeSlider" id="idTogBtn1" (change)="slide()">
+                                  <div class="slider round">
+                                      <span class="slideon" style="left: 28px;">SNMP</span>
+                                      <span class="slideoff" style="left: 60px;">EMAIL</span>
+                                  </div>
+                              </label>
+                          </div> -->
+
+                        </div>
+
+
+
+
+                        <div class="form-group">
+                          <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.MAPPING_ELEMENT' | translate }}</label>
+                          <span class="error-msg-span">{{validationMessage.mappingElement}}</span>
+                          <input type="text" class="form-control required-input" id="idMappingElement"
+                          [placeholder]="'NOTIFICATION_DEFINITION.CREATE.MAPPING_ELEMENT' | translate"[(ngModel)]="notifObject1.mappingElement"
+                            [ngClass]="{'warring-input': validationMessage.mappingElement != undefined}" readonly="readonly" >
+                        </div>
+
+
+                        <div class="form-group">
+                          <label for="cellnumber">{{ 'NOTIFICATION_DEFINITION.CREATE.MOBILE_NO' | translate}}</label>
+                          <span class="error-msg-span">{{validationMessage.cellNo}}</span>
+                          <input type="text" class="form-control"  [ngClass]="{'warring-input': validationMessage.cellNo != undefined}" [(ngModel)]="notifObject1.cellNo" id="idCellNo"
+                              [placeholder]="'NOTIFICATION_DEFINITION.CREATE.MOBILE_NO' | translate" value="" readonly="readonly" >
+                      </div>
+
+
+
+
+
+
+                      </div>
+                    <!-- /.col -->
+                    <div class="col-md-6">
+
+                        <div class="form-group">
+                            <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.MESSAGE' | translate }}</label>
+                            <span class="error-msg-span">{{validationMessage.message}}</span>
+                            <input type="text" class="form-control required-input" id="idMessage"
+                              [placeholder]="'NOTIFICATION_DEFINITION.CREATE.MESSAGE' | translate" [(ngModel)]="notifObject1.message"
+                              [ngClass]="{'warring-input': validationMessage.message != undefined}" readonly="readonly" >
+                          </div>
+
+                          <div class="form-group">
+                            <label for="userEmailId">{{ 'NOTIFICATION_DEFINITION.CREATE.EMAIL_ID' | translate}}</label>
+                            <span class="error-msg-span">{{validationMessage.email}}</span>
+                            <input type="email" class="form-control required-input"  [(ngModel)]="notifObject1.email" [ngClass]="{'warring-input': validationMessage.email != undefined}"id="idEmailId"
+                                [placeholder]="'NOTIFICATION_DEFINITION.CREATE.EMAIL_ID' | translate" value="" readonly="readonly" >
+                        </div>
+                        <div class="form-group">
+                            <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.MAPPING_VALUE' | translate }}</label>
+                            <span class="error-msg-span">{{validationMessage.mappingValue}}</span>
+                            <input type="text" class="form-control required-input" id="idMappingValue"
+                              [placeholder]="'NOTIFICATION_DEFINITION.CREATE.MAPPING_VALUE' | translate" [(ngModel)]="notifObject1.mappingValue"
+                              [ngClass]="{'warring-input': validationMessage.mappingValue != undefined}" readonly="readonly" >
+                          </div>
+
+                          <div class="form-group" id="idSNIP" style="display:none;">
+                            <label for="mqm">{{ 'NOTIFICATION_DEFINITION.CREATE.SNMP_IP' | translate }}</label>
+                            <span class="error-msg-span">{{validationMessage.snmpIp}}</span>
+                            <input type="text" class="form-control required-input" id="idSnmpIp" [(ngModel)]="notifObject1.snmpIp"
+                              [ngClass]="{'warring-input': validationMessage.snmpIp != undefined}"
+                              [placeholder]="'NOTIFICATION_DEFINITION.CREATE.SNMP_IP' | translate" readonly="readonly" >
+                          </div>
+
+
+
+
+
+
+
+
+                    </div>
+                    <!-- /.col -->
+                  </div>
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="backToNotif()">
+
+                      {{ 'BUTTON.LIST' | translate }}
+                    </button>
+
+
+
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+      </div>
+      <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+        <div class="col-md-12">
+          <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+      </div>
+    </section>
+
+
+

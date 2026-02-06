@@ -1,0 +1,8 @@
+export class BeneficiaryStandingInstructionSearch {
+    benReference: string ;
+    benNickName: string ;
+    accountNumber: string ;
+    bankReference:string ;
+    status:string ;
+    dateRange:string ;
+}

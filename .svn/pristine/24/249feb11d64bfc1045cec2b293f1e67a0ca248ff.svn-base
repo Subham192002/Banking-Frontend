@@ -1,0 +1,7 @@
+export class EventPk {
+  version: number;
+  bic: String;
+  productId: String;
+  serviceId: String;
+  eventCode: String;
+}

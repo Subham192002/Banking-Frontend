@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { DisplayStandinPaymentsComponent } from './display-standin-payments.component';
+
+describe('DisplayStandinPaymentsComponent', () => {
+  let component: DisplayStandinPaymentsComponent;
+  let fixture: ComponentFixture<DisplayStandinPaymentsComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ DisplayStandinPaymentsComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(DisplayStandinPaymentsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

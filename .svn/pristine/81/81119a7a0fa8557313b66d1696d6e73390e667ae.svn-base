@@ -1,0 +1,181 @@
+import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { CountryCode } from 'src/app/admin/parameter/models/country-code.model';
+import { CountryDetail } from 'src/app/admin/parameter/models/country-detail.model';
+import { CountryDetailService } from '../../services/country-detail.service';
+import { CountryHeaderService } from '../../services/country-header.service';
+import { CountryDetailId } from 'src/app/admin/parameter/models/country-detail-id.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import * as CryptoJS from 'crypto-js';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+    selector: 'app-create-country-detail',
+    templateUrl: './create-country-detail.component.html',
+    styleUrls: ['./create-country-detail.component.css']
+})
+
+export class CreateCountryDetailComponent implements OnInit {
+    countryDetailObj: CountryDetail = new CountryDetail();
+    countryDetailIdObj: CountryDetailId = new CountryDetailId();
+    countryCodeList: CountryCode[];
+    primaryCountrySlider: boolean = false;
+    validationMessage: any;
+    tabdata = { pageName: "COUNTRY_DETAIL.CREATE.LABEL", url: "/home/parameter/createCountryDetail", isPinned: false, isActive: true };
+    currentTabbedMenu: any = [];
+    currentTab: boolean = false;
+
+    constructor(private countryDetailService: CountryDetailService, private countryHeaderService: CountryHeaderService, private toastr: ToastrService,
+        private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+    }
+
+
+    ngOnInit() {
+        this.validationMessage = {};
+        this.checkAndGetScreenPermission();
+    }
+
+    public ngOnDestroy() {
+      this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+      if (this.currentTabbedMenu != null) {
+        for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+          if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+            this.currentTab = true;
+            break;
+          }
+        }
+      }
+      if (this.currentTab) {
+        this.savePageDataToLocal();
+      } else {
+        this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.countryDetails, "Create");
+      }
+    }
+
+    getPageDataFromLocal() {
+      let decryptedData: any = {};
+      decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.countryDetails, "Create");
+      if (!jQuery.isEmptyObject(decryptedData)) {
+        console.log(decryptedData)
+        this.countryDetailObj = decryptedData;
+        this.countryDetailIdObj = decryptedData.id;
+        this.countryDetailObj.id = this.countryDetailIdObj;
+        $("#country_code_dropdown").val(decryptedData.countryCode).trigger("change");
+        this.primaryCountrySlider = this.countryDetailObj.primaryBk=='Y' ? true : false;
+      }
+    }
+
+    savePageDataToLocal() {
+      this.countryDetailObj.countryCode = $("#country_code_dropdown").val();
+      this.countryDetailObj.primaryBk = this.primaryCountrySlider ? 'Y' : 'N';
+      this.countryDetailObj.id = this.countryDetailIdObj;
+      let saveData = this.countryDetailObj;
+      console.log(saveData);
+      this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.countryDetails, "Create");
+    }
+
+    getCountryHeaders(){
+        this.countryHeaderService.getCountryHeaders().subscribe(data => {
+            this.countryCodeList = data;
+            if(data.code && data.code.toLowerCase != 'success'){
+                this.commonServiceProvider.ShowToasts('Country Detail', '', data.message, 'Danger');
+           }
+        }, e => {
+            let msg = "";
+            e.error.details.forEach(element => {
+                msg = msg + element + "<br>"
+            });
+            this.commonServiceProvider.ShowToasts('Country Header', '', msg, 'Danger');
+        }, () => {
+        });
+        $(".select2").select2();
+        $("#country_code_dropdown").val("0");
+        $('#country_code_dropdown').trigger('change')
+
+        setTimeout(() => {
+          this.getPageDataFromLocal();
+         }, 100);
+    }
+
+    addCountryDetail() {
+        this.validationMessage = {};
+
+        this.countryDetailObj.id = this.countryDetailIdObj;
+        $("#country_code_dropdown").val() !=0 ? this.countryDetailObj.countryCode =  $("#country_code_dropdown").val() : undefined;
+        this.countryDetailObj.primaryBk = this.primaryCountrySlider ? 'Y' : 'N';
+        console.log('country object is');
+        console.log(this.countryDetailObj);
+        this.countryDetailService.createCountryDetail(this.countryDetailObj).subscribe((item: any) => {
+            console.log(item);
+            if (item.code.toLowerCase() == "success") {
+                this.commonServiceProvider.ShowToasts('Country Detail', 'Create', item.message, 'Success');
+            } else {
+                if(item.details){
+                    item.details.forEach(element => {
+                        var key = Object.keys(element)[0];
+                        this.validationMessage[key] = element[key];
+                    });
+                    console.log(this.validationMessage);
+                }
+                this.commonServiceProvider.ShowToasts('Country Detail', 'Create', item.message, 'Danger');
+            }
+        }, e => {
+            console.log("error")
+
+        }, () => {
+            console.log("finally")
+            if (this.countryDetailIdObj.bic  && this.countryDetailIdObj.bic.length >5) {
+                if ( !this.countryDetailObj.ibanCode && (this.countryDetailIdObj.bic[4]+this.countryDetailIdObj.bic[5]).toLowerCase() == "sa") {
+                    this.validationMessage.ibanCode = "* iBan Code is mandatory";
+                }
+            }
+        });
+    }
+
+    backToList() {
+        this.router.navigate(['./home/parameter/countryDetail']);
+        this.validationMessage = {};
+    }
+    clear() {
+        this.countryDetailObj =  new CountryDetail();
+        this.countryDetailIdObj = new CountryDetailId();
+        $("#country_code_dropdown").val("0").trigger("change");
+        this.primaryCountrySlider = false;
+        this.validationMessage = {};
+    }
+    checkAndGetScreenPermission() {
+        let userDetails = this.commonServiceProvider.userInfo;
+        if (Object.keys(userDetails).length === 0) {
+            this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+                this.getscreenButtonsActions(item);
+            }, error => {
+                console.log(error.message);
+
+            }, () => {
+            });
+        } else {
+            this.getscreenButtonsActions(userDetails)
+        }
+    }
+    screenPermissions: any = {};
+    getscreenButtonsActions(userinfo) {
+        this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.countryDetails).subscribe((item: any) => {
+            this.screenPermissions = item;
+            if (item.addFl == 'Y') {
+                setTimeout(() => {
+                    this.getCountryHeaders();
+                }, 100);
+            }
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    }
+
+}
+

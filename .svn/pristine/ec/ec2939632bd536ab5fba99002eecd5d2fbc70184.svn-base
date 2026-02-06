@@ -1,0 +1,21 @@
+export class AlmSystemModel{
+     channelId: string ;
+	 productId: string ;
+     serviceId: string ;
+     curCode: string ;
+	 transactionAmount: string ;
+	 valueDate: string ;
+	 transactionReference: string ;
+	
+	 orderingAccount: string ;
+	 paymentDetail: string;
+	 benificieryAccount: string ;
+	
+	 benBankId: string ;
+     actionCode: string ;
+	 
+	
+	 
+	
+	
+}

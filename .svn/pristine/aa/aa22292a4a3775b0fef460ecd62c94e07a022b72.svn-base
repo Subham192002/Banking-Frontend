@@ -1,0 +1,190 @@
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { BeneficiaryStandingInstruction } from '../../model/beneficiary-standing-instruction.model';
+import { BeneficiaryService } from '../../services/beneficiary.service';
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-display-ben-si',
+  templateUrl: './display-ben-si.component.html',
+  styleUrls: ['./display-ben-si.component.css']
+})
+export class DisplayBenSiComponent implements OnInit {
+
+
+
+  tabdata = { pageName: "BENEFICIARYSIAUTHORIZATIONSUMMARY.LABEL.DISPLAY_BENEFICIARY_STANDARD_INSTRUCTION", url: "/home/pshCore/benSiDisplay", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  appName: string;
+  navigationSubscription: any;
+  rejectmessage: string = "";
+  screenPermissions: any = {};
+  beneficiaryObj: BeneficiaryStandingInstruction = new BeneficiaryStandingInstruction();
+  freqencyArr = [];
+  emailFlag: string
+  retryFlag: string ;
+  finalStatus: any = {};
+  selectedsId: string;
+
+  constructor(private cdr: ChangeDetectorRef,private _app_config_service: AppConfigurationServiceProvider, private route: ActivatedRoute, private router: Router, private beneficiaryService: BeneficiaryService, private toastr: ToastrService, private commonServiceProvider: CommonServiceProvider) {
+    //this.tabdata = { pageName: "Beneficiary Standing Instruction  Display", url: "/home/pshCore/benSiDisplay/"+this.selectedsId, isPinned: false, isActive: true };
+
+    this.freqencyArr = this.commonServiceProvider.GetFrequencyBenSi();
+
+    this.navigationSubscription = this.router.events.subscribe((e: any) => {
+      // If it is a NavigationEnd event re-initalise the component
+      if (e instanceof NavigationEnd) {
+          let ref1 = this.route.snapshot.paramMap.get("sId");
+          if (ref1 != null){
+            this.selectedsId = window.atob(ref1);
+      }
+    }
+    this.router.navigated = false;
+  });
+
+   }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.benSi).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == 'Y') {
+        setTimeout(() => {
+
+          this.setNgAfterViewOnItCustom();
+        }, 100);
+      }
+    }, error => {
+      //console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  setNgAfterViewOnItCustom(){
+
+    if(this.selectedsId!=null){
+      this.getstandingInstructionById();
+  }
+  else{
+      this.getPageDataFromLocal();
+  }
+  }
+
+  getstandingInstructionById() {
+
+    this.beneficiaryService.GetstandingInstructionById(this.selectedsId).subscribe((item: any) => {
+        this.beneficiaryObj = item;
+        this.beneficiaryObj.siFrequency = this.freqencyArr.filter(e => e.id == item.siFrequency)[0].value;
+        if(this.beneficiaryObj.emailFlag=="2")
+        {
+          this.emailFlag='No'
+        }
+      else  if(this.beneficiaryObj.emailFlag=="1")
+        {
+          this.emailFlag='Yes'
+        }
+
+
+        if(this.beneficiaryObj.retryFlag=="2")
+        {
+          this.retryFlag='No'
+        }
+      else  if(this.beneficiaryObj.retryFlag=="1")
+        {
+          this.retryFlag='Yes'
+        }
+
+    }, e => {
+    }, () => {
+    });
+
+}
+
+getPageDataFromLocal() {
+  let decryptedData: any = {};
+  decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.benSi, "Display");
+  if (!jQuery.isEmptyObject(decryptedData)) {
+
+    this.beneficiaryObj = decryptedData.beneficiaryObj;
+    this.selectedsId=decryptedData.selectedId;
+    if(this.beneficiaryObj.emailFlag=="2")
+        {
+          this.emailFlag='No'
+        }
+      else  if(this.beneficiaryObj.emailFlag=="1")
+        {
+          this.emailFlag='Yes'
+        }
+
+
+        if(this.beneficiaryObj.retryFlag=="2")
+        {
+          this.retryFlag='No'
+        }
+      else  if(this.beneficiaryObj.retryFlag=="1")
+        {
+          this.retryFlag='Yes'
+        }
+
+  }
+}
+
+
+backToList(){
+  this.router.navigate(['./home/pshCore/benSi']);
+}
+
+
+savePageDataToLocal() {
+  let data = {
+ //data you want to preserve
+   beneficiaryObj:this.beneficiaryObj,
+   selectedId:this.selectedsId
+  }
+
+
+  this.commonServiceProvider.savePageDataWithencryption(data, ScreenIdService.screen_list.benSi, "Display");
+}
+
+
+public ngOnDestroy() {this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+  if (this.currentTabbedMenu != null) {
+    for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+      if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+        this.currentTab = true;
+        break;
+      }
+    }
+  }
+  if (this.currentTab) {
+    this.savePageDataToLocal();
+  } else {
+    this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.benSi, "Display");
+  }
+}
+
+}

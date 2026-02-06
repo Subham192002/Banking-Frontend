@@ -1,0 +1,252 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<input type="hidden" id="id-screen" value="STNDINPY">
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+<section class="content" id="id-enter">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="grid">
+                <div class="grid-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card ipsh-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{'STANDIN_PAYMENTS.SEARCH.LABEL' | translate}}
+                                    </h3>
+
+                                    <div class="card-tools">
+                                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- /.card-header -->
+                                <div class="card-body">
+                                    <!--
+
+                                    <div class="row">
+
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="creAcc">{{ 'STANDIN_PAYMENTS.SEARCH.CREDITOR_INFO' | translate }}</label>
+                                                <input type="text" class="form-control" id="cre_acc" placeholder="Creditor Account number" value="">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="debAcc">{{ 'STANDIN_PAYMENTS.SEARCH.DEBITOR_INFO' | translate }}</label>
+                                                <input type="text" class="form-control" id="deb_acc_no" placeholder="Debitor Account number" value="">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="amount">{{ 'STANDIN_PAYMENTS.SEARCH.AMOUNT' | translate }}</label>
+                                                <input type="number" class="form-control" id="amount" placeholder="Amount" value="">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="valueDate">{{ 'STANDIN_PAYMENTS.SEARCH.VALUE_DATE' | translate }}</label>
+                                                <input type="date" class="form-control" id="value_date" placeholder="Value Date">
+                                            </div>
+                                        </div>
+                                         <div class="col-md-4">
+                      <div class="form-group">
+                          <label
+                              for="valueDate">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.VALUE_DATE' | translate }}</label>
+                          <input type="text" class="form-control" matInput
+                              ngxDaterangepickerMd
+                              [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}"
+                              startKey="start" endKey="end" [(ngModel)]="dateSetting"
+                              name="valueDate" id="value_date"
+                              placeholder="Value Date" />
+                      </div>
+                  </div> 
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="end2endId">{{ 'STANDIN_PAYMENTS.SEARCH.END2END_ID' | translate }}</label>
+                                                <input type="text" class="form-control" id="end2end_id" placeholder="End2End Id " value="">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="transactionId">{{ 'STANDIN_PAYMENTS.SEARCH.TRANSACTION_ID' | translate }}</label>
+                                                <input type="text" class="form-control" id="transaction_id" placeholder="Transaction Id " value="">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="department">{{ 'STANDIN_PAYMENTS.SEARCH.DEP' | translate }}</label>
+                                                <select class="form-control select2 required-input" id="department_dropdown" name="Department">
+                              <option value="">-Select-</option>
+                              <option *ngFor="let dep of depDropdownList"
+                                  [value]="dep.department">{{dep.department}}
+                              </option>
+                          </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="status">{{ 'STANDIN_PAYMENTS.SEARCH.STATUS' | translate }}</label>
+                                                <select class="form-control select2 required-input" id="status_dropdown" name="status">
+                              <option value="0">-Select-</option>
+                              <option *ngFor="let status of statusList"
+                                  [value]="status.code">{{status.display}}
+                              </option>
+                          </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="end2endId">{{'STANDIN_PAYMENTS.SEARCH.BANK_REF' | translate }}</label>
+                                                <input type="text" class="form-control" id="idBankRef" placeholder="Bank Reference" value="">
+                                            </div>
+                                        </div>
+                                    </div>-->
+                                    <div class="row">
+
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="idTransactionReference">{{ 'STANDIN_PAYMENTS.SEARCH.TRANSACTION_REF' | translate }}</label>
+                                                <input type="text" class="form-control" id="idTransactionReference" placeholder="Transaction Reference" value="">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="idBankReference">{{ 'STANDIN_PAYMENTS.SEARCH.BANK_REF' | translate }}</label>
+                                                <input type="text" class="form-control" id="idBankReference" placeholder="Bank Reference" value="">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="idAccountNumber">{{ 'STANDIN_PAYMENTS.SEARCH.ACCOUNT_NUMBER' | translate }}</label>
+                                                <input type="text" class="form-control" id="idAccountNumber" placeholder="Account number" value="">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="idTransactionDate">{{ 'STANDIN_PAYMENTS.SEARCH.TRANSACTION_DATE' | translate }}</label>
+                                                <!-- <input type="text" class="form-control" id="idTransactionTime" placeholder="Transaction Time" value=""> -->
+                                                <!-- <input type="text" class="form-control cib-date-form-control" CibDatePicker id="idTransactionDate" placeholder="Transaction Date" /> -->
+                                                <input readonly type="text" cibDatepicker [isMinDate]="true" [isMaxDate]="true" class="form-control" id="idTransactionDate" placeholder="Transaction Date" value="">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="idCrdrFlag">{{ 'STANDIN_PAYMENTS.SEARCH.CRDR_FLAG' | translate }}</label>
+                                                <select class="form-control select2 required-input" id="idCrdrFlag" name="crdrFlag">
+                                                    <option value="0">-Select-</option>
+                                                    <option *ngFor="let data of crdrFlagList" [value]="data.code">
+                                                        {{data.display}}
+                                                    </option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="idDirection">{{ 'STANDIN_PAYMENTS.SEARCH.DIRECTION' | translate }}</label>
+                                                <select class="form-control select2 required-input" id="idDirection" name="direction">
+                                                    <option value="0">-Select-</option>
+                                                    <option *ngFor="let data of payTypeList" [value]="data.code">
+                                                        {{data.display}}
+                                                    </option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card-footer clearfix">
+
+                                    <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                                        {{'BUTTON.CLEAR' | translate}}
+                                    </button>
+
+                                    <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+                                        {{'BUTTON.SEARCH' | translate}}
+                                    </button>
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="card ipsh-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{'STANDIN_PAYMENTS.RESULT.LABEL' | translate}}
+                                    </h3>
+                                    <div class="card-tools">
+                                        <button type="button" class="btn btn-tool" (click)="addColumn()">
+                                            <i class="fas fa-plus-square"></i>
+                                            <div class="add-dropdown-menu"
+                                                [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                                                <div *ngFor="let head of initialHead;let i=index;">
+                                                    <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i"
+                                                        name="hide" [(ngModel)]="head.isSelected"
+                                                        (change)="showHideColoum($event,head)">
+                                                    <label for=id_{{i}}> {{head.name}}</label>
+                                                </div>
+                                                <div class="divider"></div>
+                                                <div>
+                                                    <button type="button" id="id_save1"
+                                                        class="btn btn-primary btn-block btn-sm"
+                                                        (click)="saveChanges(0)">
+                                                        {{ 'BUTTON.OK' | translate }}
+                                                    </button>
+                                    </div>
+                                </div>
+                                </button>
+                                <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                                            <i class="fas fa-save"></i>
+                                        </button>
+                            </div>
+                        </div>
+                        <!-- /.card-header -->
+
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table id="standinPaymentsList" class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                                    <thead id="id-table-head">
+                                        <tr>
+                                            <th *ngFor="let head of initialHead">{{head.name}}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!--/  /.table-responsive-->
+                        </div>
+                        <!-- /.card-body -->
+                        <div class="card-footer clearfix">
+                            <!-- <button type="button" class="btn btn-primary action-btn float-right" (click)="display()">
+                            {{ 'BUTTON.DISPLAY' | translate }}
+                  </button> -->
+                        </div>
+
+                        <!-- /.card-footer -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+</section>

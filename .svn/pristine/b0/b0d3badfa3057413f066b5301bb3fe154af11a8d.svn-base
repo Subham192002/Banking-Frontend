@@ -1,0 +1,478 @@
+
+import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { CountryDetailService } from '../services/country-detail.service';
+import { CountryHeaderService } from '../services/country-header.service';
+import { CountryCode } from '../models/country-code.model';
+
+import { CountryDetail } from 'src/app/admin/parameter/models/country-detail.model';
+import { CountryDetailId } from '../models/country-detail-id.model';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { BicDetail } from '../models/bic-detail.model';
+import { BicDetailService } from '../services/bic-detail.service';
+import { TableConfig } from '../../common/models/table-config.model';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+    selector: 'app-country-detail',
+    templateUrl: './country-detail.component.html',
+    styleUrls: ['./country-detail.component.css']
+})
+export class CountryDetailComponent implements OnInit {
+    selectedRowForDelete: any;
+    countryDetailsTable: any;
+    coloumDropdown: boolean = false;
+    countryCodeList: CountryCode[];
+    bicplusData: BicDetail[];
+    static obj: CountryDetailComponent;
+    initialHead: HeaderConfig[] = [
+        { name: "SWIFT_CODE", isSelected: false },
+        { name: "COUNTRY_CODE", isSelected: false },
+        { name: "IBAN_CODE", isSelected: false },
+        { name: "DOMESTIC_ID", isSelected: false },
+        { name: "REFERENCE_ID", isSelected: false },
+        { name: "BANK_NAME_ENG", isSelected: false },
+        { name: "PRIMARY_COUNTRY", isSelected: false },
+        { name: "BASE_CURRENCY", isSelected: false },
+        { name: "STATUS", isSelected: false },
+        { name: "VERSION_NUMBER", isSelected: false }];
+    tabdata = { pageName: "TABNAME.COUNTRY_DETAIL", url: "/home/parameter/countryDetail", isPinned: false, isActive: true };
+    screenPermissions: any = {};
+    statusList: any;
+    tableConfigOb: TableConfig = new TableConfig();
+    currentTabbedMenu: any = [];
+    currentTab: boolean = false;
+    // token: any = {};
+
+    constructor(private countryDetailService: CountryDetailService, private countryHeaderService: CountryHeaderService, private bicDetailService: BicDetailService,
+        private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+
+        this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7,8,9";
+        this.tableConfigOb.columnVisibility = "0,1,2,3,5,6,7,8";
+        // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+    }
+
+    ngOnInit() {
+        CountryDetailComponent.obj = this;
+        this.checkAndGetScreenPermission();
+    }
+
+    public ngOnDestroy() {
+      this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+      if (this.currentTabbedMenu != null) {
+        for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+          if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+            this.currentTab = true;
+            break;
+          }
+        }
+      }
+      if (this.currentTab) {
+        this.savePageDataToLocal();
+      } else {
+        this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.countryDetails, "List");
+        // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+      }
+
+    }
+
+    getPageDataFromLocal() {
+      // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+      let decryptedData: any = {};
+      decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.countryDetails, "List");
+      if (!jQuery.isEmptyObject(decryptedData)) {
+
+
+        $('#country_code_search').val(decryptedData.countryCode).trigger("change");
+        $('#bic_search').val(decryptedData.bic).trigger("change");
+        $("#status_dropdown").val(decryptedData.status).trigger("change");
+        $("#domesticId_search").val(decryptedData.domesticId);
+        $('#alternativeId_search').val(decryptedData.alternativeId);
+      }
+
+
+    }
+
+    savePageDataToLocal() {
+      let saveData =
+      {
+        countryCode: $('#country_code_search').val(),
+        bic: $('#bic_search').val(),
+        status: $('#status_dropdown').val(),
+        domesticId: $('#domesticId_search').val(),
+        alternativeId: $('#alternativeId_search').val()
+      }
+
+      this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.countryDetails, "List");
+    }
+
+    checkTabPinAndRedirectForUpdate(url) {
+      let flag = false;
+      let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+      if (currentTabbedMenu != null) {
+        for (let index = 0; index < currentTabbedMenu.length; index++) {
+          if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+            flag = true;
+            break;
+          } else {
+            flag = false;
+          }
+        }
+      }
+      return flag;
+    }
+
+    ngAfterViewInit() {
+        this.statusList = this.commonServiceProvider.getStatusList();
+    }
+    getCountryHeader() {
+        this.countryHeaderService.getCountryHeaders().subscribe(data => {
+            this.countryCodeList = data;
+        }, error => {
+            this.commonServiceProvider.ShowToasts('Country Header', 'Fetch', error.message, 'Danger');
+        }, () => {
+        });
+        $("#country_code_search").val("0").trigger('change');
+        setTimeout(() => {
+          this.getPageDataFromLocal();
+        },100)
+    }
+    getBicPlusData() {
+        this.bicDetailService.getAllVerifiedBic().subscribe((item: any) => {
+            this.bicplusData = item;
+        }, e => {
+            this.commonServiceProvider.ShowToasts('Country', 'Fetch', "Swift Code Fetch Error.", 'Danger');
+        }, () => {
+        });
+        $("#bic_dropdown").val("0").trigger('change');
+    }
+    getTableConfig() {
+        this.commonServiceProvider.GetTableConfig("PSHCNTDT").subscribe((item: any) => {
+            if (item.code == undefined) {
+                this.tableConfigOb = item;
+            }
+            this.getCountryDetails();
+        }, error => {
+
+        }, () => {
+
+        });
+    }
+    getCountryDetails() {
+        // var token = this.token;
+        // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+        this.countryDetailsTable = $('#countryDetailList').DataTable({
+            "bProcessing": true,
+            "bDeferRender": true,
+            "ordering": false,
+            bAutoWidth: false,
+            bServerSide: true,
+            colReorder: {
+                realtime: false,
+                order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+            },
+            sAjaxSource: this._app_config_service.getRemoteServiceBaseUrl() + 'country-service/country/details/search',
+            "fnServerParams": function (aoData) {
+                var dataString = CountryDetailComponent.obj.getSearchInputs();
+                aoData.push({ name: "searchParam", value: dataString });
+            },
+            "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+                oSettings.jqXHR = $.ajax({
+                    "dataType": 'json',
+                    "type": "GET",
+                    "url": sSource,
+                    "data": aoData,
+                    "beforeSend": (xhr) => {
+                      let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+                        xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+                    },
+                    "success": fnCallback,
+                    // "error": function (e) {
+                    //     console.log(e.responseJSON);
+                    //     CountryDetailComponent.obj.commonServiceProvider.ShowToasts('Country Detail', 'Search', e.responseJSON.message, 'Danger');
+                    // }
+                    "error": (e) => {
+                        if (e.status == "403" || e.status == "401") {
+                          this.commonServiceProvider.GoToErrorHandling(e);
+                        }
+                      }
+                });
+            },
+            // "bSort": false,
+            "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+            "aoColumns": [
+                { "mDataProp": "bic", "bSortable": false },
+                { "mDataProp": "countryCode", "bSortable": false },
+                { "mDataProp": "ibanCode", "bSortable": false },
+                { "mDataProp": "domesticId", "bSortable": false, },
+                { "mDataProp": "alternativeId", "bSortable": false },
+                { "mDataProp": "bankNameL1", "bSortable": false, },
+                {
+                    "mDataProp": "primaryBk", "bSortable": false,
+                    "mRender": function (data) {
+                        if (data == 'Y')
+                            return "Yes";
+                        else
+                            return "No";
+                    },
+                },
+                { "mDataProp": "currencyCode", "bSortable": false },
+                {
+                    "mDataProp": "status", "bSortable": false,
+                    "mRender": function (data) {
+                        if (data.toLowerCase() == 'processd')
+                            return "Pending Approval";
+                        else if (data.toLowerCase() == 'delete')
+                            return "Delete - Pending Approval";
+                        else if (data.toLowerCase() == 'verified')
+                            return "Approved";
+                    },
+                },
+                { "mDataProp": "versionNumber", "bSortable": false }
+            ]
+        });
+        this.getCheckBoxesModal();
+        $('#countryDetailList tbody').on('click', 'tr', (event) => {
+            $(event.currentTarget).toggleClass('selected');
+        });
+    }
+    getCheckBoxesModal() {
+        let visibilityValues = [];
+        visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+        for (let index = 0; index < visibilityValues.length; index++) {
+            //const element = array[index];
+            this.initialHead[visibilityValues[index]].isSelected = true;
+        }
+        for (let index = 0; index < this.initialHead.length; index++) {
+            //const element = array[index];
+            if (!this.initialHead[index].isSelected) {
+                this.countryDetailsTable.column(index).visible(false);
+            } else {
+                this.countryDetailsTable.column(index).visible(true);
+            }
+        }
+    }
+    showHideColoum(values: any, data) {
+        //  console.log(data);
+        var newOrder = this.countryDetailsTable.colReorder.order();
+        var col = parseInt(values.currentTarget.value);
+        var index = jQuery.inArray(col, newOrder);
+
+        if (data.isSelected == true) {
+            this.countryDetailsTable.column(index).visible(true);
+        } else {
+            this.countryDetailsTable.column(index).visible(false);
+        }
+
+    }
+
+    saveChanges(val) {
+        var newOrder = this.countryDetailsTable.colReorder.order();
+        let visibilityValues = [];
+        for (let index = 0; index < this.initialHead.length; index++) {
+            if (this.initialHead[index].isSelected) {
+                visibilityValues.push(index);
+            }
+        }
+        if (val == 0) {
+            $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+        }
+
+        let userInfo = this.commonServiceProvider.GetUserInfo();
+        this.tableConfigOb.id.screenId = "PSHCNTDT";
+        this.tableConfigOb.id.userId = userInfo.userId;
+        this.tableConfigOb.columnVisibility = visibilityValues.toString();
+        this.tableConfigOb.columnOrder = newOrder.toString();
+        this.commonServiceProvider.SaveTableConfig("PSHCNTDT", this.tableConfigOb).subscribe((item: any) => {
+
+            if (item.code == "SUCCESS") {
+                this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+            } else {
+                this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+            }
+        }, error => {
+
+        }, () => {
+
+        });
+    }
+
+    getSearchInputs() {
+        let countryDetailForSearch: CountryDetail = new CountryDetail();
+        let countryDetailIdForSearch: CountryDetailId = new CountryDetailId();
+        if ($("#country_code_search").val() !== undefined && $("#country_code_search").val() !== null && $("#country_code_search").val() !== "0") {
+            countryDetailForSearch.countryCode = $("#country_code_search").val();
+        }
+        if ($("#bic_search").val() !== undefined && $("#bic_search").val() !== null && $("#bic_search").val() !== "0") {
+            countryDetailIdForSearch.bic = $("#bic_search").val();
+            countryDetailForSearch.id = countryDetailIdForSearch;
+        }
+        if ($("#domesticId_search").val() !== undefined && $("#domesticId_search").val() !== null && $("#domesticId_search").val() !== "") {
+            countryDetailForSearch.domesticId = $("#domesticId_search").val();
+        }
+        if ($("#alternativeId_search").val() !== undefined && $("#alternativeId_search").val() !== null && $("#alternativeId_search").val() !== "") {
+            countryDetailForSearch.alternativeId = $("#alternativeId_search").val();
+        }
+        if (Object.keys(countryDetailForSearch).length > 0) {
+            return JSON.stringify(countryDetailForSearch);
+        }
+        return "";
+    }
+    addColumn() {
+        this.coloumDropdown = !this.coloumDropdown;
+    }
+
+    searchCountryDetail() {
+        this.countryDetailsTable.draw();
+    }
+
+    clear(){
+      $("#country_code_search").val("0").trigger('change');
+      $("#bic_search").val("0").trigger('change');
+      $("#status_dropdown").val("0").trigger('change');
+      $("#domesticId_search").val("");
+      $("#alternativeId_search").val("");
+      this.countryDetailsTable.draw();
+    }
+    createCountryDetail() {
+        this.router.navigate(['./home/parameter/createCountryDetail']);
+    }
+    updateCountryDetail() {
+        if (this.countryDetailsTable.rows('.selected').data().length == 0) {
+            this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+        } else if (this.countryDetailsTable.rows('.selected').data().length > 1) {
+            this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+        } else {
+              let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/updateCountryDetail");
+              if (isPinned) {
+                this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+              }else{
+                var bic = this.countryDetailsTable.rows('.selected').data()[0].bic;
+                var versionNumber = this.countryDetailsTable.rows('.selected').data()[0].versionNumber;
+                let status = this.countryDetailsTable.rows('.selected').data()[0].status;
+                let slectedBic = window.btoa(bic);
+                let selectedVersionNumber = window.btoa(versionNumber);
+                this.router.navigate(['./home/parameter/updateCountryDetail/' + slectedBic + '/' + selectedVersionNumber]);
+              }
+          }
+    }
+
+    deleteCountryDetail() {
+        this.selectedRowForDelete = {};
+        if (this.countryDetailsTable.rows('.selected').data().length == 0) {
+            this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+        } else if (this.countryDetailsTable.rows('.selected').data().length > 1) {
+            this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+        } else {
+            let status = this.countryDetailsTable.rows('.selected').data()[0].status;
+            if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+                this.selectedRowForDelete = {
+                    "versionNumber": this.countryDetailsTable.rows('.selected').data()[0].versionNumber,
+                    "bic": this.countryDetailsTable.rows('.selected').data()[0].bic
+                }
+                $("#delete-country-detail-modal").modal("show");
+            } else if (status && status.toLowerCase() == "delete") {
+                this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+            }
+        }
+    }
+    confirmDeleteCountryDetail() {
+        console.log(this.selectedRowForDelete)
+        this.countryDetailService.deleteCountryDetail(this.selectedRowForDelete).subscribe((item: any) => {
+            $("#delete-country-detail-modal").modal("hide");
+            this.countryDetailsTable.draw();
+            if (item.code.toLowerCase() == "success") {
+                this.commonServiceProvider.ShowToasts('Country Detail', 'Delete', item.message, 'Success');
+            } else {
+                this.commonServiceProvider.ShowToasts('Country Detail', 'Delete', item.message, 'Danger');
+            }
+        }, e => {
+            $("#delete-country-detail-modal").modal("hide");
+            this.commonServiceProvider.ShowToasts('Country Detail', 'Delete', "Error In Delete.", 'Danger');
+        }, () => {
+            console.log("finally")
+        });
+    }
+    cancelDeleteCountryDetail() {
+        this.selectedRowForDelete = {};
+        $("#delete-country-detail-modal").modal("hide");
+    }
+
+    verifyCountryDetail() {
+        var status: any;
+        var selectedCountryBic: any;
+        var selectedVersionNumber: any;
+        if (this.countryDetailsTable.rows('.selected').data().length == 0) {
+            this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+        } else if (this.countryDetailsTable.rows('.selected').data().length > 1) {
+            this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+        } else {
+            selectedCountryBic = this.countryDetailsTable.rows('.selected').data()[0].bic;
+            selectedVersionNumber = this.countryDetailsTable.rows('.selected').data()[0].versionNumber;
+            status = this.countryDetailsTable.rows('.selected').data()[0].status;
+        }
+        if (status && status.toLowerCase() == "verified") {
+            this.commonServiceProvider.ShowToasts('Country Detail', 'Verify', 'Already Verified !', 'Info');
+            return;
+        }
+
+        if (selectedCountryBic && selectedVersionNumber) {
+            let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/verifyCountryDetail");
+            if (isPinned) {
+              this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+            }else{
+              let slectedBic = window.btoa(selectedCountryBic);
+              let slectedVersion = window.btoa(selectedVersionNumber);
+              this.router.navigate(['./home/parameter/verifyCountryDetail/' + slectedBic + '/' + slectedVersion]);
+            }
+          }
+    }
+    checkAndGetScreenPermission() {
+        let userDetails = this.commonServiceProvider.userInfo;
+        if (Object.keys(userDetails).length === 0) {
+            this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+                //this.screenPermissions = item
+                console.log(item)
+                this.getscreenButtonsActions(item);
+            }, error => {
+                console.log(error.message);
+
+            }, () => {
+            });
+        } else {
+            this.getscreenButtonsActions(userDetails)
+        }
+    }
+    getscreenButtonsActions(item) {
+        this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.countryDetails).subscribe((item: any) => {
+            this.screenPermissions = item;
+            if (item.dspFl == "Y") {
+                setTimeout(() => {
+                    $(".select2").select2();
+                    this.getBicPlusData();
+                    this.getCountryHeader();
+                    this.getTableConfig();
+                    // this.getPageDataFromLocal();
+                }, 100);
+            }
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    }
+
+  get(label) {
+    return 'COUNTRY_DETAIL.CREATE.' + label;
+  }
+}
+
+export class HeaderConfig {
+    name: string;
+    isSelected: boolean;
+}

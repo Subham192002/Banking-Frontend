@@ -1,0 +1,190 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h5 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.LABEL.VERIFY' | translate  }}
+          </h5>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body pt-2">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="productType">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.PRODUCT_TYPE' | translate }} <a class="psh-label-requried">*</a>
+                </label>
+                <input type="text" class="form-control" id="productType" [ngModel]="dataObj.id.productType" readonly
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.PRODUCT_TYPE' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="limitAccount">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.LIMIT_ACCOUNT' | translate }}
+                </label>
+                <input type="text" class="form-control" id="limitAccount" [ngModel]="dataObj.limitAccount" readonly
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.LIMIT_ACCOUNT' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="openigLimit">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.OPENING_LIMIT' | translate }}
+                  <a class="psh-label-requried">*</a>
+                </label>
+                <input type="text" class="form-control" id="openingLimit" [(ngModel)]="dataObj.openingLimit" readonly
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.OPENING_LIMIT' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="nostroAccount">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.NOSTRO_ACCOUNT' | translate }}
+                </label>
+                <input type="text" class="form-control" id="nostroAccount" [ngModel]="dataObj.nostroAccount" readonly
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.NOSTRO_ACCOUNT' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="alertPercentage">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_PERCENTAGE' | translate }} <a class="psh-label-requried">*</a>
+                </label>
+                <input type="number" class="form-control" id="alertPercentage" [ngModel]="dataObj.alertPercentage" readonly
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_PERCENTAGE' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="alertSms">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_SMS' | translate }}
+                </label>
+                <input type="text" class="form-control" id="alertSms" [ngModel]="dataObj.alertSms" readonly
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_SMS' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="alertSms">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_PER_PAY_HOLD' | translate }}
+                </label>
+                <input type="text" class="form-control" id="alertSms" [ngModel]="dataObj.alertPercentagePayHold" readonly
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_PER_PAY_HOLD' | translate " value="">
+              </div>
+
+             
+            </div>
+            <!-- /.col-md-6 -->
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="currencyCode">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.CURRENCY_CODE' | translate }} <a class="psh-label-requried">*</a>
+                </label>
+                <input type="text" class="form-control" id="currencyCode" [ngModel]="dataObj.id.currencyCode" readonly
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.CURRENCY_CODE' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="vostroAccount">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.VOSTRO_ACCOUNT' | translate }}
+                </label>
+                <input type="text" class="form-control" id="vostroAccount" [ngModel]="dataObj.vostroAccount" readonly
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.VOSTRO_ACCOUNT' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="prefundLimit">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.PREFUND_LIMIT' | translate }} <a class="psh-label-requried">*</a>
+                </label>
+                <input type="number" class="form-control" id="prefundLimit" [ngModel]="dataObj.prefundLimit" readonly
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.PREFUND_LIMIT' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="alertEmail">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_EMAIL' | translate }} <a class="psh-label-requried">*</a>
+                </label>
+                <input type="text" class="form-control" id="alertEmail" [ngModel]="dataObj.alertEmail" readonly
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.ALERT_EMAIL' | translate " value="">
+              </div>
+
+              <div class="form-group">
+                <label for="status">
+                  {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.STATUS' | translate }}
+                </label>
+                <input type="text" class="form-control" id="status" [ngModel]="status" readonly
+                  [placeholder]="'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.STATUS' | translate " value="">
+              </div>
+
+              <label for="holdFlag">{{ 'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.STATUS' | translate }}</label>
+              <div class="form-group">
+                
+                 
+                  <label class="switch"><input type="checkbox" [(ngModel)]="payHoldFlag" id="holdFlag" disabled="true">
+                    <div class="slider round">
+                      <span class="slideon" style="left: 32px;">{{
+                        'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.HOLD' | translate }}</span>
+                      <span class="slideoff" style="left: 64px;">{{
+                        'LIQUIDITY_MANAGEMENT_PARAMETER.FIELD.RTC' | translate }}</span>
+                    </div>
+                  </label>
+                </div>
+            </div>
+            <!-- /.col-md-6 -->
+          </div>
+        </div>
+        <!-- ./card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)="verifyModal()" >
+            {{ 'BUTTON.VERIFY' | translate}}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()" >
+            {{ 'BUTTON.LIST' | translate}}
+          </button>
+        </div>
+        <!-- /.card-footer -->
+      </div>
+      <!-- ./card -->
+    </div>
+    <!-- ./col-md-12 -->
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+    <div class="col-md-12">
+      <img style="width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+  <div class="modal fade" data-backdrop="static" id="verify-LiqManParam-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">
+            {{ 'LIQUIDITY_MANAGEMENT_PARAMETER.MODAL.VERIFY.LABEL' | translate }}
+          </h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <!-- ./modal-header -->
+        <div class="modal-body">
+          <p>{{ 'LIQUIDITY_MANAGEMENT_PARAMETER.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+        </div>
+        <!-- ./modal-body -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" (click)=verifyCancel()>
+            {{ 'BUTTON.NO' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)=verifyConfirm()>
+            {{ 'BUTTON.YES' | translate }}
+          </button>
+        </div>
+        <!-- ./modal-footer -->
+      </div>
+      <!-- ./modal-content -->
+    </div>
+  </div>
+</section>

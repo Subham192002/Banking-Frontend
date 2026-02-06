@@ -1,0 +1,139 @@
+import { Component, OnInit } from '@angular/core';
+import { WebServiceDefinitionService } from '../../services/web-service-definition.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { WebService } from '../../models/web-service';
+import { ToastrService } from 'ngx-toastr';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import * as fileSaver from 'file-saver';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { WebServicePK } from '../../models/web-service-pk';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+@Component({
+  selector: 'app-web-service-view',
+  templateUrl: './web-service-view.component.html',
+  styleUrls: ['./web-service-view.component.css']
+})
+export class WebServiceViewComponent implements OnInit {
+  webServiceDetailObj: WebService = new WebService();
+  webServiceDetailIdObj: WebServicePK = new WebServicePK();
+  validationMessage: any;
+  selectedServiceId: string;
+
+  tempFileDstXsd: any;
+  tempFilePubCert: any;
+  tempFileResXsd: any;
+  tempFileEncCert: any;
+  downloadUrl: string;
+
+  screenPermissions: any = {};
+  selectedVersionNumber: string;
+  tabdata = { pageName: "WEB_SERVICE.VIEW.LABEL", url: "/home/parameter/webServiceView", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  constructor(private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider,private webServiceDefinitionService:WebServiceDefinitionService, private route: ActivatedRoute) {
+    this.selectedServiceId = window.atob(this.route.snapshot.paramMap.get('serviceId'));
+    this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('serviceId')+"/"
+        +this.route.snapshot.paramMap.get('versionNumber');
+  }
+
+  ngOnInit(){
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+
+  ngAfterViewInit() {
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.webServiceDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          this.webServiceDefintion();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+  webServiceDefintion(){
+    this.webServiceDefinitionService.getWebServiceDetail(this.selectedServiceId, this.selectedVersionNumber).subscribe((item: any) => {
+      this.tempFileDstXsd = item.dstXsd;
+      this.tempFilePubCert = item.pubCert;
+      this.tempFileResXsd = item.resXsd;
+      this.tempFileEncCert = item.encCert;
+
+      delete item.dstXsd;
+      delete item.pubCert;
+      delete item.resXsd;
+      delete item.encCert;
+
+      this.webServiceDetailObj = item;
+      this.webServiceDetailIdObj = this.webServiceDetailObj.id;
+      $("#idResXsdLabel").text(item.resXsdName);
+      $("#idDstXsdLabel").text(item.dstXsdName);
+      $("#idPubCertLabel").text(item.pubCertName)
+      $("#idEncCertLabel").text(item.encCertName);
+      $("input").prop("disabled",true);
+    }, error => {
+      this.commonServiceProvider.ShowToasts('Web Service Detail', 'Get', error.message, 'Danger');
+
+    }, () => {
+      //console.log("finally")
+    });
+  }
+
+
+fileDownload(fileIndex){
+    let filename= "";
+    var byteString;
+    if(fileIndex==1){
+      filename =  this.webServiceDetailObj.dstXsdName;
+      byteString = atob(this.tempFileDstXsd);
+    }else if(fileIndex==2){
+      filename =  this.webServiceDetailObj.pubCertName;
+      byteString = atob(this.tempFilePubCert);
+    }else if(fileIndex==3){
+      filename =  this.webServiceDetailObj.resXsdName;
+      byteString = atob(this.tempFileResXsd);
+    }else{
+      filename =  this.webServiceDetailObj.encCertName;
+      byteString = atob(this.tempFileEncCert);
+    }
+        var ab = new ArrayBuffer(byteString.length);
+        var ia = new Uint8Array(ab);
+        for (var i = 0; i < byteString.length; i++) {
+          ia[i] = byteString.charCodeAt(i);
+        }
+        const blob = new Blob([ab], { type: "application/octet-stream" });
+        fileSaver.saveAs(blob, filename);
+  }
+
+
+
+  backToList(){
+    this.router.navigate(['./home/parameter/webService']);
+  }
+
+}

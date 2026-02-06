@@ -1,0 +1,152 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<input type="hidden" id="id-screen" value="SECUSRLG">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+
+<input type="hidden" id="id-sessionUser">
+<section class="content" id="id-enter">
+<div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+  <div class="col-md-12">
+      <div class="card ipsh-card">
+          <div class="card-header">
+              <h3 class="card-title">
+                  <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{'SECURITY_USR_LOG.SEARCH.LABEL' | translate}}</h3>
+
+              <div class="card-tools">
+                  <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                      <i class="fas fa-minus"></i>
+                  </button>
+              </div>
+          </div>
+
+          <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="userType">{{'SECURITY_USR_LOG.SEARCH.USER_ID' | translate}}</label>
+
+                      <input type="text" id="idUserId" value="" [placeholder]="'SECURITY_USR_LOG.SEARCH.USER_ID' | translate" value="" class="form-control">
+                    </div>
+                  </div>
+                    <!-- /.form-group -->
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="userType">{{'SECURITY_USR_LOG.SEARCH.IP_ADDRESS' | translate}}</label>
+                      <input type="text" class="form-control"  [placeholder]="'SECURITY_USR_LOG.SEARCH.IP_ADDRESS' | translate" value="" id="idAddressForUserLog" value="">
+                    </div>
+                    <!-- /.form-group -->
+
+                  </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="userType">{{'SECURITY_USR_LOG.SEARCH.STATUS' | translate}}</label>
+
+                    <select class="form-control select2" id="idStatusLog">
+                    <option value="" selected="selected">Select</option>
+                    <option value="S">Success</option>
+                    <option value="F">Fail</option>
+                    </select>
+                  </div>
+                </div>
+                  <!-- /.form-group -->
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="userType">{{'SECURITY_USR_LOG.SEARCH.DATE_RANGE' | translate}}</label>
+                    <!-- <input type="text" ngxDaterangepickerMd [(ngModel)]="selected" class="form-control" id="idDateRange" placeholder="Date Range"/> -->
+                    <input type="text" class="form-control" matInput ngxDaterangepickerMd [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}" startKey="start" endKey="end" [(ngModel)]="selected" name="daterange" id="idDateRange" [placeholder]="'SECURITY_USR_LOG.SEARCH.DATE_RANGE' | translate" value=""/>
+                  </div>
+                  <!-- /.form-group -->
+
+                </div>
+          </div>
+        </div>
+        <div class="card-footer clearfix">
+          <!-- <button type="button" class="btn btn-info float-right"><i class="fas fa-plus-square"></i> Add
+              item</button> -->
+              <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+
+                {{'BUTTON.CLEAR' | translate}}
+            </button>
+              <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+
+                {{'BUTTON.SEARCH' | translate}}
+              </button>
+
+      </div>
+    </div>
+  </div>
+  <div class="col-md-12">
+    <div class="card ipsh-card">
+      <div class="card-header">
+          <h3 class="card-title">
+              <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{'SECURITY_USR_LOG.RESULT.LABEL' | translate}}</h3>
+              <div class="card-tools">
+                <button type="button" class="btn btn-tool" (click)="addColumn()">
+                    <i class="fas fa-plus-square"></i>
+                    <div class="add-dropdown-menu"
+                        [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                        <div *ngFor="let head of initialHead;let i=index;">
+                            <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                                [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                            <label for=id_{{i}}> {{get(head.name) | translate}}</label>
+                        </div>
+                        <div class="divider"></div>
+                        <div>
+                            <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                                (click)="saveChanges(0)">{{"BUTTON.OK" | translate}}</button>
+                        </div>
+                    </div>
+                </button>
+                <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                    <i class="fas fa-save"></i>
+                </button>
+            </div>
+
+      </div>
+      <!-- /.card-header -->
+      <div class="card-body">
+          <div class="table-responsive">
+              <table id="uselLogTable"
+                  class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                  <thead id="id-table-head">
+                      <tr>
+
+                          <th *ngFor="let head of initialHead">{{get(head.name) | translate}}</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                  </tbody>
+              </table>
+          </div>
+          <!-- /.table-responsive -->
+      </div>
+      <!-- /.card-body -->
+      <div class="card-footer clearfix">
+        <!-- <button type="button" class="btn btn-info float-right"><i class="fas fa-plus-square"></i> Add
+            item</button> -->
+            <button type="button" class="btn btn-secondary action-btn float-right" (click)="excel()">
+
+              {{'SECURITY_USR_LOG.BUTTON.EXCEL' | translate}}
+            </button>
+            <button type="button" class="btn btn-secondary action-btn float-right" (click)="pdf()">
+
+              {{'SECURITY_USR_LOG.BUTTON.PDF' | translate}}
+          </button>
+    </div>
+      <!-- /.card-footer -->
+  </div>
+</div>
+</div>
+<div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+  <div class="col-md-12">
+    <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+  </div>
+</div>
+</section>
+
+

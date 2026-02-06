@@ -1,0 +1,18 @@
+import { NotificationDefinitionPk } from './notification-definition-pk';
+
+export class NotificationDefinitionSearch {
+
+    
+    notificationDefinitionPk: NotificationDefinitionPk;
+    //mapperId:string;
+    message:string;
+    //msgType:string;
+    nType:string;
+    mappingElement:string;
+    mappingValue:string;
+    snmpIp:string;
+    email:string;
+    cellNo:string;
+    status:string;
+
+}

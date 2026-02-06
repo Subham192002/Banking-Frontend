@@ -1,0 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+
+import { OutgoingCreditTransferService } from './outgoing-credit-transfer.service';
+
+describe('OutgoingCreditTransferService', () => {
+  let service: OutgoingCreditTransferService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(OutgoingCreditTransferService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});

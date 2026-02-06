@@ -1,0 +1,142 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.updFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i
+              class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'EVENT_CODE.UPDATE' | translate }}</h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="bic">{{ 'EVENT_CODE.CREATE.BIC' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage.bic}}</span>
+                <input type="text" class="form-control" [(ngModel)]="eventPkObj.bic"
+                  [ngClass]="{'warring-input': validationMessage.bic != undefined}" id="idBic" placeholder="{{ 'EVENT_CODE.CREATE.BIC' | translate }}"
+                  value="" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="productId">{{ 'EVENT_CODE.CREATE.PRODUCT_ID' | translate }}</label>
+                <input type="text" class="form-control" [(ngModel)]="eventPkObj.productId"
+                  [ngClass]="{'warring-input': validationMessage.bic != undefined}" id="idProductId"
+                  placeholder="{{ 'EVENT_CODE.CREATE.PRODUCT_ID' | translate }}" value="" readonly>
+
+
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="serviceId">{{ 'EVENT_CODE.CREATE.SERVICE_ID' | translate }}</label>
+                <input type="text" class="form-control" [(ngModel)]="eventPkObj.serviceId"
+                  [ngClass]="{'warring-input': validationMessage.bic != undefined}" id="idServiceId"
+                  placeholder="{{ 'EVENT_CODE.CREATE.SERVICE_ID' | translate }}" value="" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+
+              <div class="form-group">
+                <label for="eventCode">{{ 'EVENT_CODE.CREATE.EVENT_CODE' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage.eventCode}}</span>
+                <input type="text" class="form-control" [(ngModel)]="eventPkObj.eventCode" id="idEventCode"
+                  placeholder="{{ 'EVENT_CODE.CREATE.EVENT_CODE' | translate }}" value="" readonly>
+              </div>
+
+
+            </div>
+          </div>
+          <!-- /.col -->
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="eventCode">{{ 'EVENT_CODE.CREATE.SERVICE_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.serviceName}}</span>
+                <input type="text" class="form-control" [(ngModel)]="eventObj.serviceName"
+                  [ngClass]="{'warring-input': validationMessage.serviceName != undefined}" id="idServiceName"
+                   placeholder="{{ 'EVENT_CODE.CREATE.SERVICE_NAME' | translate }}" value="">
+              </div>
+
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="eventCode">{{ 'EVENT_CODE.CREATE.EVENT_SHORT_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.eventShortName}}</span>
+                <input type="text" class="form-control" [(ngModel)]="eventObj.eventShortName"
+                  [ngClass]="{'warring-input': validationMessage.eventShortName != undefined}" id="idEventShortName"
+                   placeholder="{{ 'EVENT_CODE.CREATE.EVENT_SHORT_NAME' | translate }}" value="">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="logo">{{ 'EVENT_CODE.CREATE.LOGO.LABEL' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.fileName}}</span>
+                <div class="row">
+                  <div class="col-md-9">
+                    <div class="custom-file">
+                      <input type="file" class="custom-file-input" id="idLogo"
+                        [ngClass]="{'warring-input': validationMessage.fileName != undefined}"
+                        (change)="fileDataLoader2($event)">
+                      <label class="custom-file-label" id="idLabel2"
+                        for="idCertificate2">{{ 'EVENT_CODE.CREATE.LOGO.PLACE_HOLDER' | translate }}</label>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <button class="btn btn-primary logoButton"
+                      (click)="fileDownload(2)">{{ 'EVENT_CODE.CREATE.LOGO.BUTTON' | translate }}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="extService">{{ 'EVENT_CODE.CREATE.EXTERNAL_SERVICE' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.externalService}}</span>
+                <input type="text" class="form-control" [(ngModel)]="eventObj.externalService"
+                  [ngClass]="{'warring-input': validationMessage.externalService != undefined}" id="idExternalService"
+                  placeholder="{{ 'EVENT_CODE.CREATE.EXTERNAL_SERVICE' | translate }}" value="">
+              </div>
+            </div>
+            <!-- /.col -->
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="update()">
+            {{ 'BUTTON.UPDATE' | translate }}
+          </button>
+
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="back()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.updFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+</section>

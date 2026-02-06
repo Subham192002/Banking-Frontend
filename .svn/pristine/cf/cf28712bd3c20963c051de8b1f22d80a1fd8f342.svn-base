@@ -1,0 +1,126 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { HttpService } from 'src/app/shared/services/http.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class NotificationDefinitionService {
+
+  constructor(private commonServiceProvider: CommonServiceProvider,private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) {
+
+  }
+
+
+ 
+
+public DeleteNotifDef(notPkObject: any): Observable<any> {
+    //console.log(mqmObject);
+   return Observable.create((observer) => {
+      this._httpService.update<any>(this._app_config_service.getApiService("deleteNotDef").toString(), notPkObject)
+          .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+          }, (error) => {
+              observer.error(error)
+          },
+          () => {
+              observer.complete()
+          });
+   });
+   }
+
+
+   public getUpdateDataById(notObjPk1:any): Observable<any> {
+    return Observable.create((observer) => {
+      // tslint:disable-next-line: max-line-length
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getVerifyDataByIdNotDef").toString()+"?mappingId="+notObjPk1.mappingId+"&versionNumber="+notObjPk1.versionNumber)
+      .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public verifyNotDefinition1(obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("verifyNOTDEF1").toString(),obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public rejectNotDefinition(obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("rejectNOTDefinition").toString(),obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public AddNotifDefinition(groupCre:any): Observable<any> {
+    console.log(groupCre);
+    return Observable.create((observer) => {
+       this._httpService.add<any>(this._app_config_service.getApiService("addNewNotifDefinition").toString(), groupCre)
+           .subscribe((tokenData: any) => {
+               observer.next(tokenData);
+           }, (error) => {
+               observer.error(error)
+           },
+           () => {
+               observer.complete()
+           });
+   });
+}
+
+
+public getUpdateDataById1(notifObjectPk: any): Observable<any> {
+  return Observable.create((observer) => {
+    // tslint:disable-next-line: max-line-length
+    this._httpService.getAll<any>(this._app_config_service.getApiService("getUpdateDataByIdNOTDEF").toString()+"?mappingId="+notifObjectPk.mappingId+"&versionNumber="+notifObjectPk.versionNumber)
+    .subscribe((tokenData: any) => {
+        observer.next(tokenData);
+      }, (error) => {
+        observer.error(error)
+      },
+        () => {
+          observer.complete()
+        });
+  });
+}
+
+
+public updateNotifDef(notifObject1: any): Observable<any> {
+  return Observable.create((observer) => {
+     this._httpService.update<any>(this._app_config_service.getApiService("updateNOTDefinition").toString(), notifObject1)
+         .subscribe((tokenData: any) => {
+             observer.next(tokenData);
+         }, (error) => {
+             observer.error(error)
+         },
+         () => {
+             observer.complete()
+         });
+ });
+}
+}

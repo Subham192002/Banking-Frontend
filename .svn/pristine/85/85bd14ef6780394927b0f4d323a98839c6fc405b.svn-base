@@ -1,0 +1,9 @@
+export class NotificationMessages {
+  dateTime: string;
+  businessDate: string;
+  message: string;
+  endToEndId: string;
+  errorCode: string;
+  reason: string;
+  notificationType: string;
+}

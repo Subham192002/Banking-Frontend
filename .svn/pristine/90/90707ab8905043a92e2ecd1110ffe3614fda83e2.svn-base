@@ -1,0 +1,494 @@
+import { Component, OnInit } from '@angular/core';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { Router } from '@angular/router';
+import { MqmDefinitionService } from '../../services/mqm-definition.service';
+import { MqmDefinition } from '../../models/mqm-definition.model';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { MqmDefinitionEntityPk } from '../../models/mqm-definition-pk.model';
+import { TableConfig } from 'src/app/admin/common/models/table-config.model';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-mqm-landing',
+  templateUrl: './mqm-landing.component.html',
+  styleUrls: ['./mqm-landing.component.css']
+})
+export class MqmLandingComponent implements OnInit {
+
+  // token: any = {};
+  constructor(private mqmDefinitionService: MqmDefinitionService, private toastr: ToastrService ,private _app_config_service: AppConfigurationServiceProvider, private commonServiceProvider: CommonServiceProvider, private router: Router) {
+    this.dataTableUrl =this._app_config_service.getRemoteServiceBaseUrl()+ this._app_config_service.getApiService("getMqmDefinitionTable").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7,8,9";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6,7,8,9";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+    }
+     selectedDataForDelete: any;
+     static obj: MqmLandingComponent;
+     mqmObject: MqmDefinitionEntityPk = new MqmDefinitionEntityPk();
+     selectedRowForDelete: any;
+     mqmDefinitionTable: any;
+     coloumDropdown: boolean = false;
+     dataTableUrl: string;
+     initialHead: HeaderConfig[] = [
+
+       { name: "CON_ID", isSelected: false },
+       { name: "CON_NAME", isSelected: false },
+       { name: "QMANAGER_NAME", isSelected: false },
+       { name: "QNAME", isSelected: false },
+       { name: "QTYPE", isSelected: false },
+       { name: "SERVER_IP", isSelected: false },
+       { name: "PORT", isSelected:false },
+       { name: "RQ_MANAGER_NAME", isSelected:false },
+       { name: "RQ_NAME", isSelected:false},
+       { name: "STATUS", isSelected:false}
+
+     ];
+
+     tabdata = { pageName: "TABNAME.MQM_DEFINITION", url: "/home/parameter/mqmLanding", isPinned: false, isActive: true };
+     tableConfigOb: TableConfig = new TableConfig();
+     currentTabbedMenu: any = [];
+     currentTab: boolean = false;
+
+     screenPermissions: any = {};
+  ngOnInit(): void {
+    MqmLandingComponent.obj = this;
+    this.checkAndGetScreenPermission();
+  }
+
+  omitSpecialChar(event)
+  {
+     var k;
+     k = event.charCode;
+    return((k > 64 && k < 91) || (k > 96 && k < 123) || k == 8 || k == 32 || (k >= 48 && k <= 57));
+  }
+
+  ngAfterViewInit() {
+
+      $('[data-toggle="tooltip"]').tooltip();
+      $(".select2").select2();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.mqmDefinition, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.mqmDefinition, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+
+
+      $('#idConnectionIdSearch').val(decryptedData.connectionId);
+      $('#idConnectionNameSearch').val(decryptedData.connectionName);
+      $("#idMqmStatusSearch").val(decryptedData.status).trigger("change");
+    }
+
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      connectionId: $('#idConnectionIdSearch').val(),
+      status: $('#idMqmStatusSearch').val(),
+      connectionName: $('#idConnectionNameSearch').val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.mqmDefinition, "List");
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.mqmDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+          this.getPageDataFromLocal();
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("MQMDEF").subscribe((item: any) => {
+        if (item.code == undefined) {
+            this.tableConfigOb = item;
+        }
+        this.getMqmDefinition();
+    }, error => {
+
+    }, () => {
+
+    });
+}
+
+  getMqmDefinition(){
+    // var token = this.token;
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+    this.mqmDefinitionTable = $('#idMqmDefinitionList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      // "iDisplayLength": 10,
+      // "aLengthMenu": [[10, 25, 50, 100], [10, 25, 50, 100]],
+      // "sPaginationType": "full_numbers",
+      // "paging": true,
+      "fnServerParams": function (aoData) {
+        var dataString = MqmLandingComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": fnCallback,
+          // "error": function (e) {
+          //   console.log(e.responseJSON);
+          //   MqmLandingComponent.obj.commonServiceProvider.ShowToasts('MQM Definition', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+        });
+      },
+      // "bSort": false,
+      "sDom": 'rt<lp>',
+      "aoColumns": [
+        { "mDataProp": "connectionId", "bSortable": false },
+        { "mDataProp": "connectionName", "bSortable": false, },
+        { "mDataProp": "queueManagerName", "bSortable": false, },
+        { "mDataProp": "queueName", "bSortable": false,},
+        { "mDataProp": "queueType", "bSortable": false,
+
+        "mRender": function(data){
+          if (data == 'R')
+            return "Remote Queue";
+          else if (data == 'L')
+            return "Local Queue";
+          else if (data == 'A')
+            return "Alias Queue";
+          else
+            return "";
+         },
+        },
+        { "mDataProp": "serverIp", "bSortable": false, },
+        { "mDataProp": "port", "bSortable": false, },
+        { "mDataProp": "rQueueManagerName", "bSortable": false, },
+        { "mDataProp": "rQueueName", "bSortable": false, },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'processd')
+              return "Pending Approval";
+            else if (data.toLowerCase() == 'verified')
+              return "Approved";
+            else if (data.toLowerCase() == 'delete')
+              return "Delete Approval";
+          },
+        }
+
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#idMqmDefinitionList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+        //const element = array[index];
+        this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+        //const element = array[index];
+        if (!this.initialHead[index].isSelected) {
+            this.mqmDefinitionTable.column(index).visible(false);
+        } else {
+            this.mqmDefinitionTable.column(index).visible(true);
+        }
+    }
+}
+
+
+  getSearchInputs() {
+    let mqmDefinitionForSearch: MqmDefinition = new MqmDefinition();
+    let mqmDefinitionForSearchPk: MqmDefinitionEntityPk = new MqmDefinitionEntityPk();
+    if ($("#idConnectionIdSearch").val() !== undefined && $("#idConnectionIdSearch").val() !== null && $("#idConnectionIdSearch").val() !== "") {
+      mqmDefinitionForSearchPk.connectionId = $("#idConnectionIdSearch").val();
+    }
+    if ($("#idConnectionNameSearch").val() !== undefined && $("#idConnectionNameSearch").val() !== null && $("#idConnectionNameSearch").val() !== "") {
+      mqmDefinitionForSearch.connectionName = $("#idConnectionNameSearch").val();
+    }
+    if ($("#idMqmStatusSearch").val() !== undefined && $("#idMqmStatusSearch").val() !== null && $("#idMqmStatusSearch").val() !== "") {
+      mqmDefinitionForSearch.status = $("#idMqmStatusSearch").val();
+    }
+    console.log(mqmDefinitionForSearch)
+
+    if (Object.keys(mqmDefinitionForSearch).length > 0 || Object.keys(mqmDefinitionForSearchPk).length > 0) {
+      mqmDefinitionForSearch.mqmDefinitionEntityPk = mqmDefinitionForSearchPk;
+      return JSON.stringify(mqmDefinitionForSearch);
+    }
+    return "";
+
+  }
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.mqmDefinitionTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+        this.mqmDefinitionTable.column(index).visible(true);
+    } else {
+        this.mqmDefinitionTable.column(index).visible(false);
+    }
+
+}
+
+saveChanges(val) {
+  var newOrder = this.mqmDefinitionTable.colReorder.order();
+  let visibilityValues = [];
+  for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+          visibilityValues.push(index);
+      }
+  }
+
+  if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+  }
+  if(visibilityValues.length == 0){
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+  }
+  else{
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "MQMDEF";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig("MQMDEF", this.tableConfigOb).subscribe((item: any) => {
+
+          if (item.code == "SUCCESS") {
+              this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+          } else {
+              this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+          }
+      }, error => {
+
+      }, () => {
+
+      });
+  }
+
+}
+
+  search() {
+    this.mqmDefinitionTable.draw();
+  }
+
+  clear() {
+    $("#idConnectionIdSearch").val('');
+    $("#idConnectionNameSearch").val('');
+    $("#idMqmStatusSearch").val("").change();
+    this.mqmDefinitionTable.draw();
+  }
+
+  createMqm() {
+
+    this.router.navigate(['./home/parameter/mqmCreate']);
+  }
+  updateMqm(){
+    if (this.mqmDefinitionTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+      // this.toastr.info("Please select a record to update.", 'MQM Definition', { positionClass: 'toast-bottom-right' });
+  } else if (this.mqmDefinitionTable.rows('.selected').data().length > 1) {
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+      // this.toastr.warning("Multiple record you can not update.", 'MQM Definition', { positionClass: 'toast-bottom-right' });
+  } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/mqmUpdate");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+      }else{
+        var connectionId = this.mqmDefinitionTable.rows('.selected').data()[0].connectionId;
+        let versionNumber:any = this.mqmDefinitionTable.rows('.selected').data()[0].versionNumber;
+        this.mqmObject.connectionId = connectionId;
+        this.mqmObject.versionNumber = versionNumber;
+        let fileUpdateId = window.btoa(JSON.stringify(this.mqmObject));
+        //let selectedVersionNumber = window.btoa(versionNumber);
+        // this.mqmObject.connectionId = mqmUpdateConId;
+        // this.mqmObject.versionNumber = selectedVersionNumber;
+        this.router.navigate(['./home/parameter/mqmUpdate', fileUpdateId]);
+      }
+    }
+  }
+
+  deleteMqm(){
+    if (this.mqmDefinitionTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+      // this.toastr.info("Please select a record to delete.", 'MQM Definition', { positionClass: 'toast-bottom-right' });
+    } else if (this.mqmDefinitionTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+      // this.toastr.warning("Multiple record you can not delete.", 'MQM Definition', { positionClass: 'toast-bottom-right' });
+    }  else {
+      let status = this.mqmDefinitionTable.rows('.selected').data()[0].status;
+      if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+          this.mqmObject.connectionId = this.mqmDefinitionTable.rows('.selected').data()[0].connectionId;
+          this.mqmObject.versionNumber = this.mqmDefinitionTable.rows('.selected').data()[0].versionNumber;
+        // this.selectedDataForDelete = {
+          //     "versionNumber": this.mqmDefinitionTable.rows('.selected').data()[0].versionNumber,
+          //     "connectionId": this.mqmDefinitionTable.rows('.selected').data()[0].connectionId
+          // }
+          $("#idDeleteMqmModal").modal("show");
+      } else if (status && status.toLowerCase() == "delete") {
+          this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+      }
+
+  }
+    // else {
+    //   this.mqmObject.connectionId = this.mqmDefinitionTable.rows('.selected').data()[0].connectionId;
+    //   $("#idDeleteMqmModal").modal("show");
+    // }
+  }
+
+  cancelDeleteMqm(){
+    $("#idDeleteMqmModal").modal("hide");
+  }
+
+  confirmDeleteMqm(){
+    this.mqmDefinitionService.deleteMqm(this.mqmObject).subscribe((item: any) => {
+      //this.selectedUserIdForDelete = "";
+      $("#idDeleteMqmModal").modal("hide");
+      console.log(item.code);
+      if(item.code == "SUCCESS"){
+      this.commonServiceProvider.ShowToasts('MQM','Sub',item.message,'Success');
+      this.mqmDefinitionTable.draw();
+      }else{
+        this.commonServiceProvider.ShowToasts('MQM','Sub',item.message,'Danger');
+        this.mqmDefinitionTable.draw();
+      }
+     // this.toastr.success(item.message, 'User', { positionClass: 'toast-bottom-right' });
+  }, error => {
+    this.commonServiceProvider.ShowToasts('MQM Definition','MQM',error.message,'Danger');
+  }, () => {
+  });
+  }
+
+  verifyMqm(){
+    var status: any;
+    var selectedConnId: any;
+    var selectedMqmVersion: any;
+
+    if (this.mqmDefinitionTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+      // this.toastr.info("Please select a record to verify.", 'MQM Definition', { positionClass: 'toast-bottom-right' });
+  } else if (this.mqmDefinitionTable.rows('.selected').data().length > 1) {
+    this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+      // this.toastr.warning(" you can not verify Multiple record's.", 'MQM Definition', { positionClass: 'toast-bottom-right' });
+  } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/parameter/mqmVerify");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+      }else{
+        // var connectionId = this.mqmDefinitionTable.rows('.selected').data()[0].connectionId;
+        // let mqmVerifyData = window.btoa(connectionId);
+        selectedConnId = this.mqmDefinitionTable.rows('.selected').data()[0].connectionId;
+        selectedMqmVersion = this.mqmDefinitionTable.rows('.selected').data()[0].versionNumber;
+        status = this.mqmDefinitionTable.rows('.selected').data()[0].status;
+        if (status && status.toLowerCase() == "verified") {
+          this.commonServiceProvider.ShowToasts('MQM', 'Verify', 'Already Verified !', 'Info');
+          return;
+        }else{
+          let conId = window.btoa(selectedConnId);
+          let version =  window.btoa(selectedMqmVersion);
+          this.router.navigate(['./home/parameter/mqmVerify/'+ conId + '/' + version]);
+        }
+      }
+    }
+
+  }
+  get(label) {
+    return 'MQM_DEFINITION.CREATE.' + label;
+  }
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}
+

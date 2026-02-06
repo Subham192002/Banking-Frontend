@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { UpdateExternalErrorcodeComponent } from './update-external-errorcode.component';
+
+describe('UpdateExternalErrorcodeComponent', () => {
+  let component: UpdateExternalErrorcodeComponent;
+  let fixture: ComponentFixture<UpdateExternalErrorcodeComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ UpdateExternalErrorcodeComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(UpdateExternalErrorcodeComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

@@ -1,0 +1,211 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { AlmSystemModel } from '../../models/almSystem-models';
+import { AlmSystemService } from '../../services/alm-system.service';
+declare var jQuery: any;
+declare var $: any;
+@Component({
+  selector: 'app-create-alm-system',
+  templateUrl: './create-alm-system.component.html',
+  styleUrls: ['./create-alm-system.component.css']
+})
+export class CreateAlmSystemComponent implements OnInit {
+
+  constructor(private route: ActivatedRoute, private _app_config_service: AppConfigurationServiceProvider, private router: Router, private toastr: ToastrService, private commonServiceProvider: CommonServiceProvider, private almSystemService: AlmSystemService) { }
+  tabdata = { pageName: "ALMSYS.LABEL.CREATE_ALMSYSTEM", url: "/home/parameter/almCreate", isPinned: false, isActive: true };
+  screenPermissions: any = {};
+  validationMessage: any = {};
+
+  almCreateObj: AlmSystemModel = new AlmSystemModel();
+  channelIds: any = [];
+  productIds: any = [];
+  serviceIds: any = [];
+
+  currencyCode: boolean = false;
+  amount: boolean = false;
+  valueDate: boolean = false;
+  transactionReference: boolean = false;
+  orderingCustomerAccount: boolean = false;
+  benificiaryCustomerAccount: boolean = false;
+  paymentDetails: boolean = false;
+  benBank: boolean = false;
+  result: boolean = false;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+
+
+
+
+
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.almSystem, "Create");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+  savePageDataToLocal() {
+    let saveData =
+    {
+      almCreateObj: this.almCreateObj,
+      currencyCode: this.currencyCode,
+      amount: this.amount,
+      valueDate: this.valueDate,
+      transactionReference: this.transactionReference,
+      orderingCustomerAccount: this.orderingCustomerAccount,
+      benificiaryCustomerAccount: this.benificiaryCustomerAccount,
+      paymentDetails: this.paymentDetails,
+      benBank: this.benBank,
+      result: this.result
+
+
+
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.almSystem, "Create");
+  }
+
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.almSystem).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getproductIds();
+          this.getserviceIds();
+          this.getPageDataFromLocal();
+
+
+          // this.setNgAfterViewOnItCustom();
+        }, 100);
+      }
+    }, error => {
+      //console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.almSystem, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.almCreateObj = decryptedData.almCreateObj;
+
+
+      this.currencyCode = decryptedData.currencyCode;
+      this.amount = decryptedData.amount;
+      this.valueDate = decryptedData.valueDate;
+      this.transactionReference = decryptedData.transactionReference;
+      this.orderingCustomerAccount = decryptedData.orderingCustomerAccount;
+      this.benificiaryCustomerAccount = decryptedData.benificiaryCustomerAccount;
+      this.paymentDetails = decryptedData.paymentDetails;
+      this.benBank = decryptedData.benBank;
+      this.result = decryptedData.result;
+    }
+  }
+
+  clear() {
+    this.currencyCode = false
+    this.amount = false
+    this.valueDate = false
+    this.transactionReference = false
+    this.orderingCustomerAccount = false
+    this.benificiaryCustomerAccount = false
+    this.paymentDetails = false
+    this.benBank = false
+    this.result = false
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/almSystem']);
+    this.validationMessage = {};
+
+  }
+  getproductIds() {
+    this.almSystemService.getproductIds().subscribe((item) => {
+      this.productIds = item;
+    });
+  }
+
+  getserviceIds() {
+    // console.log(this.obpSearchObj)
+    this.almSystemService.getserviceIds().subscribe(
+      (item) => {
+        this.serviceIds = item;
+      }
+    );
+  }
+  create() {
+    this.validationMessage = {};
+    this.almCreateObj.curCode = this.currencyCode ? 'Y' : 'N';
+    this.almCreateObj.transactionAmount = this.amount ? 'Y' : 'N';
+    this.almCreateObj.valueDate = this.valueDate ? 'Y' : 'N';
+    this.almCreateObj.transactionReference = this.transactionReference ? 'Y' : 'N';
+    this.almCreateObj.orderingAccount = this.orderingCustomerAccount ? 'Y' : 'N';
+    this.almCreateObj.benificieryAccount = this.benificiaryCustomerAccount ? 'Y' : 'N';
+    this.almCreateObj.paymentDetail = this.paymentDetails ? 'Y' : 'N';
+    this.almCreateObj.benBankId = this.benBank ? 'Y' : 'N';
+    this.almCreateObj.actionCode = this.result ? 'P' : 'R';
+
+
+    console.log(this.almCreateObj);
+
+    this.almSystemService.CreateAlmSys(this.almCreateObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        // this.clear();
+        this.commonServiceProvider.ShowToasts('Duplicate Check', 'Create', item.message, 'Success');
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('Duplicate Check', 'Create', item.message, 'Danger');
+      }
+    }, error => {
+    }, () => {
+    });
+
+  }
+
+}

@@ -1,0 +1,272 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+          <div class="card-header">
+              <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'STANDING_INST.LABEL.CREATE' | translate }}</h3>
+
+              <div class="card-tools">
+                  <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                      <i class="fas fa-minus"></i>
+                  </button>
+              </div>
+          </div>
+          <!-- /.card-header -->
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                  <div class="form-group">
+                      <label for="billerId">{{ 'STANDING_INST.FORM.BILLER_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.billerId}}</span>
+                      <ng-select #billerName_dropdown [(ngModel)]="standingInstrObj.billerId"
+                      [ngClass]="{'warring-input': validationMessage.billerId != undefined}"
+                      [items]="billerName" bindValue="id" bindLabel="text"
+                      [placeholder]="'STANDING_INST.FORM.BILLER_NAME' | translate"
+
+                      (change)="onBillerNameChange($event)" [searchable]="true">
+
+                          <ng-template ng-header-tmp>
+                              <input class="select-filter-input" type="text" (input)="billerName_dropdown.filter($event.target.value)" />
+                          </ng-template>
+                      </ng-select>
+                  </div>
+              </div>
+
+              <div class="col-md-6">
+                  <div class="form-group">
+                      <label for="billReference">{{ 'STANDING_INST.FORM.BILLER_REFERENCE_NUMBER' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.billReference}}</span>
+                      <input type="text" class="form-control" id="billReference"
+                       [ngClass]="{'warring-input': validationMessage.billReference
+                       != undefined}" [(ngModel)]="standingInstrObj.billReference"[placeholder]="'STANDING_INST.FORM.BILLER_REFERENCE_NUMBER' | translate " value="" value="">
+                  </div>
+              </div>
+              <div class="col-md-6">
+
+                  <div class="form-group">
+                      <label for="startdate" class="float-left">{{ 'STANDING_INST.FORM.START_DATE' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span float-right">{{validationMessage.startDate}}</span>
+                      <input type="text" cibDatepicker class="form-control date-form-control"
+                      readonly [(ngModel)]="standingInstrObj.startDate"
+                      [placeholder]="'STANDING_INST.FORM.START_DATE' | translate"
+                      (dateChange)="onStartDateChange($event)" />
+                  </div>
+              </div>
+              <div class="col-md-6">
+                  <div class="form-group">
+                      <label for="enddate" class="cib-float-left">{{ 'STANDING_INST.FORM.END_DATE' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span cib-float-right">{{validationMessage.endDate}}</span>
+
+                      <input type="text" cibDatepicker class="form-control cib-date-form-control" readonly  [minimumDate]="standingInstrObj.startDate" [(ngModel)]="standingInstrObj.endDate" [placeholder]="'STANDING_INST.FORM.END_DATE' | translate" (dateChange)="onEndDateChange($event)"
+                      />
+                  </div>
+              </div>
+
+              <div class="col-md-6">
+                  <div class="form-group">
+                      <label for="ceilingAmount">{{ 'STANDING_INST.FORM.CEILING_AMOUNT' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.ceilingAmount}}</span>
+                      <input type="text" class="form-control" id="ceilingAmount" [ngClass]="{'warring-input': validationMessage.ceilingAmount != undefined}" [(ngModel)]="standingInstrObj.ceilingAmount" placeholder="{{ 'STANDING_INST.FORM.CEILING_AMOUNT' | translate }}" value="">
+                  </div>
+              </div>
+
+              <div class="col-md-6">
+                  <div class="form-group">
+                      <label for="accountNumber">{{ 'STANDING_INST.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.accountNumber}}</span>
+                      <ng-select #accountNumber [items]="debitAccNoArr" [(ngModel)]="standingInstrObj.accountNumber" [placeholder]="'STANDING_INST.FORM.DEBIT_ACCOUNT_NUMBER' | translate" [searchable]="true" bindLabel="accountNumber" bindValue="accountNumber" class="accountno">
+
+                          <ng-template ng-header-tmp>
+                              <input class="select-filter-input" type="text" (input)="debitAccNoArr.filter($event.target.value)" />
+                          </ng-template>
+                          <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+
+                              <div class=" shadow-none m-0 rounded-0 border-0">
+                                  <div class="card-body p-1">
+                                      <div class="row">
+                                          <div class="col-md-8">
+                                              <p class="m-0 text-capitalize">
+                                                  {{item.accountName}}</p>
+                                              <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                  {{item.accountNumber}}</p>
+                                          </div>
+                                          <div class="col-md-4">
+                                              <p class="m-0 text-capitalize text-muted">
+                                                  Available Balance
+                                              </p>
+                                              <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                  {{item.balanceAmount}} SAR</p>
+                                          </div>
+                                      </div>
+
+                                  </div>
+                              </div>
+                          </ng-template>
+                      </ng-select>
+                  </div>
+              </div>
+
+              <div class="col-md-6">
+                  <div class="form-group">
+                      <label for="retry" class="cib-float-left col-md-12 p-0">{{ 'STANDING_INST.FORM.EMAIL_NOTI' | translate }}</label>
+
+                      <div class="form-check p-0">
+                          <label class="switch switch-mini mt-1 mb-0">
+                              <input type="checkbox" [(ngModel)]="emailNotification"
+                                  id="togBtn2">
+                                  <div class="slider round">
+                                    <span class="slideon" style="left: 23px;">{{ 'BUTTON.YES' | translate }}</span>
+                                    <span class="slideoff" style="left: 64px;">{{ 'BUTTON.NO' | translate }}</span>
+                                  </div>
+                          </label>
+                      </div>
+                  </div>
+              </div>
+
+              <div class="col-md-6">
+                  <div class="form-group">
+                      <label for="retry" class="cib-float-left col-md-12 p-0">{{ 'STANDING_INST.FORM.DEFAULT_NOTI' | translate }}</label>
+
+                      <div class="form-check p-0">
+                          <label class="switch switch-mini mt-1 mb-0">
+                              <input type="checkbox" [(ngModel)]="defaultEmail" id="togBtn22">
+                              <div class="slider round">
+                                  <span
+                                      class="slideon slideon-left">{{ 'BUTTON.YES' | translate }}</span>
+                                  <span
+                                      class="slideoff slideoff-left">{{ 'BUTTON.NO' | translate }}</span>
+                              </div>
+                          </label>
+                      </div>
+                  </div>
+              </div>
+
+              <div class="col-md-6">
+                  <div class="form-group">
+                      <label for="narrative">{{ 'STANDING_INST.FORM.PAYMENT_NARRATIVE' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span">{{validationMessage.narrative}}</span>
+                      <input type="text" class="form-control" id="narrative"
+                      [ngClass]="{'warring-input': validationMessage.narrative != undefined}" [(ngModel)]="standingInstrObj.narrative"
+                       placeholder="{{ 'STANDING_INST.FORM.PAYMENT_NARRATIVE' | translate }}" value="">
+                  </div>
+              </div>
+
+
+
+              <div class="col-md-6" *ngIf="!defaultEmail">
+                  <div class="form-group">
+                      <label for="emailId">{{ 'STANDING_INST.FORM.EMAIL' | translate }}</label>
+                      <span class="error-msg-span">{{validationMessage.emailId}}</span>
+                      <input type="email" class="form-control" id="emailId"
+                       [ngClass]="{'warring-input': validationMessage.emailId != undefined}"
+                       [(ngModel)]="standingInstrObj.emailId"
+                       placeholder="{{ 'STANDING_INST.FORM.EMAIL' | translate }}" value="">
+                  </div>
+              </div>
+
+
+              <div class="col-md-6">
+                  <div class="form-group">
+                      <label for="frequency" class="cib-float-left">{{ 'STANDING_INST.FORM.FREQUENCY' | translate }}<a class="psh-label-requried">*</a></label>
+                      <span class="error-msg-span cib-float-right">{{validationMessage.siFreq}}</span>
+                      <ng-select #siFreq [(ngModel)]="standingInstrObj.siFreq"
+                      [items]="freqencyArr"
+                      [placeholder]="'STANDING_INST.FORM.FREQUENCY' | translate" [searchable]="true"
+                       bindLabel="value" bindValue="id"
+                       (change)="onFrequencyChange()">
+                          <ng-template ng-header-tmp>
+                              <input class="select-filter-input" type="text"
+                              (input)="freqencyArr.filter($event.target.value)" />
+                          </ng-template>
+
+                      </ng-select>
+                  </div>
+              </div>
+              <div class="col-md-6" *ngIf="standingInstrObj.siFreq=='2'">
+                  <div class="form-group">
+                      <label for="specifyDay" class="cib-float-left">{{ 'STANDING_INST.FORM.SPECIFY_DAY' | translate }}</label>
+                      <span class="error-msg-span cib-float-right">{{validationMessage.specifyDay}}</span>
+                      <input type="number" class="form-control" id="specifyDay"
+                       name="" [placeholder]="'STANDING_INST.FORM.SPECIFY_DAY' | translate"
+                       [(ngModel)]="standingInstrObj.specifyDay"
+                       value="" (change)="onDayChange()">
+                  </div>
+              </div>
+              <div class="col-md-6" *ngIf="standingInstrObj.siFreq=='3'">
+                  <div class="form-group">
+
+                      <label for="specifyMonth" class="cib-float-left col-md-12 pl-0">
+                          {{ 'STANDING_INST.FORM.SPECIFY_MONTH_DAY' | translate }}
+                          <span class="error-msg-span cib-float-right " >{{validationMessage.selectedmonth}}</span>
+                          <span class="error-msg-span cib-float-right ">{{validationMessage.selecteddate}}</span>
+                      </label>
+
+                      <div class="col-md-12">
+                          <div class="row">
+                              <div class="col-md-6 p-0">
+                                  <ng-select #specifyMonth [(ngModel)]="standingInstrObj.selectedmonth"
+                                   [items]="months"
+                                   [placeholder]="'COMMONFIELD.SELECT' | translate" [searchable]="true"
+                                   bindLabel="value" bindValue="id" (change)="onMonthChange($event)">
+
+                                      <ng-template ng-header-tmp>
+                                          <input class="select-filter-input" type="text"
+                                          (input)="specifyMonth.filter($event.target.value)" />
+                                      </ng-template>
+                                  </ng-select>
+                              </div>
+                              <div class="col-md-6 p-0">
+                                  <ng-select #specifydd [(ngModel)]="standingInstrObj.selecteddate" [items]="dayArr"
+                                  [placeholder]="'COMMONFIELD.SELECT' | translate" [searchable]="true"
+                                  bindLabel="value" bindValue="value" (change)="onYearDayChange()">
+                                      <ng-template ng-header-tmp>
+                                          <input class="select-filter-input" type="text" (input)="specifydd.filter($event.target.value)" />
+                                      </ng-template>
+                                  </ng-select>
+                              </div>
+                          </div>
+                      </div>
+
+                  </div>
+              </div>
+              <div class="col-md-6">
+                  <div class="form-group">
+                      <label for="nextDebitDate">{{ 'STANDING_INST.FORM.NEXT_DEBIT_DATE' | translate }}</label>
+                      <span class="error-msg-span">{{validationMessage.nextDebitDate}}</span>
+                      <input type="text" class="form-control" id="debit"
+                      [ngClass]="{'warring-input': validationMessage.nextDebitDate != undefined}"
+                       [(ngModel)]="standingInstrObj.nextDebitDate"
+                         placeholder="{{ 'STANDING_INST.FORM.NEXT_DEBIT_DATE' | translate }}"
+                          value="" readonly>
+                  </div>
+              </div>
+          </div>
+          </div>
+          <div class="card-footer clearfix">
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="validateStandingInstruction()">
+
+              {{ 'BUTTON.ADD' | translate}}
+            </button>
+
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+
+              {{ 'BUTTON.CLEAR' | translate}}
+            </button>
+
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+
+              {{ 'BUTTON.LIST' | translate}}
+            </button>
+
+        </div>
+    </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+
+</section>

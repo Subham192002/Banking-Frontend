@@ -1,0 +1,270 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { NwDeftnDetail } from '../../models/network-definition-model';
+import { NwDeftnDetailId } from '../../models/network-definition-id';
+import { NetworkDefinitionService } from '../../services/network-definition.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+
+declare var $: any;
+
+
+@Component({
+  selector: 'app-verify-net-def',
+  templateUrl: './verify-net-def.component.html',
+  styleUrls: ['./verify-net-def.component.css']
+})
+export class VerifyNetDefComponent implements OnInit {
+
+  recordStatus: string;
+  selectedRowForDelete: any;
+  slectedbankId: string = "";
+  selectednetworkId: string = "";
+  selectedVersionNumber: any;
+  selectedservice: string = "";
+  selectedstatus: string = "";
+  nWDeftnDetailObj: NwDeftnDetail = new NwDeftnDetail();
+  nwDeftnDetailIdObj: NwDeftnDetailId = new NwDeftnDetailId();
+  nwDefOldObject: NwDeftnDetail = new NwDeftnDetail();
+  nwDefNewObject: NwDeftnDetail = new NwDeftnDetail();
+  nwDefNewObjectPk: NwDeftnDetailId = new NwDeftnDetailId();
+  nwDefOldObjectPk: NwDeftnDetailId = new NwDeftnDetailId();
+  validationMessage: any;
+  networkPkObj: any;
+
+  tabdata = { pageName: "NWDEFN_DETAIL.VERIFY.LABEL", url: "/home/parameter/verifyNwDeftnDetail", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private commonServiceProvider: CommonServiceProvider, private router: Router, private route: ActivatedRoute, private nwDeftnDetailService: NetworkDefinitionService) {
+
+
+    this.selectednetworkId = window.atob(this.route.snapshot.paramMap.get('networkId'));
+    this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('networkId')
+      + "/" + this.route.snapshot.paramMap.get('versionNumber');
+  }
+
+
+  getNwDefnDetail() {
+    this.validationMessage = {};
+    this.networkPkObj = {};
+    this.networkPkObj = {
+      "networkId": this.selectednetworkId,
+      "versionNumber": this.selectedVersionNumber
+    }
+    this.nwDeftnDetailService.getNwDefnDetailByIdVer(this.networkPkObj).subscribe((item: any) => {
+
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('NetworkDefinition', 'Verify', item.message, 'Danger');
+      } else {
+        console.log(item);
+        if (item.oldObj) {
+          this.nwDefOldObject = item.oldObj;
+
+
+      // this.nWDeftnDetailObj = item;
+      // this.nwDeftnDetailIdObj = item.pshNetSrvPk;
+      if (this.nwDefOldObject.adapterType == 'I') {
+        this.nwDefOldObject.adapterType = 'Internal';
+      } else if (this.nwDefOldObject.adapterType == 'R') {
+        this.nwDefOldObject.adapterType = 'Receive';
+      } else if (this.nwDefOldObject.adapterType == 'E') {
+        this.nwDefOldObject.adapterType = 'External';
+      }
+      if (item.oldObj.pshNetSrvPk) {
+        this.nwDefOldObjectPk = item.oldObj.pshNetSrvPk;
+        this.nwDefOldObject.pshNetSrvPk = this.nwDefOldObjectPk;
+      }
+    }
+    if (item.newObj) {
+       this.nwDefNewObject = item.newObj;
+      // this.nwDefNewObjectPk.networkId = item.newObj.networkId;
+      // this.nwDefNewObject.pshNetSrvPk = this.nwDefNewObjectPk;
+
+      if (this.nwDefNewObject.adapterType == "I") {
+        this.nwDefNewObject.adapterType = "Internal";
+      } else if (this.nwDefNewObject.adapterType == "R") {
+        this.nwDefNewObject.adapterType = "Receive";
+      } else if (this.nwDefNewObject.adapterType == "E") {
+        this.nwDefNewObject.adapterType = "External";
+      }
+
+      if (item.newObj && item.newObj.status) {
+        this.recordStatus = item.newObj.status;
+      }
+      if (item.newObj.pshNetSrvPk) {
+        this.nwDefNewObjectPk = item.newObj.pshNetSrvPk;
+        this.nwDefNewObject.pshNetSrvPk = this.nwDefNewObjectPk;
+      }else{
+        this.nwDefNewObjectPk.networkId = item.newObj.networkId;
+        this.nwDefNewObject.pshNetSrvPk = this.nwDefNewObjectPk;
+      }
+    }
+  }
+}, err => { })
+    //   if (item.code && item.code != 'success') {
+    //     this.commonServiceProvider.ShowToasts('Bic Detail', '', item.message, 'Danger');
+    //   }
+    // }, e => {
+    //   console.log(e);
+    // }, () => {
+    //   // console.log("finally")
+    // });
+
+  }
+
+  verifyNwDeftnDetail() {
+
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.selectedRowForDelete = {};
+      this.selectedRowForDelete = {
+        "networkId": this.selectednetworkId,
+        "versionNumber": this.selectedVersionNumber
+      }
+      this.nwDeftnDetailService.deleteNwDeftnDetail(this.selectedRowForDelete).subscribe((item: any) => {
+        $("#verify-confirmation-modal").modal("hide");
+        this.router.navigate(['./home/parameter/networkDefinition']);
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Network Definition', 'Verify', item.message, 'Success');
+          this.commonServiceProvider.sendMessage("refresh");
+        } else {
+          this.commonServiceProvider.ShowToasts('Network Definition', 'Verify', item.message, 'Danger');
+        }
+
+      }, e => {
+        console.log(e.message);
+        $("#verify-confirmation-modal").modal("hide");
+        this.commonServiceProvider.ShowToasts('Network Definition', 'Delete', "Error In Delete.", 'Danger');
+      }, () => {
+      });
+    }else{
+      var id = {
+        "networkId": this.selectednetworkId,
+        "versionNumber": this.selectedVersionNumber
+      };
+      this.nwDeftnDetailService.verifyNwDeftnDetail(id).subscribe(data => {
+        $("#verify-confirmation-modal").modal("hide");
+        this.router.navigate(['./home/parameter/networkDefinition']);
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Network Definition', 'Verify', data.message, 'Success');
+          this.commonServiceProvider.sendMessage("refresh");
+        } else {
+          this.commonServiceProvider.ShowToasts('Network Definition', 'Verify', data.message, 'Danger');
+        }
+      }, () => {
+        $("#verify-confirmation-modal").modal("hide");
+        console.log('some error')
+      })
+    }
+
+
+
+
+
+    // this.nwDeftnDetailService.verifyNwDeftnDetail(this.nWDeftnDetailObj).subscribe(data => {
+    //   $("#verify-confirmation-modal").modal("hide");
+    //   if (data.code.toLowerCase() == "success") {
+    //     this.commonServiceProvider.ShowToasts('Bic Detail', 'Verify', data.message, 'Success');
+    //   } else {
+    //     this.commonServiceProvider.ShowToasts('Bic Detail', 'Verify', data.message, 'Danger');
+    //   }
+    // }, () => {
+    //   $("#verify-confirmation-modal").modal("hide");
+    //   console.log('some error')
+    // })
+
+
+
+
+  }
+
+  rejectModal() {
+    $("#idRejectNwModal").modal("show");
+  }
+
+
+  backToList() {
+    this.router.navigate(['./home/parameter/networkDefinition']);
+
+  }
+
+  verifyModal() {
+    $("#verify-confirmation-modal").modal("show");
+  }
+
+
+
+ cancelConfirmation() {
+      $("#idRejectNwModal").modal("hide");
+      $("#verify-confirmation-modal").modal("hide");
+
+    }
+
+    rejectNwDefinition() {
+      $("#idRejectNwModal").modal("hide");
+      if (this.selectednetworkId) {
+        var id = {
+          "networkId": this.selectednetworkId,
+          "versionNumber": this.selectedVersionNumber
+        };
+        this.nwDeftnDetailService.rejectNwDefinition(id).subscribe(data => {
+          $("#reject-confirmation-modal").modal("hide");
+          this.router.navigate(['./home/parameter/networkDefinition']);
+          if (data.code.toLowerCase() == "success") {
+            this.commonServiceProvider.ShowToasts('Network Definition', 'Reject', data.message, 'Success');
+          } else {
+            this.commonServiceProvider.ShowToasts('Network Definition', 'Reject', data.message, 'Danger');
+          }
+        }, () => {
+          $("#idRejectNwModal").modal("hide");
+          console.log('some error')
+        })
+      }
+    }
+
+
+
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    $(".select2").select2();
+    $(".select2").select2({ disabled: 'readonly' });
+
+    // this.validationMessage = {};
+    // this.getNwDefnDetail();
+
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.networkDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getNwDefnDetail();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+}

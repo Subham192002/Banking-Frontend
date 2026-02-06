@@ -1,0 +1,199 @@
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { ToastrService } from 'ngx-toastr';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CommonServiceProvider } from './../../../../shared/services/common.service';
+import { ExternalErrorCodeService } from './../../services/external-error-code.service';
+import { ErrorCodePK } from './../../models/error-code-id.model';
+import { ErrorCode } from './../../models/error-code.model';
+import { Component, OnInit } from '@angular/core';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-verify-external-errorcode',
+  templateUrl: './verify-external-errorcode.component.html',
+  styleUrls: ['./verify-external-errorcode.component.css']
+})
+export class VerifyExternalErrorcodeComponent implements OnInit {
+
+  errorCodeOldObj: ErrorCode = new ErrorCode();
+  errorCodeIdOldObj: ErrorCodePK = new ErrorCodePK();
+  errorCodeNewObj: ErrorCode = new ErrorCode();
+  errorCodeIdNewObj: ErrorCodePK = new ErrorCodePK();
+
+  selectedbankId: string;
+  selectedServiceId: string;
+  selectedProductId: string;
+  selectedErrorCode: string;
+  selectedVersionNumber: string;
+  recordStatus: string;
+  selectedRowForDelete: any;
+  screenPermissions: any = {};
+
+  constructor(private externalErrorCodeService: ExternalErrorCodeService,
+    private toastr: ToastrService, private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+
+    this.selectedbankId = window.atob(this.route.snapshot.paramMap.get('bankId'));
+    this.selectedServiceId = window.atob(this.route.snapshot.paramMap.get('serviceId'));
+    this.selectedProductId = window.atob(this.route.snapshot.paramMap.get('productId'));
+    this.selectedErrorCode = window.atob(this.route.snapshot.paramMap.get('errorCode'));
+    this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+
+  }
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  getData() {
+    this.externalErrorCodeService.getToBeVerifiedExternalErrCdData(this.selectedbankId, this.selectedServiceId, this.selectedProductId, this.selectedErrorCode).subscribe(item => {
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('External error Code Detail', 'Verify', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.errorCodeOldObj = item.oldObj;
+          if (item.oldObj.id) {
+            this.errorCodeIdOldObj = item.oldObj.id;
+            this.errorCodeOldObj.id = this.errorCodeIdOldObj;
+          }
+
+        }
+        if (item.newObj) {
+          this.errorCodeNewObj = item.newObj;
+          if (item.newObj && item.newObj.status) {
+            this.recordStatus = item.newObj.status;
+          }
+          if (item.newObj.id) {
+            this.errorCodeIdNewObj = item.newObj.id;
+            this.errorCodeNewObj.id = this.errorCodeIdNewObj;
+          }
+
+        }
+      }
+    }, err => { })
+
+  }
+
+
+  verifyModal() {
+    $("#verify-confirmation-modal").modal("show");
+  }
+  rejectModal() {
+    $("#reject-confirmation-modal").modal("show");
+  }
+
+  backToList() {
+    this.router.navigate(['./home//parameter/externalErrorCode']);
+  }
+
+  cancelConfirmation() {
+    this.selectedRowForDelete = {};
+    $("#verify-confirmation-modal").modal("hide");
+    $("#reject-confirmation-modal").modal("hide");
+  }
+
+
+  verifyExternalErrorCode() {
+    if (this.recordStatus.toLowerCase() == "delete") {
+
+      this.selectedRowForDelete = {};
+      this.selectedRowForDelete = {
+        "bankId": this.selectedbankId,
+        "serviceId": this.selectedServiceId,
+        "productId": this.selectedProductId,
+        "errorCode": this.selectedErrorCode,
+        "versionNumber": this.selectedVersionNumber
+
+
+      }
+      this.externalErrorCodeService.deleteExternalErrorCode(this.selectedRowForDelete).subscribe((item: any) => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('External Error Code Detail', 'Verify', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('External Error Code Detail', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#verify-confirmation-modal").modal("hide");
+        this.commonServiceProvider.ShowToasts('External Error Code Detail', 'Delete', "Error In Delete.", 'Danger');
+      }, () => {
+        console.log("finally")
+      });
+    } else {
+      var id = {
+        "bankId": this.selectedbankId,
+        "serviceId": this.selectedServiceId,
+        "productId": this.selectedProductId,
+        "errorCode": this.selectedErrorCode,
+        "versionNumber": this.selectedVersionNumber
+      };
+
+      this.externalErrorCodeService.verifyExternalErrorCode(id).subscribe(data => {
+        $("#verify-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('External Error Code Detail', 'Verify', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('External Error Code Detail', 'Verify', data.message, 'Danger');
+        }
+      }, () => {
+        $("#verify-confirmation-modal").modal("hide");
+        console.log('some error')
+      })
+    }
+  }
+
+
+  rejectExternalErrorCode() {
+    if (this.selectedbankId && this.selectedServiceId && this.selectedProductId && this.selectedErrorCode) {
+      var id = {
+        "bankId": this.selectedbankId,
+        "productId": this.selectedProductId,
+        "errorCode": this.selectedErrorCode,
+        "serviceId": this.selectedServiceId,
+        "versionNumber": this.selectedVersionNumber
+      };
+      this.externalErrorCodeService.rejectExternalErrorCode(id).subscribe(data => {
+        $("#reject-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('External Error Code Detail', 'Reject', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('External Error Code Detail', 'Reject', data.message, 'Danger');
+        }
+      }, () => {
+        $("#reject-confirmation-modal").modal("hide");
+        console.log('some error')
+      })
+    }
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.externalErrCodeDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          //this.getCountryHeaders();
+          //this.getExternalErrorCodeById();
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+}

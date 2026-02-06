@@ -1,0 +1,862 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{
+            'IN_TRN_ENQ.DISPLAY.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <ul class="ipsh-nav nav nav-pills nav-justified" id="pills-tab" role="tablist">
+            <li class="nav-item" (click)="getAddInfo()">
+              <a class="nav-link no-left-margin active" id="pills-message-tab" data-toggle="pill" href="#pills-message"
+                role="tab" aria-controls="pills-message" aria-selected="true">{{
+                'IN_TRN_ENQ.DISPLAY.TAB_1' | translate }}</a>
+            </li>
+            <li class="nav-item" (click)="getAccountDetails()">
+              <a class="nav-link" id="pills-account-tab" data-toggle="pill" href="#pills-account" role="tab"
+                aria-controls="pills-account" aria-selected="false">{{
+                'IN_TRN_ENQ.DISPLAY.TAB_2' | translate }}</a>
+            </li>
+            <li class="nav-item" (click)="getEvents()">
+              <a class="nav-link" id="pills-events-tab" data-toggle="pill" href="#pills-events" role="tab"
+                aria-controls="pills-events" aria-selected="false">{{
+                'IN_TRN_ENQ.DISPLAY.TAB_3' | translate }}</a>
+            </li>
+            <li class="nav-item" (click)="getAddInfo()">
+              <a class="nav-link" id="pills-other-tab" data-toggle="pill" href="#pills-other" role="tab"
+                aria-controls="pills-other" aria-selected="false">{{
+                'IN_TRN_ENQ.DISPLAY.TAB_4' | translate }}</a>
+            </li>
+          </ul>
+          <div class="ipsh-tab-content tab-content" id="pills-tabContent">
+            <div class="tab-pane fade show active" id="pills-message" role="tabpanel"
+              aria-labelledby="pills-message-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_TRN_ENQ.DISPLAY.LABEL_OUTPAY' | translate }}
+                            </legend>
+
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.EXT_REF' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.externalRef}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.PSH_REFERNCE' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">{{dataObj.id?.pshReference}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.BANK_ID' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-5">
+                                    {{dataObj.id?.bankId}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.TRN_AMOUNT' | translate }}</dt>
+                                  <dd class="col-sm-5" *ngIf="dataObj.transactionAmount">
+                                    {{amountFormat(dataObj.transactionAmount)+" "+dataObj.currencyCode}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.VALUE_DATE' | translate }}</dt>
+                                  <dd class="col-sm-7" *ngIf="dataObj.valueDate">{{dateFormat(dataObj.valueDate)}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.DEBIT_DATE' | translate }}</dt>
+                                  <dd class="col-sm-7" *ngIf="dataObj.debitDate">{{dateFormat(dataObj.debitDate)}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.PROXY_REF' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.proxyRef}}
+                                  </dd>
+
+
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.CUST_REF' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.customerReference}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.BANK_REF' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.bankReference}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.NETWORK' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.network}}
+                                  </dd>
+                                  <dt class="col-sm-5" *ngIf="dataObj.status">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.STATUS' | translate }}</dt>
+                                  <dd class="col-sm-7" *ngIf="dataObj.status">{{dataObj.status}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.STATUS_DCR' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.statusDcr}}
+                                  </dd>
+
+                                  
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ERROR_CODE' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.errorCode}}
+                                  </dd>
+                                  
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_TRN_ENQ.DISPLAY.LABEL_RECIVED_INFO' | translate }}
+                            </legend>
+
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row mb-0">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.DEP' | translate }}</dt>
+
+                                  <dd class="col-sm-7">
+                                    <div class="form-group mb-0">
+                                      <span class="error-msg-span">{{validationMessage.dep}}</span>
+                                      <input type="text" class="form-control input-height" [(ngModel)]="dataObj.dep"
+                                        [placeholder]="'IN_TRN_ENQ.DISPLAY.DEP' | translate " value="">
+                                    </div>
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.TRN_CCY' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dataObj.currencyCode}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.RPR_CODE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dataObj.repairReasonCode}}
+                                  </dd>
+                                  <!-- <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.NOTES' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    <div class="form-group mb-0">
+                                      <span class="error-msg-span">{{validationMessage.notes}}</span>
+                                      <textarea type="text" class="form-control" [(ngModel)]="dataObj.notes"
+                                        [placeholder]="'IN_TRN_ENQ.DISPLAY.NOTES' | translate " value="">
+                                        </textarea>
+                                    </div>
+                                  </dd> -->
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row mb-0">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ACT_ACC' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    <div class="form-group mb-0">
+                                      <span class="error-msg-span">{{validationMessage.beneficiaryCustomerAccount}}</span>
+                                      <input type="text" class="form-control input-height"
+                                        [(ngModel)]="dataObj.beneficiaryCustomerAccount" (change)="getActualAccount()"
+                                        [ngClass]="{'warring-input': validationMessage.beneficiaryCustomerAccount != undefined}"
+                                        [placeholder]="'IN_TRN_ENQ.DISPLAY.ACT_ACC' | translate " value="" [readonly]=actualAccReadOnlyFlag>
+                                    </div>
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.EX_RATE' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{amountFormat(dataObj.exchangeRate)}}
+                                  </dd>
+                                  <dt class="col-sm-5 padding-sec mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.RPR_DCR' | translate }}</dt>
+                                  <dd class="col-sm-7 padding-sec">
+                                    {{dataObj.repairReasonDcr}}
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-md-12">
+                                <dl class="row">
+                                  <dt class="col-sm-3 custom-3 padding-sec mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.NOTES' | translate }}</dt>
+                                  <dd class="col-sm-9 custom-9 padding-sec">
+                                    <div class="form-group mb-0">
+                                      <span class="error-msg-span">{{validationMessage.notes}}</span>
+                                      <textarea type="text" class="form-control" [(ngModel)]="dataObj.notes"
+                                        [placeholder]="'IN_TRN_ENQ.DISPLAY.NOTES' | translate " value="">
+                                        </textarea>
+                                    </div>
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+
+
+                      <div class="row">
+                        <div class="col-md-6">
+                          <dl class="row mb-0">
+                            <dt class="col-sm-5 mb-2">
+                              {{ 'IN_TRN_ENQ.DISPLAY.SERVICE_ID' | translate }}</dt>
+                            <dd class="col-sm-7">
+                              <div class="form-group mb-0">
+                                  <ng-select #serviceIds [placeholder]="'IN_TRN_ENQ.DISPLAY.SERVICE_ID' | translate"
+                                    id="serviceIds_dropdown" name="serviceIds" [(ngModel)]="dataObj.serviceId"
+                                    [items]="serviceIdsList">
+                                    <ng-template ng-header-tmp>
+                                      <input class="select-filter-input" type="text"
+                                        (input)="serviceIds.filter($event.target.value)" />
+                                    </ng-template>
+                                  </ng-select>
+                              </div>
+                            </dd>
+                          </dl>
+                          </div>
+                            <div class="col-md-6">
+                              <dl class="row mb-0">
+                                <dt class="col-sm-5 mb-2">
+                                  {{ 'IN_TRN_ENQ.DISPLAY.PRODUCT_ID' | translate }}</dt>
+
+                                <dd class="col-sm-7">
+                                  <div class="form-group mb-0">
+                                    <ng-select #productIds [placeholder]="'IN_TRN_ENQ.DISPLAY.PRODUCT_ID' | translate"
+                                    id="productIds_dropdown" name="productIds" [(ngModel)]="dataObj.productId"
+                                    [items]="ProductIdList">
+                                    <ng-template ng-header-tmp>
+                                      <input class="select-filter-input" type="text"
+                                        (input)="productIds.filter($event.target.value)" />
+                                    </ng-template>
+                                  </ng-select>
+                                  </div>
+                                </dd>
+                              </dl>
+                              </div>
+                            </div>
+
+
+
+                          </fieldset>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_TRN_ENQ.DISPLAY.LABEL_ACT_INFO' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ACT_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{actObj.accountHolderName}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ACT_ADD2' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{actObj.orderingInstiDet2}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ACT_ADD4' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{actObj.orderingInstiDet4}}
+                                  </dd>
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ACT_ADD1' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{actObj.orderingInstiDet1}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ACT_ADD3' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{actObj.orderingInstiDet3}}
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_TRN_ENQ.DISPLAY.LABEL_CUST_INFO' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.CUST_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7 mb-2">
+                                    {{dataObj.orderingCustomerName}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.CUST_ADD1' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.orderingCustomerDet1}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.CUST_ADD3' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.orderingCustomerDet3}}
+                                  </dd>
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.CUST_ACC_NO' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.orderingCustomerAccount}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.CUST_ADD2' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.orderingCustomerDet2}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.CUST_INST_BIC' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.orderingInstitutionBic}}
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                      <!-- <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_TRN_ENQ.DISPLAY.LABEL_BEN_INFO' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row">
+
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div> -->
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_TRN_ENQ.DISPLAY.LABEL_ACTUAL_INFO' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.BEN_CUST_NAME' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.beneficiaryCustomerName}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.BEN_BANK_ACC' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.beneficiaryCustomerAccount}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.BEN_ADD2' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.beneficiaryCustomerAdd2}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.PRODUCT_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.productId}}
+                                  </dd>
+
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.CHARGE' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{amountFormat(dataObj.charge)}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ACC_INST_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.accountWithInstitutionId}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ACC_INST_DET1' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.accountWithInstitutionDet1}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ACC_INST_DET3' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.accountWithInstitutionDet2}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.PAY_DET_1' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.paymentDetail1}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.PAY_DET_3' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.paymentDetail3}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.S2R_INFO_1' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.senderToReceiverInfo1}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.S2R_INFO_3' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.senderToReceiverInfo3}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.S2R_INFO_5' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.senderToReceiverInfo5}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ADD_INFO_1' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.additionalInfo1}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ADD_INFO_3' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.additionalInfo3}}
+                                  </dd>
+                                </dl>
+                              </div>
+                              <div class="col-md-6">
+                                <dl class="row">
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.BEN_BANK_CODE' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.beneficiaryBankCode}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.BEN_ADD1' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.beneficiaryCustomerAdd1}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.BEN_ADD3' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.beneficiaryCustomerAdd3}}
+                                  </dd>
+
+                                 <!--  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.CHANNEL_ID' | translate }}
+                                  </dt>
+                                  <dd class="col-sm-7">{{dataObj.id?.channelId}}
+                                  </dd> -->
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.SERVICE_ID' | translate }}</dt>
+                                  <dd class="col-sm-7">{{dataObj.serviceId}}
+                                  </dd>
+
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.VAT' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{amountFormat(dataObj.vat)}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ACC_INST_BIC' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.orderingInstitutionBic}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ACC_INST_DET2' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.accountWithInstitutionDet2}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.PP' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.purposeOfThePayment}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.PAY_DET_2' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.paymentDetail1}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.PAY_DET_4' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.paymentDetail1}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.S2R_INFO_2' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.senderToReceiverInfo2}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.S2R_INFO_4' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.senderToReceiverInfo4}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.S2R_INFO_6' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.senderToReceiverInfo6}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ADD_INFO_2' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.additionalInfo2}}
+                                  </dd>
+                                  <dt class="col-sm-5 mb-2">
+                                    {{ 'IN_TRN_ENQ.DISPLAY.ADD_INFO_4' | translate }}</dt>
+                                  <dd class="col-sm-7">
+                                    {{dataObj.additionalInfo4}}
+                                  </dd>
+                                </dl>
+                              </div>
+                            </div>
+                          </fieldset>
+                          <div class="card-footer clearfix">
+                            <button *ngIf="showCompleteButton" type="button" class="btn btn-secondary action-btn float-right" (click)="complete()">
+                              {{ 'BUTTON.COMPLETE' | translate }}
+                            </button>
+                            <button *ngIf="showButton && screenPermissions.updFl == 'Y'" type="button" class="btn btn-secondary action-btn float-right" (click)="return()">
+                              {{ 'BUTTON.RETURN' | translate }}
+                            </button>
+                            <button *ngIf="showButton && screenPermissions.verFl == 'Y'"  type="button" class="btn btn-secondary action-btn float-right" (click)="verify()">
+                              {{ 'BUTTON.VERIFY' | translate }}
+                            </button>
+                            <button *ngIf="showUpdateButton && screenPermissions.updFl == 'Y'" type="button" class="btn btn-primary action-btn float-right" (click)="save()">
+                              {{ 'BUTTON.UPDATE' | translate }}
+                            </button>
+                            <button type="button" class="btn btn-primary action-btn float-right" (click)="next()">
+                              {{ 'BUTTON.NEXT' | translate }}
+                            </button>
+                            <button type="button" class="btn btn-primary action-btn float-right" (click)="previous()">
+                              {{ 'BUTTON.PREVIOUS' | translate }}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal fade" data-backdrop="static" id="verify-confirmation-modal" tabindex="-1" role="dialog">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h4 class="modal-title">{{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.VERIFY.LABEL' | translate }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                  </div>
+                  <div class="modal-body">
+                    <p> {{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+                      (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="verifyIncomingPayment()">
+                      {{ 'BUTTON.YES' | translate }}</button>
+                  </div>
+                </div>
+                <!-- /.modal-content -->
+              </div>
+              <!-- /.modal-dialog -->
+            </div>
+            <!-- complete modal -->
+            <div class="modal fade" data-backdrop="static" id="complete-confirmation-modal" tabindex="-1" role="dialog">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h4 class="modal-title">{{ 'INCOMING_TRANSACTION.MODAL.COMPLETE.LABEL' | translate }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                  </div>
+                  <div class="modal-body">
+                    <p> {{ 'INCOMING_TRANSACTION.MODAL.COMPLETE.CONFIRMATION' | translate }}</p>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+                      (click)="cancelCompleteConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="completeIncomingPayment()">
+                      {{ 'BUTTON.YES' | translate }}</button>
+                  </div>
+                </div>
+                <!-- /.modal-content -->
+              </div>
+              <!-- /.modal-dialog -->
+            </div>
+
+            <div class="modal fade" data-backdrop="static" id="return-confirmation-modal" tabindex="-1" role="dialog">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h4 class="modal-title">{{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.RETURN.LABEL' | translate }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                  </div>
+                  <div class="modal-body">
+                    <p> {{ 'OUTGOING_CREDIT_TRANSACTION.MODAL.RETURN.CONFIRMATION' | translate }}</p>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+                      (click)="cancelReturnConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="returnIncomingPayment()">
+                      {{ 'BUTTON.YES' | translate }}</button>
+                  </div>
+                </div>
+                <!-- /.modal-content -->
+              </div>
+              <!-- /.modal-dialog -->
+            </div>
+
+            <div class="tab-pane fade" id="pills-account" role="tabpanel" aria-labelledby="pills-account-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_TRN_ENQ.DISPLAY.LABEL_TAB2' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="table-responsive">
+                                <table id="standinPaymentsList"
+                                  class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                                  <thead id="id-table-head">
+                                    <tr>
+                                      <th *ngFor="let head of initialHead">{{ get(head.name) | translate }}</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr *ngFor="let item of accountDataObj">
+                                      <td>{{item.transRef}}</td>
+                                      <td>{{item.bankRef}}</td>
+                                      <td>{{item.accountNumber}}</td>
+                                      <td>{{item.transactionDate}}</td>
+                                      <td>{{item.curCode}}</td>
+                                      <td>{{amountFormat(item.transactionAmount)}}</td>
+                                      <td><span class="badge badge-success" *ngIf="item.crdrFlag=='C'">Credited</span>
+                                        <span class="badge badge-danger badge-debit" *ngIf="item.crdrFlag=='D'">
+                                          Debited</span>
+                                      </td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="pills-events" role="tabpanel" aria-labelledby="pills-events-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_TRN_ENQ.DISPLAY.LABEL_TAB3' | translate }}
+                            </legend>
+                            <div class="row">
+                              <table class="table" id="idEventsPsrTable">
+                                <thead>
+                                  <tr>
+                                    <th scope="col"> </th>
+                                    <th scope="col">{{
+                                      'IN_TRN_ENQ.DISPLAY.PSR_TIME' | translate }}</th>
+                                    <th scope="col">{{
+                                      'IN_TRN_ENQ.DISPLAY.PSR_ID' | translate }}</th>
+                                    <th scope="col">{{
+                                      'IN_TRN_ENQ.DISPLAY.EVENT_DCR' | translate }}</th>
+                                    <th scope="col">{{
+                                      'IN_TRN_ENQ.DISPLAY.EVENT_ID' | translate }}</th>
+                                    <th scope="col">{{
+                                      'IN_TRN_ENQ.DISPLAY.PSR_DCR' | translate }}</th>
+                                    <th scope="col">{{
+                                      'IN_TRN_ENQ.DISPLAY.ESB_MESSAGE' | translate }}</th>
+                                    <th scope="col">{{
+                                      'IN_TRN_ENQ.DISPLAY.RES_STATUS' | translate }}</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr *ngFor="let ps of eventDataObj" (click)="selectRow(ps)">
+                                    <th scope="row" style="padding: 0;"><img [src]="ps.icon" style="width: 28px;"></th>
+                                    <td>{{formatDateTime(ps.psrDatetime)}}</td>
+                                    <td>{{ps.id.psrId}}</td>
+                                    <td>{{ps.eventDcr}}</td>
+                                    <td>{{ps.id.eventId}}</td>
+                                    <td>{{ps.psrDcreng}}</td>
+                                    <td>{{formatEsbMessage(ps.msgFile)}}</td>
+                                    <td><span class="badge badge-primary"
+                                      [class.ipsh-badge-success]="ps.respStatus && ps.respStatus.toUpperCase() == 'SUCCESS'"
+                                      [class.ipsh-badge-reject]="!ps.respStatus || ps.respStatus.toUpperCase() != 'SUCCESS'">{{ps.respStatus}}</span>
+                                  </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="pills-other" role="tabpanel" aria-labelledby="pills-other-tab">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="card ipsh-card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="    width: auto;
+
+                                                font-size: 1.2rem;">
+                              {{ 'IN_TRN_ENQ.DISPLAY.LABEL_TAB4' | translate }}
+                            </legend>
+                            <div class="row">
+                              <textarea readonly  cols="30" rows="30" style="height: 100%;width: 100%;">{{additionalInfo}}</textarea>
+                          </div>
+                          </fieldset>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" *ngIf="downloadBtnVisiblity"  class="btn btn-secondary action-btn float-right" (click)="downloadEventMessage()">
+            {{ 'BUTTON.DOWNLOAD' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

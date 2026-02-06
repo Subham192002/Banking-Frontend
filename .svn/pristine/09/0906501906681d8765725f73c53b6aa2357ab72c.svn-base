@@ -1,0 +1,465 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+
+    <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{
+                        'INTERBK_PAY.VERIFY.LABEL' | translate}}</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="bankId">{{ 'INTERBK_PAY.CREATE.BIC' | translate}}</label>
+                                <input readonly type="text" class="form-control" [(ngModel)]="interObj.bankId">
+                            </div>
+                        </div> -->
+
+                        <div class="col-md-6">
+                          <div class="form-group">
+                              <label for="">{{ 'INTERBK_PAY.CREATE.SERVICE_ID' | translate}}</label>
+                              <input readonly type="text" class="form-control" [(ngModel)]="interObj.serviceCode"
+                              [placeholder]="'INTERBK_PAY.CREATE.SERVICE_ID' | translate">
+                          </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <!-- <div class="form-group">
+                                <label for="bankId">{{ 'INTERBK_PAY.CREATE.AMOUNT' | translate}}</label>
+                                <input readonly type="text" class="form-control"
+                                [placeholder]="'INTERBK_PAY.CREATE.AMOUNT' | translate" [(ngModel)]="interObj.transactionAmount">
+                            </div> -->
+                            <div class="form-group" *ngIf="transactionAmountFlag!='true'" >
+                              <label for="bankId">{{ 'INTERBK_PAY.CREATE.AMOUNT' | translate}}</label>
+                              <input readonly type="text" class="form-control" [(ngModel)]="interObj.transactionAmount"
+                              [placeholder]="'INTERBK_PAY.CREATE.AMOUNT' | translate">
+                          </div>
+                          <div class="form-group" *ngIf="transactionAmountFlag=='true'">
+                            <label for="bankId">{{ 'INTERBK_PAY.CREATE.AMOUNT' | translate}}</label>
+                            <span class="error-msg-span">{{validationMessage?.transactionAmount}}</span>
+                            <input  type="text"
+                            [ngClass]="{'warring-input': validationMessage?.transactionAmount != undefined}"class="form-control" class="form-control" [(ngModel)]="intPayVerifyObj.transactionAmount"
+                            [placeholder]="'INTERBK_PAY.CREATE.AMOUNT' | translate">
+                        </div>
+                        </div>
+
+                        <div class="col-md-6">
+                          <div class="form-group">
+                              <label for="">{{ 'INTERBK_PAY.CREATE.PAYMENT_PRIORITY' | translate}}</label>
+                              <input readonly type="text" class="form-control" [(ngModel)]="sbFlag"
+                              [placeholder]="'INTERBK_PAY.CREATE.PAYMENT_PRIORITY' | translate">
+                          </div>
+                      </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="custRef">{{ 'INTERBK_PAY.CREATE.CUST_REF' | translate}}</label>
+                                <input readonly type="text" class="form-control" [(ngModel)]="interObj.transactionReference"
+                                [placeholder]="'INTERBK_PAY.CREATE.CUST_REF' | translate"  id="idCustRef" placeholder="Customer Reference" value="">
+                            </div>
+                        </div>
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="sbFlag">{{ 'INTERBK_PAY.CREATE.PAYMENT_MODE' | translate}}</label>
+                                <input readonly type="text" class="form-control" [(ngModel)]="sbFlag">
+                            </div>
+                        </div> -->
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="bankId">{{ 'INTERBK_PAY.CREATE.CUR_CODE' | translate}}</label>
+                                <input readonly type="text" class="form-control" [(ngModel)]="interObj.currencyCode">
+                            </div>
+                        </div> -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="relatedReference">{{ 'INTERBK_PAY.CREATE.RELATED_REF' | translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.relatedReference"
+                                [placeholder]="'INTERBK_PAY.CREATE.RELATED_REF' | translate" [readOnly]=true>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="valueDate">{{'INTERBK_PAY.CREATE.VALUE_DATE' | translate}}</label>
+                                <input readonly type="text" class="form-control"
+                                [placeholder]="'INTERBK_PAY.CREATE.VALUE_DATE' | translate" [(ngModel)]="interObj.valueDate" id="idValueDate"
+                                    >
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="bankId">{{ 'INTERBK_PAY.CREATE.ORDR_IST_ACCOUNT' | translate}}</label>
+                                <input readonly type="text" class="form-control" [(ngModel)]="interObj.orderingInstiAccount"
+                                [placeholder]="'INTERBK_PAY.CREATE.ORDR_IST_ACCOUNT' | translate">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="form-group">
+                              <label for="valueDate">{{'INTERBK_PAY.CREATE.ORDR_IST_BIC' | translate}}</label>
+                              <input readonly type="text" class="form-control" [(ngModel)]="interObj.orderingInstitutioBic"
+                              [placeholder]="'INTERBK_PAY.CREATE.ORDR_IST_BIC' | translate"  >
+                          </div>
+                      </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="bankId">{{ 'INTERBK_PAY.CREATE.ORDR_IST_NAME' | translate}}</label>
+                                <input readonly type="text" class="form-control" [(ngModel)]="interObj.orderingInstiName"
+                                [placeholder]="'INTERBK_PAY.CREATE.ORDR_IST_NAME' | translate">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="orderingInstiDet1">{{ 'INTERBK_PAY.CREATE.ORDR_IST_DET1' |
+                                    translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.orderingInstiDet1"
+                                [placeholder]="'INTERBK_PAY.CREATE.ORDR_IST_DET1' | translate"  [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="orderingInstiDet2">{{ 'INTERBK_PAY.CREATE.ORDR_IST_DET2' |
+                                    translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.orderingInstiDet2"
+                                [placeholder]="'INTERBK_PAY.CREATE.ORDR_IST_DET2' | translate"  [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="orderingInstiDet3">{{ 'INTERBK_PAY.CREATE.ORDR_IST_DET3' |
+                                    translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.orderingInstiDet3"
+                                [placeholder]="'INTERBK_PAY.CREATE.ORDR_IST_DET3' | translate" [readonly]=true>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="beneficiaryAccount">{{ 'INTERBK_PAY.CREATE.BEN_ACC_NUM' | translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.beneficiaryAccount"
+                                    [placeholder]="'INTERBK_PAY.CREATE.BEN_ACC_NUM' | translate" [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="beneficiaryBankBic">{{ 'INTERBK_PAY.CREATE.BEN_BANK_CODE' | translate}}</label>
+                                <input readonly type="text" class="form-control"
+                                 [placeholder]="'INTERBK_PAY.CREATE.BEN_BANK_CODE' | translate" [(ngModel)]="interObj.beneficiaryBankCode">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                          <div class="form-group">
+                              <label for="beneficiaryAccount">{{ 'INTERBK_PAY.CREATE.BEN_BIC' | translate}}</label>
+                              <input type="text" class="form-control" [(ngModel)]="interObj.beneficiaryBankBic"
+                                  [placeholder]="'INTERBK_PAY.CREATE.BEN_BIC' | translate" [readonly]=true>
+                          </div>
+                      </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="beneficiaryInstiAdd1">{{ 'INTERBK_PAY.CREATE.BEN_ADD1' | translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.beneficiaryInstiAdd1"
+                                [placeholder]="'INTERBK_PAY.CREATE.BEN_ADD1' | translate" [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="beneficiaryInstiAdd2">{{ 'INTERBK_PAY.CREATE.BEN_ADD2' | translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.beneficiaryInstiAdd2"
+                                [placeholder]="'INTERBK_PAY.CREATE.BEN_ADD2' | translate" [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="beneficiaryInstiAdd3">{{ 'INTERBK_PAY.CREATE.BEN_ADD3' | translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.beneficiaryInstiAdd3"
+                                [placeholder]="'INTERBK_PAY.CREATE.BEN_ADD3' | translate" [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="beneficiaryInstiAdd4">{{ 'INTERBK_PAY.CREATE.BEN_ADD4' | translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.beneficiaryInstiAdd4"
+                                [placeholder]="'INTERBK_PAY.CREATE.BEN_ADD4' | translate" [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-12 mb-4">
+                            <fieldset class="ipsh-fieldset" style="
+                                                  min-width: 0;
+                                                  padding: 0.5rem;
+                                                  margin: 0;
+                                                  border: 1px solid #c7c7c7; ">
+                              <legend style="width: auto; font-size: 1.2rem;">
+                                {{ 'INTERBK_PAY.CREATE.57A' | translate }}
+                              </legend>
+                              <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="accountWithInstitutionIdA">{{ 'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_AC_A' | translate}}</label>
+                                        <!-- <span class="error-msg-span" *ngIf="!isReadOnly57A">{{validationMessage.accountWithInstitutionId}}</span>  -->
+                                        <input type="text" class="form-control" [(ngModel)]="accountWithInstitutionIdA"
+
+                                            [placeholder]="'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_AC_A' | translate"
+                                        value=""  [readonly]=true>
+                                    </div>
+
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="accountWithInstitutionBic">{{ 'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_I_BIC' | translate}}</label>
+                                        <!-- <span class="error-msg-span">{{validationMessage.accountWithInstitutionBic}}</span>  -->
+                                        <input type="text" class="form-control" [(ngModel)]="interObj.accountWithInstitutionBic"
+
+                                            [placeholder]="'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_I_BIC' | translate"
+                                        value="" [readonly]=true>
+                                    </div>
+                                </div>
+                              </div>
+                            </fieldset>
+                        </div>
+                        <div class="col-md-12 mb-4">
+                            <fieldset class="ipsh-fieldset" style="
+                                                  min-width: 0;
+                                                  padding: 0.5rem;
+                                                  margin: 0;
+                                                  border: 1px solid #c7c7c7; ">
+                              <legend style="width: auto; font-size: 1.2rem;">
+                                {{ 'INTERBK_PAY.CREATE.57D' | translate }}
+                              </legend>
+                              <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="accountWithInstitutionIdD">{{ 'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_AC_D' | translate}}</label>
+                                        <!-- <span class="error-msg-span" *ngIf="!isReadOnly57D">{{validationMessage.accountWithInstitutionId}}</span>  -->
+                                        <input type="text" class="form-control" [(ngModel)]="accountWithInstitutionIdD"
+
+                                            [placeholder]="'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_AC_D' | translate"
+                                        value="" [readonly]=true>
+                                    </div>
+
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="accountWithInstitutionName">{{ 'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_NAME' | translate}}</label>
+                                        <!-- <span class="error-msg-span">{{validationMessage.accountWithInstitutionName}}</span>  -->
+                                        <input type="text" class="form-control" [(ngModel)]="interObj.accountWithInstitutionName"
+
+                                            [placeholder]="'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_NAME' | translate"
+                                        value="" [readonly]=true>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="accountWithInstitutionDet1">{{ 'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_ADD1' | translate}}</label>
+                                        <!-- <span class="error-msg-span">{{validationMessage.accountWithInstitutionDet1}}</span>  -->
+                                        <input type="text" class="form-control" [(ngModel)]="interObj.accountWithInstitutionDet1"
+
+                                            [placeholder]="'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_ADD1' | translate"
+                                        value="" [readonly]=true>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="accountWithInstitutionDet2">{{ 'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_ADD2' | translate}}</label>
+                                        <!-- <span class="error-msg-span">{{validationMessage.accountWithInstitutionDet2}}</span>  -->
+                                        <input type="text" class="form-control" [(ngModel)]="interObj.accountWithInstitutionDet2"
+
+                                            [placeholder]="'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_ADD2' | translate"
+                                        value="" [readonly]=true>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="accountWithInstitutionDet3">{{ 'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_ADD3' | translate}}</label>
+                                        <!-- <span class="error-msg-span">{{validationMessage.accountWithInstitutionDet3}}</span>  -->
+                                        <input type="text" class="form-control" [(ngModel)]="interObj.accountWithInstitutionDet3"
+
+                                            [placeholder]="'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_ADD3' | translate"
+                                        value="" [readonly]=true>
+                                    </div>
+                                </div>
+                              </div>
+                            </fieldset>
+                        </div>
+
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="accountWithInstitutionBic">{{ 'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_BIC' |
+                                    translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.accountWithInstitutionBic"
+                                [placeholder]="'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_BIC' | translate" [readonly]=true>
+                            </div>
+                        </div> -->
+
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="accountWithInstitutionDet1">{{ 'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_DET1'
+                                    | translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.accountWithInstitutionDet1"
+                                [placeholder]="'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_DET1' | translate" [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="accountWithInstitutionDet2">{{ 'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_DET2'
+                                    | translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.accountWithInstitutionDet2"
+                                [placeholder]="'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_DET2' | translate" [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="accountWithInstitutionDet3">{{ 'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_DET3'
+                                    | translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.accountWithInstitutionDet3"
+                                [placeholder]="'INTERBK_PAY.CREATE.ACCOUNT_WITH_INSTI_DET3' | translate" [readonly]=true>
+                            </div>
+                        </div> -->
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="senderToReceiverInfo1">{{ 'INTERBK_PAY.CREATE.SENDER_2_REC_INFO1' |
+                                    translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.senderToReceiverInfo1"
+                                [placeholder]="'INTERBK_PAY.CREATE.SENDER_2_REC_INFO1' | translate" [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="senderToReceiverInfo2">{{ 'INTERBK_PAY.CREATE.SENDER_2_REC_INFO2' |
+                                    translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.senderToReceiverInfo2"
+                                [placeholder]="'INTERBK_PAY.CREATE.SENDER_2_REC_INFO2' | translate" [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="senderToReceiverInfo3">{{ 'INTERBK_PAY.CREATE.SENDER_2_REC_INFO3' |
+                                    translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.senderToReceiverInfo3"
+                                [placeholder]="'INTERBK_PAY.CREATE.SENDER_2_REC_INFO3' | translate" [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="senderToReceiverInfo4">{{ 'INTERBK_PAY.CREATE.SENDER_2_REC_INFO4' |
+                                    translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.senderToReceiverInfo4"
+                                [placeholder]="'INTERBK_PAY.CREATE.SENDER_2_REC_INFO4' | translate" [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="senderToReceiverInfo5">{{ 'INTERBK_PAY.CREATE.SENDER_2_REC_INFO5' |
+                                    translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.senderToReceiverInfo5"
+                                [placeholder]="'INTERBK_PAY.CREATE.SENDER_2_REC_INFO5' | translate" [readonly]=true>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="senderToReceiverInfo6">{{ 'INTERBK_PAY.CREATE.SENDER_2_REC_INFO6' |
+                                    translate}}</label>
+                                <input type="text" class="form-control" [(ngModel)]="interObj.senderToReceiverInfo6"
+                                [placeholder]="'INTERBK_PAY.CREATE.SENDER_2_REC_INFO6' | translate" [readonly]=true>
+                            </div>
+                        </div>
+
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="bankId">{{ 'INTERBK_PAY.CREATE.BEN_BANK_CODE' | translate}}</label>
+                                <input readonly type="text" class="form-control" [(ngModel)]="interObj.beneficiaryBankCode">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="bankId">{{ 'INTERBK_PAY.CREATE.BEN_BIC' | translate}}</label>
+                                <input readonly type="text" class="form-control" [(ngModel)]="interObj.beneficiaryBankBic">
+                            </div>
+                        </div> -->
+
+                    </div>
+                </div>
+
+                <div class="card-footer clearfix">
+                  <button type="button" class="btn btn-secondary action-btn float-right" (click)="repair()">
+                    {{ "BUTTON.REPAIR" | translate }}
+                  </button>
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)="verify()">
+                        {{ 'BUTTON.VERIFY' | translate}}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="back()">
+                        {{ 'BUTTON.LIST' | translate}}
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+
+</section>
+
+<div class="modal fade" data-backdrop="static" id="idVerifyGroupModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'INTERBK_PAY.MODAL.VERIFY.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <p> {{ 'INTERBK_PAY.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelVerify()">{{ 'BUTTON.NO' | translate }}</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmVerify()">{{ 'BUTTON.YES' | translate }}</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+
+
+<div class="modal fade" data-backdrop="static" id="idRepairModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">{{ 'INTERBK_PAY.MODAL.REPAIR.LABEL' | translate }}</h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p> {{ 'INTERBK_PAY.MODAL.REPAIR.CONFIRMATION' | translate }}</p>
+        <div class="form-group">
+            <textarea class="form-control" [(ngModel)]="repairMessage" [placeholder]="'INTERBK_PAY.MODAL.REPAIR.PLACEHOLDER' | translate" rows="3"></textarea>
+        </div>
+    </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelRepair()">{{ 'BUTTON.NO' | translate }}</button>
+        <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmRepair()">{{ 'BUTTON.YES' | translate }}</button>
+      </div>
+    </div>
+    <!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>

@@ -1,0 +1,7 @@
+import { InterbankPay } from './interbank-pay';
+
+describe('InterbankPay', () => {
+  it('should create an instance', () => {
+    expect(new InterbankPay()).toBeTruthy();
+  });
+});

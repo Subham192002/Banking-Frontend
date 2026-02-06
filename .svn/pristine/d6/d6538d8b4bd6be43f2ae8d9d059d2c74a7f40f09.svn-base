@@ -1,0 +1,22 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { IncomingRoutingComponent } from './incoming-routing/incoming-routing.component';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { TranslateModule } from '@ngx-translate/core';
+import { DisplayIncomingRoutingComponent } from './incoming-routing/display-incoming-routing/display-incoming-routing.component';
+import { CrossBorderRoutingModule } from './cross-border-routing.module';
+import { CrossBorderComponent } from './cross-border.component';
+
+
+@NgModule({
+  declarations: [CrossBorderComponent,IncomingRoutingComponent, DisplayIncomingRoutingComponent],
+  imports: [
+    CommonModule,
+    CrossBorderRoutingModule,
+    FormsModule,
+    SharedModule.forRoot(),
+    TranslateModule
+  ]
+})
+export class CrossBorderModule { }

@@ -1,0 +1,7 @@
+export class StreamDefinitionSearch {
+    streamId: string;
+    samaId: string;
+    status: string;
+    conversationId: number;
+    idArray: any;
+}

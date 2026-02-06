@@ -1,0 +1,329 @@
+import { Component, OnInit } from '@angular/core';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { Router, ActivatedRoute } from "@angular/router";
+import * as moment from 'moment';
+import * as fileSaver from "file-saver";
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { SadadRefundService } from '../../services/sadad-refund.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-display-sadad-refund-transaction-details',
+  templateUrl: './display-sadad-refund-transaction-details.component.html',
+  styleUrls: ['./display-sadad-refund-transaction-details.component.css']
+})
+export class DisplaySadadRefundTransactionDetailsComponent implements OnInit {
+
+  tabdata = {
+    pageName: "SADAD_REFUND.DETAILS.LABEL",
+    url: "/home/pshCore/displaySadadRfDetails",
+    isPinned: false,
+    isActive: true,
+  };
+  downloadBtnVisiblity: boolean = false;
+  transactionId: string;
+  billerId: string = "";
+  bankId: string;
+  pshReference: string;
+  paymentId: string;
+  dataObj: any = {};
+  accountDataObj: any = {};
+  envPsrPk: any = {};
+  eventDataObj: any = [];
+  statusThemeCode: any = 0;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  initialHead: HeaderConfig[] = [
+    { name: "TRANSACTION_REF", isSelected: false },
+    { name: "BANK_REF", isSelected: false },
+    { name: "ACCOUNT_NUMBER", isSelected: false },
+    { name: "TRN_TIME", isSelected: false },
+    { name: "CURRENCY_CODE", isSelected: false },
+    { name: "TRN_AMOUNT", isSelected: false },
+    { name: "CRDR_FLAG", isSelected: false },
+  ];
+
+  constructor(private SadadRfService: SadadRefundService,private route: ActivatedRoute,private router: Router,  private commonServiceProvider: CommonServiceProvider,) {
+
+    this.paymentId = window.atob(this.route.snapshot.paramMap.get("paymentId"));
+    this.tabdata.url =this.tabdata.url +
+    "/" +
+    this.route.snapshot.paramMap.get("paymentId");
+  }
+
+  ngOnInit() {
+    this.checkAndGetScreenPermission();
+    
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.sadad
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.dspFl == "Y") {
+            setTimeout(() => {
+              this.getSadadPayment();
+            }, 100);
+          }
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => {}
+      );
+  }
+
+  getAddInfo() {
+    this.downloadBtnVisiblity = false;
+  }
+  
+  get(label) {
+    return "OUT_TRN_ENQ.DISPLAY." + label;
+  }
+
+  getSadadPayment() {
+
+    this.downloadBtnVisiblity = false;
+    this.SadadRfService
+      .getTransactionDetail(this.paymentId)
+      .subscribe(
+        (item) => {
+          this.dataObj = item;
+        },
+        (e) => {
+          console.log("error");
+        },
+        () => {
+          // if (this.dataObj.intermediateId != null && this.dataObj.intermediateId != undefined) {
+          //   this.getAdditionalInfo();
+          // }
+          // console.log("finally")
+        }
+      );
+  }
+  // getAccountDetails() {
+  //   this.downloadBtnVisiblity = false;
+  //   this.SadadRfService
+  //     .getAccountDetail(this.paymentId)
+  //     .subscribe(
+  //       (item) => {
+  //         this.accountDataObj = item;
+  //       },
+  //       (e) => {
+  //         console.log("error");
+  //       },
+  //       () => {
+  //         // console.log("finally")
+  //       }
+  //     );
+  // }
+
+  // getEvents() {
+  //   this.downloadBtnVisiblity = true;
+  //   this.envPsrPk = {};
+  //   this.SadadRfService
+  //     .getEventDetail(this.bankId, this.pshReference)
+  //     .subscribe(
+  //       (item) => {
+  //         this.eventDataObj = item;
+  //         this.eventDataObj.forEach((element) => {
+  //           if (element.id.eventId && !this.isNumeric(element.id.eventId)) {
+  //             element.icon =
+  //               "assets/resources/img/statusiconcolor/" +
+  //               this.statusThemeCode +
+  //               "/create.png"; /* +
+  //               element.id.eventId.toLowerCase() +
+  //               ".png"; */
+  //           } else if (element.id.psrId) {
+  //             element.icon =
+  //               "assets/resources/img/statusiconcolor/" +
+  //               this.statusThemeCode +
+  //               "/create.png"; /* +
+  //               element.id.psrId.toLowerCase() +
+  //               ".png"; */
+  //           }
+  //         });
+  //       },
+  //       (e) => {
+  //         console.log("error");
+  //       },
+  //       () => {
+  //         // console.log("finally")
+  //       }
+  //     );
+  // }
+
+  selectRow(obj) {
+    $("#idEventsPsrTable tbody").on("click", "tr", (event) => {
+      $("#idEventsPsrTable tbody tr").removeClass("selected");
+      $(event.currentTarget).toggleClass("selected");
+    });
+    // this.bankIdDownload = obj.id.bankId;
+    // this.pshRefDownload = obj.id.pshReference;
+    // this.eventIdDownload = obj.id.eventId;
+    // this.psrIdDownload = obj.id.psrId;
+    this.envPsrPk.bankId = obj.id.bankId;
+    this.envPsrPk.pshReference = obj.id.pshReference;
+    this.envPsrPk.eventId = obj.id.eventId;
+    this.envPsrPk.psrId = obj.id.psrId;
+  }
+
+  downloadEventMessage() {
+    if (
+      this.envPsrPk.bankId == undefined ||
+      this.envPsrPk.pshReference == undefined ||
+      this.envPsrPk.eventId == undefined ||
+      this.envPsrPk.psrId == undefined
+    ) {
+      this.commonServiceProvider.ShowToasts(
+        "",
+        "",
+        "Please Select a Record.",
+        "Danger"
+      );
+    } else {
+      this.SadadRfService.downloadEventsMessage(this.envPsrPk).subscribe(
+        (item: any) => {
+          if (item.data == "" && item.fileName == "empty" && !item.status) {
+            this.commonServiceProvider.ShowToasts(
+              "",
+              "",
+              "No Message Exist For The Selected Record.",
+              "Danger"
+            );
+          } else {
+            this.saveToFileSystem(item);
+            this.commonServiceProvider.ShowToasts(
+              "",
+              "",
+              "Downloading File.",
+              "Success"
+            );
+          }
+        },
+        (error) => {
+          this.commonServiceProvider.ShowToasts(
+            "",
+            "",
+            "Download Failed.",
+            "Danger"
+          );
+        },
+        () => {}
+      );
+    }
+  }
+  saveToFileSystem(item) {
+    if (item.status) {
+      const contentType: string = item.type;
+      // const contentType: string = "text/csv";
+      const filename = item.fileName;
+      // const filename = "test.txt";
+      var byteString = atob(item.data);
+      // var byteString = "test file content ;)";
+      var ab = new ArrayBuffer(byteString.length);
+      var ia = new Uint8Array(ab);
+      for (var i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+      const blob = new Blob([ab], { type: contentType });
+      fileSaver.saveAs(blob, filename);
+    } else {
+      this.commonServiceProvider.ShowToasts(
+        "",
+        "",
+        "Download Failed.",
+        "Danger"
+      );
+    }
+  }
+  backToList() {
+    this.router.navigate(["./home/pshCore/sadadRefund"]);
+  }
+
+  isNumeric(str: any) {
+    if (typeof str != "string") return false;
+    return !isNaN(parseFloat(str));
+  }
+  amountFormat(data) {
+    return Number(parseFloat(data).toFixed(2)).toLocaleString("en", {
+      minimumFractionDigits: 2,
+    });
+  }
+  dateFormat(data, isTime = false) {
+    let fromat = isTime ? "DD-MM-YYYY hh:MM A" : "DD-MM-YYYY";
+    let res = data != undefined ? moment(data).format(fromat) : "";
+    return res;
+  }
+  formatDateTime(data) {
+    return data ? moment(data).format("DD-MM-YYYY hh:mm A") : "";
+  }
+  formatEsbMessage(message) {
+    var msgStr = atob(message);
+    if (msgStr.length > 20) {
+      msgStr = msgStr.substr(0, 17) + "...";
+    }
+    return msgStr;
+  }
+  savePageDataToLocal() {
+    let data = {
+      //data you want to preserve
+
+      bankId:this.bankId,
+      billerId:this.billerId,
+      pshReference:this.pshReference,
+      transactionId:this.transactionId
+
+
+    };
+
+    this.commonServiceProvider.savePageDataWithencryption(
+      data,
+      ScreenIdService.screen_list.sadad,
+      "List"
+    );
+  }
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(
+      ScreenIdService.screen_list.sadad,
+      "List"
+    );
+
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      //get preserved data
+      this.bankId=decryptedData.bankId
+      this.billerId=decryptedData.billerId
+      this.pshReference=decryptedData.pshReference
+      this.transactionId=decryptedData.transactionId
+    }
+  }
+}
+
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

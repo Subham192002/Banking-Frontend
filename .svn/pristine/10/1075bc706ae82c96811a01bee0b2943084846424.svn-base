@@ -1,0 +1,645 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+
+<section class="content" id="id-enter">
+
+    <div class="row" *ngIf="screenPermissions.updFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{
+                        'SARIE_OUT_CST_PAY.UPDATE' | translate}}</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="userId">{{ 'SARIE_OUT_CST_PAY.CREATE.BIC' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.bankId}}</span>
+                                <select class="form-control select2" id="idBankId"
+                                    [ngClass]="{'warring-input': validationMessage.bankId != undefined}"
+                                    name="bankId">
+                                    <option value="0">{{ 'SECUSER.SELECT' | translate}}</option>
+                                    <option *ngFor="let item of bankIdList" [value]="item">{{item}}</option>
+                                </select>
+                            </div>
+                        </div> -->
+                        <div *ngIf="(cstPayObj.status | lowercase) == 'repair'" class="col-md-12 mb-4">
+                          <div class="card-repair-reason">
+                            <div class="container-repair-reason">
+                              <h4 class="title-repair-reason">
+                                <b>{{"INTERBK_PAY.DISPLAY.REPAIR_REASON" | translate}}</b>
+                              </h4>
+                              <p>{{cstPayObj.repairReason}}</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                              <label for="serviceId">
+                                {{ 'SARIE_OUT_CST_PAY.CREATE.SERVICE_ID' | translate }} <a class="psh-label-requried"> *</a>
+                              </label>
+                              <span class="error-msg-span">{{validationMessage.serviceCode}}</span>
+                              <ng-select #serviceId [(ngModel)]="cstPayObj.serviceCode" [items]="serviceIdList" id="serviceId"
+                                [placeholder]="'SARIE_OUT_CST_PAY.CREATE.SERVICE_ID' | translate" [searchable]="true">
+                                <ng-template ng-header-tmp>
+                                  <input class="select-filter-input" type="text" (input)="serviceId.filter($event.target.value)" />
+                                </ng-template>
+                              </ng-select>
+                            </div>
+                          </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="custRef">{{ 'SARIE_OUT_CST_PAY.CREATE.CUST_REF' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.transactionReference}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.transactionReference"
+                                    [ngClass]="{'warring-input': validationMessage.transactionReference != undefined}"
+                                    id="idCustRef" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" readonly>
+                            </div>
+                        </div>
+
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="">{{ 'SARIE_OUT_CST_PAY.CREATE.PAYMENT_MODE' | translate}}</label><br>
+                                <label for="">{{ 'SARIE_OUT_CST_PAY.CREATE.PAYMENT_PRIORITY' | translate}}</label><br>
+                                <span class="error-msg-span">{{validationMessage.userType}}</span>
+                                <div>
+                                    <div class="icheck-primary icheck-inline">
+                                        <input type="radio" id="chb1" value="1" name="sbFlag" [(ngModel)]="sbFlag" />
+                                        <label for="chb1">High</label>
+                                    </div>
+                                    <div class="icheck-primary icheck-inline">
+                                        <input type="radio" id="chb2" value="2" name="sbFlag" [(ngModel)]="sbFlag" />
+                                        <label for="chb2">Low</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div> -->
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                            <label for="bic">{{ 'SARIE_OUT_CST_PAY.CREATE.PAYMENT_PRIORITY' | translate }}</label><br>
+                              <label class="switch">
+                                <input type="checkbox" [(ngModel)]="payPrioritySlider" id="idTogBtn" (change)="onChangePayPriority()">
+                                <div class="slider round">
+                                  <span class="slideon" style="left: 35px;">{{ 'SARIE_OUT_CST_PAY.BUTTON.HIGH' | translate }}</span>
+                                  <span class="slideoff" style="left: 75px;">{{ 'SARIE_OUT_CST_PAY.BUTTON.LOW' | translate }}</span>
+                                </div>
+                              </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="transactionAmount">{{ 'SARIE_OUT_CST_PAY.CREATE.AMOUNT' | translate}}
+                                    <a style="color:red">*</a>
+                                </label>
+                                <span class="error-msg-span">{{validationMessage.transactionAmount}}</span>
+                                <input type="number" class="form-control" [(ngModel)]="cstPayObj.transactionAmount"
+                                    [ngClass]="{'warring-input': validationMessage.transactionAmount != undefined}"
+                                    id="idAmount" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="">
+                            </div>
+                        </div>
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="orderingCustomerAccount">{{ 'SARIE_OUT_CST_PAY.CREATE.ORDR_CST_ACCOUNT' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.orderingCustomerAccount}}</span>
+                                <ng-select #accountNumber [items]="debitAccNoArr"  (change)="accountNumberChange($event)" [(ngModel)]="cstPayObj.orderingCustomerAccount" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ORDR_CST_ACCOUNT' | translate" [searchable]="true" bindLabel="accountNumber" bindValue="accountNumber" class="accountno">
+
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="accountNumber.filter($event.target.value)" />
+                                    </ng-template>
+                                    <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+
+                                        <div class=" shadow-none m-0 rounded-0 border-0">
+                                            <div class="card-body p-1">
+                                                <div class="row">
+                                                    <div class="col-md-8">
+                                                        <p class="m-0 text-capitalize">
+                                                            {{item.accountName}}</p>
+                                                        <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                            {{item.accountNumber}}</p>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <p class="m-0 text-capitalize text-muted">
+                                                            Available Balance
+                                                        </p>
+                                                        <p class="m-0 text-uppercase text-secondary font-weight-bold">
+                                                            {{item.balanceAmount}} SAR</p>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div> -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                              <label for="valueDate">{{'SARIE_OUT_CST_PAY.CREATE.VALUE_DATE' | translate}}
+                                <a style="color:red">*</a>
+                              </label>
+                              <input readonly type="text" cibDatepicker [isMinDate]="false" [isMaxDate]="true"
+                                class="form-control" [(ngModel)]="cstPayObj.valueDate" id="idValueDate" style="background-color: #fff;"
+                                [ngClass]="{'warring-input': validationMessage.valueDate != undefined}" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.VALUE_DATE' | translate"
+                                value="" (blur)="changeDate(cstPayObj.valueDate)">
+                            </div>
+                          </div>
+
+                     <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="orderingCustomerAccount">{{ 'SARIE_OUT_CST_PAY.CREATE.ORDR_CST_ACCOUNT' | translate}}
+                                    <a style="color:red">*</a>
+                                </label>
+                                <span class="error-msg-span">{{validationMessage.orderingCustomerAccount}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.orderingCustomerAccount"
+                                    [ngClass]="{'warring-input': validationMessage.orderingCustomerAccount != undefined}"
+                                    id="idOrderingCustomerAccount" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="" (change)="getAccDetails()">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="orderingCustomerName">{{ 'SARIE_OUT_CST_PAY.CREATE.ORDR_CST_NAME' | translate}}
+                                    <a style="color:red">*</a>
+                                </label>
+                                <span class="error-msg-span">{{validationMessage.orderingCustomerName}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.orderingCustomerName"
+                                    [ngClass]="{'warring-input': validationMessage.orderingCustomerName != undefined}"
+                                    id="idOrderingCustomerName" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="" [readonly]=orderindDetReadOnlyFlag>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="orderingCustomerDet1">{{ 'SARIE_OUT_CST_PAY.CREATE.ORDR_CST_DET1' | translate}}
+                                    <!-- <a style="color:red">*</a> -->
+                                </label>
+                                <span class="error-msg-span">{{validationMessage.orderingCustomerDet1}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.orderingCustomerDet1"
+                                    [ngClass]="{'warring-input': validationMessage.orderingCustomerDet1 != undefined}"
+                                    id="idOrderingCustomerDet1" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="" [readonly]=orderindDetReadOnlyFlag>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="orderingCustomerDet2">{{ 'SARIE_OUT_CST_PAY.CREATE.ORDR_CST_DET2' | translate}}
+                                    <!-- <a style="color:red">*</a> -->
+                                </label>
+                                <span class="error-msg-span">{{validationMessage.orderingCustomerDet2}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.orderingCustomerDet2"
+                                    [ngClass]="{'warring-input': validationMessage.orderingCustomerDet2 != undefined}"
+                                    id="idOrderingCustomerDet2"[placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="" [readonly]=orderindDetReadOnlyFlag>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="orderingCustomerDet3">{{ 'SARIE_OUT_CST_PAY.CREATE.ORDR_CST_DET3' | translate}}
+                                   <!--  <a style="color:red">*</a> -->
+                                </label>
+                                <span class="error-msg-span">{{validationMessage.orderingCustomerDet3}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.orderingCustomerDet3"
+                                    [ngClass]="{'warring-input': validationMessage.orderingCustomerDet3 != undefined}"
+                                    id="idOrderingCustomerDet3" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="" [readonly]=orderindDetReadOnlyFlag>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="currencyCode">{{ 'SARIE_OUT_CST_PAY.CREATE.CUR_CODE' | translate}}
+                                    <a style="color:red">*</a>
+                                </label>
+                                <span class="error-msg-span">{{validationMessage.currencyCode}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.currencyCode"
+                                    [ngClass]="{'warring-input': validationMessage.currencyCode != undefined}"
+                                    id="idCurrencyCode"[placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="" [readonly]=orderindDetReadOnlyFlag>
+                            </div>
+                        </div>
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="orderingInstitutioBic">{{ 'SARIE_OUT_CST_PAY.CREATE.ORDR_CST_BIC' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.orderingInstitutioBic}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.orderingInstitutioBic"
+                                    [ngClass]="{'warring-input': validationMessage.orderingInstitutioBic != undefined}"
+                                    id="idOrderingInstitutioBic" placeholder="Ordering Institution BIC" value="">
+                            </div>
+                        </div> -->
+
+
+                         <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="beneficiaryBankCode">{{ 'SARIE_OUT_CST_PAY.CREATE.BEN_BIC' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.beneficiaryBankCode}}</span>
+                                <select class="form-control select2" id="idBenBic"
+                                [ngClass]="{'warring-input': validationMessage.beneficiaryBankCode != undefined}"
+                                name="bankId">
+                                <option value="0">{{ 'SECUSER.SELECT' | translate}}</option>
+                                <option *ngFor="let item of benBicList" [value]="item.bic">{{item.bankName}}</option>
+                            </select>
+                            </div>
+                        </div> -->
+                          <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="beneficiaryCustomerAccount">{{ 'SARIE_OUT_CST_PAY.CREATE.BEN_ACCOUNT' | translate}}
+                                    <a style="color:red">*</a>
+                                </label>
+                                <span class="error-msg-span">{{validationMessage.beneficiaryCustomerAccount}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.beneficiaryCustomerAccount"
+                                    [ngClass]="{'warring-input': validationMessage.beneficiaryCustomerAccount != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="" (change)="validateBenAccNum()"    (keyup)="setBicDropDown()">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="beneficiaryBankCode">{{ 'SARIE_OUT_CST_PAY.CREATE.BEN_BIC' | translate}}
+                                    <a style="color:red">*</a>
+                                </label>
+                                <span class="error-msg-span">{{validationMessage.beneficiaryBankCode}}</span>
+                                <select class="form-control select2" id="idBenBic"
+                                [ngClass]="{'warring-input': validationMessage.beneficiaryBankCode != undefined}"
+                                name="bankId">
+                                <option value="0">{{ 'SECUSER.SELECT' | translate}}</option>
+                                <option *ngFor="let item of benBicList" [value]="item.value">{{item.display}}</option>
+                            </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="pop">{{ 'SARIE_OUT_CST_PAY.CREATE.BEN_NAME' | translate}}
+                                    <a style="color:red">*</a>
+                                </label>
+                                <span class="error-msg-span">{{validationMessage.beneficiaryCustomerName}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.beneficiaryCustomerName"
+                                    [ngClass]="{'warring-input': validationMessage.beneficiaryCustomerName != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="beneficiaryCustomerAdd1">{{ 'SARIE_OUT_CST_PAY.CREATE.BEN_ADD1' | translate}}</label>
+                                <a *ngIf="cstPayObj.serviceCode != serviceIdForWhichAddressIsOptional" style="color:red">*</a>
+                                <span class="error-msg-span">{{validationMessage.beneficiaryCustomerAdd1}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.beneficiaryCustomerAdd1"
+                                    [ngClass]="{'warring-input': validationMessage.beneficiaryCustomerAdd1 != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="beneficiaryCustomerAdd2">{{ 'SARIE_OUT_CST_PAY.CREATE.BEN_ADD2' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.beneficiaryCustomerAdd2}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.beneficiaryCustomerAdd2"
+                                    [ngClass]="{'warring-input': validationMessage.beneficiaryCustomerAdd2 != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="beneficiaryCustomerAdd3">{{ 'SARIE_OUT_CST_PAY.CREATE.BEN_ADD3' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.beneficiaryCustomerAdd3}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.beneficiaryCustomerAdd3"
+                                    [ngClass]="{'warring-input': validationMessage.beneficiaryCustomerAdd3 != undefined}"
+                                    id="idBeneficiaryCustomerAdd3" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="">
+                            </div>
+                        </div>
+                          <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="pop">{{ 'SARIE_OUT_CST_PAY.CREATE.POP' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.pop}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.pop"
+                                    [ngClass]="{'warring-input': validationMessage.pop != undefined}"
+                                    id="idPop" placeholder="Purpose of Payment" value="">
+                            </div>
+                        </div> -->
+
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="pop">{{ 'SARIE_OUT_CST_PAY.CREATE.POP' | translate}}</label>
+                                <a style="color:red">*</a>
+                                <span class="error-msg-span">{{validationMessage.pop}}</span>
+                                <!-- <select class="form-control select2" id="idPop"
+                                    [ngClass]="{'warring-input': validationMessage.pop != undefined}"
+                                    name="pop" (change)="changePop($event)">
+                                <option value="">{{ 'SECUSER.SELECT' | translate}}</option>
+                                <option *ngFor="let item of popList" [value]="item.value">{{item.display}}</option>
+                            </select> -->
+                            <ng-select #select [placeholder]="'SARIE_OUT_CST_PAY.CREATE.POP' | translate " [searchable]="true" (change)="changePop($event)"
+                                id="idPop" [(ngModel)]="cstPayObj.pop">
+
+                                <ng-option [value]="item.value" *ngFor="let item of popList;let i=index;">
+                                    {{item.display}}</ng-option>
+                                <ng-template ng-header-tmp>
+                                    <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                </ng-template>
+                            </ng-select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6" *ngIf="popOther">
+                            <div class="form-group">
+                                <label for="pop">{{ 'SARIE_OUT_CST_PAY.CREATE.OTHER_POP' | translate}}</label>
+                                <a style="color:red">*</a>
+                                <span class="error-msg-span">{{validationMessage.pop1}}</span>
+                                <input type="text" class="form-control"
+                                    [ngClass]="{'warring-input': validationMessage.pop1 != undefined}"
+                                    id="idOtherPop" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.OTHER_POP' | translate" value="" [(ngModel)]="otPop1">
+                            </div>
+                        </div>
+
+
+                          <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="paymentDetail1">{{ 'SARIE_OUT_CST_PAY.CREATE.PAY_DET1' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.paymentDetail1}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.paymentDetail1"
+                                    [ngClass]="{'warring-input': validationMessage.paymentDetail1 != undefined}"
+                                    id="idPaymentDetail1"[placeholder]="'SARIE_OUT_CST_PAY.CREATE.PAY_DET1' | translate" value="">
+                            </div>
+                        </div> -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="paymentDetail2">{{ 'SARIE_OUT_CST_PAY.CREATE.PAY_DET1' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.paymentDetail2}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.paymentDetail2"
+                                    [ngClass]="{'warring-input': validationMessage.paymentDetail2 != undefined}"
+                                    id="idPaymentDetail2" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.PAY_DET1' | translate" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="paymentDetail3">{{ 'SARIE_OUT_CST_PAY.CREATE.PAY_DET2' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.paymentDetail3}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.paymentDetail3"
+                                    [ngClass]="{'warring-input': validationMessage.paymentDetail3 != undefined}"
+                                    id="idPaymentDetail3" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.PAY_DET2' | translate" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="paymentDetail4">{{ 'SARIE_OUT_CST_PAY.CREATE.PAY_DET3' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.paymentDetail4}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.paymentDetail4"
+                                    [ngClass]="{'warring-input': validationMessage.paymentDetail4 != undefined}"
+                                    id="idPaymentDetail4" [placeholder]="'SARIE_OUT_CST_PAY.CREATE.PAY_DET3' | translate" value="">
+                            </div>
+                        </div>
+
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="accountWithInstitutionBic">{{ 'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_BIC' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.accountWithInstitutionBic}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.accountWithInstitutionBic"
+                                    [ngClass]="{'warring-input': validationMessage.accountWithInstitutionBic != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_BIC' | translate" value="">
+                            </div>
+                        </div> -->
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="pop">{{ 'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.accountWithInstitutionId}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.accountWithInstitutionId"
+                                    [ngClass]="{'warring-input': validationMessage.accountWithInstitutionId != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_ID' | translate" value="">
+                            </div>
+                        </div> -->
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="accountWithInstitutionDet1">{{ 'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_DET1' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.accountWithInstitutionDet1}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.accountWithInstitutionDet1"
+                                    [ngClass]="{'warring-input': validationMessage.accountWithInstitutionDet1 != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_DET1' | translate" value="">
+                            </div>
+                        </div> -->
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="accountWithInstitutionDet2">{{ 'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_DET2' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.accountWithInstitutionDet2}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.accountWithInstitutionDet2"
+                                    [ngClass]="{'warring-input': validationMessage.accountWithInstitutionDet2 != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_DET2' | translate" value="">
+                            </div>
+                        </div> -->
+                        <!-- <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="accountWithInstitutionDet3">{{ 'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_DET3' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.accountWithInstitutionDet3}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.accountWithInstitutionDet3"
+                                    [ngClass]="{'warring-input': validationMessage.accountWithInstitutionDet3 != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.ACCOUNT_WITH_INSTI_DET3' | translate" value="">
+                            </div>
+                        </div> -->
+
+                        <!-- div > fieldset -->
+                        <div class="col-md-12 mb-4">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="width: auto; font-size: 1.2rem;">
+                              {{ 'SARIE_OUT_CST_PAY.CREATE.57A_TITLE' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                  <div class="form-group">
+                                      <label for="accountWithInstitutionIdA">{{ 'SARIE_OUT_CST_PAY.CREATE.57A_ACCOUNT_WITH_INSTI_ACC_NUM' | translate}}</label>
+                                      <span *ngIf="!isReadOnly57A && isReadOnly57D && isReadOnly57C" class="error-msg-span">{{validationMessage.accountWithInstitutionId}}</span>
+                                      <input type="text" class="form-control" [(ngModel)]="accountWithInstitutionIdA"
+                                          [ngClass]="{'warring-input': validationMessage.accountWithInstitutionId != undefined && !isReadOnly57A && isReadOnly57D && isReadOnly57C}"
+                                          [placeholder]="'SARIE_OUT_CST_PAY.CREATE.57A_ACCOUNT_WITH_INSTI_ACC_NUM' | translate"
+                                          value=""  [readonly]="isReadOnly57A" (change)="onChangeDisableFields('0')">
+                                  </div>
+
+                              </div>
+                              <div class="col-md-6">
+                                  <div class="form-group">
+                                      <label for="accountWithInstitutionBic">{{ 'SARIE_OUT_CST_PAY.CREATE.57A_ACCOUNT_WITH_INSTI_PARTY_BIC' | translate}}</label>
+                                      <span class="error-msg-span">{{validationMessage.accountWithInstitutionBic}}</span>
+                                      <input type="text" class="form-control" [(ngModel)]="cstPayObj.accountWithInstitutionBic"
+                                          [ngClass]="{'warring-input': validationMessage.accountWithInstitutionBic != undefined}"
+                                          [placeholder]="'SARIE_OUT_CST_PAY.CREATE.57A_ACCOUNT_WITH_INSTI_PARTY_BIC' | translate"
+                                      value="" [readonly]="isReadOnly57A" (change)="onChangeDisableFields('0')">
+                                  </div>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+
+                        <div class="col-md-12 mb-4">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="width: auto; font-size: 1.2rem;">
+                              {{ 'SARIE_OUT_CST_PAY.CREATE.57C_TITLE' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                  <div class="form-group">
+                                      <label for="accountWithInstitutionIdA">{{ 'SARIE_OUT_CST_PAY.CREATE.57C_ACCOUNT_WITH_INSTI_ACC_NUM' | translate}}</label>
+                                      <span *ngIf="!isReadOnly57C && isReadOnly57A && isReadOnly57D" class="error-msg-span">{{validationMessage.accountWithInstitutionIdC}}</span>
+                                      <input type="text" class="form-control" [(ngModel)]="accountWithInstitutionIdC"
+                                          [ngClass]="{'warring-input': validationMessage.accountWithInstitutionIdC != undefined && !isReadOnly57C && isReadOnly57A && isReadOnly57D}"
+                                          [placeholder]="'SARIE_OUT_CST_PAY.CREATE.57C_ACCOUNT_WITH_INSTI_ACC_NUM' | translate"
+                                          value=""  [readonly]="isReadOnly57C" (change)="onChangeDisableFields('2')">
+                                  </div>
+                              </div>
+                            </div>
+                          </fieldset>
+                        </div>
+
+                        <div *ngIf="payPrioritySlider" class="col-md-12 mb-4">
+                          <fieldset class="ipsh-fieldset" style="
+                                                min-width: 0;
+                                                padding: 0.5rem;
+                                                margin: 0;
+                                                border: 1px solid #c7c7c7; ">
+                            <legend style="width: auto; font-size: 1.2rem;">
+                              {{ 'SARIE_OUT_CST_PAY.CREATE.57D_TITLE' | translate }}
+                            </legend>
+                            <div class="row">
+                              <div class="col-md-6">
+                                  <div class="form-group">
+                                      <label for="accountWithInstitutionIdD">{{ 'SARIE_OUT_CST_PAY.CREATE.57D_ACCOUNT_WITH_INSTI_ACC_NUM' | translate}}</label>
+                                      <span *ngIf="!isReadOnly57D && isReadOnly57A && isReadOnly57C" class="error-msg-span">{{validationMessage.accountWithInstitutionId}}</span>
+                                      <input type="text" class="form-control" [(ngModel)]="accountWithInstitutionIdD"
+                                          [ngClass]="{'warring-input': validationMessage.accountWithInstitutionId != undefined && !isReadOnly57D && isReadOnly57A && isReadOnly57C}"
+                                          [placeholder]="'SARIE_OUT_CST_PAY.CREATE.57D_ACCOUNT_WITH_INSTI_ACC_NUM' | translate"
+                                      value="" [readonly]="isReadOnly57D" (change)="onChangeDisableFields('1')">
+                                  </div>
+
+                              </div>
+                              <div class="col-md-6">
+                                  <div class="form-group">
+                                      <label for="accountWithInstitutionName">{{ 'SARIE_OUT_CST_PAY.CREATE.57D_ACCOUNT_WITH_INSTI_NAME' | translate}}</label>
+                                      <span class="error-msg-span">{{validationMessage.accountWithInstitutionName}}</span>
+                                      <input type="text" class="form-control" [(ngModel)]="cstPayObj.accountWithInstitutionName"
+                                          [ngClass]="{'warring-input': validationMessage.accountWithInstitutionName != undefined}"
+                                          [placeholder]="'SARIE_OUT_CST_PAY.CREATE.57D_ACCOUNT_WITH_INSTI_NAME' | translate"
+                                      value="" [readonly]="isReadOnly57D" (change)="onChangeDisableFields('1')">
+                                  </div>
+                              </div>
+                              <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="accountWithInstitutionDet1">{{ 'SARIE_OUT_CST_PAY.CREATE.57D_ACCOUNT_WITH_INSTI_ADD1' | translate}}</label>
+                                    <span class="error-msg-span">{{validationMessage.accountWithInstitutionDet1}}</span>
+                                    <input type="text" class="form-control" [(ngModel)]="cstPayObj.accountWithInstitutionDet1"
+                                        [ngClass]="{'warring-input': validationMessage.accountWithInstitutionDet1 != undefined}"
+                                        [placeholder]="'SARIE_OUT_CST_PAY.CREATE.57D_ACCOUNT_WITH_INSTI_ADD1' | translate"
+                                    value="" [readonly]="isReadOnly57D" (change)="onChangeDisableFields('1')">
+                                </div>
+                            </div>
+                              <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="accountWithInstitutionDet2">{{ 'SARIE_OUT_CST_PAY.CREATE.57D_ACCOUNT_WITH_INSTI_ADD2' | translate}}</label>
+                                    <span class="error-msg-span">{{validationMessage.accountWithInstitutionDet2}}</span>
+                                    <input type="text" class="form-control" [(ngModel)]="cstPayObj.accountWithInstitutionDet2"
+                                        [ngClass]="{'warring-input': validationMessage.accountWithInstitutionDet2 != undefined}"
+                                        [placeholder]="'SARIE_OUT_CST_PAY.CREATE.57D_ACCOUNT_WITH_INSTI_ADD2' | translate"
+                                    value="" [readonly]="isReadOnly57D" (change)="onChangeDisableFields('1')">
+                                </div>
+                            </div>
+                              <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="accountWithInstitutionDet3">{{ 'SARIE_OUT_CST_PAY.CREATE.57D_ACCOUNT_WITH_INSTI_ADD3' | translate}}</label>
+                                    <span class="error-msg-span">{{validationMessage.accountWithInstitutionDet3}}</span>
+                                    <input type="text" class="form-control" [(ngModel)]="cstPayObj.accountWithInstitutionDet3"
+                                        [ngClass]="{'warring-input': validationMessage.accountWithInstitutionDet3 != undefined}"
+                                        [placeholder]="'SARIE_OUT_CST_PAY.CREATE.57D_ACCOUNT_WITH_INSTI_ADD3' | translate"
+                                    value="" [readonly]="isReadOnly57D" (change)="onChangeDisableFields('1')">
+                                </div>
+                            </div>
+                            </div>
+                          </fieldset>
+                        </div>
+                      <!-- /div > /fieldset -->
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="senderToReceiverInfo1">{{ 'SARIE_OUT_CST_PAY.CREATE.SENDER_2_REC_INFO1' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.senderToReceiverInfo1}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.senderToReceiverInfo1"
+                                    [ngClass]="{'warring-input': validationMessage.senderToReceiverInfo1 != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.SENDER_2_REC_INFO1' | translate" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="senderToReceiverInfo2">{{ 'SARIE_OUT_CST_PAY.CREATE.SENDER_2_REC_INFO2' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.senderToReceiverInfo2}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.senderToReceiverInfo2"
+                                    [ngClass]="{'warring-input': validationMessage.senderToReceiverInfo2 != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.SENDER_2_REC_INFO2' | translate" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="senderToReceiverInfo3">{{ 'SARIE_OUT_CST_PAY.CREATE.SENDER_2_REC_INFO3' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.senderToReceiverInfo3}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.senderToReceiverInfo3"
+                                    [ngClass]="{'warring-input': validationMessage.senderToReceiverInfo3 != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.SENDER_2_REC_INFO3' | translate" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="senderToReceiverInfo4">{{ 'SARIE_OUT_CST_PAY.CREATE.SENDER_2_REC_INFO4' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.senderToReceiverInfo4}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.senderToReceiverInfo4"
+                                    [ngClass]="{'warring-input': validationMessage.senderToReceiverInfo4 != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.SENDER_2_REC_INFO4' | translate" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="senderToReceiverInfo5">{{ 'SARIE_OUT_CST_PAY.CREATE.SENDER_2_REC_INFO5' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.senderToReceiverInfo5}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.senderToReceiverInfo5"
+                                    [ngClass]="{'warring-input': validationMessage.senderToReceiverInfo5 != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.SENDER_2_REC_INFO5' | translate" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="senderToReceiverInfo6">{{ 'SARIE_OUT_CST_PAY.CREATE.SENDER_2_REC_INFO6' | translate}}</label>
+                                <span class="error-msg-span">{{validationMessage.senderToReceiverInfo6}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="cstPayObj.senderToReceiverInfo6"
+                                    [ngClass]="{'warring-input': validationMessage.senderToReceiverInfo6 != undefined}"
+                                    [placeholder]="'SARIE_OUT_CST_PAY.CREATE.SENDER_2_REC_INFO6' | translate" value="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer clearfix">
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="update()">
+                        {{ 'BUTTON.UPDATE' | translate}}
+                    </button>
+
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                        {{ 'BUTTON.CLEAR' | translate}}
+                    </button>
+
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="back()">
+                      {{ 'BUTTON.LIST' | translate}}
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.updFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+
+</section>

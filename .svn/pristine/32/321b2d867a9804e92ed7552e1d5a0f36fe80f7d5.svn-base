@@ -1,0 +1,39 @@
+export class DebitorDetails {
+
+  dbtrName: string;
+  dbtrAdrType: string;
+  dbtrStreetName: string;
+  dbtrBuildingNum: string;
+  dbtrPostCode: string;
+  dbtrTownName: string;
+  dbtrCtrySubDiv: string;
+  dbtrCtry: string;
+  dbtrAdrLine1: string;
+  dbtrAdrLine2: string;
+  dbtrAdrLine3: string;
+  dbtrAdrLine4: string;
+  dbtrAdrLine5: string;
+  dbtrAdrLine6: string;
+  dbtrAdrLine7: string;
+  dbtrId: string;
+  dbtrBirthDate: Date;
+  dbtrProvOfBirth: string;
+  dbtrCityOfBirth: string;
+  dbtrCtryOfBirth: string;
+  dbtrPrivateId: string;
+  dbtrSchCode: string;
+  dbtrSchPrtry: string;
+  dbtrSchIssuer: string;
+  dbtrCtryOfRes: string;
+  dbtrNamePrefix: string;
+  dbtrConName: string;
+  dbtrPhone: string;
+  dbtrMobile: string;
+  dbtrFax: string;
+  dbtrEmail: string;
+  dbtrOtherDetail: string;
+  dbtrIbanAcc: string;
+  dbtrAccCurrency: string;
+  dbtrAccName: string;
+  dbtrAgentMemberId: string;
+}

@@ -1,0 +1,32 @@
+
+.table-bordered th, .table-bordered td {
+    border: 1px solid #848484;
+}
+
+.cop-back {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+.no-border{
+    border-top: 1px solid #ffffff !important;
+    border-left: 1px solid #ffffff !important;
+}
+
+.card-footer{
+    background-color: rgba(0,0,0,.03);
+    border-top: 0 solid rgba(0,0,0,.125);
+}
+.hide{
+    display: none;
+}
+@media (min-width: 576px){
+.width-14 {
+    -ms-flex: 0 0 14% !important;
+    flex: 0 0 30% !important;
+    max-width: 14%;
+}
+.width-30 {
+    -ms-flex: 0 0 30% !important;
+    flex: 0 0 30% !important;
+    max-width: 30% !important;
+}
+}

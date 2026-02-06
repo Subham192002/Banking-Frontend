@@ -1,0 +1,443 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+import { StandinPayment } from '../model/standinPayment.model';
+import { StandinPaymentPk } from '../model/standinPaymentPk.model';
+import { StandInPaymentSearch } from '../model/StandInPaymentSearch.model';
+import { StandinPaymentsServiceService } from '../services/standin-payments-service.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-standin-payments',
+  templateUrl: './standin-payments.component.html',
+  styleUrls: ['./standin-payments.component.css']
+})
+export class StandinPaymentsComponent implements OnInit {
+  tabdata = { pageName: "Stand In Payments", url: "/home/standInProcess/standinPayments", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  token: any = {};
+  constructor(private standinPaymentsService: StandinPaymentsServiceService, private toastr: ToastrService, private commonServiceProvider: CommonServiceProvider, private router: Router, private _app_config_service: AppConfigurationServiceProvider) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("getStandinPaymentsTable").toString();
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6,7";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6,7";
+    this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+  static obj: StandinPaymentsComponent;
+  screenPermissions: any = {};
+  selectedRowForDelete: string;
+  standinPaymentsTable: any;
+  coloumDropdown: boolean = false;
+  dataTableUrl: string;
+  statusList: any;
+  // bankIdCodeList: BankCodeList[];
+  // nwObject: NwDeftnDetailId = new NwDeftnDetailId();
+  dataTableOrder: string;
+  initialHead: HeaderConfig[] = [
+
+    //{ name: "Transaction Id", isSelected: false },
+    { name: "Transaction Reference", isSelected: false },
+    { name: "Bank Reference", isSelected: false },
+    { name: "Account Number", isSelected: false },
+    //{ name: "Transaction Date", isSelected: false },
+    { name: "Transaction Time", isSelected: false },
+    { name: "Currency Code", isSelected: false },
+    { name: "Transaction Amount", isSelected: false },
+    { name: "Credit/Debit", isSelected: false },
+
+  ];
+  payTypeList: any;
+  crdrFlagList: any;
+  ngOnInit() {
+    StandinPaymentsComponent.obj = this;
+    this.statusList = this.commonServiceProvider.getStatusList();
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.standinPayments).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+          this.getTableConfig();
+          this. getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.standinPayments, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      $('#idTransactionReference').val(decryptedData.idTransactionReference);
+      $('#idBankReference').val(decryptedData.idBankReference);
+      $('#idAccountNumber').val(decryptedData.idAccountNumber);
+      $('#idTransactionDate').val(decryptedData.idTransactionDate);
+      $('#idCrdrFlag').val(decryptedData.idCrdrFlag);
+      $('#idCrdrFlag').trigger("change");
+      $('#idDirection').val(decryptedData.idDirection);
+      $('#idDirection').trigger("change");
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.standinPayments, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.standinPayments + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      idTransactionReference: $('#idTransactionReference').val(),
+      idBankReference: $('#idBankReference').val(),
+      idAccountNumber: $('#idAccountNumber').val(),
+      idTransactionDate: $('#idTransactionDate').val(),
+      idCrdrFlag: $('#idCrdrFlag').val(),
+      idDirection: $('#idDirection').val(),
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.standinPayments, "List");
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("STNDINPY").subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+      this.getStandinPayments();
+    }, error => {
+
+    }, () => {
+
+    });
+  }
+
+  ngAfterViewInit() {
+    $('[data-toggle="tooltip"]').tooltip();
+    $(".select2").select2();
+    //this.getUserDepartment();
+    StandinPaymentsComponent.obj = this;
+    this.payTypeList = this.commonServiceProvider.getPayTypeList();
+    this.crdrFlagList = this.commonServiceProvider.getCrdrFlagList();
+  }
+
+  getStandinPayments() {
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+    var token = this.token;
+    this.standinPaymentsTable = $('#standinPaymentsList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": function (aoData) {
+        var dataString = StandinPaymentsComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": function (xhr) {
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": fnCallback,
+          // "error": function (e) {
+          //   StandinPaymentsComponent.obj.commonServiceProvider.ShowToasts('Standin Payments', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+        });
+      },
+      // "bSort": false,
+      "sDom": 'rt<lp>',
+      "aoColumns": [
+        //{ "mDataProp": "trnId", "bSortable": false },
+        { "mDataProp": "transRef", "bSortable": false },
+        { "mDataProp": "bankRef", "bSortable": false },
+        { "mDataProp": "accountNumber", "bSortable": false },
+       // { "mDataProp": "transactionDate", "bSortable": false },
+        { "mDataProp": "transactionTime", "bSortable": false },
+        { "mDataProp": "curCode", "bSortable": false },
+        {
+          "mDataProp": "transactionAmount", "bSortable": false,
+          "mRender": function (data) {
+            if (data)
+              return Number(parseFloat(data).toFixed(2)).toLocaleString('en', { minimumFractionDigits: 2 })
+            else return data;
+          }
+        },
+        {
+          "mDataProp": "crdrFlag", "bSortable": false,
+          "mRender": function (data) {
+            if (data == 'C')
+              return '<span class="badge badge-success">	Credited</span>'
+            else if (data == 'D')
+              return '<span class="badge badge-danger badge-debit">	Debited</span>'
+            else return data;
+          }
+        },
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#standinPaymentsList tbody').on('click', 'tr', (event) => {
+      //$(event.currentTarget).toggleClass('selected');
+    });
+  }
+
+  amountFormat(data) {
+    return Number(parseFloat(data).toFixed(2)).toLocaleString('en', { minimumFractionDigits: 2 });
+  }
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  showHideColoum(values: any, data) {
+    //  console.log(data);
+    var newOrder = this.standinPaymentsTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.standinPaymentsTable.column(index).visible(true);
+    } else {
+      this.standinPaymentsTable.column(index).visible(false);
+    }
+
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      //const element = array[index];
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      //const element = array[index];
+      if (!this.initialHead[index].isSelected) {
+        this.standinPaymentsTable.column(index).visible(false);
+      } else {
+        this.standinPaymentsTable.column(index).visible(true);
+      }
+    }
+  }
+
+  saveChanges(val) {
+    var newOrder = this.standinPaymentsTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if (visibilityValues.length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else {
+      let userInfo = this.commonServiceProvider.GetUserInfo();
+      this.tableConfigOb.id.screenId = "STNDINPY";
+      this.tableConfigOb.id.userId = userInfo.userId;
+      this.tableConfigOb.columnVisibility = visibilityValues.toString();
+      this.tableConfigOb.columnOrder = newOrder.toString();
+      this.commonServiceProvider.SaveTableConfig("STNDINPY", this.tableConfigOb).subscribe((item: any) => {
+
+        if (item.code == "SUCCESS") {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+        }
+      }, error => {
+
+      }, () => {
+
+      });
+    }
+
+  }
+
+  clear() {
+    $("#idTransactionDate").val('');
+    $("#idCrdrFlag").val('0').change();
+    $("#idDirection").val('0').change();
+    $("#idTransactionReference").val('');
+    $("#idBankReference").val('');
+    $("#idAccountNumber").val('');
+    this.standinPaymentsTable.draw();
+
+  }
+
+  search() {
+    this.standinPaymentsTable.draw();
+  }
+
+  // getSearchInputs() {
+
+  //   let paymentForSearch: StandinPayment = new StandinPayment();
+  //   paymentForSearch.id = new StandinPaymentPk();
+  //   if ($("#cre_acc").val() !== undefined && $("#cre_acc").val() !== null && $("#cre_acc").val() !== "") {
+  //     paymentForSearch.benCustomerAccount = $("#cre_acc").val();
+  //   }
+  //   if ($("#deb_acc_no").val() !== undefined && $("#deb_acc_no").val() !== null && $("#deb_acc_no").val() !== "") {
+  //     paymentForSearch.orderingCustomerAccount = $("#deb_acc_no").val();
+  //   }
+  //   if ($("#amount").val() !== undefined && $("#amount").val() !== null && $("#amount").val() !== "") {
+  //     paymentForSearch.transactionAmount = $("#amount").val();
+  //   }
+  //   if ($("#value_date").val() !== undefined && $("#value_date").val() !== null && $("#value_date").val() !== "") {
+  //     paymentForSearch.valueDate = $("#value_date").val();
+  //   }
+  //   if ($("#end2end_id").val() !== undefined && $("#end2end_id").val() !== null && $("#end2end_id").val() !== "") {
+  //     paymentForSearch.end2endId = $("#end2end_id").val();
+  //   }
+  //   if ($("#transaction_id").val() !== undefined && $("#transaction_id").val() !== null && $("#transaction_id").val() !== "") {
+  //     paymentForSearch.transactionId = $("#transaction_id").val();
+  //   }
+  //   if ($("#department_dropdown").val() !== undefined && $("#department_dropdown").val() !== null && $("#department_dropdown").val() !== "") {
+  //     paymentForSearch.department = $("#department_dropdown").val();
+  //   }
+  //   if ($("#status_dropdown").val() !== undefined && $("#status_dropdown").val() !== null && $("#status_dropdown").val() !== "0") {
+  //     paymentForSearch.status = $("#status_dropdown").val();
+  //   }
+  //   if ($("#idBankRef").val() !== undefined && $("#idBankRef").val() !== null && $("#idBankRef").val() !== "") {
+  //     paymentForSearch.bankReference = $("#idBankRef").val();
+  //   }
+  //   //   if ($("#payType_dropdown").val() !== undefined && $("#payType_dropdown").val() !== null && $("#payType_dropdown").val() !== "0") {
+  //   //       paymentForSearch.direction = $("#payType_dropdown").val();
+  //   // }
+  //   if (Object.keys(paymentForSearch).length > 0) {
+  //     return JSON.stringify(paymentForSearch);
+  //   }
+  //   return "";
+
+  // }
+
+  getSearchInputs() {
+
+    let paymentForSearch: StandInPaymentSearch = new StandInPaymentSearch();
+
+    if ($("#idTransactionReference").val() !== undefined && $("#idTransactionReference").val() !== null && $("#idTransactionReference").val() !== "") {
+      paymentForSearch.transRef = $("#idTransactionReference").val();
+    }
+    if ($("#idBankReference").val() !== undefined && $("#idBankReference").val() !== null && $("#idBankReference").val() !== "") {
+      paymentForSearch.bankRef = $("#idBankReference").val();
+    }
+    if ($("#idAccountNumber").val() !== undefined && $("#idAccountNumber").val() !== null && $("#idAccountNumber").val() !== "") {
+      paymentForSearch.accountNumber = $("#idAccountNumber").val();
+    }
+    if ($("#idTransactionDate").val() !== undefined && $("#idTransactionDate").val() !== null && $("#idTransactionDate").val() !== "") {
+      paymentForSearch.transactionDate = $("#idTransactionDate").val();
+    }
+    if ($("#idCrdrFlag").val() !== undefined && $("#idCrdrFlag").val() !== null && $("#idCrdrFlag").val() !== "") {
+      paymentForSearch.crdrFlag = $("#idCrdrFlag").val();
+    }
+    if ($("#idDirection").val() !== undefined && $("#idDirection").val() !== null && $("#idDirection").val() !== "") {
+      paymentForSearch.direction = $("#idDirection").val();
+    }
+
+    if (Object.keys(paymentForSearch).length > 0) {
+      return JSON.stringify(paymentForSearch);
+    }
+    return "";
+
+  }
+
+  depDropdownList: any = [];
+  getUserDepartment() {
+    this.standinPaymentsService.getConstantDepartment().subscribe(item => {
+      if (item.aaData) {
+        this.depDropdownList = item.aaData;
+        // if (item.aaData.length == 1) {
+        //     setTimeout(() => {
+        //         $('#department_dropdown').val(item.aaData[0].department).trigger('change');
+        //     }, 100);
+        // }
+      }
+    }, e => {
+      console.log("error");
+    }, () => {
+    });
+  }
+
+  display() {
+    //var status: any;
+    var selectedMessageId: any;
+    var selectedInstructionId: any;
+    if (this.standinPaymentsTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Display.", 'Warning');
+    } else if (this.standinPaymentsTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Display.", 'Warning');
+    } else {
+      selectedMessageId = this.standinPaymentsTable.rows('.selected').data()[0].messageId;
+      selectedInstructionId = this.standinPaymentsTable.rows('.selected').data()[0].instructionId;
+      //status = this.standinPaymentsTable.rows('.selected').data()[0].status;
+    }
+    if (selectedMessageId && selectedInstructionId) {
+      let messageId: any = window.btoa(selectedMessageId);
+      let instructionId: any = window.btoa(selectedInstructionId);
+      this.router.navigate(['./home/standInProcess/displayStandinPayments/' + messageId + '/' + instructionId]);
+    }
+  }
+
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

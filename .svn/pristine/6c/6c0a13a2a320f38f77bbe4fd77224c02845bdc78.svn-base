@@ -1,0 +1,59 @@
+#upload-file-modal .modal-dialog{
+    max-width: 950px;
+    margin-left: 440px;
+}
+
+
+
+.info-con{
+    height: 65px; overflow-y: scroll; margin: 0 auto;
+}
+
+
+
+  .item-header{
+    background: #4d6474;
+    color: white !important;
+    border-radius: 0px !important;
+    font-size: 13px;
+    padding: 10px 15px;
+    height: 40px;
+    margin: 10px 0px;
+    border: 1px solid #4d6474;
+    text-align: center;
+  }
+
+  .item-body{
+    background: white;
+    color: #4d6474 !important;
+    border-radius: 0px !important;
+    font-size: 13px;
+    padding: 6px 15px;
+    height: 35px;
+    margin: 5px 0px;
+    border: 1px solid #4d6474; 
+    text-align: center;
+  }
+  .item-arrow{
+    text-align: center;
+    color: #4d6474 !important;
+    border-radius: 0px !important;
+    font-size: 13px;
+    padding: 6px 15px;
+    height: 35px;
+    margin: 5px 0px;
+    
+  }
+  .un_orderd_list{
+    list-style-type: none;
+  }
+
+  .warn{
+    color:orange !important;
+  }
+  .info{
+    color: blue !important;
+  }
+  .error{
+    color:red !important;
+  }

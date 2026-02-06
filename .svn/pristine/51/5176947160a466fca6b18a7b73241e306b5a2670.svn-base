@@ -1,0 +1,204 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { BusinessDate } from '../../models/business-date.model';
+import { businessDatePk } from '../../models/businessDatePk.model';
+import { BusinessdateserviceService } from '../../services/businessdateservice.service';
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-update-businessdate',
+  templateUrl: './update-businessdate.component.html',
+  styleUrls: ['./update-businessdate.component.css']
+})
+export class UpdateBusinessdateComponent implements OnInit {
+
+  businessPkObj: businessDatePk = new businessDatePk();
+  tempObj: string;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  businessDateObj: BusinessDate = new BusinessDate();
+businessDateObjPk:businessDatePk=new businessDatePk();
+  businessDateObjCopy: BusinessDate = new BusinessDate();
+  tabdata = { pageName: "BUSINESS_DATE.UPDATE.LABEL", url: "/home/parameter/updateBusinessDate", isPinned: false, isActive: true };
+  validationMessage: any;
+  fieldChangedOrNOt: string = "";
+  constructor(  private toastr: ToastrService,
+    private businessDateService: BusinessdateserviceService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private commonServiceProvider: CommonServiceProvider,
+    private translate: TranslateService, private _app_config_service: AppConfigurationServiceProvider) {
+
+      this.tempObj = window.atob(this.route.snapshot.paramMap.get('businessDateId'));
+      this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('businessDateId');
+      this.businessPkObj = JSON.parse(this.tempObj);
+
+    }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+    this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+  }
+
+
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.businessDAte, "Update");
+    }
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+         // console.log(error.message);
+        },
+        () => { }
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.businessDAte
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.updFl == "Y") {
+
+            setTimeout(() => {
+              this.getBusinessDate();
+            }, 100);
+          }
+        },
+        (error) => {
+         // console.log(error.message);
+        },
+        () => { }
+      );
+  }
+  savePageDataToLocal() {
+
+  let saveData = this.businessDateObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.businessDAte, "Update");
+  }
+  getBusinessDate(){
+
+    let bankId = this.businessPkObj.bankId;
+    let productId = this.businessPkObj.productId;
+    let businessDate = this.businessPkObj.businessDate;
+    let versionNumber = this.businessPkObj.versionNumber;
+    this.businessDateService.getBusinessDateById(bankId,productId,businessDate,versionNumber)
+      .subscribe(
+        (item: any) => {
+          this. businessDateObj = item;
+
+          this.businessDateObjCopy = Object.assign({}, item);
+
+
+         if (item) {
+          this.getPageDataFromLocal();
+
+          }
+          if (item.code && item.code.toLowerCase != "success") {
+            this.commonServiceProvider.ShowToasts("BusinessDate", "", item.message, "Danger");
+          }
+        },
+        (e) => {
+        //  console.log(e.message);
+        },
+        () => {
+        }
+      );
+  }
+
+
+  updateBusinessDate(){
+
+
+    this.validationMessage = {};
+    if (JSON.stringify(this.businessDateObjCopy) === JSON.stringify(this.businessDateObj)) {
+      this.commonServiceProvider.ShowToasts('Business Date', 'No Change', this.fieldChangedOrNOt, 'Danger');
+      return;
+    }
+
+
+
+
+    this.businessDateService. updateBusinessDate(this.businessDateObj).subscribe(
+      (item: any) => {
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts("Business Date", "Create", item.message, "Success");
+          this. backToList();
+        } else {
+          this.commonServiceProvider.ShowToasts("Business Date", "Create", item.message, "Danger");
+        }
+        item.details.forEach(element => {
+          var key = Object.keys(element)[0];
+          this.validationMessage[key] = element[key];
+        });
+      },
+      (e) => {
+        //console.log(e.message);
+        this.commonServiceProvider.ShowToasts("Business Date", "Create", e.message, "Danger");
+      },
+      () => {
+      }
+
+    );
+  }
+
+
+
+  backToList() {
+    this.router.navigate(["./home/parameter/businessDate"]);
+  }
+
+  clear(){
+this.businessDateObjPk=this.businessDateObj.id;
+this. businessDateObj=new BusinessDate();
+this.businessDateObj.id=this.businessDateObjPk;
+this.validationMessage = {};
+
+
+  }
+
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.businessDAte, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this. businessDateObj = decryptedData;
+
+    }
+  }
+}

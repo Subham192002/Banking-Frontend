@@ -1,0 +1,30 @@
+import { WebServicePK } from './web-service-pk';
+
+export class WebService {
+    id: WebServicePK;
+    serviceName: string;
+    dstProt: string;
+    dstUrl: string;
+    nameSpacePrfx: string;
+    nameSpacePrfx1: string;
+    nameSpacePrfx2: string;
+    nameSpaceUrl: string;
+    nameSpaceUrl1: string;
+    nameSpaceUrl2: string;
+    binding: string;
+    soapActnPrfx: string;
+    soapActnUrl: string;
+    wsdlUrl: string;
+    dstXsdName: string;
+    pubCertName: string;
+    resXsdName: string;
+    encCertName: string;
+    status:string;
+    dstXsd: any;
+    pubCert: any;
+    resXsd: any;
+    encCert: any;
+    requestRoot:any;
+    responseRoot:any;
+
+}

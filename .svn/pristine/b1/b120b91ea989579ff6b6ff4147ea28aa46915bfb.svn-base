@@ -1,0 +1,16 @@
+export class FileSystem {
+  connectionId: String;
+  connectionName: String;
+  versionNumber: Number;
+  connectionType: String;
+  inputPath: String;
+  outputPath: String;
+  rejectPath: String;
+  otherPath: String;
+  fileNameFormat: String;
+  inFileExtn: String;
+  respFileExtn: String;
+  rejectFileExtn: String;
+  userId: String;
+  status: String;
+}

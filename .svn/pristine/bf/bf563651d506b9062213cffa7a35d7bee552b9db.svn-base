@@ -1,0 +1,253 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<input type="hidden" id="id-screen" value="NTYDEF">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+
+<section class="content" id="id-enter">
+
+    <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'NOTIFICATION_DEFINITION.SEARCH.LABEL' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="msgType">{{ 'NOTIFICATION_DEFINITION.SEARCH.MESSAGE_TYPE' | translate }}</label>
+                                <input type="text" class="form-control" id="idMsgType"  [placeholder]="'NOTIFICATION_DEFINITION.SEARCH.MESSAGE_TYPE' | translate" value="">
+                            </div>
+
+                             <!-- /.form-group -->
+                             <div class="form-group">
+                                <label for="notType">{{ 'NOTIFICATION_DEFINITION.SEARCH.NOT_TYPE.LABEL' | translate }}</label>
+
+                                <select class="form-control select2" id="idUserType">
+                                    <option value="" selected="selected">{{ 'NOTIFICATION_DEFINITION.SEARCH.NOT_TYPE.SELECT' | translate }}</option>
+                                    <option value="EMAIL">{{ 'NOTIFICATION_DEFINITION.SEARCH.NOT_TYPE.EMAIL' | translate }}</option>
+                                    <option value="SNMP">{{ 'NOTIFICATION_DEFINITION.SEARCH.NOT_TYPE.SNMP' | translate }}</option>
+                                </select>
+                            </div>
+
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+                             <!-- /.form-group -->
+                             <div class="form-group">
+                                <label for="userName">{{ 'NOTIFICATION_DEFINITION.SEARCH.EMAIL_ID' | translate }}</label>
+                                <input type="text" class="form-control" id="idEmail"  [placeholder]="'NOTIFICATION_DEFINITION.SEARCH.EMAIL_ID' | translate" value="">
+                            </div>
+
+                            <!-- /.form-group -->
+                        <!--     <div class="form-group">
+                                <label for="groupStatus">{{ 'SECUSER.SEARCH.STATUS.LABEL' | translate }}</label>
+
+                                <select class="form-control select2" id="idStatus">
+                                    <option value="" selected="selected">{{ 'SECUSER.SEARCH.USER_TYPE.SELECT' | translate }}</option>
+                                    <option value="PROCESSD">{{ 'SECUSER.SEARCH.STATUS.PROCESSD' | translate }}</option>
+                                    <option value="DELETE">{{ 'SECUSER.SEARCH.STATUS.DELETE' | translate }}</option>
+                                    <option value="VERIFIED">{{ 'SECUSER.SEARCH.STATUS.VERIFIED' | translate }}</option>
+
+                                </select>
+                            </div> -->
+
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                    <!-- <button type="button" class="btn btn-info float-right"><i class="fas fa-plus-square"></i> Add
+                                    item</button> -->
+                   <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                   {{ 'BUTTON.CLEAR' | translate }}
+                      </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+
+                      {{ 'BUTTON.SEARCH' | translate }}
+                    </button>
+
+
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+        <div class="col-md-12">
+            <!-- <div class="">
+                            <div class="grid-header">
+                                <div class="col-md-10" style="padding-right: 0px; padding-left: 0px">
+                                    <span class="grid-title">User Search Results</span>
+                                </div>
+
+                            </div>
+                            <div class="">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <table id="userList"
+                                            class="table table-bordered table-hover dataTable responsive nowrap">
+                                            <thead id="id-table-head">
+                                                <tr>
+
+                                                    <th *ngFor="let head of initialHead">{{head.name}}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class=" float-right btn_data ">
+                                    <div class="Col-md-12 bn_00">
+                                        <div class="x_line"></div>
+                                        <div class="pull-right ">
+
+
+                                            <button type="button" class="btn btn-success btn-sm addUser"
+                                                id="ie-user-search-add" (click)="createUser()">Create</button>
+
+                                            <button type="button" class="btn btn-success btn-sm editUser"
+                                                id="ie-user-search-edit" (click)="updateUser()">Update</button>
+
+                                            <button type="button" class="btn btn-success btn-sm deleteUser"
+                                                id="ie-user-search-delete" (click)="Verify()">Verify</button>
+
+                                            <button type="button" class="btn btn-warning btn-sm"
+                                                id="ie-user-search-delete" (click)="deleteUser()">Delete</button>
+
+
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div> -->
+
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'NOTIFICATION_DEFINITION.RESULT.LABEL' | translate }}</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" (click)="addColumn()">
+                            <i class="fas fa-plus-square"></i>
+                            <div class="add-dropdown-menu"
+                                [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                                <div *ngFor="let head of initialHead;let i=index;">
+                                    <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                                        [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                                    <label for=id_{{i}}>{{ get(head.name) | translate }}</label>
+                                </div>
+                                <div class="divider"></div>
+                                <div>
+                                    <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                                        (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                                </div>
+                            </div>
+                        </button>
+                        <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                            <i class="fas fa-save"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table id="notList"
+                            class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                            <thead id="id-table-head">
+                                <tr>
+
+                                    <th *ngFor="let head of initialHead">{{ get(head.name) | translate }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- /.table-responsive -->
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                    <!-- <a href="javascript:void(0)" class="btn btn-sm btn-info float-left">Place New Order</a> -->
+                    <!-- <a href="javascript:void(0)"
+                                    class="btn btn-sm btn-secondary float-right action-btn" (click)="deleteUser()">Delete</a>
+                                <a href="javascript:void(0)" class="btn btn-sm btn-secondary action-btn float-right" (click)="Verify()">Verify
+                                    Orders</a>
+                                <a href="javascript:void(0)" class="btn btn-sm btn-secondary action-btn float-right" (click)="updateUser()">Update
+                                    Orders</a>
+                                <a href="javascript:void(0)" class="btn btn-sm btn-secondary action-btn float-right" (click)="createUser()">Create
+                                    Orders</a> -->
+
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)="deleteNotifDef()">
+
+                      {{ 'BUTTON.DELETE' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)="Verify()">
+
+                      {{ 'BUTTON.VERIFY' | translate }}
+                    </button>
+
+                    <button type="button" class="btn btn-secondary action-btn float-right" (click)="Display()">
+
+                        {{ 'BUTTON.DISPLAY' | translate }}
+                      </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="updateNotification()">
+
+                      {{ 'BUTTON.UPDATE' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="createNotification()">
+
+                      {{ 'BUTTON.CREATE' | translate }}
+                    </button>
+                </div>
+                <!-- /.card-footer -->
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" data-backdrop="static" id="delete-user-modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ 'NOTIFICATION_DEFINITION.MODAL.DELETE.LABEL' | translate }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p> {{ 'NOTIFICATION_DEFINITION.MODAL.DELETE.CONFIRMATION' | translate }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+                        (click)="cancelDeleteNotDef()">{{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right"
+                        (click)="confirmDeleteNotDef()">{{ 'BUTTON.YES' | translate }}</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+
+    <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+      <div class="col-md-12">
+        <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+      </div>
+    </div>
+
+</section>

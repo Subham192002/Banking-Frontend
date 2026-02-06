@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { UpdateCurrencySpreadComponent } from './update-currency-spread.component';
+
+describe('UpdateCurrencySpreadComponent', () => {
+  let component: UpdateCurrencySpreadComponent;
+  let fixture: ComponentFixture<UpdateCurrencySpreadComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ UpdateCurrencySpreadComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(UpdateCurrencySpreadComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

@@ -1,0 +1,197 @@
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+      <div class="col-md-12">
+        <div class="card ipsh-card">
+          <div class="card-header">
+            <h5 class="card-title">
+              <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+              {{ "FITNESS_MANAGEMENT_PARAMETER.LABEL.CREATE" | translate }}
+            </h5>
+            <div class="card-tools">
+              <button
+                type="button"
+                class="btn btn-tool"
+                data-card-widget="collapse"
+              >
+                <i class="fas fa-minus"></i>
+              </button>
+            </div>
+          </div>
+          <div class="card-body pt-2">
+            <div class="row">
+              <!-- Left Column -->
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="name">
+                    {{ "FITNESS_MANAGEMENT_PARAMETER.FIELD.NAME" | translate }}
+                  </label>
+                  <span class="error-msg-span">{{ validationMessage?.name }}</span>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="name"
+                    [(ngModel)]="dataObj.name"
+                    [ngClass]="{ 'warring-input': validationMessage?.name !== undefined }"
+                    [placeholder]="
+                      'FITNESS_MANAGEMENT_PARAMETER.FIELD.NAME' | translate
+                    "
+                  />
+                </div>
+  
+                <div class="form-group">
+                  <label for="dob">
+                    {{ "FITNESS_MANAGEMENT_PARAMETER.FIELD.DATE_OF_BIRTH" | translate }}
+                  </label>
+                  <span class="error-msg-span">{{ validationMessage?.dob }}</span>
+                  <input
+                    type="date"
+                    class="form-control"
+                    id="dob"
+                    [(ngModel)]="dataObj.dob"
+                    [ngClass]="{ 'warring-input': validationMessage?.dob !== undefined }"
+                  />
+                </div>
+  
+                <div class="form-group">
+                    <label for="gender">
+                      {{ "FITNESS_MANAGEMENT_PARAMETER.FIELD.GENDER" | translate }}
+                    </label>
+                    <span class="error-msg-span">{{ validationMessage?.gender }}</span>
+                    <div class=""><br>
+                      <div class="icheck-primary icheck-inline">
+                        <input
+                          type="radio"
+                          id="male"
+                          value="Male"
+                          name="gender"
+                          [(ngModel)]="dataObj.gender"
+                        />
+                        <label for="male">{{ "FITNESS_MANAGEMENT_PARAMETER.BUTTON.MALE" | translate }}</label>
+                      </div>
+                      <div class="icheck-primary icheck-inline">
+                        <input
+                          type="radio"
+                          id="female"
+                          value="Female"
+                          name="gender"
+                          [(ngModel)]="dataObj.gender"
+                        />
+                        <label for="female">{{ "FITNESS_MANAGEMENT_PARAMETER.BUTTON.FEMALE" | translate }}</label>
+                      </div>
+                      <div class="icheck-primary icheck-inline">
+                        <input
+                          type="radio"
+                          id="other"
+                          value="Other"
+                          name="gender"
+                          [(ngModel)]="dataObj.gender"
+                        />
+                        <label for="other">{{ "FITNESS_MANAGEMENT_PARAMETER.BUTTON.OTHERS" | translate }}</label>
+                      </div>
+                    </div>
+                  </div>
+                  
+  
+                <div class="form-group">
+                  <label for="contactNumber">
+                    {{ "FITNESS_MANAGEMENT_PARAMETER.FIELD.CONTACT_NUMBER" | translate }}
+                  </label>
+                  <span class="error-msg-span">{{ validationMessage?.contactNumber }}</span>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="contactNumber"
+                    [(ngModel)]="dataObj.contactNumber"
+                    [ngClass]="{ 'warring-input': validationMessage?.contactNumber !== undefined }"
+                  />
+                </div>
+              </div>
+              <!-- Right Column -->
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="email">
+                    {{ "FITNESS_MANAGEMENT_PARAMETER.FIELD.EMAIL" | translate }}
+                  </label>
+                  <span class="error-msg-span">{{ validationMessage?.email }}</span>
+                  <input
+                    type="email"
+                    class="form-control"
+                    id="email"
+                    [(ngModel)]="dataObj.email"
+                    [ngClass]="{ 'warring-input': validationMessage?.email !== undefined }"
+                  />
+                </div>
+  
+                <div class="form-group">
+                  <label for="membership">
+                    {{ "FITNESS_MANAGEMENT_PARAMETER.FIELD.MEMBERSHIP" | translate }}
+                  </label>
+                  <span class="error-msg-span">{{ validationMessage?.membership }}</span>
+                  <ng-select
+                  #membership
+                  [(ngModel)]="dataObj.membership"
+                  [items]="membershipTypes"
+                  id="membership"
+                  [ngClass]="{ 'warring-input': validationMessage?.membership !== undefined }"
+                  [placeholder]="'FITNESS_MANAGEMENT_PARAMETER.FIELD.MEMBERSHIP' | translate"
+                  [bindLabel]="'name'"
+                  [bindValue]="'name'"
+                  [searchable]="true"
+                >
+                  <ng-template ng-header-tmp>
+                    <input
+                      class="select-filter-input"
+                      type="text"
+                      (input)="membership.filter($event.target.value)"
+                    />
+                  </ng-template>
+                </ng-select>
+                </div>
+  
+                <div class="form-group">
+                  <label for="startDate">
+                    {{ "FITNESS_MANAGEMENT_PARAMETER.FIELD.START_DATE" | translate }}
+                  </label>
+                  <span class="error-msg-span">{{ validationMessage?.startDate }}</span>
+                  <input
+                    type="date"
+                    class="form-control"
+                    id="startDate"
+                    [(ngModel)]="dataObj.startDate"
+                    [ngClass]="{ 'warring-input': validationMessage?.startDate !== undefined }"
+                  />
+                </div>
+  
+                <div class="form-group">
+                  <label for="endDate">
+                    {{ "FITNESS_MANAGEMENT_PARAMETER.FIELD.END_DATE" | translate }}
+                  </label>
+                  <span class="error-msg-span">{{ validationMessage?.endDate }}</span>
+                  <input
+                    type="date"
+                    class="form-control"
+                    id="endDate"
+                    [(ngModel)]="dataObj.endDate"
+                    [ngClass]="{ 'warring-input': validationMessage?.endDate !== undefined }"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+  
+          <div class="card-footer clearfix">
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="create()">
+              {{ "BUTTON.ADD" | translate }}
+            </button>
+            <button type="button" class="btn btn-secondary action-btn float-right" (click)="clear()">
+              {{ "BUTTON.CLEAR" | translate }}
+            </button>
+            <button type="button" class="btn btn-secondary action-btn float-right" (click)="backToList()">
+              {{ "BUTTON.LIST" | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  

@@ -1,0 +1,318 @@
+ <app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab> 
+<input type="hidden" id="id-order" value="0,1,2,3,4,5">
+<input type="hidden" id="id-visibility" value="1,2,3,4,5,6">
+<input type="hidden" id="id-screen" value="SECACUSR">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+
+<input type="hidden" id="id-sessionUser">
+
+<section class="content" id="id-enter">
+<div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+        <div class="grid">
+            <div class="grid-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card ipsh-card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{ 'ERROR_CODE.SEARCH.LABEL' | translate }}</h3>
+                                
+                                <div class="card-tools">
+                                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- /.card-header -->
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">                                    
+
+                                        <div class="form-group">
+                                            <label for="bankId">{{ 'ERROR_CODE.SEARCH.BANK_ID' | translate }}</label>
+                                            <select class="form-control select2" id="bankId_search" name="bankId">
+                                                    <option value="0">-Select-</option>
+                                                    <option *ngFor="let bicObj of bankIds" [value]="bicObj">{{bicObj}}
+                                                    </option>
+                                                </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="serviceId">{{ 'ERROR_CODE.SEARCH.SERVICE_ID' | translate }}</label>
+                                            <select class="form-control select2" id="serviceId_search" name="serviceId">
+                                                    <option value="0">-Select-</option>
+                                                    <option *ngFor="let srvObj of serviceIds" [value]="srvObj">{{srvObj}}
+                                                    </option>
+                                                </select>
+                                        </div>
+
+                                        
+                                        
+
+
+  <!--                                       <div class="form-group">
+                                            <label for="bicid">{{ 'COUNTRY_DETAIL.SEARCH.SWIFT_CODE' | translate }}</label>    
+                                            <select class="form-control select2 required-input" id="bic_search" name="bicDropdown">
+                                                <option value="0">-Select-</option>
+                                                <option *ngFor="let bicObj of bicplusData" [value]="bicObj.id.bic">{{bicObj.bankNameL1}}
+                                                </option>
+                                            </select>
+                                       </div> -->
+<!-- 
+                                       <div class="form-group">
+                                            <label
+                                                for="status">{{ 'OUTGOING_CREDIT_TRANSACTION.SEARCH.STATUS' | translate }}</label>
+                                            <select class="form-control select2 required-input"
+                                                id="status_dropdown" name="status">
+                                                <option value="0">-Select-</option>
+                                                <option *ngFor="let status of statusList"
+                                                [value]="status.code">{{status.display}}
+                                                </option>
+                                            </select>
+                                        </div> -->
+                                            
+                                    </div>
+                                    <!-- /.col -->
+                                    <div class="col-md-6">
+
+                                        <div class="form-group">
+                                            <label for="productId">{{ 'ERROR_CODE.SEARCH.PROD_ID' | translate }}</label>
+                                            <select class="form-control select2" id="productId_search" name="productId">
+                                                    <option value="0">-Select-</option>
+                                                    <option *ngFor="let prdObj of productIds" [value]="prdObj">{{prdObj}}
+                                                    </option>
+                                                </select>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label for="errorCode">{{ 'ERROR_CODE.SEARCH.ERR_CODE' | translate }}</label>
+                                            <input type="text" class="form-control" id="errorCode_search" placeholder="Error Code"
+                                             value="">
+                                        </div>     
+                                                                          
+                                    </div>
+                                    <!-- /.col -->
+                                </div>
+                            </div>
+                            <div class="card-footer clearfix">
+                                     <button type="button" class="btn btn-primary action-btn float-right" (click) = "getSearch()">                   
+                                        {{ 'BUTTON.SEARCH' | translate }}
+                                    </button> 
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="card ipsh-card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'ERROR_CODE.RESULT.LABEL' | translate }}</h3>
+
+                                  <div class="card-tools">
+                                    <button type="button" class="btn btn-tool" (click)="addColumn()">
+                                        <i class="fas fa-plus-square"></i>
+                                        <div class="add-dropdown-menu" [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                                            <div *ngFor="let head of initialHead;let i=index;">
+                                                <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                                                [(ngModel)]="head.isSelected"  (change)="showHideColoum($event,head)">
+                                                <label for=id_{{i}}> {{head.name}}</label>
+                                            </div>
+                                            <div class="divider"></div>
+                                            <div>
+                                                <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                                                    (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                                            </div>
+                                          </div>
+                                    </button>
+                                    <button type="button" class="btn btn-tool">
+                                        <i class="fas fa-save"></i>
+                                    </button>
+                                </div> 
+                            </div>
+                            <!-- /.card-header -->
+                             <div class="card-body">
+                                <div class="table-responsive">
+                                    <table id="extErrorCodeTable"
+                                        class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                                        <thead id="id-table-head">
+                                            <tr>
+                                                <th *ngFor="let head of initialHead">{{head.name}}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            
+                            </div> 
+                            <!-- /.card-body -->
+                             <div class="card-footer clearfix">
+                                     <button *ngIf="screenPermissions.delFl == 'Y'" type="button" class="btn btn-secondary action-btn float-right" (click)="deleteExternalErrorCode()">
+                                        {{ 'BUTTON.DELETE' | translate }}
+                                    </button>
+                                     <button *ngIf="screenPermissions.updFl == 'Y'" type="button" class="btn btn-primary action-btn float-right" (click)="updateExternalErrorCode()">
+                                        {{ 'BUTTON.UPDATE' | translate }}
+                                    </button> 
+                                    <button *ngIf="screenPermissions.addFl == 'Y'" type="button" class="btn btn-primary action-btn float-right" (click)="createExternalErrorCode()">
+                                        {{ 'BUTTON.CREATE' | translate }}
+                                    </button>                          
+                                     <button *ngIf="screenPermissions.verFl == 'Y'" type="button" class="btn btn-primary action-btn float-right" (click)="verifyExternalErrorCode()">
+                                        {{ 'BUTTON.VERIFY' | translate }}
+                                    </button>  
+                                    <button *ngIf="screenPermissions.addFl == 'Y'" type="button" class="btn btn-primary action-btn float-right" (click)="getUploadModal()">
+                                        {{ 'BUTTON.XLUPLOAD' | translate }}
+                                    </button>
+                            </div> 
+                            <!-- /.card-footer -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+        <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+</div>
+<div class="modal fade" data-backdrop="static" id="upload-file-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Upload</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body pl-5 pr-5">
+                <div class="row">
+                    <div class="col-md-7">
+                        <div class="">
+                            <p class="mt-2 mb-2">Select template file *</p>
+                            <div id="upload-con" class="upload">
+                                <div class="upload__info" >
+                                    <input type="file" class="form-control col-md-12  chooseFile1" enctype="multipart/form-data"                                    required="required"
+                                        id="filePath" name="file" (change) = "getChanged($event)">
+                                    <i class="fas fa-paperclip"></i>
+                                    <span class="upload__filename" id="chooseFile">Choose File</span>
+                                </div>
+                                <button class="upload__button" id="id-template-upload" (click)="getFileContent($event)">
+                                    <div class="upload_button_text">Upload</div>
+                                </button>
+                                <div class="upload__hint">Uploading...</div>
+                                <div class="upload__progress">
+                                    <svg width="24" height="24" class="check" stroke="currentColor" fill="none"
+                                        viewBox="0 0 13 11">
+                                        <polyline points="1 5.5 5 9.5 12 1.5"></polyline>
+                                    </svg>
+                                    Completed
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                       
+                        <div class="bg-light mt-2 mb-2 info-con">
+                        
+                            <p class="mb-0 pl-4 text-secondary" *ngFor = "let log of uploadLogs" class = {{log.status}}>{{log.message}}</p>
+                            
+                        </div>
+                       
+
+                    </div>
+                  
+                </div>
+                <div class="row" *ngIf= "showMapping == 'Y'">
+                    <div class="col-md-12">
+                        <p class="mt-3 mb-2">Map columns with uploaded columns *</p>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="upload-file-map-con pl-5 pr-5 pt-2 pb-2 border">
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <div class="item-header">
+                                        WPS Columns
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="item-header">
+                                        Templates Uploaded Columns
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <div class="item-body"  *ngFor= "let col of wpsFields">
+                                       {{col}}
+                                    </div>
+                                    
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="item-arrow">
+                                        <i class="fas fa-arrows-alt-h"></i>
+                                    </div>
+                                    <div class="item-arrow">
+                                        <i class="fas fa-arrows-alt-h"></i>
+                                    </div>
+                                    <div class="item-arrow">
+                                        <i class="fas fa-arrows-alt-h"></i>
+                                    </div>
+                                    <div class="item-arrow">
+                                        <i class="fas fa-arrows-alt-h"></i>
+                                    </div>
+                                </div>
+                                <ul class="col-md-5 sortable un_orderd_list" id = "id_excel_column">
+                                     <li class="item-body" *ngFor= "let col of headers;let i = index" value= {{i}} >
+                                       
+                                        <i class="fas fa-arrows-alt-v"></i> [ {{i}}] {{col}}
+                                     </li> 
+                                    
+                                    </ul>
+                            </div>
+                          
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+               
+                <button type="button" class="btn btn-primary action-btn float-right"  [disabled] = "showMapping == 'N'" (click) = "getSaveExcelMapping()">Save</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+<div class="modal fade" data-backdrop="static" id="delete-external-errorcode-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'COUNTRY_DETAIL.MODAL.DELETE.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <p> {{ 'COUNTRY_DETAIL.MODAL.DELETE.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+           <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelDeleteExternalErrorCode"> {{ 'BUTTON.NO' | translate }}</button>
+         <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmExternalErrorCodeDelete()"> {{ 'BUTTON.YES' | translate }}</button> 
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+</section>

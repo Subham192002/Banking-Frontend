@@ -1,0 +1,120 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="far fa-user mr-2 fa-icon-gradient-default"></i> {{
+                        'SADAD_PAYMENT.LABEL.DISPLAY_TRANSACTION' | translate }}
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+
+                            <div class="form-group">
+                                <label for="mqm">{{ 'SADAD_PAYMENT.FORM.BILLER_ID' | translate }}</label>
+                                <input type="text" class="form-control required-input" placeholder="Biller id" value="{{billerId}}" id="idBillerId"
+                                  required="required"
+                                  readonly="readonly" >
+                            </div>
+                            <div class="form-group">
+                                <label for="mqm">{{ 'SADAD_PAYMENT.FORM.BILLER_REFERENCE_NUMBER' | translate }}</label>
+                                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_PAYMENT.FORM.BILLER_REFERENCE_NUMBER' | translate }}" id="idBillerNumber"
+                                value="{{oneTimePaymentObj.billReference}}"
+                                  required="required"
+                                  readonly="readonly" >
+                            </div>
+                            <div class="form-group">
+                                <label for="mqm">{{ 'SADAD_PAYMENT.FORM.CREATED_DATE' | translate }}</label>
+                                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_PAYMENT.FORM.CREATED_DATE' | translate }}" id="idCreatedDate"
+                                value="{{oneTimePaymentObj.createdDate}}"
+                                  required="required"
+                                  readonly="readonly" >
+                            </div>
+                            <div class="form-group">
+                                <label for="mqm">{{ 'SADAD_PAYMENT.FORM.PAID_AMOUNT' | translate }}</label>
+                                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_PAYMENT.FORM.PAID_AMOUNT' | translate }}" id="idPaidAmount"
+                                value="{{oneTimePaymentObj.paidAmount}}"
+                                required="required"
+                                  readonly="readonly" >
+                            </div>
+                            <div class="form-group">
+                                <label for="mqm">{{ 'SADAD_PAYMENT.FORM.PAYMENT_NARRATIVE' | translate }}</label>
+                                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_PAYMENT.FORM.PAYMENT_NARRATIVE' | translate }}" id="idPaymentNarrative"
+                                value="{{oneTimePaymentObj.payNarrative}}"
+                                required="required"
+                                  readonly="readonly" >
+                            </div>
+                            <div class="form-group">
+                                <label for="mqm">{{ 'SADAD_PAYMENT.FORM.STATUS' | translate }}</label>
+                                <input type="text" class="form-control required-input"
+                                    placeholder="{{ 'SADAD_PAYMENT.FORM.STATUS' | translate }}"
+                                    id="idStatus" value="{{getStatus(oneTimePaymentObj.status)}}" required="required"
+                                    readonly="readonly">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+
+                            <div class="form-group">
+                                <label for="mqm">{{ 'SADAD_PAYMENT.FORM.BILLER_NAME' | translate }}</label>
+                                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_PAYMENT.FORM.BILLER_NAME' | translate }}" value="{{billerName}}" id="idBillerName"
+                                  required="required"
+                                  readonly="readonly" >
+                            </div>
+                            <div class="form-group">
+                                <label for="mqm">{{ 'SADAD_PAYMENT.FORM.TRANSACTION_ID' | translate }}</label>
+                                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_PAYMENT.FORM.TRANSACTION_ID' | translate }}" id="idTransactionId"
+                                value="{{oneTimePaymentObj.transactionId}}"
+                                required="required"
+                                  readonly="readonly" >
+                            </div>
+                            <div class="form-group">
+                                <label for="mqm">{{ 'SADAD_PAYMENT.FORM.DUE_AMOUNT' | translate }}</label>
+                                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_PAYMENT.FORM.DUE_AMOUNT' | translate }}" id="idDueAmount"
+                                value="{{oneTimePaymentObj.dueAmount}}"
+                                required="required"
+                                  readonly="readonly" >
+                            </div>
+                            <div class="form-group">
+                                <label for="mqm">{{ 'SADAD_PAYMENT.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}</label>
+                                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_PAYMENT.FORM.DEBIT_ACCOUNT_NUMBER' | translate }}" id="idDebitAccountNumber"
+                                value="{{oneTimePaymentObj.accountNumber}}"
+                                required="required"
+                                  readonly="readonly" >
+                            </div>
+                            <div class="form-group">
+                                <label for="mqm">{{ 'SADAD_PAYMENT.FORM.STATUS_DESCRIPTION' | translate }}</label>
+                                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_PAYMENT.FORM.STATUS_DESCRIPTION' | translate }}" id="idStatusDescription"
+                                value="{{oneTimePaymentObj.description}}"
+                                required="required"
+                                  readonly="readonly" >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <!-- /.card-body -->
+                 <div class="card-footer clearfix">
+
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+
+                      {{ 'BUTTON.LIST' | translate }}
+                    </button>
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+</section>

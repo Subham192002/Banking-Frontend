@@ -1,0 +1,181 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { AlmSystemModel } from '../../models/almSystem-models';
+import { AlmSystemService } from '../../services/alm-system.service';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-verify-alm-system',
+  templateUrl: './verify-alm-system.component.html',
+  styleUrls: ['./verify-alm-system.component.css']
+})
+export class VerifyAlmSystemComponent implements OnInit {
+
+  constructor(private route: ActivatedRoute, private _app_config_service: AppConfigurationServiceProvider, private router: Router, private toastr: ToastrService, private commonServiceProvider: CommonServiceProvider, private almSystemService: AlmSystemService) { 
+    this.productIds = window.atob(this.route.snapshot.paramMap.get('proId'));
+    this.serviceIds = window.atob(this.route.snapshot.paramMap.get('serId'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('proId') + "/" +
+      this.route.snapshot.paramMap.get('serId');
+  }
+  tabdata = { pageName: "ALMSYS.LABEL.VERIFY_ALMSYSTEM", url: "/home/parameter/almVerify", isPinned: false, isActive: true };
+  screenPermissions: any = {};
+  validationMessage: any = {};
+  almCreateObj: AlmSystemModel = new AlmSystemModel();
+  productIds: string = "";
+  serviceIds: string = "";
+
+  currencyCode: string;
+  amount: string;
+  valueDate: string;
+  transactionReference: string;
+  orderingCustomerAccount: string;
+  benificiaryCustomerAccount: string;
+  paymentDetails: string;
+  benBank: string;
+  result: string;
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.almSystem).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getAlmData();
+          // this.setNgAfterViewOnItCustom();
+        }, 100);
+      }
+    }, error => {
+      //console.log(error.message);
+
+    }, () => {
+    });
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/almSystem']);
+    this.validationMessage = {};
+
+  }
+
+  verify(){
+    this.almSystemService.verifyAlm(this.productIds, this.serviceIds).subscribe((item: any) => {
+      if (item.code == "SUCCESS") {
+        this.commonServiceProvider.ShowToasts('Duplicate Check', 'Verify', item.message, 'Success');
+  
+    this.backToList();
+  
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            // this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('Duplicate Check', 'Verify', item.message, 'Danger');
+      }
+    }, e => {
+      console.log(e.message);
+  
+    }, () => {
+    });
+    $("#verify-instruction-modal").modal("hide");
+    this.backToList();
+
+  }
+  verifyModal(){
+    $("#verify-instruction-modal").modal("show");
+  }
+  cancelVerify(){
+    $("#verify-instruction-modal").modal("hide");
+  }
+
+ 
+
+  getAlmData() {
+    this.almSystemService.getAlmById(this.productIds, this.serviceIds).subscribe((item: any) => {
+      this.almCreateObj = item;
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Duplicate Check', '', item.message, 'Danger');
+      }
+      if (item) {
+        if (this.almCreateObj.curCode == "Y") {
+          this.currencyCode = "Yes"
+        } else {
+          this.currencyCode = "No"
+        }
+
+        if (this.almCreateObj.transactionAmount == "Y") {
+          this.amount = "Yes"
+        } else {
+          this.amount = "No"
+        }
+        if (this.almCreateObj.valueDate == "Y") {
+          this.valueDate = "Yes"
+        } else {
+          this.valueDate = "No"
+        }
+        if (this.almCreateObj.transactionReference == "Y") {
+          this.transactionReference = "Yes"
+        } else {
+          this.transactionReference = "No"
+        }
+        if (this.almCreateObj.orderingAccount == "Y") {
+          this.orderingCustomerAccount = "Yes"
+        } else {
+          this.orderingCustomerAccount = "No"
+        }
+        if (this.almCreateObj.benificieryAccount == "Y") {
+          this.benificiaryCustomerAccount = "Yes"
+        } else {
+          this.benificiaryCustomerAccount = "No"
+        }
+        if (this.almCreateObj.paymentDetail == "Y") {
+          this.paymentDetails = "Yes"
+        } else {
+          this.paymentDetails = "No"
+        }
+        if (this.almCreateObj.benBankId == "Y") {
+          this.benBank = "Yes"
+        } else {
+          this.benBank = "No"
+        }
+        if (this.almCreateObj.actionCode == "P") {
+          this.result = "Repair"
+        } else {
+          this.result = "Reject"
+        }
+
+      }
+      // if (item) {
+      //     this.departmentObjCopy = Object.assign({}, item);
+      //     this.departmentIdObj = item.id;
+      //     this.departmentObj.id = this.departmentIdObj;
+      // }
+      // this.getPageDataFromLocal();
+    }, e => {
+      console.log(e.message);
+    }, () => {
+    });
+  }
+
+}

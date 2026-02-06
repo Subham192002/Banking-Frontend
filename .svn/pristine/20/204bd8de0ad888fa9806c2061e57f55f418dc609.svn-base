@@ -1,0 +1,76 @@
+import { NgModule } from "@angular/core";
+import { RouterModule, Routes } from "@angular/router";
+import { OneTimeBillPaymentComponent } from './one-time-bill-payment/one-time-bill-payment.component';
+import { DisplaySadadTransactionComponent } from "./sadad-transaction-enquiry/display-sadad-transaction/display-sadad-transaction.component";
+import { SadadTransactionEnquiryComponent } from "./sadad-transaction-enquiry/sadad-transaction-enquiry.component";
+import { UpdateSadadTransactionComponent } from "./sadad-transaction-enquiry/update-sadad-transaction/update-sadad-transaction.component";
+import { UploadSadadTransactionComponent } from "./sadad-transaction-enquiry/upload-sadad-transaction/upload-sadad-transaction.component";
+import { VerifySadadTransactionComponent } from "./sadad-transaction-enquiry/verify-sadad-transaction/verify-sadad-transaction.component";
+import { SadadMoiSummaryComponent } from "./sadad-moi-summary/sadad-moi-summary.component";
+import { SadadDisplayComponent } from "./sadad-moi-summary/sadad-display/sadad-display.component";
+import { SadadCreateComponent } from "./sadad-moi-summary/sadad-create/sadad-create.component";
+import { SadadVerifyComponent } from "./sadad-moi-summary/sadad-verify/sadad-verify.component";
+import { SadadRefundComponent } from "./sadad-moi-summary/sadad-refund/sadad-refund.component";
+import { SadadBulkUploadComponent } from "./sadad-moi-summary/sadad-bulk-upload/sadad-bulk-upload.component";
+import { CreateStandingInstructionComponent } from './standing-instruction/create-standing-instruction/create-standing-instruction.component';
+import { StandingInstructionComponent } from './standing-instruction/standing-instruction.component';
+import { DisplayStandingInstructionComponent } from './standing-instruction/display-standing-instruction/display-standing-instruction.component';
+import { UpdateStandingInstructionComponent } from './standing-instruction/update-standing-instruction/update-standing-instruction.component';
+import { VerifyStandingInstructionComponent } from './standing-instruction/verify-standing-instruction/verify-standing-instruction.component';
+import { BulkUploadStandingInstructionComponent } from './standing-instruction/bulk-upload-standing-instruction/bulk-upload-standing-instruction.component';
+import { BillMaintenanceComponent } from "./sadad-bill-maintenance/bill-maintenance.component";
+import { BulkBillPaymentComponent } from "./sadad-bill-maintenance/bulk-bill-payment/bulk-bill-payment.component";
+import { CreateSadadBillerComponent } from "./sadad-bill-maintenance/create-sadad-biller/create-sadad-biller.component";
+import { DisplaySadadBillerComponent } from "./sadad-bill-maintenance/display-sadad-biller/display-sadad-biller.component";
+import { SadadBillUploadComponent } from "./sadad-bill-maintenance/sadad-bill-upload/sadad-bill-upload.component";
+import { UpdateSadadBillerComponent } from "./sadad-bill-maintenance/update-sadad-biller/update-sadad-biller.component";
+import { VerifySadadBillerComponent } from "./sadad-bill-maintenance/verify-sadad-biller/verify-sadad-biller.component";
+import { SadadComponent } from "./sadad.component";
+import { AuthGuard } from "src/app/shared/services/auth.guard.service";
+import { DetailsSadadTransactionComponent } from './sadad-transaction-enquiry/details-sadad-transaction/details-sadad-transaction.component';
+
+
+const routes: Routes = [
+  {
+    path: "",
+    component: SadadComponent,
+    children: [
+      { path: "oneTimeBillPayment", canActivate:[AuthGuard], component: OneTimeBillPaymentComponent },
+      { path: "transaction", canActivate:[AuthGuard], component: SadadTransactionEnquiryComponent },
+      { path: "display-transaction/:transactionId", component: DisplaySadadTransactionComponent },
+      { path: "verify-transaction/:transactionId", component: VerifySadadTransactionComponent },
+      { path: "update-transaction/:transactionId", component: UpdateSadadTransactionComponent },
+      { path: "upload-transaction", component: UploadSadadTransactionComponent },
+      { path: 'MOISummary', canActivate:[AuthGuard], component: SadadMoiSummaryComponent },
+      { path: 'displaySadadMoi', component: SadadDisplayComponent },
+      { path: 'createSadadMoi', component: SadadCreateComponent },
+      { path: 'verifySadadMoi/:uRef/:bRef', component: SadadVerifyComponent },
+      { path: 'refundSadadMoi/:uRef/:bRef', component: SadadRefundComponent },
+      { path: 'uploadSadadMoi', component: SadadBulkUploadComponent },
+      { path: "standingInstruction", canActivate:[AuthGuard], component: StandingInstructionComponent },
+      { path: "standingInstructionCreate", component: CreateStandingInstructionComponent },
+      { path: "displayStandingInst/:selectedstandingInsId", component: DisplayStandingInstructionComponent },
+      { path: "updateStandingInst/:selectedstandingInsId", component: UpdateStandingInstructionComponent },
+      { path: "verifyStandingInst/:selectedstandingInsId", component: VerifyStandingInstructionComponent },
+      { path: "bulkuploadsi", component: BulkUploadStandingInstructionComponent },
+      { path: 'billMaintenance', canActivate:[AuthGuard], component: BillMaintenanceComponent },
+      { path: 'registerBiller', component: CreateSadadBillerComponent },
+      { path: 'displayBiller/:billerId/:billReference', component: DisplaySadadBillerComponent },
+      { path: 'verifyBiller/:billerId/:billReference', component: VerifySadadBillerComponent },
+      { path: 'billerUpdate/:billerId/:billReference', component: UpdateSadadBillerComponent },
+      { path: 'sadadBill/payBulk', component: BulkBillPaymentComponent },
+      { path: 'sadadBill/billUpload', component: SadadBillUploadComponent },
+      { path: '', redirectTo: 'billMaintenance', pathMatch: 'full' },
+      { path: "details-transaction/:bankId/:billerId/:pshReference/:transactionId", component: DetailsSadadTransactionComponent },
+      { path: "display-transaction/:bankId/:billerId/:transactionId", component: DisplaySadadTransactionComponent },
+      { path: "verify-transaction/:bankId/:billerId/:transactionId", component: VerifySadadTransactionComponent },
+      { path: "update-transaction/:bankId/:billerId/:transactionId", component: UpdateSadadTransactionComponent },
+    ],
+  },
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule],
+})
+export class SadadRoutingModule { }

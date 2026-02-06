@@ -1,0 +1,229 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ChannelOnboardingProduct } from '../../models/channel-onboarding-product.model';
+import { ChannelOnboarding } from '../../models/channel-onboarding.model';
+import { ChannelOnboardingService } from '../../services/channel-onboarding.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-create-channel-onboarding',
+  templateUrl: './create-channel-onboarding.component.html',
+  styleUrls: ['./create-channel-onboarding.component.css']
+})
+export class CreateChannelOnboardingComponent implements OnInit {
+
+
+  channelIdArr: [];
+  directionList: [];
+  yesOrNo: [];
+  crossCurrencyList: [];
+  debitComputationList: [];
+  possibleDuplicatesList: [];
+
+  validationMessage: any = {};
+
+  channelObj: ChannelOnboarding = new ChannelOnboarding();
+
+  tabdata = { pageName: "CHANNEL_ONBOARDING.LABEL.CREATE", url: "/home/parameter/createChaOnb", isPinned: false, isActive: true };
+  screenPermissions: any = {};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  directionSlider: boolean = false;
+  allowFutureDateSlider: boolean = false;
+  allowWarehouseSlider: boolean = false;
+  allowBackDateSlider: boolean = false;
+  debitComputationSlider: Boolean = false;
+  accountingSlider: boolean = false;
+  sanChkSlider: boolean = false;
+  productIdList: [];
+  serviceIdList: any[] = [];
+  productsAndServiecsObj: ChannelOnboardingProduct[] = [];
+  constructor(private _app_config_service: AppConfigurationServiceProvider, private chaOnbService: ChannelOnboardingService, private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider) { }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+  ngAfterViewInit() {
+
+    this.directionList = this.commonServiceProvider.getDrection();
+    this.yesOrNo = this.commonServiceProvider.getYesOrNo();
+    this.crossCurrencyList = this.commonServiceProvider.getCrossCurrencyList();
+    this.debitComputationList = this.commonServiceProvider.getDebitComputationList();
+    this.possibleDuplicatesList = this.commonServiceProvider.getPosiibleDuplicateList();
+    this.productsAndServiecsObj.push(new ChannelOnboardingProduct());
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.chaOnboard).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          this.chaOnbService.channelIdDropdown().subscribe((item: any) => {
+            this.channelIdArr = item;
+          }, error => {
+          }, () => {
+          });
+          this.chaOnbService.productIdDropdown().subscribe((item: any) => {
+            this.productIdList = item;
+          }, error => {
+          }, () => {
+          });
+          $(".select2").select2();
+          //this.getBankIdData();
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.chaOnboard, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      // pin preservastion get data
+      this.channelObj = decryptedData.channelObj;
+      this.directionSlider = decryptedData.directionSlider;
+      this.allowFutureDateSlider = decryptedData.allowFutureDateSlider;
+      this.allowWarehouseSlider = decryptedData.allowWarehouseSlider;
+      this.allowBackDateSlider = decryptedData.allowBackDateSlider;
+      this.debitComputationSlider = decryptedData.debitComputationSlider;
+      this.accountingSlider = decryptedData.accountingSlider;
+      this.sanChkSlider = decryptedData.sanChkSlider;
+      this.serviceIdList = decryptedData.serviceIdList;
+      this.productsAndServiecsObj = decryptedData.productsAndServiecsObj;
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.chaOnboard, "Create");
+      // localStorage.setItem(ScreenIdService.screen_list.chaOnboard + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    // pin preservation save data
+
+    let saveData = {
+      channelObj: this.channelObj,
+      directionSlider: this.directionSlider,
+      allowFutureDateSlider: this.allowFutureDateSlider,
+      allowWarehouseSlider: this.allowWarehouseSlider,
+      allowBackDateSlider: this.allowBackDateSlider,
+      debitComputationSlider: this.debitComputationSlider,
+      accountingSlider: this.accountingSlider,
+      sanChkSlider: this.sanChkSlider,
+      serviceIdList: this.serviceIdList,
+      productsAndServiecsObj: this.productsAndServiecsObj
+    }
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.chaOnboard, "Create");
+  }
+
+  productIdChange(index) {
+    this.serviceIdList[index] = [];
+    this.productsAndServiecsObj[index].serviceId = [];
+    if (this.productsAndServiecsObj[index].productId != undefined || this.productsAndServiecsObj[index].productId != null)
+      this.chaOnbService.serviceIdDropdown(this.productsAndServiecsObj[index].productId).subscribe((item: any) => {
+        this.serviceIdList[index] = item;
+      }, error => {
+      }, () => {
+      });
+  }
+
+  addProductAndService() {
+    this.productsAndServiecsObj.push(new ChannelOnboardingProduct());
+    this.serviceIdList.push([]);
+  }
+
+  removeProductAndService(index) {
+    this.productsAndServiecsObj.splice(index, 1);
+    this.serviceIdList.splice(index, 1);
+  }
+
+  clear() {
+    this.channelObj = new ChannelOnboarding();
+    this.validationMessage = {};
+    this.productsAndServiecsObj = [];
+    this.serviceIdList = [];
+    this.directionSlider = false;
+    this.allowFutureDateSlider = false;
+    this.allowWarehouseSlider = false;
+    this.allowBackDateSlider = false;
+    this.debitComputationSlider = false;
+    this.accountingSlider = false;
+    this.sanChkSlider = false;
+    this.productsAndServiecsObj.push(new ChannelOnboardingProduct());
+  }
+
+  create() {
+    this.validationMessage = {};
+    this.channelObj.details = this.productsAndServiecsObj;
+    this.chaOnbService.create(this.channelObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Channel Onboarding', 'Create', item.message, 'Success');
+        this.clear();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('Channel Onboarding', 'Create', item.message, 'Danger');
+      }
+    }, error => {
+    }, () => {
+    });
+  }
+
+  backToList() {
+    this.router.navigate(['./home/parameter/channelOnboarding']);
+  }
+
+  keyPress($event) {
+    if (
+      ($event.which != 46 || $event.target.value.indexOf(".") != -1) &&
+      ($event.which < 48 || $event.which > 57)
+    ) {
+      $event.preventDefault();
+    }
+  }
+}

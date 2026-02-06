@@ -1,0 +1,183 @@
+import { Component, OnInit } from '@angular/core';
+import { Department } from 'src/app/admin/parameter/models/department.model';
+import { DepartmentService } from '../../services/department.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { DepartmentPk } from 'src/app/admin/parameter/models/department-pk.model';
+import { BicDetail } from '../../models/bic-detail.model';
+import { BicDetailService } from '../../services/bic-detail.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TranslateService } from '@ngx-translate/core';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+    selector: 'app-update-department',
+    templateUrl: './update-department.component.html',
+    styleUrls: ['./update-department.component.css']
+})
+export class UpdateDepartmentComponent implements OnInit {
+    selectedBic: any;
+    selectedDep: any;
+    selectedVersionNumber: any;
+    departmentObj: Department = new Department();
+    departmentObjCopy: Department = new Department();
+    departmentIdObj: DepartmentPk = new DepartmentPk();
+    validationMessage: any;
+    bicplusData: BicDetail[];
+    fieldChangedOrNOt: string = "";
+    tabdata = { pageName: "DEPARTMENT.UPDATE.LABEL", url: "/home/parameter/updateDepartment", isPinned: false, isActive: true };
+    currentTabbedMenu: any = [];
+    currentTab: boolean = false;
+
+    constructor(private departmentService: DepartmentService, private bicDetailService: BicDetailService, private toastr: ToastrService,
+        private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private translate: TranslateService
+        , private _app_config_service: AppConfigurationServiceProvider) {
+
+        this.selectedBic = window.atob(this.route.snapshot.paramMap.get('bic'));
+        this.selectedDep = window.atob(this.route.snapshot.paramMap.get('dep'));
+        this.selectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+        this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('bic')+"/"
+          +this.route.snapshot.paramMap.get('dep')+"/"+this.route.snapshot.paramMap.get('versionNumber');
+    }
+
+    ngOnInit() {
+        this.validationMessage = {};
+        this.checkAndGetScreenPermission();
+        this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+    }
+
+    public ngOnDestroy() {
+      this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+      if (this.currentTabbedMenu != null) {
+        for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+          if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+            this.currentTab = true;
+            break;
+          }
+        }
+      }
+      if (this.currentTab) {
+        this.savePageDataToLocal();
+      } else {
+        this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.department, "Update");
+      }
+    }
+
+    getPageDataFromLocal() {
+      let decryptedData: any = {};
+      decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.department, "Update");
+      if (!jQuery.isEmptyObject(decryptedData)) {
+        this.departmentObj = decryptedData;
+        this.departmentIdObj = decryptedData.id;
+        this.departmentObj.id = this.departmentIdObj;
+        // $("#bic_dropdown").val(decryptedData.id.bic).trigger("change");
+      }
+    }
+
+    savePageDataToLocal() {
+      // this.departmentIdObj.bic = $("#bic_dropdown").val();
+      this.departmentObj.id = this.departmentIdObj;
+      let saveData = this.departmentObj;
+      this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.department, "Update");
+    }
+
+    getBicPlusData() {
+        this.bicDetailService.getAllVerifiedBic().subscribe((item: any) => {
+            this.bicplusData = item;
+        }, e => {
+            this.commonServiceProvider.ShowToasts('Department', 'Fetch', "Swift Code Fetch Error.", 'Danger');
+            console.log(e.message);
+        }, () => {
+        });
+    }
+    getDepartment() {
+        this.departmentService.getDepartmentById(this.selectedBic, this.selectedDep, this.selectedVersionNumber).subscribe((item: any) => {
+            this.departmentObj = item;
+            if (item) {
+                this.departmentObjCopy = Object.assign({}, item);
+                this.departmentIdObj = item.id;
+                this.departmentObj.id = this.departmentIdObj;
+            }
+            if (item.code && item.code.toLowerCase != 'success') {
+                this.commonServiceProvider.ShowToasts('Department', '', item.message, 'Danger');
+            }
+            this.getPageDataFromLocal();
+        }, e => {
+            console.log(e.message);
+        }, () => {
+        });
+    }
+
+    updateDepartment() {
+        this.validationMessage = {};
+        //this.departmentIdObj.bic = $("#bic_dropdown").val() != "0" ? $("#bic_dropdown").val() : "";
+        this.departmentObj.id = this.departmentIdObj;
+        if (JSON.stringify(this.departmentObj) === JSON.stringify(this.departmentObjCopy)) {
+            this.commonServiceProvider.ShowToasts('File System', 'No Change', this.fieldChangedOrNOt, 'Danger');
+            return;
+        }
+        this.departmentService.updateDepartment(this.departmentObj).subscribe((item: any) => {
+            if (item.code.toLowerCase() == "success") {
+                this.backToList();
+                this.commonServiceProvider.ShowToasts('Department', 'Create', item.message, 'Success');
+            } else {
+                if (item.details) {
+                    item.details.forEach(element => {
+                        var key = Object.keys(element)[0];
+                        this.validationMessage[key] = element[key];
+                    });
+                }
+                this.commonServiceProvider.ShowToasts('Department', 'Create', item.message, 'Danger');
+            }
+        }, e => {
+            console.log(e.message)
+        }, () => {
+        });
+    }
+
+    backToList() {
+        this.router.navigate(['./home/parameter/department']);
+    }
+    clear() {
+        this.validationMessage = {};
+        this.departmentObj = new Department();
+    }
+    checkAndGetScreenPermission() {
+        let userDetails = this.commonServiceProvider.userInfo;
+        if (Object.keys(userDetails).length === 0) {
+            this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+                this.getscreenButtonsActions(item);
+            }, error => {
+                console.log(error.message);
+
+            }, () => {
+            });
+        } else {
+            this.getscreenButtonsActions(userDetails)
+        }
+    }
+    screenPermissions: any = {};
+    getscreenButtonsActions(item) {
+        this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.department).subscribe((item: any) => {
+            this.screenPermissions = item;
+            if (item.updFl == 'Y') {
+                setTimeout(() => {
+                    this.getDepartment();
+                }, 100);
+                setTimeout(() => {
+                    //this.getBicPlusData();
+                }, 100);
+            }
+        }, error => {
+            console.log(error.message);
+
+        }, () => {
+        });
+    }
+
+}

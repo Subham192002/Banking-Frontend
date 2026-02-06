@@ -1,0 +1,78 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { SadadRoutingModule } from './sadad-routing.module';
+import { SadadComponent } from './sadad.component';
+import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { OneTimeBillPaymentComponent } from './one-time-bill-payment/one-time-bill-payment.component';
+import { SadadTransactionEnquiryComponent } from './sadad-transaction-enquiry/sadad-transaction-enquiry.component';
+import { DisplaySadadTransactionComponent } from './sadad-transaction-enquiry/display-sadad-transaction/display-sadad-transaction.component';
+import { VerifySadadTransactionComponent } from './sadad-transaction-enquiry/verify-sadad-transaction/verify-sadad-transaction.component';
+import { UpdateSadadTransactionComponent } from './sadad-transaction-enquiry/update-sadad-transaction/update-sadad-transaction.component';
+import { UploadSadadTransactionComponent } from './sadad-transaction-enquiry/upload-sadad-transaction/upload-sadad-transaction.component';
+import { SadadMoiSummaryComponent } from "./sadad-moi-summary/sadad-moi-summary.component";
+import { SadadDisplayComponent } from "./sadad-moi-summary/sadad-display/sadad-display.component";
+import { SadadCreateComponent } from "./sadad-moi-summary/sadad-create/sadad-create.component";
+import { SadadVerifyComponent } from "./sadad-moi-summary/sadad-verify/sadad-verify.component";
+import { SadadRefundComponent } from "./sadad-moi-summary/sadad-refund/sadad-refund.component";
+import { SadadBulkUploadComponent } from "./sadad-moi-summary/sadad-bulk-upload/sadad-bulk-upload.component";
+import { CreateStandingInstructionComponent } from './standing-instruction/create-standing-instruction/create-standing-instruction.component';
+import { StandingInstructionComponent } from './standing-instruction/standing-instruction.component';
+import { DisplayStandingInstructionComponent } from './standing-instruction/display-standing-instruction/display-standing-instruction.component';
+import { UpdateStandingInstructionComponent } from './standing-instruction/update-standing-instruction/update-standing-instruction.component';
+import { VerifyStandingInstructionComponent } from './standing-instruction/verify-standing-instruction/verify-standing-instruction.component';
+import { BulkUploadStandingInstructionComponent } from './standing-instruction/bulk-upload-standing-instruction/bulk-upload-standing-instruction.component';
+import { BillMaintenanceComponent } from "./sadad-bill-maintenance/bill-maintenance.component";
+import { BulkBillPaymentComponent } from "./sadad-bill-maintenance/bulk-bill-payment/bulk-bill-payment.component";
+import { CreateSadadBillerComponent } from "./sadad-bill-maintenance/create-sadad-biller/create-sadad-biller.component";
+import { DisplaySadadBillerComponent } from "./sadad-bill-maintenance/display-sadad-biller/display-sadad-biller.component";
+import { SadadBillUploadComponent } from "./sadad-bill-maintenance/sadad-bill-upload/sadad-bill-upload.component";
+import { UpdateSadadBillerComponent } from "./sadad-bill-maintenance/update-sadad-biller/update-sadad-biller.component";
+import { VerifySadadBillerComponent } from "./sadad-bill-maintenance/verify-sadad-biller/verify-sadad-biller.component";
+import { SadadBillerService } from './services/sadad.biller.service';
+import { SadadMOIService } from './services/sadad.moi.service';
+import { AuthGuard } from 'src/app/shared/services/auth.guard.service';
+import { DetailsSadadTransactionComponent } from './sadad-transaction-enquiry/details-sadad-transaction/details-sadad-transaction.component';
+
+
+@NgModule({
+  declarations: [
+    SadadComponent,
+    OneTimeBillPaymentComponent,
+    SadadTransactionEnquiryComponent,
+    DisplaySadadTransactionComponent,
+    VerifySadadTransactionComponent,
+    UpdateSadadTransactionComponent,
+    UploadSadadTransactionComponent,
+    SadadMoiSummaryComponent,
+    SadadDisplayComponent,
+    SadadCreateComponent,
+    SadadVerifyComponent,
+    SadadRefundComponent,
+    SadadBulkUploadComponent,
+    StandingInstructionComponent,
+    CreateStandingInstructionComponent,
+    DisplayStandingInstructionComponent,
+    UpdateStandingInstructionComponent,
+    VerifyStandingInstructionComponent,
+    BulkUploadStandingInstructionComponent,
+    BillMaintenanceComponent,
+    CreateSadadBillerComponent,
+    DisplaySadadBillerComponent,
+    VerifySadadBillerComponent,
+    UpdateSadadBillerComponent,
+    SadadBillUploadComponent,
+    BulkBillPaymentComponent,
+    DetailsSadadTransactionComponent
+
+  ],
+  imports: [
+    CommonModule,
+    SadadRoutingModule,
+    SharedModule.forRoot(),
+    NgxDaterangepickerMd.forRoot(),
+  ],
+  providers:[SadadMOIService, SadadBillerService, AuthGuard]
+})
+export class SadadModule { }

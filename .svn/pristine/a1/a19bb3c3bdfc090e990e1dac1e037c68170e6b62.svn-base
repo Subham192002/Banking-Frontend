@@ -1,0 +1,9 @@
+/* #reject-instruction-modal{
+    top: 49px;
+}
+#repair-instruction-modal{
+    top: 30px;
+}
+#verify-instruction-modal{
+    top: 30px;
+} */

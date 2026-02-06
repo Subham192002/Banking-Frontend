@@ -1,0 +1,39 @@
+export class CreditorDetails {
+
+  cdtrAgentMemberId:string;
+  cdtrName:string;
+  cdtrAdrType:string;
+  cdtrStreetType:string;
+  cdtrBuildNumber:string;
+  cdtrPostCode:string;
+  cdtrTownName:string;
+  cdtrCtrySubDiv:string;
+  cdtrCtry:string;
+  cdtrAdrLine1:string;
+  cdtrAdrLine2:string;
+  cdtrAdrLine3:string;
+  cdtrAdrLine4:string;
+  cdtrAdrLine5:string;
+  cdtrAdrLine6:string;
+  cdtrAdrLine7:string;
+  cdtrId:string;
+  cdtrBirthDate:Date;
+  cdtrProvOfBirth:string;
+  cdtrCityOfBirth:string;
+  cdtrCtryOfBirth:string;
+  cdtrPrivateId:string;
+  cdtrSchCode:string;
+  cdtrSchPrtry:string;
+  cdtrSchIssuer:string;
+  cdtrCtryOfRes:string;
+  cdtrNamePrefix:string;
+  cdtrConName:string;
+  cdtrPhone:string;
+  cdtrMobile:string;
+  cdtrFax:string;
+  cdtrEmail:string;
+  cdtrOtherDetail:string;
+  cdtrAccIban:string;
+  cdtrCurrency:string;
+  cdtrAccName:string;
+}

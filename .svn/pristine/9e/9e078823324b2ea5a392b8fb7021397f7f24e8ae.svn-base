@@ -1,0 +1,32 @@
+//balance-routing.module.ts
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+import { MapperLandingComponent } from './landing/landing.component';
+import { MapperComponent } from './mapper.component';
+import { MapperCreateComponent } from './create/create.component';
+import { MapperUpdateComponent } from './update/update.component';
+
+
+const routes: Routes = [
+  {
+    path: '', component: MapperComponent, children: [
+      
+      {
+        path: 'landing', component: MapperLandingComponent
+      },
+      
+      {
+        path: 'create', component: MapperCreateComponent
+      },
+      {
+        path: 'update/:id', component: MapperUpdateComponent
+      }
+    ]
+  }
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class MapperRoutingModule { }

@@ -1,0 +1,15 @@
+import { Component, OnInit } from '@angular/core';
+
+@Component({
+  selector: 'app-sadad',
+  templateUrl: './sadad.component.html',
+  styleUrls: ['./sadad.component.css']
+})
+export class SadadComponent implements OnInit {
+
+  constructor() { }
+
+  ngOnInit(): void {
+  }
+
+}

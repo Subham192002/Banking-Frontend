@@ -1,0 +1,97 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="grid">
+        <div class="grid-body">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card ipsh-card">
+                <div class="card-header">
+                  <h3 class="card-title">
+                    <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'RECONCILIATION_DETAIL.RECONDET' |
+                    translate }}
+                  </h3>
+
+                  <div class="card-tools">
+                    <button type="button" class="btn btn-tool" (click)="addColumn()">
+                      <i class="fas fa-plus-square"></i>
+                      <div class="add-dropdown-menu"
+                        [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                        <div *ngFor="let head of initialHead;let i=index;">
+                          <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                            [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                          <label for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                        </div>
+                        <div class="divider"></div>
+                        <div>
+                          <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                            (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                        </div>
+                      </div>
+                    </button>
+                    <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                      <i class="fas fa-save"></i>
+                    </button>
+                  </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+
+                  <div class="row mb-2">
+                    <div class="col-md-12">
+                      <div class="bs-example">
+                        <ul class="nav nav-pills table-status-badge">
+                          <li class="nav-item">
+                            <a class="nav-link active" (click)="refreshByStatus('')">{{ 'GRIDSTATUS.ALL' |
+                              translate }}:{{statusCountList.totalStatus}}</a>
+                          </li>
+                          <li class="nav-item">
+                            <a class="nav-link" (click)="refreshByStatus('SUCCESS')">{{
+                              'GRIDSTATUS.SUCCESS' | translate }}
+                              <span class="badge badge-light ipsh-badge-success">{{statusCountList.success}}</span></a>
+                          </li>
+                          <li class="nav-item" (click)="refreshByStatus('FAILED')">
+                            <a class="nav-link">{{ 'GRIDSTATUS.FAILED' | translate }} <span
+                                class="badge badge-primary ipsh-badge-reject">{{statusCountList.failed}}</span></a>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="table-responsive">
+                    <table id="recondetTable"
+                    class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                    <thead id="id-table-head">
+                      <tr>
+                        <th *ngFor="let head of initialHead">{{ get(head.name) | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                    </table>
+
+
+                  </div>
+                  <!-- /.table-responsive -->
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                    {{ 'BUTTON.BACK' | translate }}
+                  </button>
+                </div>
+                <!-- /.card-footer-->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

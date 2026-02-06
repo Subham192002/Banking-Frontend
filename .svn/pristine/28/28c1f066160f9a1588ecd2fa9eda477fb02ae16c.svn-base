@@ -1,0 +1,80 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'TSMMSG.CREATE.LABEL' | translate }}
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="relatedReference">{{ 'TSMMSG.CREATE.RELATED_REF' | translate}} <a class="psh-label-requried"> *</a></label>
+                                <span class="error-msg-span">{{validationMessage.relatedReference}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="createObj.relatedReference"
+                                    [ngClass]="{'warring-input': validationMessage.relatedReference != undefined}"
+                                    id="relatedReference" placeholder="{{ 'TSMMSG.CREATE.RELATED_REF' | translate}}"
+                                    value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="customerReference">{{ 'TSMMSG.CREATE.TRN_REF' | translate}} <a class="psh-label-requried"> *</a></label>
+                                <span class="error-msg-span">{{validationMessage.customerReference}}</span>
+                                <input type="text" class="form-control" [(ngModel)]="createObj.customerReference"
+                                    [ngClass]="{'warring-input': validationMessage.customerReference != undefined}"
+                                    id="customerReference" placeholder="{{ 'TSMMSG.CREATE.TRN_REF' | translate}}"
+                                    value="">
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="narrative">{{ 'TSMMSG.CREATE.MESSAGE' | translate}} <a class="psh-label-requried"> *</a></label>
+                                <span class="error-msg-span">{{validationMessage.narrative}}</span>
+                                <!-- <input type="text" class="form-control" [(ngModel)]="createObj.narrative"
+                                    [ngClass]="{'warring-input': validationMessage.narrative != undefined}"
+                                    id="narrative" placeholder="{{ 'TSMMSG.CREATE.MESSAGE' | translate}}"
+                                    value=""> -->
+
+                                <textarea type="text" class="form-control" [(ngModel)]="createObj.narrative"
+                                    [ngClass]="{'warring-input': validationMessage.narrative != undefined}"
+                                    id="narrative" [placeholder]="'TSMMSG.CREATE.MESSAGE' | translate " value=""
+                                    white-space: pre-wrap>
+                                </textarea>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <!-- body -->
+                <div class="card-footer clearfix">
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="create()">
+                        {{ 'BUTTON.ADD' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                        {{ 'BUTTON.CLEAR' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="  backToTSM()">
+                      {{ 'BUTTON.LIST' | translate }}
+                    </button>
+
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+
+    </div>
+</section>

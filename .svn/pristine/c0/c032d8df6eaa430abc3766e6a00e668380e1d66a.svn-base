@@ -1,0 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+
+import { RtgsBulkEnquiryService } from './rtgs-bulk-enquiry.service';
+
+describe('RtgsBulkEnquiryService', () => {
+  let service: RtgsBulkEnquiryService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(RtgsBulkEnquiryService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});

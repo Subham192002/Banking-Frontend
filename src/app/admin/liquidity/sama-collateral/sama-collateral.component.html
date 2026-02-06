@@ -1,0 +1,253 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<input type="hidden" id="id-screen" value="OUTCSTPY">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+
+<input type="hidden" id="id-sessionUser">
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'SAMACOL.DISPLAY.SEARCH_LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+
+          <div class="row">
+            <!-- <div class="col-md-6">
+              <div class="form-group">
+                <label for="productId">{{ 'SAMACOL.DISPLAY.PRODUCT_ID' | translate }}</label>
+                <input type="text" class="form-control" [placeholder]="'SAMACOL.DISPLAY.PRODUCT_ID' | translate" value="" name="productId" id="idProductId" value="">
+              </div>
+
+            </div> -->
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="dep">{{ 'SAMACOL.DISPLAY.PRODUCT_ID' | translate }}</label>
+                <!-- <ng-select #productId [placeholder]="'SAMACOL.DISPLAY.PRODUCT_ID' | translate"
+                value=""  id="idProductId" value="" [items]="productIds">
+                  <ng-template ng-header-tmp>
+                    <input class="select-filter-input" type="text"
+                      (input)="productId.filter($event.target.value)" />
+                  </ng-template>
+                </ng-select> -->
+                <ng-select
+                [(ngModel)]="samaCollateralSearch.productId"
+                    [placeholder]="'SAMACOL.DISPLAY.PRODUCT_ID' | translate" id="idProductId"
+                                    name="productId">
+                                    <ng-option *ngFor="let item of productIds" [value]="item">{{item}}
+                                    </ng-option>
+
+                                </ng-select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                  <label for="dateRange">{{ 'SAMACOL.DISPLAY.DATE' | translate
+                      }}</label>
+                  <input type="text" class="form-control width-100" matInput
+                      ngxDaterangepickerMd
+                      [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}"
+                      startKey="start" endKey="end" [(ngModel)]="valueDate"
+                      name="valuedaterange" id="idValueDateRange"
+                      placeholder="{{'SAMACOL.DISPLAY.DATE' | translate}}" />
+              </div>
+          </div>
+          </div>
+          <div class="row">
+
+            <!-- /.form-group -->
+            <!-- <div class="col-md-6">
+              <div class="form-group">
+                <label for="status">{{ 'BABUCON.DISPLAY.STATUS' | translate }}</label>
+
+                <select class="form-control select2" id="idStatus">
+                  <option value="">{{ 'FILE_SYSTEM.STATUS.SELECT' | translate }}</option>
+
+                  <option value="{{ 'FILE_SYSTEM.STATUS.VERIFIED' | translate }}">{{ 'FILE_SYSTEM.STATUS.APPROVED' |
+                    translate }}</option>
+                  <option value="{{ 'FILE_SYSTEM.STATUS.DELETE' | translate }}">{{ 'FILE_SYSTEM.STATUS.DELETE_APPROVAL'
+                    | translate }}</option>
+                  <option value="{{ 'FILE_SYSTEM.STATUS.DELETED' | translate }}">{{ 'FILE_SYSTEM.STATUS.DELETED' |
+                    translate }}</option>
+                  <option value="{{ 'FILE_SYSTEM.STATUS.PROCESSD' | translate }}">{{
+                    'FILE_SYSTEM.STATUS.PENDING_APPROVAL' | translate }}</option>
+                  <option value="{{ 'INTERBK_PAY.SEARCH.STATUS.CANCELL' | translate }}">{{
+                    'INTERBK_PAY.SEARCH.STATUS.CANCELL' | translate }}</option>
+
+                </select>
+              </div>
+            </div> -->
+          </div>
+
+
+        </div>
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'FILE_SYSTEM.BUTTONS.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+            {{ 'FILE_SYSTEM.BUTTONS.SEARCH' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'SAMACOL.DISPLAY.SEARCH_RESULT' |
+            translate }}
+          </h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" (click)="addColumn()">
+              <i class="fas fa-plus-square"></i>
+              <div class="add-dropdown-menu"
+                [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                <div *ngFor="let head of initialHead;let i=index;">
+                  <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                    [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                  <label for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                </div>
+                <div class="divider"></div>
+                <div>
+                  <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                    (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                </div>
+              </div>
+            </button>
+            <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+              <i class="fas fa-save"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="col-md-12">
+            <div class="bs-example">
+                <ul class="nav nav-pills table-status-badge">
+                    <li class="nav-item">
+                        <a class="nav-link active" (click)="refreshByStatus(null)" >{{ 'GRIDSTATUS.ALL' | translate }}:{{statusCountList.totalStatus}}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" (click)="refreshByStatus('PROCESSD')">{{ 'GRIDSTATUS.PENDING_APPROVAL' | translate }}
+                                    <span
+                                        class="badge badge-light ipsh-badge-pending">{{statusCountList.processd}}</span></a>
+                    </li>
+
+                    <li class="nav-item" >
+                        <a class="nav-link" (click)="refreshByStatus('VERIFIED')">{{ 'GRIDSTATUS.APPROVED' | translate }} <span
+                                        class="badge badge-primary ipsh-badge-approve">{{statusCountList.verified}}</span></a>
+                    </li>
+                    <li class="nav-item" >
+                        <a class="nav-link" (click)="refreshByStatus('DELETED')">{{ 'GRIDSTATUS.DELETE_APPROVAL' | translate }} <span
+                                        class="badge badge-primary ipsh-badge-delete">{{statusCountList.delete}}</span></a>
+                    </li>
+
+                    <!-- <li class="nav-item" >
+                      <a class="nav-link" (click)="refreshByStatus('CANCELLED')">{{ 'GRIDSTATUS.CANCELLED' | translate }} <span
+                                      class="badge badge-primary ipsh-badge-reject">{{statusCountList.cancelled}}</span></a>
+                  </li>
+                  <li class="nav-item" >
+                    <a class="nav-link" (click)="refreshByStatus('APPLIED')">{{ 'GRIDSTATUS.APPLIED' | translate }} <span
+                                    class="badge badge-primary ipsh-badge-success">{{statusCountList.applied}}</span></a>
+                </li> -->
+                <li class="nav-item" >
+                  <a class="nav-link" (click)="refreshByStatus('DELETED')">{{ 'GRIDSTATUS.DELETED' | translate }} <span
+                                  class="badge badge-primary ipsh-badge-repair">{{statusCountList.deleted}}</span></a>
+              </li>
+
+                </ul>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table id="samaCollateralTable" class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+              <thead id="id-table-head">
+                <tr>
+
+                  <th *ngFor="let head of initialHead">{{ get(head.name) | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
+          </div>
+          <!-- /.table-responsive -->
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <!-- <button type="button" *ngIf="screenPermissions.verFl == 'Y'" class="btn btn-secondary action-btn float-right"
+            (click)="cancel()">
+            {{ 'BUTTON.CANCEL' | translate }}
+          </button> -->
+          <button type="button" *ngIf="screenPermissions.delFl == 'Y'" class="btn btn-secondary action-btn float-right"
+            (click)="deletePayment()">
+            {{ 'BUTTON.DELETE' | translate }}
+          </button>
+
+          <button type="button" *ngIf="screenPermissions.verFl == 'Y'" class="btn btn-secondary action-btn float-right"
+            (click)="verify()">
+            {{ 'BUTTON.VERIFY' | translate }}
+          </button>
+
+          <button type="button" *ngIf="screenPermissions.updFl == 'Y'" class="btn btn-primary action-btn float-right"
+            (click)="update()">
+            {{ 'BUTTON.UPDATE' | translate }}
+          </button>
+          <button type="button" *ngIf="screenPermissions.addFl == 'Y'" class="btn btn-primary action-btn float-right"
+            (click)="create()">
+            {{ 'BUTTON.CREATE' | translate }}
+          </button>
+
+        </div>
+        <!-- /.card-footer -->
+      </div>
+    </div>
+  </div>
+
+</section>
+<div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+  <div class="col-md-12">
+    <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+  </div>
+</div>
+
+<div class="modal fade" data-backdrop="static" id="idDeleteGroupModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">{{ 'SAMACOL.DISPLAY.DELETE' | translate }}</h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p> {{ 'SAMACOL.DISPLAY.DELETE_CONFO' | translate }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+          (click)="cancelDelete()">{{ 'BUTTON.NO' | translate }}</button>
+        <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmDelete()">{{ 'BUTTON.YES' | translate }}</button>
+      </div>
+    </div>
+    <!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+
+
+
+

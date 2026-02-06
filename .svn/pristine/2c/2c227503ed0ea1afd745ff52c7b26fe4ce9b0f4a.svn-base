@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { CreateCurrencyCutofComponent } from './create-currency-cutof.component';
+
+describe('CreateCurrencyCutofComponent', () => {
+  let component: CreateCurrencyCutofComponent;
+  let fixture: ComponentFixture<CreateCurrencyCutofComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ CreateCurrencyCutofComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(CreateCurrencyCutofComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

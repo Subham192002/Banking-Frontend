@@ -1,0 +1,70 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i
+              class="far fa-user mr-2 fa-icon-gradient-default"></i>{{'HOLDAY.HOL_CREATE' | translate}}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row">
+            <!-- <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="bankId">{{'HOLDAY.BANK_ID' | translate}}</label>
+                        <span class="error-msg-span">{{validationMessage['id.bankidId']}}</span>
+<input type="text" placeholder="{{'HOLDAY.BANK_ID' | translate}}" class="form-control" id="bankId" [(ngModel)]="holiday.id.bankidId">
+                      </div>
+            </div> -->
+            <!-- /.col -->
+            <div class="col-md-6">
+
+              <div class="form-group">
+                <label for="holiday">{{'HOLDAY.HOLDAY' | translate}}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage['id.holiday']}}</span>
+
+                <input type="text"
+                onkeydown="return false"
+                placeholder="{{'HOLDAY.HOL_DATE' | translate}}"
+                class="form-control cib-date-form-control"     [(ngModel)]="holiday.id.holiday" cibDatepicker (dateChange)="holiday.id.holiday=$event" dateFormat="dd-mm-yyyy"
+                id="holiday" />
+
+<!-- <input type="text" class="form-control" id="holiday"  [(ngModel)]="holiday.id.holiday"> -->
+
+
+              </div>
+            </div>
+            <!-- /.col -->
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="add()">
+            {{ 'BUTTON.ADD' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

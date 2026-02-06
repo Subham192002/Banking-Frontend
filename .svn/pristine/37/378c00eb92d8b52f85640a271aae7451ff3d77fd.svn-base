@@ -1,0 +1,51 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { InstantPaymentRoutingModule } from './instant-payment-routing.module';
+import { InstantPaymentComponent } from './instant-payment.component';
+import { ProxyEnquiryComponent } from './proxy-enquiry/proxy-enquiry.component';
+import { ProxyDetailComponent } from './proxy-detail/proxy-detail.component';
+import { OutgoingPaymentComponent } from './outgoing-payment/outgoing-payment.component';
+import { UpdateOutgoingPaymentComponent } from './outgoing-payment/update-outgoing-payment/update-outgoing-payment.component';
+import { VerifyOutgoingPaymentComponent } from './outgoing-payment/verify-outgoing-payment/verify-outgoing-payment.component';
+import { CreateOutgoingPaymentComponent } from './outgoing-payment/create-outgoing-payment/create-outgoing-payment.component';
+import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
+import { UserService } from '../user/services/user.service';
+import { DisplayOutgoingPaymentComponent } from './outgoing-payment/display-outgoing-payment/display-outgoing-payment.component';
+import { IncomingPaymentComponent } from './incoming-payment/incoming-payment.component';
+import { DisplayIncomingPaymentComponent } from './incoming-payment/display-incoming-payment/display-incoming-payment.component';
+import { NotificationDefinitionComponent } from './notification-definition/notification-definition.component';
+import { CreateNotificationDefComponent } from './notification-definition/create-notification-def/create-notification-def.component';
+import { VerifyNotificationDefComponent } from './notification-definition/verify-notification-def/verify-notification-def.component';
+import { UpdateNotificationDefComponent } from './notification-definition/update-notification-def/update-notification-def.component';
+import { NotificationMessageComponent } from './notification-message/notification-message.component';
+import { DisplayNotificationMessageComponent } from './notification-message/display-notification-message/display-notification-message.component';
+import { UpdateProxyDetailsComponent } from './proxy-detail/update-proxy-details/update-proxy-details.component';
+import { CreateProxyDetailsComponent } from './proxy-detail/create-proxy-details/create-proxy-details.component';
+import { VerifyProxyDetailsComponent } from './proxy-detail/verify-proxy-details/verify-proxy-details.component';
+import { DisplayProxyDetailsComponent } from './proxy-detail/display-proxy-details/display-proxy-details.component';
+import { AuthGuard } from 'src/app/shared/services/auth.guard.service';
+
+
+
+@NgModule({
+  declarations: [InstantPaymentComponent, ProxyEnquiryComponent, ProxyDetailComponent, OutgoingPaymentComponent, CreateOutgoingPaymentComponent, UpdateOutgoingPaymentComponent, VerifyOutgoingPaymentComponent, DisplayOutgoingPaymentComponent,IncomingPaymentComponent,DisplayIncomingPaymentComponent,
+    NotificationDefinitionComponent,
+    CreateNotificationDefComponent,
+    VerifyNotificationDefComponent,
+    UpdateNotificationDefComponent,
+    NotificationMessageComponent,
+    DisplayNotificationMessageComponent,
+    UpdateProxyDetailsComponent,
+    CreateProxyDetailsComponent,
+    VerifyProxyDetailsComponent,
+    DisplayProxyDetailsComponent],
+  imports: [
+    CommonModule,
+    InstantPaymentRoutingModule,
+    SharedModule.forRoot(),
+    NgxDaterangepickerMd.forRoot()
+  ],
+  providers:[UserService, AuthGuard]
+})
+export class InstantPaymentModule { }

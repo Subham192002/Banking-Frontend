@@ -1,0 +1,10 @@
+import { tsmMessagePK } from "./tsmMessage-pk-model";
+
+
+export class tsmMessage{
+    id:tsmMessagePK = new tsmMessagePK();
+    relatedReference:string;
+    customerReference:string;
+    narrative:string;
+    dep:string;
+}

@@ -1,0 +1,7 @@
+export class NotificationConfigPK{
+    bankId: string;
+    productId: string;
+    serviceId: string;
+    errorTag: string;
+    errorValue: string;
+}

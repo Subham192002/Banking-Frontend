@@ -1,0 +1,7 @@
+import { OutgoingCustPay } from './outgoing-cust-pay';
+
+describe('OutgoingCustPay', () => {
+  it('should create an instance', () => {
+    expect(new OutgoingCustPay()).toBeTruthy();
+  });
+});

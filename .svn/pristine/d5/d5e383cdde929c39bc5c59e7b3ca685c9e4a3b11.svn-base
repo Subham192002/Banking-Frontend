@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { BulkUploadStandingInstructionComponent } from './bulk-upload-standing-instruction.component';
+
+describe('BulkUploadStandingInstructionComponent', () => {
+  let component: BulkUploadStandingInstructionComponent;
+  let fixture: ComponentFixture<BulkUploadStandingInstructionComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ BulkUploadStandingInstructionComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(BulkUploadStandingInstructionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

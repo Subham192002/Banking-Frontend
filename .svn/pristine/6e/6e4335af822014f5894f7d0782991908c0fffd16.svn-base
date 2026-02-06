@@ -1,0 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+
+import { NotificationDefinitionService } from './notification-definition.service';
+
+describe('NotificationDefinitionService', () => {
+  let service: NotificationDefinitionService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(NotificationDefinitionService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});

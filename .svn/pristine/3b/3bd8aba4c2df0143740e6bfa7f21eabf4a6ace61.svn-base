@@ -1,0 +1,18 @@
+
+
+
+
+export class CurrencySpreadDto {
+
+
+  buySpread: string;
+  sellSpread: string;
+  expiryDate: string;
+  status:string;
+  clientId: string;
+  channelId: string;
+  curCode: string;
+  versionNumber: string;
+
+
+}

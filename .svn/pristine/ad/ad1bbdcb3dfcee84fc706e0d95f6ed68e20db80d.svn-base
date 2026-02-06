@@ -1,0 +1,4 @@
+#idEventsPsrTable  td {
+  padding: 0.75rem !important;
+vertical-align: top !important;
+}

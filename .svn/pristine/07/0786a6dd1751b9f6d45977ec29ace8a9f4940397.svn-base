@@ -1,0 +1,117 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { HttpService } from 'src/app/shared/services/http.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class CurrencyCutOfDefService {
+  constructor(private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider) { }
+  public getProductIdDropDwn(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getProductIdDropDwn").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+  public createCurrencyCutOf(countryDetailObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createCurrencyCutOf").toString(),countryDetailObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+  public getCurrencyCutById(bankId: any, versionNumber: any,productId:any,currencyCode:any,cutType:any ): Observable<any> {
+    return Observable.create((observer) => {
+      // tslint:disable-next-line: max-line-length
+      this._httpService
+        .getByCompositeId<any>(
+          this._app_config_service.getApiService("getCurrencyCutOffDetails").toString() + "/" + bankId
+          + "/" + versionNumber+ "/" + productId+ "/" + currencyCode+ "/" + cutType)
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+  public updateCurrencyCutOff(currencyCutObj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .update<any>(
+          this._app_config_service.getApiService("updateCurrencyCutOff").toString(),
+          currencyCutObj
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+  getVerifyCurrencyCut(bankId: string, productId: string, currencyCode: string, cutType: Number) : Observable<any> {
+    return Observable.create((observer) => {
+      // tslint:disable-next-line: max-line-length
+      this._httpService
+        .getByCompositeId<any>(
+          this._app_config_service.getApiService("getVerifycurrencyCutById").toString()+ "/" + bankId
+          + "/" + productId+ "/" + currencyCode+ "/" + cutType)
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+  public verifyCurrencyCutOff(obj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService
+        .verify<any>(
+          this._app_config_service.getApiService("verifyCurrencyCutOffDef").toString(),
+          obj
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+}

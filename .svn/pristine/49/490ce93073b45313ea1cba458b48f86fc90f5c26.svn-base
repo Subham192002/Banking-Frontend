@@ -1,0 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+
+import { CurrencyCutOfDefService } from './currency-cut-of-def.service';
+
+describe('CurrencyCutOfDefService', () => {
+  let service: CurrencyCutOfDefService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(CurrencyCutOfDefService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});

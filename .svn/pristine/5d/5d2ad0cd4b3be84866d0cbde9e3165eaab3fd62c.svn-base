@@ -1,0 +1,192 @@
+import { Component, OnInit } from '@angular/core';
+import { ChannelDefinitionPk } from '../../models/channel-def-pk.model';
+import { ChannelDefinition } from '../../models/channel-def.model';
+import { ChannelDefinitionService } from '../../services/channel-definition.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import * as CryptoJS from 'crypto-js';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-verify-channel-def',
+  templateUrl: './verify-channel-def.component.html',
+  styleUrls: ['./verify-channel-def.component.css']
+})
+export class VerifyChannelDefComponent implements OnInit {
+
+  channelDefOldObj: ChannelDefinition = new ChannelDefinition();
+  channelDefIdOldObj: ChannelDefinitionPk = new ChannelDefinitionPk();
+  channelDefNewObj: ChannelDefinition = new ChannelDefinition();
+  channelDefIdNewObj: ChannelDefinitionPk = new ChannelDefinitionPk();
+
+  selectedBankId: string;
+  slectedChannelId: string;
+  recordStatus: string;
+  slectedVersionNumber: string;
+  selectedRowForDelete: any;
+  tabdata = { pageName: "CHANNEL_DEF.VERIFY.LABEL", url: "/home/parameter/verifyChannelDefinition", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private channelDefService: ChannelDefinitionService,
+    private toastr: ToastrService, private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+    this.selectedBankId = window.atob(this.route.snapshot.paramMap.get('bankId'));
+    this.slectedChannelId = window.atob(this.route.snapshot.paramMap.get('channelId'));
+    this.slectedVersionNumber = window.atob(this.route.snapshot.paramMap.get('versionNumber'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('bankId') +"/"
+      + "/"+this.route.snapshot.paramMap.get('channelId')+"/"+this.route.snapshot.paramMap.get('versionNumber');
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.channelDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+  getData() {
+    this.channelDefService.getToBeVerifiedData(this.selectedBankId, this.slectedChannelId).subscribe(item => {
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('Channel Definition', 'Verify', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.channelDefOldObj = item.oldObj;
+          if (item.oldObj.id) {
+            this.channelDefIdOldObj = item.oldObj.id;
+            this.channelDefOldObj.id = this.channelDefIdOldObj;
+          }
+        }
+        if (item.newObj) {
+          this.channelDefNewObj = item.newObj;
+          if (item.newObj && item.newObj.status) {
+            this.recordStatus = item.newObj.status;
+            this.channelDefNewObj.status = (this.channelDefNewObj.status == "PROCESSD") ? "PROCESSED" : this.channelDefNewObj.status;
+          }
+          if (item.newObj.id) {
+            this.channelDefIdNewObj = item.newObj.id;
+            this.channelDefNewObj.id = this.channelDefIdNewObj;
+          }
+        }
+      }
+    }, err => { })
+  }
+
+  verifyModal() {
+    $("#channel-verify-confirmation-modal").modal("show");
+  }
+
+  verifychannelDef() {
+    console.log(this.selectedBankId, this.slectedChannelId);
+    if (this.recordStatus.toLowerCase() == "delete") {
+      this.selectedRowForDelete = {};
+      this.selectedRowForDelete = {
+        "bankId": this.selectedBankId,
+        "channelId": this.slectedChannelId,
+        "versionNumber": this.slectedVersionNumber
+      }
+      this.channelDefService.deleteChannel(this.selectedRowForDelete).subscribe((item: any) => {
+        $("#channel-verify-confirmation-modal").modal("hide");
+        this.router.navigate(['./home/parameter/channelDefinition']);
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Channel Definition', 'Verify', item.message, 'Success');
+
+        } else {
+          this.commonServiceProvider.ShowToasts('Channel Definition', 'Verify', item.message, 'Danger');
+        }
+      }, e => {
+        $("#channel-verify-confirmation-modal").modal("hide");
+        this.commonServiceProvider.ShowToasts('Channel Definition', 'Delete', "Error In Delete.", 'Danger');
+      }, () => {
+        this.backToList();
+      });
+    } else {
+      var id = {
+        "bankId": this.selectedBankId,
+        "channelId": this.slectedChannelId
+      };
+      this.channelDefService.verifychannelDef(id).subscribe(data => {
+        $("#channel-verify-confirmation-modal").modal("hide");
+        this.router.navigate(['./home/parameter/channelDefinition']);
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Channel Definition', 'Verify', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Channel Definition', 'Verify', data.message, 'Danger');
+        }
+      }, error => {
+        this.commonServiceProvider.ShowToasts('Channel Definition', 'Verify', error.message, 'Danger');
+      }, () => {
+        $("#channel-verify-confirmation-modal").modal("hide");
+        this.backToList();
+      });
+    }
+  }
+
+  backToList() {
+    this.router.navigate(['./home/parameter/channelDefinition']);
+  }
+  cancelConfirmation() {
+    this.selectedRowForDelete = {};
+    $("#channel-verify-confirmation-modal").modal("hide");
+    $("#channel-reject-confirmation-modal").modal("hide");
+  }
+  rejectModal() {
+    $("#channel-reject-confirmation-modal").modal("show");
+  }
+  reject() {
+    if (this.selectedBankId) {
+      var id = {
+        "bankId": this.selectedBankId,
+        "channelId": this.slectedChannelId,
+        "versionNumber": this.slectedVersionNumber
+      };
+      this.channelDefService.reject(id).subscribe(data => {
+        $("#channel-reject-confirmation-modal").modal("hide");
+        this.router.navigate(['./home/parameter/channelDefinition']);
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Channel Definition', 'Reject', data.message, 'Success');
+          this.backToList();
+        } else {
+          this.commonServiceProvider.ShowToasts('Channel Definition', 'Reject', data.message, 'Danger');
+        }
+      }, e => {
+        this.commonServiceProvider.ShowToasts('Channel Definition', 'Reject', e.message, 'Danger');
+      }, () => {
+        $("#channel-reject-confirmation-modal").modal("hide");
+      });
+    }
+  }
+
+}

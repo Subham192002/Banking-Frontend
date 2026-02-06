@@ -1,0 +1,88 @@
+import { DisplaySadadTransactionDetailsComponent } from './sadad/display-sadad-transaction-details/display-sadad-transaction-details.component';
+import { DisplayTransactionComponent } from './outgoing-transaction-enquiry/display-transaction/display-transaction.component';
+import { RTGSBulkEnquiryComponent } from "./rtgs-bulk-enquiry/rtgs-bulk-enquiry.component";
+import { OutgoingTransactionEnquiryComponent } from "./outgoing-transaction-enquiry/outgoing-transaction-enquiry.component";
+import { PayrollDetailComponent } from './payroll-detail/payroll-detail.component';
+import { PayrollDetailBulkEnquiryComponent } from './payroll-detail-bulk-enquiry/payroll-detail-bulk-enquiry.component';
+import { NgModule } from "@angular/core";
+import { RouterModule, Routes } from "@angular/router";
+import { PshCoreComponent } from "./psh-core.component";
+import { OutgoingBulkPaymentEnquiryComponent } from "./outgoing-bulk-payment-enquiry/outgoing-bulk-payment-enquiry.component";
+import { IncomingTransactionEnquiryComponent } from './incoming-transaction-enquiry/incoming-transaction-enquiry.component';
+import { DisplayInTransactionComponent } from './incoming-transaction-enquiry/display-in-transaction/display-in-transaction.component';
+import { SadadComponent } from './sadad/sadad.component';
+import { ReconciliationComponent } from './reconciliation/reconciliation.component';
+import { ReconciliationDetailComponent } from './reconciliation-detail/reconciliation-detail.component';
+import { AuthGuard } from 'src/app/shared/services/auth.guard.service';
+import { BeneficarySiComponent } from './beneficary-si/beneficary-si.component';
+import { CreateBenSiComponent } from './beneficary-si/create-ben-si/create-ben-si.component';
+import { DisplayBenSiComponent } from './beneficary-si/display-ben-si/display-ben-si.component';
+import { UpdateBenSiComponent } from './beneficary-si/update-ben-si/update-ben-si.component';
+import { VerifyBenSiComponent } from './beneficary-si/verify-ben-si/verify-ben-si.component';
+import { ActivateComponent } from './beneficiary/activate/activate.component';
+import { BeneficiaryComponent } from './beneficiary/beneficiary.component';
+import { CreateComponent } from './beneficiary/create/create.component';
+import { DeleteComponent } from './beneficiary/delete/delete.component';
+import { DisableComponent } from './beneficiary/disable/disable.component';
+import { UpdateComponent } from './beneficiary/update/update.component';
+import { IncomingControlMessagesComponent } from './incoming-control-messages/incoming-control-messages.component';
+import { DisplayIncomingControlMessagesComponent } from './incoming-control-messages/display-incoming-control-messages/display-incoming-control-messages.component';
+import { PayrollDetailsDisplayComponent } from './payroll-detail/payroll-details-display/payroll-details-display.component';
+import { PayrollRecordDisplayComponent } from './payroll-detail-bulk-enquiry/payroll-record-display/payroll-record-display.component';
+import { SadadRefundComponent } from './sadad-refund/sadad-refund.component';
+import { DisplaySadadRefundTransactionDetailsComponent } from './sadad-refund/display-sadad-refund-transaction-details/display-sadad-refund-transaction-details.component';
+
+const routes: Routes = [
+  {
+    path: "",
+    component: PshCoreComponent,
+    children: [
+      //{ path: "payrollDetail", canActivate:[AuthGuard], component: PayrollDetailComponent},
+      { path: "payrollDetailBulkEnquiry", component: PayrollDetailBulkEnquiryComponent},
+      { path: "payrollDetailBulkEnquiry/:fileReference", component: PayrollDetailBulkEnquiryComponent},
+      { path: "payrollRecordDetail/:employeeId/:fileReference", component: PayrollRecordDisplayComponent},
+      { path: "payrollDetail", component: PayrollDetailComponent},
+      { path: "payrollEnquiryDetails/:fileReference", component: PayrollDetailsDisplayComponent},
+      { path: "outgoingTransactionEnquiry", canActivate:[AuthGuard], component: OutgoingTransactionEnquiryComponent },
+      { path: "outgoingTransactionEnquiry/:uti", component: OutgoingTransactionEnquiryComponent },
+      { path: "outgoingTransactionEnquiryDetails/:bankId/:channelId/:pshReference", component: DisplayTransactionComponent },
+      { path: "RTGSBulkEnquiry", canActivate:[AuthGuard], component: RTGSBulkEnquiryComponent },
+      { path: "outgoingBulkEnquiry", canActivate:[AuthGuard], component: OutgoingBulkPaymentEnquiryComponent },
+      { path: "incomingTransactionEnquiry", canActivate:[AuthGuard], component: IncomingTransactionEnquiryComponent },
+      { path: "incomingTransactionEnquiry/:uti", component: IncomingTransactionEnquiryComponent },
+      { path: "incomingTransactionEnquiryDetails/:bankId/:channelId/:pshReference/:index", component: DisplayInTransactionComponent },
+      { path: "sadad", canActivate:[AuthGuard], component: SadadComponent },
+      { path: "sadadRefund", canActivate:[AuthGuard], component: SadadRefundComponent },
+      { path: "reconciliation", canActivate:[AuthGuard], component: ReconciliationComponent},
+      { path: "reconciliationDetail/:id", component: ReconciliationDetailComponent},
+      { path: "displaySadadDetails/:bankId/:billerId/:pshReference/:transactionId", component: DisplaySadadTransactionDetailsComponent },
+      { path: "displaySadadRfDetails/:paymentId", component: DisplaySadadRefundTransactionDetailsComponent },
+      { path: "benReg",canActivate:[AuthGuard], component: BeneficiaryComponent},
+      { path: "benSi",canActivate:[AuthGuard], component: BeneficarySiComponent},
+      { path: "benCreate", component: CreateComponent},
+      { path: "benSiCreate", component: CreateBenSiComponent},
+      { path: "benSiUpdate/:sId", component: UpdateBenSiComponent},
+      { path: "benSiVerify/:sId", component: VerifyBenSiComponent},
+      { path: "benSiDisplay/:sId", component: DisplayBenSiComponent},
+      { path: "benSiUpdate", component: UpdateBenSiComponent},
+      { path: "benSiVerify", component: VerifyBenSiComponent},
+      { path: "benSiDisplay", component: DisplayBenSiComponent},
+      { path: "benUpdate/:userId/:registrationId/:customerId", component: UpdateComponent},
+      { path: "benActivate/:userId/:registrationId/:customerId", component: ActivateComponent},
+      { path: "benDisable/:userId/:registrationId/:customerId", component: DisableComponent},
+      { path: "benDelete/:userId/:registrationId/:customerId", component: DeleteComponent},
+      { path: "benUpdate", component: UpdateComponent},
+      { path: "benActivate", component: ActivateComponent},
+      { path: "benDisable", component: DisableComponent},
+      { path: "benDelete", component: DeleteComponent},
+      { path: "incomingControlMessages", component: IncomingControlMessagesComponent},
+      { path: "displayIncomingControlMessages/:pshReferenceForDisplay/:indexForDisplay", component: DisplayIncomingControlMessagesComponent},
+    ]
+  },
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule],
+})
+export class PshCoreRoutingModule {}

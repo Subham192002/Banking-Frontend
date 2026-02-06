@@ -1,0 +1,12 @@
+export class ObpSearchObj{
+    channelId:String;
+    productId:String;
+    serviceId:String;
+    dep:String;
+    fileReference:String;
+    processDateRange:any;
+    valueDateRange:any;
+    instructionUuid:String;
+    status:string;
+
+}

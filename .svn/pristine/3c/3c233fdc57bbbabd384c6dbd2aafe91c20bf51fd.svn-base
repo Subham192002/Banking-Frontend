@@ -1,0 +1,23 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { RtpRoutingModule } from './rtp-routing.module';
+import { RtpComponent } from './rtp.component';
+import { OutgoingEnquiryComponent } from './outgoing-enquiry/outgoing-enquiry.component';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
+import { DisplayOutEnquiryComponent } from './outgoing-enquiry/display-out-enquiry/display-out-enquiry.component';
+import { IncomingEnquiryComponent } from './incoming-enquiry/incoming-enquiry.component';
+import { DisplayInEnquiryComponent } from './incoming-enquiry/display-in-enquiry/display-in-enquiry.component';
+
+
+@NgModule({
+  declarations: [RtpComponent, OutgoingEnquiryComponent, DisplayOutEnquiryComponent,IncomingEnquiryComponent, DisplayInEnquiryComponent],
+  imports: [
+    CommonModule,
+    RtpRoutingModule,
+    SharedModule.forRoot(),
+    NgxDaterangepickerMd.forRoot(),
+  ]
+})
+export class RtpModule { }

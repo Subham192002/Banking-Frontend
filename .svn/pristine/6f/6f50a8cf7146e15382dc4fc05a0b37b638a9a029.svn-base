@@ -1,0 +1,213 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<input type="hidden" id="id-screen" value="SECACGRP">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+<section class="content" id="id-enter">
+<input type="hidden" id="id-sessionUser">
+<div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+        <div class="grid">
+
+            <div class="grid-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card ipsh-card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{'SECURITY_GROUP.SEARCH.LABEL' | translate}}</h3>
+
+                                <div class="card-tools">
+                                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- /.card-header -->
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="userId">{{'SECURITY_GROUP.SEARCH.GROUP_ID' | translate}}</label>
+                                            <input type="text" class="form-control" id="idGroupId" placeholder="{{'SECURITY_GROUP.SEARCH.GROUP_ID' | translate}}"
+                                                value="">
+                                        </div>
+                                        <!-- /.form-group -->
+                                        <div class="form-group">
+                                            <label for="userName">{{'SECURITY_GROUP.SEARCH.GROUP_NAME' | translate}}</label>
+                                            <input type="text" class="form-control" id="idGroupName"
+                                                placeholder="{{'SECURITY_GROUP.SEARCH.GROUP_NAME' | translate}}" value="">
+                                        </div>
+                                        <!-- /.form-group -->
+                                    </div>
+                                    <!-- /.col -->
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="userType">{{'SECURITY_GROUP.SEARCH.GROUP_TYPE' | translate}}</label>
+                                            <!-- <select class="select2" multiple="multiple"
+                                                data-placeholder="Select a State" style="width: 100%;">
+                                                <option>Alabama</option>
+                                                <option>Alaska</option>
+                                                <option>California</option>
+                                                <option>Delaware</option>
+                                                <option>Tennessee</option>
+                                                <option>Texas</option>
+                                                <option>Washington</option>
+                                            </select> -->
+                                            <select class="form-control select2" id="idGroupType">
+                                                <option value="" selected="selected">Select</option>
+                                                <option value="1">Bank</option>
+                                                <option value="2">Corporate</option>
+                                            </select>
+                                        </div>
+                                        <!-- /.form-group -->
+                                        <div class="form-group">
+                                            <label for="groupStatus">{{'SECURITY_GROUP.SEARCH.GROUP_STATUS' | translate}}</label>
+                                            <!-- <select class="form-control select2" style="width: 100%;">
+                                                <option selected="selected">Alabama</option>
+                                                <option>Alaska</option>
+                                                <option disabled="disabled">California (disabled)</option>
+                                                <option>Delaware</option>
+                                                <option>Tennessee</option>
+                                                <option>Texas</option>
+                                                <option>Washington</option>
+                                            </select> -->
+                                            <select class="form-control select2" id="idGroupStatus">
+                                                <option value="" selected="selected">Select</option>
+                                                <option value="PROCESSD">Pending Approval</option>
+                                                <option value="DELETED">Deleted</option>
+                                                <option value="DELETE">Delete</option>
+                                                <option value="VERIFIED">Approved</option>
+
+                                            </select>
+                                        </div>
+                                        <!-- /.form-group -->
+                                    </div>
+                                    <!-- /.col -->
+                                </div>
+                            </div>
+                            <!-- /.card-body -->
+                            <div class="card-footer clearfix">
+                                <!-- <button type="button" class="btn btn-info float-right"><i class="fas fa-plus-square"></i> Add
+                                    item</button> -->
+                                    <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+
+                                      {{'BUTTON.CLEAR' | translate}}
+                                    </button>
+                                    <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+
+                                      {{'BUTTON.SEARCH' | translate}}
+                                    </button>
+                            </div>
+                            <!-- /.card-footer-->
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="card ipsh-card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{'SECURITY_GROUP.RESULT.LABEL' | translate}}</h3>
+
+                                    <div class="card-tools">
+                                      <button type="button" class="btn btn-tool" (click)="addColumn()">
+                                          <i class="fas fa-plus-square"></i>
+                                          <div class="add-dropdown-menu"
+                                              [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                                              <div *ngFor="let head of initialHead;let i=index;">
+                                                  <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                                                      [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                                                  <label for=id_{{i}}> {{get(head.name) | translate}}</label>
+                                              </div>
+                                              <div class="divider"></div>
+                                              <div>
+                                                  <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                                                      (click)="saveChanges(0)">{{'BUTTON.OK' | translate}}</button>
+                                              </div>
+                                          </div>
+                                      </button>
+                                      <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+                                          <i class="fas fa-save"></i>
+                                      </button>
+                                  </div>
+                            </div>
+                            <!-- /.card-header -->
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table id="idGroupList"
+                                        class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+                                        <thead id="id-table-head">
+                                            <tr>
+
+                                                <th *ngFor="let head of initialHead">{{get(head.name) | translate}}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <!-- /.table-responsive -->
+                            </div>
+                            <!-- /.card-body -->
+                            <div class="card-footer clearfix">
+                                    <button type="button" class="btn btn-secondary action-btn float-right" (click)="reActivate()">
+                                      {{'BUTTON.RE-ACTIVATE' | translate}}
+                                    </button>
+                                    <button type="button" *ngIf="screenPermissions.delFl == 'Y'"
+                                    class="btn btn-secondary action-btn float-right" (click)="deleteGroup()">
+
+                                        {{'BUTTON.DELETE' | translate}}
+                                    </button>
+                                    <button type="button" *ngIf="screenPermissions.verFl == 'Y'"
+                                    class="btn btn-secondary action-btn float-right" (click)="Verify()">
+
+                                        {{'BUTTON.VERIFY' | translate}}
+                                    </button>
+                                    <button type="button" *ngIf="screenPermissions.updFl == 'Y'"
+                                    class="btn btn-primary action-btn float-right" (click)="updateUser()">
+
+                                        {{'BUTTON.UPDATE' | translate}}
+                                    </button>
+                                    <button type="button" *ngIf="screenPermissions.addFl == 'Y'"
+                                    class="btn btn-primary action-btn float-right" (click)="createUser()">
+
+                                    {{'BUTTON.CREATE' | translate}}
+                                    </button>
+                            </div>
+                            <!-- /.card-footer -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" data-backdrop="static" id="idDeleteGroupModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ 'SECURITY_GROUP.MODAL.DELETE.LABEL' | translate }}</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <p>{{ 'SECURITY_GROUP.MODAL.DELETE.CONFIRMATION' | translate }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelDeleteGroup()">No</button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmDeleteGroup()">Yes</button>
+        </div>
+      </div>
+      <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+  </div>
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

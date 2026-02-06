@@ -1,0 +1,36 @@
+export class UltimateDebitorDetails {
+
+  ultmtDbtrName: string;
+  ultmtDbtrAdrType: string;
+  ultmtDbtrStreetName: string;
+  ultmtDbtrBuildNum: string;
+  ultmtDbtrPostCode: string;
+  ultmtDbtrTownName: string;
+  ultmtDbtrCtrySubDiv: string;
+  ultmtDbtrCtry: string;
+  ultmtDbtrAdrLine1: string;
+  ultmtDbtrAdrLine2: string;
+  ultmtDbtrAdrLine3: string;
+  ultmtDbtrAdrLine4: string;
+  ultmtDbtrAdrLine5: string;
+  ultmtDbtrAdrLine6: string;
+  ultmtDbtrAdrLine7: string;
+  ultmtDbtrId: string;
+  ultmtDbtrBirthDate: Date;
+  ultmtDbtrProvBirth: string;
+  ultmtDbtrCityOfBirth: string;
+  ultmtDbtrCtryOfBirth: string;
+  ultmtDbtrPrivateId: string;
+  ultmtDbtrSchCode: string;
+  ultmtDbtrSchPrtry: string;
+  ultmtDbtrSchIssuer: string;
+  ultmtDbtrCtryOfRes: string;
+  ultmtDbtrNamePrefix: string;
+  ultmtDbtrConName: string;
+  ultmtDbtrPhone: string;
+  ultmtDbtrMobile: string;
+  ultmtDbtrFax: string;
+  ultmtDbtrEmail: string;
+  ultmtDbtrOtherDetail: string;
+
+}

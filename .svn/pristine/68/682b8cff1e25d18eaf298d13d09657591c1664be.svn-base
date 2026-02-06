@@ -1,0 +1,8 @@
+.result_msg{
+    text-align: center;
+    padding-top: 15px;
+}
+.proxyRadio{
+    margin-right: 20px;
+    float: left;
+}

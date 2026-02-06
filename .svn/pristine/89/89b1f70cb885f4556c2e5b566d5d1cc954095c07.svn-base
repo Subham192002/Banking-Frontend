@@ -1,0 +1,351 @@
+import { Component, OnInit } from '@angular/core';
+import { NavigationExtras, Router } from '@angular/router';
+import { ItemsList } from '@ng-select/ng-select/lib/items-list';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { TableConfig } from '../../common/models/table-config.model';
+
+import { OneTimePayment } from '../model/one-time-payment.model';
+
+
+
+import { PaymentService } from '../services/payment.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-one-time-bill-payment',
+  templateUrl: './one-time-bill-payment.component.html',
+  styleUrls: ['./one-time-bill-payment.component.css']
+})
+export class OneTimeBillPaymentComponent implements OnInit {
+
+
+  screenPermissions: any = { code: "SUCCESS" };
+  oneTimePaymentObj: OneTimePayment = new OneTimePayment();
+  tabdata = { pageName: "SADAD_PAYMENT.LABEL.ONE_TIME_BILL_PAYMENT", url: "/home/sadad/oneTimeBillPayment", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  validationMessage: any = {};
+  billerName: any = [];
+  billReferenceLabel: any = "Biller Reference Number";
+  selectedbillerName: string = "";
+
+
+  billEnqButtonPartFlag: boolean = true;
+  billEnquiryFlag: boolean = false;
+  billEnqButtonFlag: boolean = true;
+
+  billCreateButtonFlag: boolean = false;
+
+  formmatedDueDate: any = "";
+  dueAmountList: any = [];
+  debitAccNoArr: any = [];
+  transactionStatus: any;
+  finalStatus: any = {};
+
+  paymentTypes = [
+    { code: "POST", display: "POST" },
+    { code: "RCHG", display: "RCHG" },
+    { code: "RNEW", display: "RNEW" },
+    { code: "RDEP", display: "RDEP" },
+    { code: "RADV", display: "RADV" },
+  ];
+
+  constructor( private paymentService: PaymentService, private toastr: ToastrService, private router: Router,
+    private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+
+  }
+
+  ngOnInit(): void {
+
+    this.checkAndGetScreenPermission();
+
+ }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.oneTimeBillPayment, "List");
+       localStorage.setItem(ScreenIdService.screen_list.oneTimeBillPayment + "-List-" + "Data", null);
+    }
+
+  }
+  setNgAfterViewOnItCustom() {
+
+    this.paymentService.getBillerName().subscribe(data => {
+      this.billerName = data;
+    });
+
+    this.getPageDataFromLocal();
+
+  }
+  savePageDataToLocal() {
+    let data = {
+      //data you want to preserve
+      oneTimePaymentObj:this.oneTimePaymentObj
+     }
+     this.commonServiceProvider.savePageDataWithencryption(data, ScreenIdService.screen_list.oneTimeBillPayment, "List");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+         console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.oneTimeBillPayment).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          $('[data-toggle="tooltip"]').tooltip();
+          $(".select2").select2();
+
+          this.getPageDataFromLocal();
+          this.setNgAfterViewOnItCustom();
+
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.oneTimeBillPayment, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+
+
+      this.oneTimePaymentObj = decryptedData.oneTimePaymentObj;
+    }
+
+
+  }
+
+  ngAfterViewInit() {
+    $('[data-toggle="tooltip"]').tooltip();
+
+
+  }
+
+  onBillerNameChange(event) {
+    this.billReferenceLabel = event.refName;
+
+    let res = event.text.split("-");
+    let name = res[1].trim()
+    this.selectedbillerName = name;
+  }
+
+  validateBillEnquiry() {
+
+
+    this.validationMessage = {};
+
+
+    this.oneTimePaymentObj.accFlag = this.billReferenceLabel.startsWith("Account Number");
+
+
+    this.paymentService.validateBillEnquiry(this.oneTimePaymentObj).subscribe((item: any) => {
+    //  console.log(item);
+      if (item.code.toLowerCase() == "success") {
+
+        //this.getDuePaymentList();
+        this.dueAmountList = item.details;
+        this.oneTimePaymentObj.dueAmount = item.details[0].dueAmount;
+        this.oneTimePaymentObj.billNumber = item.details[0].billNumber;
+        this.oneTimePaymentObj.billingAccount = item.details[0].billingAccount;
+        this.formmatedDueDate = item.details[0].dueDate;
+       // this.getAccountList();
+        this.billEnqButtonPartFlag=true;
+        this.billEnquiryFlag = true;
+        this.billEnqButtonFlag=false;
+
+        this.billCreateButtonFlag= true;
+
+
+
+
+      } else {
+        this.oneTimePaymentObj.dueAmount =0;
+        this.formmatedDueDate=null;
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+      //    console.log(this.validationMessage);
+        }
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    }, e => {
+      this.commonServiceProvider.ShowToasts('', '', e.message, 'Danger');
+      console.log("error")
+    }, () => {
+      console.log("finally")
+    });
+
+
+  }
+
+  getDuePaymentList() {
+
+
+    this.paymentService.getDueAmount(this.oneTimePaymentObj.billerId, this.oneTimePaymentObj.billReference).subscribe(data => {
+      this.dueAmountList = data;
+      this.oneTimePaymentObj.dueAmount = data[0].dueAmount;
+      this.formmatedDueDate=data[0].dueDate;
+    });
+
+
+  }
+
+  getAccountList() {
+
+
+       this.paymentService.getAccountList().subscribe(data => {
+        this.debitAccNoArr = data;
+      });
+
+  }
+
+  previousOne(){
+
+
+    this.billEnqButtonPartFlag=true;
+    this.billEnquiryFlag = false;
+    this.billEnqButtonFlag = true;
+
+
+    this.billCreateButtonFlag= false;
+
+    this.clearForm();
+
+
+  }
+
+
+
+  creatOneTimePayment() {
+    this.billEnqButtonPartFlag=true;
+    this.billEnquiryFlag = true;
+    this.billEnqButtonFlag=false;
+
+    this.billCreateButtonFlag= true;
+
+    this.validationMessage = {};
+
+    this.paymentService.validateOneTimePayment(this.oneTimePaymentObj).subscribe((item: any) => {
+
+        if (item.code.toLowerCase() == "success") {
+
+              this.transactionStatus = 'Failed';
+              this.paymentService.createOneTimePayment(this.oneTimePaymentObj).subscribe((item2: any) => {
+              if (item2.code.toLowerCase() == "success") {
+                    this.commonServiceProvider.ShowToasts('', 'Create', "Bill Payment Submission Successful.", 'Success');
+
+                    this.finalStatus = item2;
+
+                    this.transactionStatus = 'Pending'
+                    this.clearForm();
+                    this.billEnqButtonPartFlag=true;
+                     this.billEnquiryFlag = false;
+                     this.billEnqButtonFlag = true;
+                     this.billCreateButtonFlag= false;
+        //this.commonServiceProvider.sendMessage("refresh");
+              } else {
+                    if (item2.details) {
+                          item2.details.forEach(element => {
+                          var key = Object.keys(element)[0];
+                          this.validationMessage[key] = element[key];
+                          });
+                        }
+                    this.commonServiceProvider.ShowToasts('', 'Create', item2.message, 'Danger');
+                 }
+                }, e => {
+                    console.log("error")
+                }, () => {
+                     console.log("finally")
+
+                 });
+
+
+            } else {
+              if (item.details) {
+                item.details.forEach(element => {
+                  var key = Object.keys(element)[0];
+                  this.validationMessage[key] = element[key];
+                });
+                console.log(this.validationMessage);
+              }
+              this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+            }
+          }, e => {
+            console.log("error")
+          }, () => {
+            console.log("finally")
+          });
+
+
+
+
+  }
+
+  // addBiller(){
+
+
+
+  //   let dataToSend: NavigationExtras = {
+  //     state: {
+  //       billerId: this.oneTimePaymentObj.billerId,
+  //       billReference: this.oneTimePaymentObj.billReference
+  //     }
+  //   };
+  //   this.router.navigate(['./home/sadad/registerBiller'],dataToSend);
+
+
+  // }
+
+
+
+
+  backToList() {
+    this.router.navigate(['./home/sadad/transaction']);
+  }
+  clearForm() {
+    this.validationMessage = {};
+    this.oneTimePaymentObj = new OneTimePayment();
+    this.formmatedDueDate= "";
+
+  }
+
+
+}

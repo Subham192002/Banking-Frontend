@@ -1,0 +1,187 @@
+import { Component, OnInit } from '@angular/core';
+import { MqmDefinition } from '../../models/mqm-definition.model';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ToastrService } from 'ngx-toastr';
+import { MqmDefinitionService } from '../../services/mqm-definition.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { MqmDefinitionEntityPk } from '../../models/mqm-definition-pk.model';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import * as CryptoJS from 'crypto-js';
+
+//import { threadId } from 'worker_threads';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-mqm-create',
+  templateUrl: './mqm-create.component.html',
+  styleUrls: ['./mqm-create.component.css']
+})
+export class MqmCreateComponent implements OnInit {
+  mqmDef: MqmDefinition = new MqmDefinition();
+  mqmDefPk: MqmDefinitionEntityPk = new MqmDefinitionEntityPk();
+  tabdata = {pageName:"MQM_DEFINITION.CREATE.LABEL",url:"/home/parameter/mqmCreate",isPinned:false,isActive:true};
+  validationMessage: any;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private mqmDefinitionService: MqmDefinitionService,private toastr: ToastrService,private router: Router,private commonServiceProvider: CommonServiceProvider
+    , private _app_config_service: AppConfigurationServiceProvider) { }
+
+  ngOnInit(): void {
+  this.validationMessage = {};
+  this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.mqmDefinition, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.mqmDefinition, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.mqmDef = decryptedData;
+      this.mqmDefPk = decryptedData.mqmDefinitionEntityPk;
+      this.mqmDef.mqmDefinitionEntityPk = this.mqmDefPk;
+
+      if(this.mqmDef.connectionType=="S"){
+        $('#idConTypeS').prop('checked', true);
+      }else if(this.mqmDef.connectionType=="R"){
+        $('#idConTypeR').prop('checked', true);
+      }else if(this.mqmDef.connectionType=="B"){
+        $('#idConTypeB').prop('checked', true);
+      }
+
+      if(this.mqmDef.queueType=="R"){
+        $('#idQTypeR').prop('checked', true);
+      }else if(this.mqmDef.queueType=="L"){
+        $('#idQTypeL').prop('checked', true);
+      }else if(this.mqmDef.queueType=="A"){
+        $('#idQTypeA').prop('checked', true);
+      }
+      // $("#user_resistration_user_group_id").val(decryptedData.group.groupId).trigger("change");
+    }
+  }
+
+  savePageDataToLocal() {
+    // this.userObj.group.groupId = $("#user_resistration_user_group_id").val();
+    this.mqmDef.mqmDefinitionEntityPk = this.mqmDefPk;
+    this.mqmDef.connectionType = $("input[name='connectionType']:checked").val();
+    this.mqmDef.queueType = $("input[name='queueType']:checked").val();
+    let saveData = this.mqmDef;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.mqmDefinition, "Create");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.mqmDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getPageDataFromLocal();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  addMqmDefinition(){
+	 this.validationMessage = {};
+    var connectionId = $('#idConnectionId').val();
+		var connectionName = $('#idConnectionName').val();
+    var connectionType = $("input[name='connectionType']:checked").val();
+    var queueType = $("input[name='queueType']:checked").val();
+    var queueName = $('#idQName').val();
+    var queueManagerName = $('#idQManagerName').val();
+    var serverIp = $('#idServerIp').val();
+    var port = $('#idPort').val();
+    var responseQueueName = $('#idRQName').val();
+    var responseQueueManagername = $('#idRQManagerName').val();
+    var notes = $('#idNotes').val();
+
+          this.mqmDefPk.connectionId = connectionId;
+          this.mqmDefPk.versionNumber = 1;
+          this.mqmDef.mqmDefinitionEntityPk = this.mqmDefPk;
+          this.mqmDef.connectionName = connectionName;
+          this.mqmDef.connectionType = connectionType;
+          this.mqmDef.notes = notes;
+          this.mqmDef.port = port;
+          this.mqmDef.queueManagerName = queueManagerName;
+          this.mqmDef.queueName = queueName;
+          this.mqmDef.queueType =queueType;
+          this.mqmDef.responseQueueManagerName = responseQueueManagername;
+          this.mqmDef.responseQueueName = responseQueueName;
+          this.mqmDef.serverIp = serverIp;
+          this.mqmDefinitionService.AddMqmDefinition(this.mqmDef).subscribe((item: any) => {
+            if(item.code.toLowerCase() == "success"){
+              this.commonServiceProvider.ShowToasts('MQM Definition Create','MQMDefinition',item.message,'Success');
+              this.clear();
+            }else{
+              this.commonServiceProvider.ShowToasts('MQM Definition Create','MQMDefinition',item.message,'Danger');
+            }
+		        item.details.forEach(element => {
+              var key = Object.keys(element)[0];
+              this.validationMessage[key] = element[key];
+          });
+        }, error => {
+
+          this.commonServiceProvider.ShowToasts('MQM Definition Create','MQMDefinition',error.message,'Danger');
+        }, () => {
+        });
+        // }
+  }
+
+  backToList(){
+	this.validationMessage = {};
+    this.router.navigate(['./home/parameter/mqmLanding']);
+  }
+
+  clear(){
+	this.validationMessage = {};
+    $("#idNotes").val("");
+    $("#idRQManagerName").val("");
+    $("#idRQName").val("");
+    $("#idPort").val("");
+    $("#idServerIp").val("");
+    $("#idQManagerName").val("");
+    $("#idQName").val("");
+    $("#idConnectionName").val("");
+    $("#idConnectionId").val("");
+    $("input[name='connectionType']").prop('checked', false);
+    $("input[name='queueType']").prop('checked', false);
+  }
+
+}

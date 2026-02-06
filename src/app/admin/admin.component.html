@@ -1,0 +1,33 @@
+<div class="hold-transition skin-blue sidebar-mini" [ngClass]="status ? 'sidebar-collapse' : ''">
+    <div class="wrapper">
+        <app-header (buttonClick)="onButtonClick($event)"></app-header>
+        <app-sidebar></app-sidebar>
+        <div class="content-wrapper" style="margin-top: 53px;">
+            <!-- <section class="content-header">
+                <ul class="ipsh-tab">
+                    <li class="ipsh-tab-item">
+                        <a class="ipsh-tab-link active" href="#tab-content-0" aria-selected="false">
+                            <span>Card Tabs &nbsp; <i class="fas fa-thumbtack"></i></span>
+                        </a>
+                    </li>
+                    <li class="ipsh-tab-item">
+                        <a class="ipsh-tab-link" href="#tab-content-1" aria-selected="false">
+                            <span>Animated Lines &nbsp;  <i class="fas fa-thumbtack pin-tab"></i></span>
+                        </a>
+                    </li>
+                    <li class="ipsh-tab-item">
+                        <a class="ipsh-tab-link" href="#tab-content-2" aria-selected="true">
+                            <span>Basic &nbsp;  <i class="fas fa-thumbtack"></i></span>
+                        </a>
+                    </li>
+                </ul>
+            </section> -->
+            <!-- <section class="content" id="id-enter"> -->
+                <router-outlet></router-outlet>
+            <!-- </section> -->
+        </div>
+        <app-rightsidebar></app-rightsidebar>
+        <app-footer></app-footer>
+
+    </div>
+</div>

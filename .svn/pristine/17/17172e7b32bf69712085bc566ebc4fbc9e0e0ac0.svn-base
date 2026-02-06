@@ -1,0 +1,335 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+
+<input type="hidden" id="id-screen" value="OUTCSTPY">
+
+
+<input type="hidden" id="hidden_login-type" value="2">
+<input type="hidden" id="login_user_type_hidden" value="1">
+
+<input type="hidden" id="id-sessionUser">
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'SARIE_OUT_CST_PAY.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+
+            <div class="col-md-6" *ngIf="userTypeAdmin">
+              <label for="user_resistration_user_group_id">{{ 'INTERBK_PAY.SEARCH.FROM_DEP' | translate}}</label>
+              <select class="form-control select2" id="idDepartment" name="department">
+                  <option value="">{{ 'FILE_SYSTEM.STATUS.SELECT' | translate }}</option>
+                  <option *ngFor="let depart of departmentList" [value]="depart.value">{{depart.value}}</option>
+              </select>
+           </div>
+
+            <div class="col-md-6" *ngIf="!userTypeAdmin">
+              <div class="form-group">
+                <div class="form-group">
+                  <label for="fromDep">{{ 'INTERBK_PAY.SEARCH.FROM_DEP' | translate }}</label>
+                  <input type="text" class="form-control" [placeholder]="'INTERBK_PAY.SEARCH.FROM_DEP' | translate" value="" name="fromDep" id="idFromDep"
+                    [value]="userDepartment" readonly>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <div class="form-group">
+                  <label for="accNo">{{ 'INTERBK_PAY.SEARCH.ACC_NO' | translate }}</label>
+                  <input type="text" class="form-control" [placeholder]="'INTERBK_PAY.SEARCH.ACC_NO' | translate" value="" name="accNo" id="idAccNo"
+                    value="">
+                </div>
+              </div>
+            </div>
+            <!-- /.form-group -->
+
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="toBank">{{ 'INTERBK_PAY.SEARCH.TO_BANK' | translate }}</label>
+                <input type="text" class="form-control" [placeholder]="'INTERBK_PAY.SEARCH.TO_BANK' | translate" value="" name="toBank" id="idToBank" value="">
+              </div>
+              <!-- /.form-group -->
+
+            </div>
+            <!-- /.form-group -->
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="uti">{{ 'INTERBK_PAY.SEARCH.UTI' | translate }}</label>
+                <input type="text" class="form-control"[placeholder]="'INTERBK_PAY.SEARCH.UTI' | translate" value="" name="uti" id="idUti" value="">
+              </div>
+              <!-- /.form-group -->
+
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <div class="form-group">
+                  <label for="amount">{{ 'INTERBK_PAY.SEARCH.AMOUNT' | translate }}</label>
+                  <input type="text" class="form-control" [placeholder]="'INTERBK_PAY.SEARCH.AMOUNT' | translate" value="" name="amount" id="idAmount" value="">
+                </div>
+              </div>
+            </div>
+            <!-- /.form-group -->
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="transRef">{{ 'INTERBK_PAY.SEARCH.TRANS_REF' | translate }}</label>
+                <input type="text" class="form-control" [placeholder]="'INTERBK_PAY.SEARCH.TRANS_REF' | translate" value="" name="transRef"
+                  id="idTransRef" value="">
+              </div>
+              <!-- /.form-group -->
+
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="status">{{ 'EVENT_CODE.SEARCH.STATUS' | translate }}</label>
+
+                <select class="form-control select2" id="idStatus">
+                  <option value="">{{ 'FILE_SYSTEM.STATUS.SELECT' | translate }}</option>
+                  <option selected="selected" value="{{ 'FILE_SYSTEM.STATUS.APPLIED' | translate }}">{{ 'FILE_SYSTEM.STATUS.APPLIED' |
+                    translate }}</option>
+                  <option value="{{ 'FILE_SYSTEM.STATUS.VERIFIED' | translate }}">{{ 'FILE_SYSTEM.STATUS.APPROVED' |
+                    translate }}</option>
+                    <option value="{{ 'FILE_SYSTEM.STATUS.REJECT' | translate }}">{{ 'FILE_SYSTEM.STATUS.REJECT' | translate }}</option>
+
+                  <option value="{{ 'FILE_SYSTEM.STATUS.DELETE' | translate }}">{{ 'FILE_SYSTEM.STATUS.DELETE_APPROVAL'
+                    | translate }}</option>
+                  <option value="{{ 'FILE_SYSTEM.STATUS.DELETED' | translate }}">{{ 'FILE_SYSTEM.STATUS.DELETED' |
+                    translate }}</option>
+                  <option value="{{ 'FILE_SYSTEM.STATUS.PROCESSD' | translate }}">{{
+                    'FILE_SYSTEM.STATUS.PENDING_APPROVAL' | translate }}</option>
+                  <option value="{{ 'INTERBK_PAY.SEARCH.STATUS.CANCELL' | translate }}">{{
+                    'INTERBK_PAY.SEARCH.STATUS.CANCELL' | translate }}</option>
+                    <option value="{{ 'GRIDSTATUS.REPAIR' | translate | uppercase }}">
+                      {{ 'GRIDSTATUS.PENDING_REPAIR' | translate | uppercase }}
+                    </option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="userType">{{'OUT_BLK_PAY.VALUE_DATE_RANGE' | translate}}</label>
+                <input type="text" class="form-control" matInput ngxDaterangepickerMd
+                  [locale]="{applyLabel: 'APPLY', format: 'DD/MM/YYYY'}" startKey="start" endKey="end" [(ngModel)]="valueDate"
+                  [(ngModel)]="selected" name="daterange" id="idDateRange"[placeholder]="'OUT_BLK_PAY.VALUE_DATE_RANGE' | translate" value="" />
+              </div>
+              <!-- /.form-group -->
+
+            </div>
+            <!-- <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ 'INTERBK_PAY.SEARCH.SORT_BY' | translate }}</label><br><br>
+                <div>
+                  <div class="icheck-primary icheck-inline">
+                    <input type="radio" id="chb1" value="1" name="userType" [(ngModel)]="sortBy" />
+                    <label for="chb1">{{ 'INTERBK_PAY.SEARCH.VALUE_DATE' | translate }}</label>
+                  </div>
+                  <div class="icheck-primary icheck-inline">
+                    <input type="radio" id="chb2" value="2" name="userType" [(ngModel)]="sortBy" />
+                    <label for="chb2">{{ 'INTERBK_PAY.SEARCH.AMOUNT' | translate }}</label>
+                  </div>
+                </div>
+              </div>
+            </div> -->
+          </div>
+
+        </div>
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'FILE_SYSTEM.BUTTONS.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="search()">
+            {{ 'FILE_SYSTEM.BUTTONS.SEARCH' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-address-card mr-2 fa-icon-gradient-default"></i>{{ 'SARIE_OUT_CST_PAY.SEARCH.LABEL' |
+            translate }}
+          </h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" (click)="addColumn()">
+              <i class="fas fa-plus-square"></i>
+              <div class="add-dropdown-menu"
+                [ngClass]="{'dropdown-menu-show': coloumDropdown,'dropdown-menu-hide': !coloumDropdown}">
+                <div *ngFor="let head of initialHead;let i=index;">
+                  <input type="checkbox" id=id_{{i}} class="filled-in" [value]="i" name="hide"
+                    [(ngModel)]="head.isSelected" (change)="showHideColoum($event,head)">
+                  <label for=id_{{i}}> {{ get(head.name) | translate }}</label>
+                </div>
+                <div class="divider"></div>
+                <div>
+                  <button type="button" id="id_save1" class="btn btn-primary btn-block btn-sm"
+                    (click)="saveChanges(0)">{{ 'BUTTON.OK' | translate }}</button>
+                </div>
+              </div>
+            </button>
+            <button type="button" class="btn btn-tool" (click)="saveChanges(1)">
+              <i class="fas fa-save"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="col-md-12">
+            <div class="bs-example">
+                <ul class="nav nav-pills table-status-badge">
+                    <li class="nav-item">
+                        <a class="nav-link active" (click)="refreshByStatus(null)" >{{ 'GRIDSTATUS.ALL' | translate }}:{{statusCountList.totalStatus}}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" (click)="refreshByStatus('PROCESSD')">{{ 'GRIDSTATUS.PENDING_APPROVAL' | translate }}
+                                    <span
+                                        class="badge badge-light ipsh-badge-pending">{{statusCountList.processd}}</span></a>
+                    </li>
+
+                    <li class="nav-item" >
+                        <a class="nav-link" (click)="refreshByStatus('VERIFIED')">{{ 'GRIDSTATUS.APPROVED' | translate }} <span
+                                        class="badge badge-primary ipsh-badge-approve">{{statusCountList.verified}}</span></a>
+                    </li>
+                    <li class="nav-item" >
+                      <a class="nav-link" (click)="refreshByStatus('REJECT')">{{ 'GRIDSTATUS.REJECTED' | translate }}  <span
+                                      class="badge badge-primary ipsh-badge-reject">{{statusCountList.reject}}</span></a>
+                    </li>
+                    <li class="nav-item" >
+                        <a class="nav-link" (click)="refreshByStatus('DELETE')">{{ 'GRIDSTATUS.DELETE_APPROVAL' | translate }} <span
+                                        class="badge badge-primary ipsh-badge-delete">{{statusCountList.delete}}</span></a>
+                    </li>
+
+                    <li class="nav-item" >
+                      <a class="nav-link" (click)="refreshByStatus('CANCELLED')">{{ 'GRIDSTATUS.CANCELLED' | translate }} <span
+                                      class="badge badge-primary ipsh-badge-reject">{{statusCountList.cancelled}}</span></a>
+                  </li>
+                  <li class="nav-item" >
+                    <a class="nav-link" (click)="refreshByStatus('APPLIED')">{{ 'GRIDSTATUS.APPLIED' | translate }} <span
+                                    class="badge badge-primary ipsh-badge-success">{{statusCountList.applied}}</span></a>
+                </li>
+                <li class="nav-item" >
+                  <a class="nav-link" (click)="refreshByStatus('DELETED')">{{ 'GRIDSTATUS.DELETED' | translate }} <span
+                                  class="badge badge-primary ipsh-badge-repair">{{statusCountList.deleted}}</span></a>
+              </li>
+              <li class="nav-item" (click)="refreshByStatus('REPAIR')">
+                <a class="nav-link">{{ 'GRIDSTATUS.PENDING_REPAIR' | translate }}
+                  <span class="badge badge-primary ipsh-badge-repair">{{statusCountList.repair}}</span>
+                </a>
+              </li>
+
+                </ul>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table id="outGoingPayTable" class="table table-bordered table-hover dataTable responsive nowrap ipsh-grid">
+              <thead id="id-table-head">
+                <tr>
+
+                  <th *ngFor="let head of initialHead">{{ get(head.name) | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
+          </div>
+          <!-- /.table-responsive -->
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <!-- <button type="button" *ngIf="screenPermissions.verFl == 'Y'" class="btn btn-secondary action-btn float-right"
+            (click)="cancel()">
+            {{ 'BUTTON.CANCEL' | translate }}
+          </button> -->
+          <button type="button" *ngIf="screenPermissions.verFl == 'Y'" class="btn btn-secondary action-btn float-right"
+            (click)="deletePayment()">
+            {{ 'BUTTON.REJECT' | translate }}
+          </button>
+
+          <button type="button" *ngIf="screenPermissions.verFl == 'Y'" class="btn btn-secondary action-btn float-right"
+            (click)="verify()">
+            {{ 'BUTTON.VERIFY' | translate }}
+          </button>
+
+          <button type="button" *ngIf="screenPermissions.updFl == 'Y'" class="btn btn-primary action-btn float-right"
+            (click)="update()">
+            {{ 'BUTTON.UPDATE' | translate }}
+          </button>
+          <button type="button" *ngIf="screenPermissions.addFl == 'Y'" class="btn btn-primary action-btn float-right"
+            (click)="create()">
+            {{ 'BUTTON.CREATE' | translate }}
+          </button>
+
+        </div>
+        <!-- /.card-footer -->
+      </div>
+    </div>
+  </div>
+
+</section>
+<div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+  <div class="col-md-12">
+    <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+  </div>
+</div>
+
+<div class="modal fade" data-backdrop="static" id="idDeleteGroupModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">{{ 'SARIE_OUT_CST_PAY.MODAL.DELETE.LABEL' | translate }}</h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p> {{ 'SARIE_OUT_CST_PAY.MODAL.DELETE.CONFIRMATION' | translate }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+          (click)="cancelDelete()">{{ 'BUTTON.NO' | translate }}</button>
+        <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmDelete()">{{ 'BUTTON.YES' | translate }}</button>
+      </div>
+    </div>
+    <!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+
+<div class="modal fade" data-backdrop="static" id="idCancelGroupModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">{{ 'SARIE_OUT_CST_PAY.MODAL.CANCEL.LABEL' | translate }}</h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p> {{ 'SARIE_OUT_CST_PAY.MODAL.CANCEL.CONFIRMATION' | translate }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal"
+          (click)="cancelCancel()">{{ 'BUTTON.NO' | translate }}</button>
+        <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmCancel()">{{ 'BUTTON.YES' | translate }}</button>
+      </div>
+    </div>
+    <!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>

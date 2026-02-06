@@ -1,0 +1,7 @@
+export class oneTimePaymentSearchObj{
+    billerId:string;
+    billReference:string;
+    fileReference:string;
+    status:string;
+    dateRange:any;
+}

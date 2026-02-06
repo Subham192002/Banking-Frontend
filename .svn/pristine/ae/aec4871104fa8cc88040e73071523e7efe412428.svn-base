@@ -1,0 +1,19 @@
+.form-signin {
+    width: 100%;
+    max-width: 330px;
+    padding: 15px;
+    margin: 0 auto;
+}
+
+body {
+    background-color: #ffffff !important;
+}
+
+.login-btn {
+    background: #263244 !important;
+    border: 1px solid #263244;
+}
+
+.login-btn :hover,  .login-btn :active,.login-btn :focus{
+    background: #263244 !important;
+}

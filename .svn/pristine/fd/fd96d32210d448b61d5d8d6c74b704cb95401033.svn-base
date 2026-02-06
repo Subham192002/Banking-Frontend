@@ -1,0 +1,15 @@
+import { ChannelDefinitionPk } from './channel-def-pk.model';
+
+export class ChannelDefinition {
+    id: ChannelDefinitionPk;
+    channelName: string;
+    proId: string;
+    verId1: string;
+    verId2: string;
+    verId3: string;
+    proTime: Date;
+    ver1Time: Date;
+    ver2Time: Date;
+    ver3Time: Date;
+    status:string;
+}

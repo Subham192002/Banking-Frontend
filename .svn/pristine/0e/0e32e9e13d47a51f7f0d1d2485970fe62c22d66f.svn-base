@@ -1,0 +1,233 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { BicDetail } from 'src/app/admin/parameter/models/bic-detail.model';
+import { BicDetailService } from 'src/app/admin/parameter/services/bic-detail.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { OutgoingPaymentPk } from '../../models/outgoing-payment-pk.model';
+import { OutgoingPayment } from '../../models/outgoing-payment.model';
+import { OutgoingCreditTransferService } from '../../services/outgoing-credit-transfer.service';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-update-outgoing-payment',
+  templateUrl: './update-outgoing-payment.component.html',
+  styleUrls: ['./update-outgoing-payment.component.css']
+})
+
+export class UpdateOutgoingPaymentComponent implements OnInit {
+
+  outgoingPaymentObj: OutgoingPayment = new OutgoingPayment();
+  outgoingPaymentPkObj: OutgoingPaymentPk = new OutgoingPaymentPk();
+  proxyObject: any = {};
+  validationMessage: any;
+  messageId: string;
+  instructionId: string;
+  bicplusData: BicDetail[];
+  selectedStatus: string;
+  selectedDebitAcc: any = {};
+  tabdata = { pageName: "OUTGOING_CREDIT_TRANSACTION.UPDATE.LABEL", url: "/home/instantPayment/updateOutgoingPayment", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  status: string;
+  constructor(private outgoingCreditTransferService: OutgoingCreditTransferService, private bicDetailService: BicDetailService, private toastr: ToastrService,
+    private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+    this.messageId = window.atob(this.route.snapshot.paramMap.get('messageId'));
+    this.instructionId = window.atob(this.route.snapshot.paramMap.get('instructionId'));
+    this.selectedStatus = window.atob(this.route.snapshot.paramMap.get('status'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('messageId') + "/" + this.route.snapshot.paramMap.get('instructionId') + "/" + this.route.snapshot.paramMap.get('status');
+  }
+
+  ngOnInit() {
+    this.validationMessage = {};
+    this.proxyObject = {};
+    this.checkAndGetScreenPermission();
+
+  }
+
+  ngAfterViewInitCustom() {
+    this.getBicPlusData();
+    this.getOutGoingPayment();
+ }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.paymentEnqiry).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          //  $('[data-toggle="tooltip"]').tooltip();
+          //  $(".select2").select2();
+          this.ngAfterViewInitCustom();
+          $(".select2").select2();
+          $("#bic_dropdown").val("0");
+          $("#bic_dropdown").trigger('change');
+          this.getPageDataFromLocal();
+          //  this.getTableConfig();
+        }, 200);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.paymentEnqiry, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.outgoingPaymentObj = decryptedData;
+      // if (this.outgoingPaymentObj.debitorId != null && this.outgoingPaymentObj.debitorId != "")
+      //   this.getDebitAccounts(this.outgoingPaymentObj.debitorId)
+      // this.proxyCall(this.outgoingPaymentObj.creditorId);
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.paymentEnqiry, "Update");
+      // localStorage.setItem(ScreenIdService.screen_list.paymentEnqiry + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    this.outgoingPaymentObj.id = this.outgoingPaymentPkObj;
+    let saveData = this.outgoingPaymentObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.paymentEnqiry, "Update");
+  }
+
+
+  getBicPlusData() {
+    this.bicDetailService.getAllVerifiedAndIpsBic().subscribe((item: any) => {
+      this.bicplusData = item;
+    }, e => {
+      this.commonServiceProvider.ShowToasts('CreateOutgoingPayment', 'Fetch', "Swift Code Fetch Error.", 'Danger');
+      console.log("error");
+    }, () => {
+      console.log("finally")
+    });
+  }
+  getOutGoingPayment() {
+    this.outgoingCreditTransferService.getOctBYId(this.messageId, this.instructionId).subscribe(item => {
+      this.outgoingPaymentObj = item;
+      this.proxyCall(item.creditorId);
+      this.getDebitAccounts(item.debitorAccount);
+      if (item) {
+        this.outgoingPaymentPkObj = item.id;
+        this.outgoingPaymentObj.id = this.outgoingPaymentPkObj;
+      }
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Signature', '', item.message, 'Danger');
+      }
+      if (this.outgoingPaymentObj.status.toLowerCase() == "processd"){
+        this.status = "Pending Approval";
+      } else {
+        this.status = "Pending Correction"
+      }
+    }, e => {
+      console.log("error");
+    }, () => {
+      // console.log("finally")
+    });
+  }
+
+  updateOutgoingPayment() {
+    this.validationMessage = {};
+   // this.outgoingPaymentObj.creditorBic = $("#bic_dropdown").val() != "0" ? $("#bic_dropdown").val() : "";
+    this.outgoingPaymentObj.id = this.outgoingPaymentPkObj;
+    console.log('OutgoingPaymentObj is');
+    console.log(this.outgoingPaymentObj);
+    this.outgoingCreditTransferService.updateOCT(this.outgoingPaymentObj).subscribe((item: any) => {
+      console.log(item);
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('UpdateOutgoingPayment', 'Update', item.message, 'Success');
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+          console.log(this.validationMessage);
+        }
+        this.commonServiceProvider.ShowToasts('UpdateOutgoingPayment', 'Update', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error")
+    }, () => {
+      console.log("finally")
+    });
+  }
+
+
+  backToList() {
+    this.router.navigate(['./home/instantPayment/outgoingPayment']);
+  }
+  clear() {
+  }
+
+  proxyCall(crediterId: any) {
+    if (crediterId == null) {
+      crediterId = "";
+    }
+    this.outgoingCreditTransferService.proxycallCrediterId(crediterId).subscribe((item: any) => {
+      if (item.status.toLowerCase() == "success") {
+        if (item.data) {
+          this.proxyObject = item.data;
+          this.outgoingPaymentObj.bankName = this.proxyObject.bankName;
+        } else {
+          this.outgoingCreditTransferService.getPaymentBicDetail(this.outgoingPaymentObj.creditorBic).subscribe((item: any) => {
+            this.proxyObject.bic = item.id.bic;
+            this.outgoingPaymentObj.bankName = this.proxyObject.bankName = item.bankNameL1;
+            this.proxyObject.displayName = this.outgoingPaymentObj.benificiaryName;
+            this.proxyObject.accountValue = this.outgoingPaymentObj.creditorAccount;
+          }, e => {
+          }, () => {
+          });
+        }
+      } else {
+        this.commonServiceProvider.ShowToasts('CreateOutgoingPayment', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log("error")
+    }, () => {
+      console.log("finally")
+    });
+  }
+
+  getDebitAccounts(debitorId) {
+    this.outgoingCreditTransferService.proxycallDebitorId(debitorId).subscribe((item: any) => {
+      this.selectedDebitAcc = item[0];
+    }, e => {
+    }, () => {
+    });
+  }
+}

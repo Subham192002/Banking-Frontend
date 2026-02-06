@@ -1,0 +1,48 @@
+<app-tab [data]="tabdata"></app-tab>
+
+<section class="content" id="id-enter">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="table-responsive">
+                <table class="table table-bordered map-table">
+                    <thead>
+                        <tr>
+                            <th colspan="2">{{ 'LIBRARY.STANDARD_LIBRARY' | translate }}</th>
+                            <th>{{ 'LIBRARY.TYPE' | translate }}</th>
+                            <th>{{ 'LIBRARY.VERSION' | translate }}</th>
+                            <th>{{ 'LIBRARY.LAST_UPDATED_DATE' | translate }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5"><div class="input-group">
+                                <input class="form-control border-right-0 custom-search-input" [(ngModel)]="selectedSeviceName" (keyup)="filterservice()" [placeholder]="'LIBRARY.SEARCH' | translate">
+                                <span class="input-group-append bg-white border-left-0">
+                                    <span class="input-group-text bg-transparent custom-search-input-con">
+                                        <i class="fas fa-search"></i>
+                                    </span>
+                                </span>
+                            </div></td>
+                        </tr>
+                </tbody>
+                    <tbody *ngFor="let item of libData;let i=index;">
+                            <tr>
+                                <td width="20px" class="cursor-pointer mapper-td-img" (click)="rowClicked(item)">
+                                    <img class="plus-minus-img" [ngClass]="{'hide': item.isActive}" src="assets/resources/img/mapper/plus.png">
+                                    <img class="plus-minus-img" [ngClass]="{'hide': !item.isActive}" src="assets/resources/img/mapper/minus.png">
+                                </td>
+                                <td class="cursor-pointer" (click)="rowClicked(item)"><strong> : {{item.libName}}</strong></td>
+                                <td>{{item.libType}}</td>
+                                <td>{{item.libVer}}</td>
+                                <td>{{item.lastUpdatedDate}}</td>
+                            </tr>
+                            <tr class="childrow" *ngFor="let inneritem of item.child;" [ngClass]="{'hide': !item.isActive}">
+                                <td width="20px"></td>
+                                <td colspan="4" class="cursor-pointer" (click)="goToUpdate(inneritem)"><img class="plus-minus-img" src="assets/resources/img/mapper/iconline.png">{{inneritem.name}}</td>
+                            </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,243 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i
+                            class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'WEB_SERVICE.VIEW.LABEL' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idServiceId">{{ 'WEB_SERVICE.UPDATE.SERVICE_ID' | translate }}</label>
+                                    <input type="text" class="form-control required-input" [(ngModel)]="webServiceDetailIdObj.serviceId"
+                                    id="idServiceId" value="" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idServiceName">{{ 'WEB_SERVICE.UPDATE.SERVICE_NAME' | translate }}</label>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.serviceName" id="idServiceName" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idDstProt">{{ 'WEB_SERVICE.UPDATE.DST_PROT' | translate }}</label>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.dstProt" id="idDstProt" value="">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idDstXsd">{{ 'WEB_SERVICE.UPDATE.DST_XSD' | translate }}</label>
+                                    <br>
+                                    <div class="row">
+                                        <div class="col-md-9">
+                                            <div class="custom-file">
+                                                <input type="file" class="custom-file-input" id="idDstXsd">
+                                                <label class="custom-file-label" id="idDstXsdLabel" for="idDstXsd">{{ 'WEB_SERVICE.UPDATE.CHOOSE_FILE' | translate }}</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <button (click)="fileDownload(1)" class="btn btn-primary">{{ 'WEB_SERVICE.UPDATE.VIEW_FILE' | translate }}</button>
+                                        </div>
+                                    </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idDstUrl">{{ 'WEB_SERVICE.UPDATE.DST_URL' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="webServiceDetailObj.dstUrl"
+                                    id="idDstUrl" value="">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idPubCert">{{ 'WEB_SERVICE.UPDATE.PUB_CERT' | translate }}</label>
+                                    <br>
+                                    <div class="row">
+                                        <div class="col-md-9">
+                                            <div class="custom-file">
+                                                <input type="file" class="custom-file-input" id="idPubCert">
+                                                <label class="custom-file-label" id="idPubCertLabel" for="idPubCert">{{ 'WEB_SERVICE.UPDATE.CHOOSE_FILE' | translate }}</label>
+                                              </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <button (click)="fileDownload(2)" class="btn btn-primary">{{ 'WEB_SERVICE.UPDATE.VIEW_FILE' | translate }}</button>
+                                        </div>
+                                    </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idSoapActnUrl">{{ 'WEB_SERVICE.UPDATE.SOAP_ACTN_URL' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="webServiceDetailObj.soapActnUrl"
+                                    id="idSoapActnUrl"  value="">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idSoapActnPrfx">{{ 'WEB_SERVICE.UPDATE.SOAP_ACTN_PRFX' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="webServiceDetailObj.soapActnPrfx"
+                                    id="idSoapActnPrfx" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idNameSpaceUrl">{{ 'WEB_SERVICE.UPDATE.NAME_SPACE_URL' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="webServiceDetailObj.nameSpaceUrl"
+                                    id="idNameSpaceUrl" value="">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idNameSpaceUrl1">{{ 'WEB_SERVICE.UPDATE.NAME_SPACE_URL1' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="webServiceDetailObj.nameSpaceUrl1"
+                                    id="idNameSpaceUrl1" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idNameSpaceUrl2">{{ 'WEB_SERVICE.UPDATE.NAME_SPACE_URL2' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="webServiceDetailObj.nameSpaceUrl2"
+                                    id="idNameSpaceUrl2" value="">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idNameSpacePrfx">{{ 'WEB_SERVICE.UPDATE.NAME_SPACE_PRFX' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="webServiceDetailObj.nameSpacePrfx"
+                                    id="idNameSpacePrfx" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idNameSpacePrfx1">{{ 'WEB_SERVICE.UPDATE.NAME_SPACE_PRFX1' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="webServiceDetailObj.nameSpacePrfx1"
+                                    id="idNameSpacePrfx1"  value="">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idNameSpacePrfx2">{{ 'WEB_SERVICE.UPDATE.NAME_SPACE_PRFX2' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="webServiceDetailObj.nameSpacePrfx2"
+                                    id="idNameSpacePrfx2" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idResXsd">{{ 'WEB_SERVICE.UPDATE.RES_XSD' | translate }}</label>
+                                    <br>
+                                    <div class="row">
+                                        <div class="col-sm-9">
+                                            <div class="custom-file">
+                                                <input type="file" class="custom-file-input" id="idResXsd">
+                                                <label class="custom-file-label" id="idResXsdLabel" for="idResXsd">{{ 'WEB_SERVICE.UPDATE.CHOOSE_FILE' | translate }}</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-3">
+                                            <button (click)="fileDownload(3)" class="btn btn-primary">{{ 'WEB_SERVICE.UPDATE.VIEW_FILE' | translate }}</button>
+                                        </div>
+                                    </div>
+
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idWsdlUrl">{{ 'WEB_SERVICE.UPDATE.WSDL_URL' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="webServiceDetailObj.wsdlUrl"
+                                    id="idWsdlUrl" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idBinding">{{ 'WEB_SERVICE.UPDATE.BINDING' | translate }}</label>
+                                <input type="text" class="form-control required-input" [(ngModel)]="webServiceDetailObj.binding"
+                                    id="idBinding" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idEncCert">{{ 'WEB_SERVICE.UPDATE.ENC_CERT' | translate }}</label>
+                                    <br>
+                                    <div class="row">
+                                        <div class="col-md-9">
+                                            <div class="custom-file">
+                                                <input type="file" class="custom-file-input" id="idEncCert">
+                                                <label class="custom-file-label" id="idEncCertLabel" for="idEncCert">{{ 'WEB_SERVICE.UPDATE.CHOOSE_FILE' | translate }}</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <button (click)="fileDownload(4)"  class="btn btn-primary">{{ 'WEB_SERVICE.UPDATE.VIEW_FILE' | translate }}</button>
+                                        </div>
+                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                        {{ 'BUTTON.LIST' | translate }}
+                    </button>
+
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+    </div>
+
+    <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+        <div class="col-md-12">
+          <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+      </div>
+    </section>

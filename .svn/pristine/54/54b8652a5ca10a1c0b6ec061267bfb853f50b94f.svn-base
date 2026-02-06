@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { DisplayStandingInstructionComponent } from './display-standing-instruction.component';
+
+describe('DisplayStandingInstructionComponent', () => {
+  let component: DisplayStandingInstructionComponent;
+  let fixture: ComponentFixture<DisplayStandingInstructionComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ DisplayStandingInstructionComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(DisplayStandingInstructionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

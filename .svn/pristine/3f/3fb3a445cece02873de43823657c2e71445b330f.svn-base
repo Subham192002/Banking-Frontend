@@ -1,0 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+
+import { AccountDefinitionService } from './account-definition.service';
+
+describe('AccountDefinitionService', () => {
+  let service: AccountDefinitionService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(AccountDefinitionService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});

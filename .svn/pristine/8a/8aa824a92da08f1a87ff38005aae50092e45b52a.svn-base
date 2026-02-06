@@ -1,0 +1,232 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { Router, ActivatedRoute } from '@angular/router';
+import { BicDetail } from 'src/app/admin/parameter/models/bic-detail.model';
+import { BicDetailId } from 'src/app/admin/parameter/models/bic-detail-id.model';
+import { BicDetailService } from '../../services/bic-detail.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-verify-bic-detail',
+  templateUrl: './verify-bic-detail.component.html',
+  styleUrls: ['./verify-bic-detail.component.css']
+})
+export class VerifyBicDetailComponent implements OnInit {
+
+  //bicDetailOldObj: BicDetail = new BicDetail();
+ // bicDetailIdOldObj: BicDetailId = new BicDetailId();
+  bicDetailObj: BicDetail = new BicDetail();
+  bicDetailIdObj: BicDetailId = new BicDetailId();
+
+  validationMessage: any;
+  selectedBic: string = "";
+  slectedDomesticIdForUpdate: string = "";
+  domesticServiceSlider: boolean = true;
+  ipsServiceSlider: boolean = false;
+  // avServiceSlider: boolean = false;
+  // afServiceSlider: boolean = false;
+  recordStatus: string;
+  alternateId:any;
+  selectedRowForDelete: any;
+  status: any;
+  tabdata = { pageName: "BIC_DETAIL.MODAL.VERIFY.LABEL", url: "/home/parameter/verifyBicDetail", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  constructor(private router: Router, private bicDetailService: BicDetailService, private commonServiceProvider: CommonServiceProvider, private route: ActivatedRoute
+    ,private _app_config_service: AppConfigurationServiceProvider) {
+    this.selectedBic = window.atob(this.route.snapshot.paramMap.get('bic'));
+    this.slectedDomesticIdForUpdate = window.atob(this.route.snapshot.paramMap.get('domesticId'));
+  // this.status = window.atob(this.route.snapshot.paramMap.get('status'));
+    this.alternateId = window.atob(this.route.snapshot.paramMap.get('alternateId'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('bic')+"/"
+    + this.route.snapshot.paramMap.get('domesticId') + "/" +this.route.snapshot.paramMap.get('alternateId');
+  }
+
+  ngOnInit(): void {
+
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+    //this.getBicDetailToVerify();
+
+
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.bicDbDetails).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getBicDetailToVerify();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getBicDetailToVerify() {
+
+
+
+    this.bicDetailService.getBicDetailByIdToVerify(this.selectedBic, this.slectedDomesticIdForUpdate,this.alternateId).subscribe((item: any) => {
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('Bank Code', 'Verify', item.message, 'Danger');
+      } else {
+        // if (item.oldObj) {
+        //   this.bicDetailOldObj = item.oldObj;
+        //   if (item.oldObj.id) {
+        //     this.bicDetailOldObj = item.oldObj.id;
+        //     this.bicDetailOldObj.id = this.bicDetailIdOldObj;
+        //   }
+        // }
+
+
+        // if (item.newObj) {
+
+        //   this.bicDetailNewObj = item.newObj;
+        //   if (item.newObj && item.newObj.status) {
+        //     this.recordStatus = item.newObj.status;
+        //     this.bicDetailNewObj.status = (this.bicDetailNewObj.status=="PROCESSD")?"PROCESSED":this.bicDetailNewObj.status;
+        //   }
+        //   if (item.newObj.id) {
+        //     this.bicDetailIdNewObj = item.newObj.id;
+        //     this.bicDetailNewObj.id = this.bicDetailIdNewObj;
+        //   }
+        // }
+        this.bicDetailObj=item;
+        this.bicDetailIdObj=item.id;
+        this.recordStatus=item.status;
+
+        this.domesticServiceSlider = item.domesticService == 'Y';
+        this.ipsServiceSlider = item.ipsService == 'Y';
+        // this.avServiceSlider = item.avService == 'Y';
+        // this.afServiceSlider = item.afService == 'Y';
+
+
+      }
+
+    }, e => {
+      console.log(e);
+    }, () => {
+      // console.log("finally")
+    });
+
+
+
+
+  }
+
+  verifyModal() {
+    $("#verify-confirmation-modal").modal("show");
+  }
+  rejectModal() {
+    $("#reject-confirmation-modal").modal("show");
+  }
+ verifyBicDetail() {
+
+  if (this.recordStatus.toLowerCase() == "delete") {
+
+    this.selectedRowForDelete = {};
+    this.selectedRowForDelete = {
+      "bic": this.selectedBic,
+      "domesticId": this.slectedDomesticIdForUpdate,
+      "alternateId": this.alternateId
+    }
+
+
+    this.bicDetailService.deleteVerify(this.selectedRowForDelete).subscribe(data => {
+      $("#verify-confirmation-modal").modal("hide");
+
+      if (data.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Bic Detail', 'Verify', data.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('Bic Detail', 'Verify', data.message, 'Danger');
+      }
+    }, e => {
+      $("#verify-confirmation-modal").modal("hide");
+      console.log('some error'+e)
+    }
+    , () => {
+      this.backToList();
+
+    });
+
+
+
+  }else{
+
+   this.bicDetailService.verifyBicDetail(this.slectedDomesticIdForUpdate, this.selectedBic,this.alternateId ).subscribe(data => {
+        $("#verify-confirmation-modal").modal("hide");
+
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Bic Detail', 'Verify', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Bic Detail', 'Verify', data.message, 'Danger');
+        }
+      }, e => {
+        $("#verify-confirmation-modal").modal("hide");
+        console.log('some error'+e);
+      }  , () => {
+        this.backToList();
+
+      });
+    }
+  }
+
+  rejectBicDetail() {
+    if (this.selectedBic) {
+      var id = {
+        "bic": this.selectedBic,
+        "domesticId": this.slectedDomesticIdForUpdate,
+        "versionNumber": this.alternateId
+      };
+      this.bicDetailService.rejectBicDetail(id).subscribe(data => {
+        $("#reject-confirmation-modal").modal("hide");
+        if (data.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts('Bic Detail', 'Reject', data.message, 'Success');
+        } else {
+          this.commonServiceProvider.ShowToasts('Bic Detail', 'Reject', data.message, 'Danger');
+        }
+      }, e => {
+        $("#reject-confirmation-modal").modal("hide");
+        console.log('some error=>'+e);
+      }, () => {
+        this.backToList();
+
+      });
+    }
+  }
+
+  backToList() {
+    this.router.navigate(['./home/parameter/bicDbDetails']);
+  }
+ cancelConfirmation() {
+    this.selectedRowForDelete = {};
+    $("#verify-confirmation-modal").modal("hide");
+    $("#reject-confirmation-modal").modal("hide");
+  }
+
+
+
+}

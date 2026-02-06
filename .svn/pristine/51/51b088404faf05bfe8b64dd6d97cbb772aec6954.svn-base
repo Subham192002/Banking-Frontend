@@ -1,0 +1,9 @@
+.dataTable > thead > tr > th[class*="sort"]:before,
+.dataTable > thead > tr > th[class*="sort"]:after {
+    content: "" !important;
+}
+
+
+
+
+:host ::ng-deep .md-drppicker.ltr .calendar.right { display: none; }

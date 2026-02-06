@@ -1,0 +1,3 @@
+.psh-label-requried {
+  color: red !important;
+}

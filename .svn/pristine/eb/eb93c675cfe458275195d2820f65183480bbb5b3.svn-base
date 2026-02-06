@@ -1,0 +1,38 @@
+.out-icon{
+  display: flex;
+  align-items: center;
+  padding-left: 35%;
+  font-style: normal;
+
+}
+.out-icon:before{
+  content: '';
+  background: url("src\assets\resources\img\outgoing-icon.png");
+  background-size: 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 1rem;
+
+  font-style: normal;
+
+}
+
+
+.in-icon {
+  display: flex;
+  align-items: center;
+  padding-left: 35%;
+  font-style: normal;
+
+}
+
+.in-icon:before {
+  content: '';
+  background: url("src\assets\resources\img\incoming-icon.png");
+  position: relative;
+  background-size: 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 1rem;
+
+}

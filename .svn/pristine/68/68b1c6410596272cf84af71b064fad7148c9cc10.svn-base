@@ -1,0 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+
+import { StreamDefinitionServiceService } from './stream-definition-service.service';
+
+describe('StreamDefinitionServiceService', () => {
+  let service: StreamDefinitionServiceService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(StreamDefinitionServiceService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});

@@ -1,0 +1,149 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { BusinessDate } from '../../models/business-date.model';
+import { businessDatePk } from '../../models/businessDatePk.model';
+import { BusinessdateserviceService } from '../../services/businessdateservice.service';
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-verify-businessdate',
+  templateUrl: './verify-businessdate.component.html',
+  styleUrls: ['./verify-businessdate.component.css']
+})
+export class VerifyBusinessdateComponent implements OnInit {
+
+  tempObj: string;
+  tabdata = { pageName: "BUSINESS_DATE.VERIFY.LABEL", url: "/home/parameter/verifyBusinessDate", isPinned: false, isActive: true };
+  businessDateObj: BusinessDate = new BusinessDate();
+
+  busObjNew: BusinessDate = new BusinessDate();
+  busObjOld:BusinessDate = new BusinessDate();
+businessPkObj:businessDatePk=new businessDatePk();
+businessPkVer:businessDatePk=new businessDatePk();
+  constructor(private toastr: ToastrService, private router: Router,
+    private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider, private businessDateService:BusinessdateserviceService
+    ,private _app_config_service: AppConfigurationServiceProvider) {
+
+       this.tempObj = window.atob(this.route.snapshot.paramMap.get('businessDateId'));
+       this.businessPkObj = JSON.parse(this.tempObj);
+       this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('businessDateId');
+     }
+
+  ngOnInit(): void {
+
+    this.checkAndGetScreenPermission();
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+      //  console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.businessDAte).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+    //  console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+  getData() {
+
+    let bankId = this.businessPkObj.bankId;
+    let productId = this.businessPkObj.productId;
+    let businessDate = this.businessPkObj.businessDate;
+    this.businessDateService.getVerifyBusinessDateById(bankId,productId,businessDate).subscribe((item: any) => {
+      this.getPageDataFromLocal();
+      if (item.code && item.code.toLowerCase != 'success') {
+        this.commonServiceProvider.ShowToasts('Business Date', '', item.message, 'Danger');
+      } else {
+        if (item.oldObj) {
+          this.busObjOld = item.oldObj;
+
+
+
+        }
+        if (item.newObj) {
+
+
+            this.busObjNew = item.newObj;
+            this.businessPkVer = item.newObj.id;
+//console.log("hi", this.busObjNew);
+
+        }
+
+
+      }
+
+    }, (e) => {
+      //console.log(e.message);
+    }, () => {
+
+    });
+  }
+
+  verifyModal() {
+    $("#idVerifyGroupmodal").modal("show");
+  }
+
+  cancelConfirmation() {
+    $("#verify-confirmation-modal").modal("hide");
+
+  }
+  verifyGroupDetail() {
+
+
+
+      $("#idVerifyGroupmodal").modal("hide");
+      this.businessDateService.verifyBusinessDate(this.businessPkVer).subscribe((item: any) => {
+        if (item.code == 'True') {
+          this.commonServiceProvider.ShowToasts('Business Date', 'Verify', item.message, 'Success');
+          this.router.navigate(['./home/parameter/businessDate']);
+        } else {
+          this.commonServiceProvider.ShowToasts('Business Date', 'Verify', item.message, 'Danger');
+        }
+
+      }, (error) => {
+       // console.log(error.message);
+        this.commonServiceProvider.ShowToasts('Business Date', 'Verify', error.message, 'Danger');
+      }, () => {
+      });
+
+  }
+  back() {
+    this.router.navigate(['./home/parameter/businessDate']);
+  }
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.businessDAte, "Verify");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this. businessDateObj = decryptedData;
+
+    }
+  }
+}

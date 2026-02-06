@@ -1,0 +1,214 @@
+import { Injectable } from '@angular/core';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { Observable } from 'rxjs';
+import { HttpService } from 'src/app/shared/services/http.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class BeneficiaryInqServiceService {
+
+  constructor(private commonServiceProvider: CommonServiceProvider, private _httpService: HttpService,
+    private _app_config_service: AppConfigurationServiceProvider) { }
+
+  public GetBenBic(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getBenfBic").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getSarie(): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getSarieBic").toString())
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public ValidateNickname(id: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("validateNickname").toString()+"?nickName="+id)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getCharityBenNameList(): Observable<any> {
+    return Observable.create((observer) => {
+      return this._httpService
+        .getAll<any>(
+          this._app_config_service.getApiService("getCharityBenNameList").toString()
+        )
+        .subscribe(
+          (tokenData: any) => {
+            observer.next(tokenData);
+          },
+          (error) => {
+            this.commonServiceProvider.GoToErrorHandling(error);
+            observer.error(error);
+          },
+          () => {
+            observer.complete();
+          }
+        );
+    });
+  }
+
+  public GetPopDropdown(id: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.get<any>(this._app_config_service.getApiService("getPop").toString(), id)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public CreateValidate(id: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createBeneficiaryValidation").toString(), id)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public CreateBeneficiary(id: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createBeneficiary").toString(), id)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public GetBeneficiaryDetails(benObj: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getById2<any>(this._app_config_service.getApiService("getBeneficiary").toString(), benObj.userId, benObj.registrationId, benObj.customerId)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public UpdateBeneficiary(id: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("updateBeneficiary").toString(), id)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public activateBen(id: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("activateBen").toString(), id)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public deactivateBen(id: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("deactivateBen").toString(), id)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public deleteBen(id: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("deleteBen").toString(), id)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          this.commonServiceProvider.GoToErrorHandling(error);
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+  public getPayBankName(accountNumber, confirmAccountNumber): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getPayBankName").toString() + "/" + accountNumber
+        + "/" + confirmAccountNumber).subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        }, () => {
+          observer.complete()
+        });
+    });
+  }
+
+}

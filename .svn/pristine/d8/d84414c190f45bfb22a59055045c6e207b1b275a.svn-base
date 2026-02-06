@@ -1,0 +1,17 @@
+export class SadadSearchObj {
+    bankId: string;
+    billerId: string;
+    sadadPaymentId: string;
+    instructionUuid: string;
+    serviceId: string;
+    orderingCustomerAccount: string;
+    billingAccount: string;
+    status: string;
+    channelId: string;
+    bankReference: string;
+    dateRange: any;
+    nationalID: string;
+    amount: number
+    amountFrom:number
+    amountTo:number
+}

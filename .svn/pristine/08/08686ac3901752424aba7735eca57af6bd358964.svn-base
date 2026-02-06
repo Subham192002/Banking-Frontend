@@ -1,0 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+
+import { OutgoingTransactionEnquiryService } from './outgoing-transaction-enquiry.service';
+
+describe('OutgoingTransactionEnquiryService', () => {
+  let service: OutgoingTransactionEnquiryService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(OutgoingTransactionEnquiryService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+});

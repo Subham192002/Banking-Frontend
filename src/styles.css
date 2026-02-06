@@ -1,0 +1,65 @@
+/* You can add global styles to this file, and also import other style files */
+@import "~@ng-select/ng-select/themes/default.theme.css";
+
+.ng-select.selecthd.ng-select-single .ng-select-container {
+  border: 1px solid rgba(100, 100, 100, 0.2) !important;
+  background: transparent !important;
+  margin: 0px auto;
+  height: 40px !important;
+}
+.warring-input {
+  border-color: red;
+}
+
+.warring-input + .ng-select .ng-select-container {
+  border: 1px solid red !important;
+}
+
+.ng-dropdown-panel {
+  z-index: 1000 !important;
+}
+
+.ng-select.ng-select-opened .ng-select-container {
+  z-index: 1000 !important;
+}
+
+.select-filter-input{
+  width: 100% !important
+}
+
+.table.cib-grid td, .table.cib-grid th {
+  padding: .75rem !important;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.75) !important;
+}
+.table.cib-grid thead th{
+  font-weight: 400;
+  font-size: 13px;
+}
+.table.cib-grid tbody tr {
+  cursor: pointer !important;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+#todayTableList_length{
+  float: left;
+}
+div.dataTables_wrapper div.dataTables_length select{
+  font-size: 13px !important;
+}
+
+.table.cib-grid thead th{
+  border-bottom: 0px !important;
+}
+.table.cib-grid th, .table.cib-grid td{
+  border-top: 0px !important;
+}
+
+
+.textArea{
+  height:auto;
+  width:340px;
+  background-color: #ffffff;
+  resize:none;
+  border: none;
+  overflow: hidden;
+}

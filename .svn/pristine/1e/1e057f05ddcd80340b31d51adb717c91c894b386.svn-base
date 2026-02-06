@@ -1,0 +1,136 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i
+                            class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'PRODUCT_CODE.VERIFY.LABEL' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+
+                    <div class="row new-record" *ngIf="productCodeIdNewObj">
+                        <div class="form-group col-md-6" *ngIf="productCodeIdNewObj.countryCode">
+                            <label>{{ 'PRODUCT_CODE.UPDATE.COUNTRY_CODE' | translate }}</label>
+                            <span class="old-record-span">
+                                    {{productCodeIdOldObj.countryCode}}</span>
+                            <input type="text" class="form-control" [(ngModel)]="productCodeIdNewObj.countryCode"
+                                placeholder="Country code" value="" readonly>
+                        </div>
+
+                        <div class="form-group col-md-6" *ngIf="productCodeIdNewObj.productCode">
+                            <label>{{ 'PRODUCT_CODE.UPDATE.PRODUCT_CODE' | translate }}</label>
+                            <span class="old-record-span">{{productCodeIdOldObj.productCode}}</span>
+                            <input type="text" class="form-control " [(ngModel)]="productCodeIdNewObj.productCode"
+                                [ngClass]="{'changed-record':productCodeIdOldObj.productCode}" placeholder="Product Code" value="" readonly>
+                        </div>
+
+                        <div class="form-group col-md-6" *ngIf="productCodeNewObj.productId">
+                            <label>{{ 'PRODUCT_CODE.UPDATE.PRODUCT_ID' | translate }}</label>
+                            <span class="old-record-span">
+                                    {{productCodeOldObj.productId}}</span>
+                            <input type="text" class="form-control " [(ngModel)]="productCodeNewObj.productId"
+                                [ngClass]="{'changed-record':productCodeOldObj.productId}" placeholder="Product Id" value="" readonly>
+                        </div>
+
+                        <div class="form-group col-md-6" *ngIf="productCodeNewObj.productName">
+                            <label>{{ 'PRODUCT_CODE.UPDATE.PRODUCT_NAME' | translate }}</label>
+                            <span class="old-record-span">
+                                    {{productCodeOldObj.productName}}</span>
+                            <input type="text" class="form-control " [(ngModel)]="productCodeNewObj.productName"
+                            [ngClass]="{'changed-record':productCodeOldObj.productName}" placeholder="Product Name" value="" readonly>
+                        </div>
+
+                        <div class="form-group col-md-6" *ngIf="productCodeNewObj.productNameL1">
+                            <label>{{ 'PRODUCT_CODE.UPDATE.PRODUCT_NAMEL1' | translate }}</label>
+                            <span class="old-record-span">
+                                    {{productCodeOldObj.productNameL1}}</span>
+                            <input type="text" class="form-control " [(ngModel)]="productCodeNewObj.productNameL1"
+                            [ngClass]="{'changed-record':productCodeOldObj.productNameL1}" placeholder="Product Name" value="" readonly>
+                        </div>
+
+                        <div class="form-group col-md-6" *ngIf="productCodeNewObj.productNameL2">
+                            <label>{{ 'PRODUCT_CODE.UPDATE.PRODUCT_NAMEL2' | translate }}</label>
+                            <span class="old-record-span">
+                                    {{productCodeOldObj.productNameL2}}</span>
+                            <input type="text" class="form-control " [(ngModel)]="productCodeNewObj.productNameL2"
+                            [ngClass]="{'changed-record':productCodeOldObj.productNameL2}" placeholder="Product Name" value="" readonly>
+                        </div>
+
+                </div>
+              </div>
+              <!-- /.card-body -->
+              <div class="card-footer clearfix">
+              <button type="button" class="btn btn-secondary action-btn float-right" (click)="rejectModal()">
+                {{ 'BUTTON.REJECT' | translate }}
+              </button>
+              <button type="button"class="btn btn-secondary action-btn float-right" (click)="verifyModal()">
+                {{ 'BUTTON.APPROVE' | translate }}
+              </button>
+              <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                {{ 'BUTTON.LIST' | translate }}
+              </button>
+           </div>
+           <!-- /.card-footer-->
+          </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+      <div class="col-md-12">
+          <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+      </div>
+  </div>
+    <div class="modal fade" data-backdrop="static" id="reject-confirmation-modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title">{{ 'PRODUCT_CODE.MODAL.REJECT.LABEL' | translate }}</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <div class="modal-body">
+                <p> {{ 'PRODUCT_CODE.MODAL.REJECT.CONFIRMATION' | translate }}</p>
+            </div>
+            <div class="modal-footer">
+               <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+              <button type="button" class="btn btn-primary action-btn float-right" (click)="rejectProductCodeDetail()"> {{ 'BUTTON.YES' | translate }}</button>
+            </div>
+          </div>
+          <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+      </div>
+
+
+
+      <div class="modal fade" data-backdrop="static" id="verify-confirmation-modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title">{{ 'PRODUCT_CODE.MODAL.VERIFY.LABEL' | translate }}</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <div class="modal-body">
+                <p> {{ 'PRODUCT_CODE.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+               <button type="button" class="btn btn-primary action-btn float-right" (click)="verifyProductCodeDetail()"> {{ 'BUTTON.YES' | translate }}</button>
+            </div>
+          </div>
+          <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+      </div>
+    </section>

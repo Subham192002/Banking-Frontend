@@ -1,0 +1,167 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { BusinessDate } from '../../models/business-date.model';
+import { BusinessdateserviceService } from '../../services/businessdateservice.service';
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-createbusinessdate',
+  templateUrl: './createbusinessdate.component.html',
+  styleUrls: ['./createbusinessdate.component.css']
+})
+export class CreatebusinessdateComponent implements OnInit {
+
+  constructor(private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider,private _app_config_service: AppConfigurationServiceProvider, private businessdateservice:BusinessdateserviceService) { }
+
+    dropDwn: any[];
+    screenPermissions: any = {};
+    validationMessage: any;
+    tabdata = { pageName: "BUSINESS_DATE.CREATE.LABEL", url: "/home/parameter/createBusinessDate", isPinned: false, isActive: true };
+    currentTabbedMenu: any = [];
+    currentTab: boolean = false;
+    businessDateObj: BusinessDate = new BusinessDate();
+  ngOnInit(): void {
+
+    this.checkAndGetScreenPermission();
+    this.validationMessage = {};
+    $(".select2").select2();
+  }
+
+  onEndDateChange(val) {
+    this.businessDateObj.id.businessDate = val
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.screenPermissions = item
+
+        this.getscreenButtonsActions(item);
+      }, error => {
+       // console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.businessDAte).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getDropDownData();
+          $(".select2").select2();
+        }, 100);
+      }
+    }, error => {
+      //console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+
+  getDropDownData() {
+    this.businessdateservice.getAllVerifiedDropDwn().subscribe((item: any) => {
+      this.dropDwn = item.data;
+      setTimeout(() => {
+        this.getPageDataFromLocal();
+       }, 100);
+    }, e => {
+
+   //   console.log("error"+e);
+    }, () => {
+
+
+    });
+    $(".select2").select2();
+
+
+
+
+  }
+
+
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.businessDAte, "Create");
+    }
+  }
+
+  savePageDataToLocal() {
+    this.businessDateObj.id.productId = $("#idProductId").val()
+    let saveData = this.businessDateObj;
+  //  console.log(saveData);
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.businessDAte, "Create");
+  }
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.businessDAte, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.businessDateObj = decryptedData;
+      $("#idProductId").val(this.businessDateObj.id.productId).trigger("change");
+    }
+  }
+
+
+  addBusinessDate() {
+    this.validationMessage = {};
+    this.businessDateObj.id.productId = $("#idProductId").val();
+
+    this.businessdateservice. createBusinessDate(this.businessDateObj).subscribe((item: any) => {
+
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Business Date', 'Create', item.message, 'Success');
+        this.clear();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('Business Date', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+     // console.log("error"+e)
+    }, () => {
+
+    });
+  }
+
+
+  clear() {
+    this.businessDateObj = new BusinessDate();
+
+    $("#idProductId").val("0").trigger("change");
+    this.validationMessage = {};
+
+
+  }
+  backToList() {
+    this.router.navigate(['./home/parameter/businessDate']);
+    this.validationMessage = {};
+
+  }
+}

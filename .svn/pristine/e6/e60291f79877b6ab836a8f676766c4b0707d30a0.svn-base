@@ -1,0 +1,156 @@
+import { Component, OnInit } from '@angular/core';
+import { ChannelDefinitionPk } from '../../models/channel-def-pk.model';
+import { ChannelDefinition } from '../../models/channel-def.model';
+import { ChannelDefinitionService } from '../../services/channel-definition.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import * as CryptoJS from 'crypto-js';
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-create-channel-def',
+  templateUrl: './create-channel-def.component.html',
+  styleUrls: ['./create-channel-def.component.css']
+})
+export class CreateChannelDefComponent implements OnInit {
+
+  channelDefObj: ChannelDefinition = new ChannelDefinition();
+  channelDefIdObj: ChannelDefinitionPk = new ChannelDefinitionPk();
+  bankIdList: any[];
+  validationMessage: any;
+
+  tabdata = { pageName: "CHANNEL_DEF.CREATE.LABEL", url: "/home/parameter/createChannelDefinition", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  constructor(private channelDefService: ChannelDefinitionService, private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+  }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.channelDefinition, "Create");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.channelDefinition, "Create");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.channelDefObj = decryptedData;
+      this.channelDefIdObj = decryptedData.id;
+      this.channelDefObj.id = this.channelDefIdObj;
+      $("#channel_create_bankId_dropdown").val(this.channelDefIdObj.bankId).trigger("change");
+      console.log(this.channelDefObj);
+    }
+  }
+
+  savePageDataToLocal() {
+    this.channelDefIdObj.bankId = $("#channel_create_bankId_dropdown").val();
+    this.channelDefObj.id = this.channelDefIdObj;
+    let saveData = this.channelDefObj;
+    console.log(saveData);
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.channelDefinition, "Create");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.channelDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          $("#channel_create_bankId_dropdown").val("0").trigger('change');
+          $(".select2").select2();
+          this.getBankIdData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getBankIdData() {
+    this.channelDefService.getBankIdDropdown().subscribe(data => {
+      this.bankIdList = data.data;
+      setTimeout(() => {
+        this.getPageDataFromLocal();
+       }, 100);
+    }, error => {
+      this.commonServiceProvider.ShowToasts('Bank ID', 'Fetch', error.message, 'Danger');
+    }, () => {
+    });
+    // $("#channel_create_bankId_dropdown").val("0").trigger('change');
+
+  }
+
+  addChannelDef() {
+    this.validationMessage = {};
+    this.channelDefObj.id = this.channelDefIdObj;
+    $("#channel_create_bankId_dropdown").val() != 0 ? this.channelDefIdObj.bankId = $("#channel_create_bankId_dropdown").val() : undefined;
+    this.channelDefService.createChannelDef(this.channelDefObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('Channel Definition', 'Create', item.message, 'Success');
+        this.clear();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('Channel Definition', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      console.log(e.message);
+
+    }, () => {
+    });
+  }
+
+  backToList() {
+    this.router.navigate(['./home/parameter/channelDefinition']);
+    this.validationMessage = {};
+  }
+  clear() {
+    this.channelDefObj = new ChannelDefinition();
+    this.channelDefIdObj = new ChannelDefinitionPk();
+    $("#channel_create_bankId_dropdown").val("0").trigger("change");
+    this.validationMessage = {};
+  }
+
+}

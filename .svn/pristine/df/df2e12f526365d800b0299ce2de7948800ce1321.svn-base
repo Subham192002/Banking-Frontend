@@ -1,0 +1,445 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.verFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'CHANNEL_ONBOARDING.LABEL.VERIFY' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="channelId">{{ 'CHANNEL_ONBOARDING.FORM.CHANNEL_ID' | translate
+                                    }}</label>
+                                <span class="error-msg-span ipsh-float-right">{{validationMessage.channelId}}</span>
+                                <ng-select #select [disabled]="true" [ngClass]="{'warring-input': validationMessage.channelId != undefined}" [(ngModel)]="channelObj.channelId" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.CHANNEL_ID' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item" *ngFor="let item of channelIdArr;let i=index;">
+                                        {{item}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group sliderAdjuster">
+                                <div class="row">
+                                    <label for="togBtn">{{ 'CHANNEL_ONBOARDING.FORM.DIRECTION' | translate }}</label>
+                                    <span class="error-msg-span ipsh-float-right">{{validationMessage.direction}}</span>
+                                </div>
+                                <div class="row">
+
+                                    <label class="switch  ipsh-float-left">
+                                        <input [disabled]="true" type="checkbox" [disabled]="true" id="togBtn" [(ngModel)]="directionSlider"
+                                            (change)="(directionSlider)? channelObj.direction='O': channelObj.direction='I'">
+                                        <div class="slider round">
+                                            <span class="slideon slideon-left">{{ 'CHANNEL_ONBOARDING.FORM.OUTGOING' |
+                                                translate }}</span>
+                                            <span class="slideoff slideoff-left">{{ 'CHANNEL_ONBOARDING.FORM.INCOMMING'
+                                                | translate }}</span>
+                                        </div>
+                                    </label>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group sliderAdjuster">
+                                <div class="row">
+                                    <label for="togBtn2">{{ 'CHANNEL_ONBOARDING.FORM.ALLOW_FUTURE_DATE' | translate
+                                        }}</label>
+                                    <span class="error-msg-span ipsh-float-right">{{validationMessage.allowFutureDate}}</span>
+                                </div>
+                                <div class="row">
+                                    <label class="switch ipsh-float-left">
+                                        <input [disabled]="true" type="checkbox" id="togBtn2" [(ngModel)]="allowFutureDateSlider"
+                                            (change)="(allowFutureDateSlider)? channelObj.allowFutureDate='Y': channelObj.allowFutureDate='N'">
+                                        <div class="slider round">
+                                            <span class="slideon slideon-left">{{ 'CHANNEL_ONBOARDING.FORM.YES' |
+                                                translate
+                                                }}</span>
+                                            <span class="slideoff slideoff-left">{{ 'CHANNEL_ONBOARDING.FORM.NO' |
+                                                translate
+                                                }}</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group sliderAdjuster">
+                                <div class="row">
+                                    <label for="togBtn3">{{ 'CHANNEL_ONBOARDING.FORM.ALLOW_WARE_HOUSE' | translate
+                                        }}</label>
+                                    <span class="error-msg-span ipsh-float-right">{{validationMessage.allowWarehouse}}</span>
+                                </div>
+                                <div class="row">
+                                    <label class="switch ipsh-float-left">
+                                        <input [disabled]="true" type="checkbox" id="togBtn3" [(ngModel)]="allowWarehouseSlider"
+                                            (change)="(allowWarehouseSlider)? channelObj.allowWarehouse='Y': channelObj.allowWarehouse='N'">
+                                        <div class="slider round">
+                                            <span class="slideon slideon-left">{{ 'CHANNEL_ONBOARDING.FORM.YES' |
+                                                translate
+                                                }}</span>
+                                            <span class="slideoff slideoff-left">{{ 'CHANNEL_ONBOARDING.FORM.NO' |
+                                                translate
+                                                }}</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idServiceLimit" class="ipsh-float-left">{{
+                                    'CHANNEL_ONBOARDING.FORM.SERVICE_LIMIT' |
+                                    translate }}</label>
+                                <span class="error-msg-span ipsh-float-right">{{validationMessage.serviceLimit}}</span>
+                                <input [disabled]="true" type="number" (keypress)="keyPress($event)" class="form-control" id="idServiceLimit" name="serviceLimit" [(ngModel)]="channelObj.serviceLimit" [placeholder]="'CHANNEL_ONBOARDING.FORM.SERVICE_LIMIT' | translate " value="" [ngClass]="{'warring-input': validationMessage.serviceLimit != undefined}">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group sliderAdjuster">
+                                <div class="row">
+                                    <label for="togBtn4">{{ 'CHANNEL_ONBOARDING.FORM.ALLOW_BACK_DATE' | translate
+                                        }}</label>
+                                    <span class="error-msg-span ipsh-float-right">{{validationMessage.allowBackDate}}</span>
+                                </div>
+                                <div class="row">
+                                    <label class="switch ipsh-float-left">
+                                        <input [disabled]="true" type="checkbox" id="togBtn4" [(ngModel)]="allowBackDateSlider"
+                                            (change)="(allowBackDateSlider)? channelObj.allowBackDate='Y': channelObj.allowBackDate='N'">
+                                        <div class="slider round">
+                                            <span class="slideon slideon-left">{{ 'CHANNEL_ONBOARDING.FORM.YES' |
+                                                translate
+                                                }}</span>
+                                            <span class="slideoff slideoff-left">{{ 'CHANNEL_ONBOARDING.FORM.NO' |
+                                                translate
+                                                }}</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="row ">
+                                    <div class="col-md-12">
+                                        <label for="actPostCuttoff" class="ipsh-float-left">{{
+                                            'CHANNEL_ONBOARDING.FORM.POST_CUT_OFF' | translate }}</label>
+                                        <span class="error-msg-span ipsh-float-right">{{validationMessage.actPostCuttoff}}</span>
+                                    </div>
+                                </div>
+                                <div class="row ">
+                                    <div class="col-md-auto">
+                                        <div class="icheck-primary icheck-inline">
+                                            <input [disabled]="true" type="radio" value="P" name="actPostCuttoff" [(ngModel)]="channelObj.actPostCuttoff" id="idActPostCuttoff1">
+                                            <label for="idActPostCuttoff1">{{'CHANNEL_ONBOARDING.FORM.REPAIR_QUEUE' |
+                                                translate }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-auto">
+                                        <div class="icheck-primary icheck-inline">
+
+                                            <input [disabled]="true" type="radio" value="C" name="actPostCuttoff" [(ngModel)]="channelObj.actPostCuttoff" id="idActPostCuttoff2">
+                                            <label for="idActPostCuttoff2">{{'CHANNEL_ONBOARDING.FORM.CHANGE_VALUE' |
+                                                translate }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-auto">
+                                        <div class="icheck-primary icheck-inline">
+                                            <input [disabled]="true" type="radio" value="R" name="actPostCuttoff" [(ngModel)]="channelObj.actPostCuttoff" id="idActPostCuttoff3">
+                                            <label for="idActPostCuttoff3"> {{'CHANNEL_ONBOARDING.FORM.REJECT_PAYMENT' |
+                                                translate }}</label>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="row ">
+                                    <div class="col-md-12">
+                                        <label for="crossCurAllowed" class="ipsh-float-left">{{
+                                            'CHANNEL_ONBOARDING.FORM.CROSS_CURRENCY' | translate }}</label>
+                                        <span class="error-msg-span ipsh-float-right">{{validationMessage.crossCurAllowed}}</span>
+                                    </div>
+                                </div>
+                                <div class="row ">
+                                    <div class="col-md-auto">
+                                        <div class="icheck-primary icheck-inline">
+                                            <input [disabled]="true" type="radio" value="1" name="crossCurAllowed" [(ngModel)]="channelObj.crossCurAllowed" id="idCrossCurAllowed1">
+                                            <label for="idCrossCurAllowed1">{{'CHANNEL_ONBOARDING.FORM.STP' | translate
+                                                }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-auto">
+                                        <div class="icheck-primary icheck-inline">
+
+                                            <input [disabled]="true" type="radio" value="2" name="crossCurAllowed" [(ngModel)]="channelObj.crossCurAllowed" id="idCrossCurAllowed2">
+                                            <label for="idCrossCurAllowed2">{{'CHANNEL_ONBOARDING.FORM.REPAIR' |
+                                                translate
+                                                }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-auto">
+                                        <div class="icheck-primary icheck-inline">
+                                            <input [disabled]="true" type="radio" value="3" name="crossCurAllowed" [(ngModel)]="channelObj.crossCurAllowed" id="idCrossCurAllowed3">
+                                            <label for="idCrossCurAllowed3"> {{'CHANNEL_ONBOARDING.FORM.REJECT' |
+                                                translate
+                                                }}</label>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group sliderAdjuster">
+                                <div class="row">
+                                    <label for="togBtn5">{{ 'CHANNEL_ONBOARDING.FORM.DEBIT_COMPUTATION' | translate
+                                        }}</label>
+                                    <span class="error-msg-span ipsh-float-right">{{validationMessage.debitComputation}}</span>
+                                </div>
+                                <div class="row">
+                                    <label class="switch1 ipsh-float-left">
+                                        <input [disabled]="true" type="checkbox" id="togBtn5" [(ngModel)]="debitComputationSlider"
+                                            (change)="(debitComputationSlider)? channelObj.debitComputation='P': channelObj.debitComputation='V'">
+                                        <div class="slider slider1 round1">
+                                            <span class="slideon1 slideon-left1">{{
+                                                'CHANNEL_ONBOARDING.FORM.ON_PROCESS_DATE'
+                                                | translate
+                                                }}</span>
+                                            <span class="slideoff1 slideoff-left1">{{
+                                                'CHANNEL_ONBOARDING.FORM.ON_VALUE_DATE'
+                                                | translate
+                                                }}</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group sliderAdjuster">
+                                <div class="row">
+                                    <label for="togBtn6">{{ 'CHANNEL_ONBOARDING.FORM.ACCOUNTING' | translate
+                                        }}</label>
+                                    <span class="error-msg-span ipsh-float-right">{{validationMessage.accounting}}</span>
+                                </div>
+                                <div class="row">
+                                    <label class="switch ipsh-float-left">
+                                        <input [disabled]="true" type="checkbox" id="togBtn6" [(ngModel)]="accountingSlider"
+                                            (change)="(accountingSlider)? channelObj.accounting='Y': channelObj.accounting='N'">
+                                        <div class="slider round">
+                                            <span class="slideon slideon-left">{{ 'CHANNEL_ONBOARDING.FORM.FINANCIAL' |
+                                                translate
+                                                }}</span>
+                                            <span class="slideoff slideoff-left">{{
+                                                'CHANNEL_ONBOARDING.FORM.NON_FINANCIAL' |
+                                                translate
+                                                }}</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group sliderAdjuster">
+                                <div class="row">
+                                    <label for="togBtn7">{{ 'CHANNEL_ONBOARDING.FORM.SAN_CHK' | translate
+                                        }}</label>
+                                    <span class="error-msg-span ipsh-float-right">{{validationMessage.sanChk}}</span>
+                                </div>
+                                <div class="row">
+                                    <label class="switch ipsh-float-left">
+                                        <input [disabled]="true" type="checkbox" id="togBtn7" [(ngModel)]="sanChkSlider"
+                                            (change)="(sanChkSlider)? channelObj.sanChk='Y': channelObj.sanChk='N'">
+                                        <div class="slider round">
+                                            <span class="slideon slideon-left">{{ 'CHANNEL_ONBOARDING.FORM.YES' |
+                                                translate
+                                                }}</span>
+                                            <span class="slideoff slideoff-left">{{ 'CHANNEL_ONBOARDING.FORM.NO' |
+                                                translate
+                                                }}</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="row ">
+                                    <div class="col-md-12">
+                                        <label for="possibleDuplicate" class="ipsh-float-left">{{
+                                            'CHANNEL_ONBOARDING.FORM.POSSIBLE_DUPLICATE' | translate }}</label>
+                                        <span class="error-msg-span ipsh-float-right">{{validationMessage.possibleDuplicate}}</span>
+                                    </div>
+                                </div>
+                                <div class="row ">
+                                    <div class="col-md-auto">
+                                        <div class="icheck-primary icheck-inline">
+                                            <input [disabled]="true" type="radio" value="R" name="possibleDuplicate" [(ngModel)]="channelObj.possibleDuplicate" id="idPossibleDuplicate1">
+                                            <label for="idPossibleDuplicate1">{{'CHANNEL_ONBOARDING.FORM.REJECT_PAYMENT'
+                                                | translate }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-auto">
+                                        <div class="icheck-primary icheck-inline">
+
+                                            <input [disabled]="true" type="radio" value="S" name="possibleDuplicate" [(ngModel)]="channelObj.possibleDuplicate" id="idPossibleDuplicate2">
+                                            <label for="idPossibleDuplicate2">{{'CHANNEL_ONBOARDING.FORM.SEND_TO_REPAIR'
+                                                | translate }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-auto">
+                                        <div class="icheck-primary icheck-inline">
+                                            <input [disabled]="true" type="radio" value="P" name="possibleDuplicate" [(ngModel)]="channelObj.possibleDuplicate" id="idPossibleDuplicate3">
+                                            <label for="idPossibleDuplicate3">
+                                                {{'CHANNEL_ONBOARDING.FORM.SEND_WITH_TAG'
+                                                | translate }}</label>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <div class="row" *ngFor="let items of productsAndServiecsObj;let i = index;">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="productId" *ngIf="i==0">{{ 'CHANNEL_ONBOARDING.FORM.PRODUCTS' | translate
+                                    }}</label>
+                                <span class="error-msg-span ipsh-float-right">{{validationMessage.channelId}}</span>
+                                <ng-select #select [disabled]="true" [ngClass]="{'warring-input': validationMessage.channelId != undefined}" [(ngModel)]="items.productId" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.PRODUCTS' | translate" [searchable]="true">
+
+                                    <ng-option [value]="item" *ngFor="let item of productIdList;let i=index;">
+                                        {{item}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="serviceId" *ngIf="i==0">{{ 'CHANNEL_ONBOARDING.FORM.SERVICES' | translate
+                                    }}</label>
+                                <span class="error-msg-span ipsh-float-right">{{validationMessage.channelId}}</span>
+                                <ng-select #select [disabled]="true" [multiple]="true" [ngClass]="{'warring-input': validationMessage.channelId != undefined}" [(ngModel)]="items.serviceId" bindValue="code" bindLabel="display" [placeholder]="'CHANNEL_ONBOARDING.FORM.SERVICES' | translate"
+                                    [searchable]="true">
+
+                                    <ng-option [value]="item" *ngFor="let item of serviceIdList[i];let i=index;">
+                                        {{item}}</ng-option>
+                                    <ng-template ng-header-tmp>
+                                        <input class="select-filter-input" type="text" (input)="select.filter($event.target.value)" />
+                                    </ng-template>
+                                </ng-select>
+                            </div>
+                        </div>
+
+                        <!-- <div class="col-md-1" [ngClass]="{'btnTop': i==0}" *ngIf="productsAndServiecsObj.length==(i+1)">
+                            <button type="button" (click)="addProductAndService()" class="btnWidth mt-1 btn btn-primary ipsh-btn-position btn-sm ipsh-button ipsh-btn-primary ipsh-tool-btn">
+                                +</button>
+                        </div>
+                        <div class="col-md-1" [ngClass]="{'btnTop': i==0}" *ngIf="productsAndServiecsObj.length==(i+1) && productsAndServiecsObj.length!=1">
+                            <button type="button" (click)="removeProductAndService(i)" class="btnWidth mt-1 btn btn-primary ipsh-btn-position btn-sm ipsh-button ipsh-btn-primary ipsh-tool-btn">
+                                -</button>
+                        </div>
+                        <div class="col-md-2" [ngClass]="{'btnTop': i==0}" *ngIf="productsAndServiecsObj.length!=(i+1)">
+                            <button type="button" (click)="removeProductAndService(i)" class="btnWidth mt-1 btn btn-primary ipsh-btn-position btn-sm ipsh-button ipsh-btn-primary ipsh-tool-btn">
+                                -</button>
+                        </div> -->
+                    </div>
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                  <button type="button" *ngIf="screenPermissions.addFl == 'Y'" class="btn btn-secondary action-btn float-right" (click)="rejectModal()">
+                    {{ 'BUTTON.REJECT' | translate }}
+                  </button>
+                  <button type="button" *ngIf="screenPermissions.addFl == 'Y'" class="btn btn-secondary action-btn float-right" (click)="verifyModal()">
+                    {{ 'BUTTON.VERIFY' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                    {{ 'BUTTON.LIST' | translate }}
+                  </button>
+                  <!-- <button type="button" class="btn btn-secondary action-btn float-right" (click)="clear()">
+                          {{ 'BUTTON.CLEAR' | translate }}
+                      </button> -->
+                  </div>
+                  <!-- /.card-footer-->
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" data-backdrop="static" id="idVerifyModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ 'CHANNEL_ONBOARDING.MODAL.VERIFY.LABEL' | translate }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+                </div>
+                <div class="modal-body">
+                    <p> {{ 'CHANNEL_ONBOARDING.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmVerify()">
+                {{ 'BUTTON.YES' | translate }}</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+
+    <div class="modal fade" data-backdrop="static" id="idRejectModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ 'CHANNEL_ONBOARDING.MODAL.REJECT.LABEL' | translate }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+                </div>
+                <div class="modal-body">
+                    <p> {{ 'CHANNEL_ONBOARDING.MODAL.REJECT.CONFIRMATION' | translate }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="confirmReject()">
+                {{ 'BUTTON.YES' | translate }}</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+</section>

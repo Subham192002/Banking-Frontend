@@ -1,0 +1,40 @@
+//leaves-routing.module.ts
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+import { AdminComponent } from './admin.component';
+
+const routes: Routes = [
+  {
+    path: '', component: AdminComponent, children: [
+      // {
+      //   path: 'login', component: LoginComponent
+      // },
+      { path: 'user', loadChildren: () => import(`./user/user.module`).then(m => m.UserModule) },
+      { path: 'parameter', loadChildren: () => import(`./parameter/parameter.module`).then(m => m.ParameterModule) },
+      { path: 'mapper', loadChildren: () => import(`./mapper/mapper.module`).then(m => m.MapperModule) },
+      { path: 'payroll', loadChildren: () => import(`./payroll/payroll.module`).then(m => m.PayrollModule) },
+      { path: 'instantPayment', loadChildren: () => import(`./instant-payment/instant-payment.module`).then(m => m.InstantPaymentModule) },
+      { path: 'bicDbDetails', loadChildren: () => import(`./parameter/parameter.module`).then(m => m.ParameterModule) },
+      { path: 'standInProcess', loadChildren: () => import(`./stand-in-process/stand-in-process.module`).then(m => m.StandInProcessModule) },
+      { path: 'workflow', loadChildren: () => import(`./workflow/workflow.module`).then(m => m.WorkFlowModule) },
+      { path: 'sadad', loadChildren: () => import(`./sadad/sadad.module`).then(m => m.SadadModule) },
+      { path: 'sarie', loadChildren: () => import(`./sarie/sarie.module`).then(m => m.SarieModule) },
+      { path: 'pshCore', loadChildren: () => import('./psh-core/psh-core.module').then(m => m.PshCoreModule) },
+      { path: 'liquidity', loadChildren: () => import('./liquidity/liquidity.module').then(m => m.LiquidityModule) },
+      { path: 'crossBorder', loadChildren: () => import('./cross-border/cross-border.module').then(m => m.CrossBorderModule) },
+      { path: 'rtp', loadChildren: () => import('./rtp/rtp.module').then(m => m.RtpModule) },
+      { path: 'templateDefinition', loadChildren: () => import('./template-definition/template-definition.module').then(m => m.TemplateDefinitionModule) },
+
+
+      {
+        path: '', redirectTo: 'user', pathMatch: 'full'
+      }
+    ]
+  }
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class AdminRoutingModule { }

@@ -1,0 +1,127 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.verFl == 'Y'">
+      <div class="col-md-12">
+          <div class="card ipsh-card">
+              <div class="card-header">
+                  <h3 class="card-title"><i class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'EVENT_CODE.VERIFY.LABEL' | translate }}</h3>
+
+                  <div class="card-tools">
+                      <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                          <i class="fas fa-minus"></i>
+                      </button>
+                  </div>
+              </div>
+              <!-- /.card-header -->
+              <div class="card-body">
+                  <div class="row"  *ngIf="eventNewObj">
+                          <div class="form-group col-md-6" *ngIf="eventNewObj.serviceName">
+                              <label for="idServiceUpdate">{{ 'EVENT_CODE.CREATE.SERVICE_NAME' | translate }}</label>
+                              <span class="old-record-span">
+                                {{eventOldObj.serviceName}}</span>
+                              <input type="text" readonly="readonly" class="form-control" [(ngModel)]="eventNewObj.serviceName">
+                          </div>
+                          <!-- /.form-group -->
+                          <div class="form-group col-md-6" *ngIf="eventNewObj.eventShortName">
+                              <label for="idProductUpdate">{{ 'EVENT_CODE.CREATE.EVENT_SHORT_NAME' | translate }}</label>
+                              <span class="old-record-span">
+                                {{eventOldObj.eventShortName}}</span>
+                              <input type="text" readonly="readonly" class="form-control" [(ngModel)]="eventNewObj.eventShortName">
+                          </div>
+
+                          <div class="form-group col-md-6" *ngIf="eventNewObj.fileName">
+                              <label for="idGroupNameUpdate">{{ 'EVENT_CODE.CREATE.LOGO.LABEL' | translate }}</label>
+                              <span class="old-record-span">
+                                {{eventOldObj.fileName}}</span>
+                              <input type="text" readonly="readonly" class="form-control" [(ngModel)]="eventNewObj.fileName">
+                          </div>
+
+                          <div class="form-group col-md-6" *ngIf="eventNewObj.externalService">
+                              <label for="">{{ 'EVENT_CODE.CREATE.EXTERNAL_SERVICE' | translate }}</label>
+                              <span class="old-record-span">
+                                {{eventOldObj.externalService}}</span>
+                              <input type="text" readonly="readonly" class="form-control" [(ngModel)]="eventNewObj.externalService">
+                          </div>
+
+                      <div class="form-group col-md-6" *ngIf="eventNewObj.status">
+                        <label for="">{{ 'EVENT_CODE.SEARCH.STATUS' | translate }}</label>
+                        <span class="old-record-span">
+                          {{eventOldObj.status}}</span>
+                        <input type="text" readonly="readonly" class="form-control" [(ngModel)]="eventNewObj.status">
+                    </div>
+                    <!-- /.form-group -->
+                  </div>
+                  <!-- /.col -->
+              </div>
+              <!-- /.card-body -->
+              <div class="card-footer clearfix">
+                  <button type="button" class="btn btn-secondary action-btn float-right" (click)="rejectModal()">
+                    {{ 'FILE_SYSTEM.BUTTONS.REJECT' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-secondary action-btn float-right" (click)="verifyModal()">
+                    {{ 'BUTTON.VERIFY' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-primary action-btn float-right" (click)="back()">
+                    {{ 'BUTTON.LIST' | translate }}
+                  </button>
+
+              </div>
+              <!-- /.card-footer-->
+          </div>
+      </div>
+    </div>
+  <div class="row" *ngIf="screenPermissions.verFl == 'N'">
+    <div class="col-md-12">
+        <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+</div>
+</section>
+
+    <div class="modal fade" data-backdrop="static" id="idVerifyGroupmodal" tabindex="-1" role="dialog">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title">{{ 'EVENT_CODE.MODAL.VERIFY.LABEL' | translate }}</h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+              <p> {{ 'EVENT_CODE.MODAL.VERIFY.CONFIRMATION' | translate }}</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+            <button type="button" class="btn btn-primary action-btn float-right" (click)="verifyGroupDetail()"> {{ 'BUTTON.YES' | translate }}</button>
+          </div>
+        </div>
+        <!-- /.modal-content -->
+      </div>
+      <!-- /.modal-dialog -->
+    </div>
+
+    <div class="modal fade" data-backdrop="static" id="idRejectGroupModal" tabindex="-1" role="dialog">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title">{{ 'EVENT_CODE.MODAL.REJECT.LABEL' | translate }}</h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+              <p> {{ 'EVENT_CODE.MODAL.REJECT.CONFIRMATION' | translate }}</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary action-btn float-right" data-dismiss="modal" (click)="cancelConfirmation()"> {{ 'BUTTON.NO' | translate }}</button>
+             <button type="button" class="btn btn-primary action-btn float-right" (click)="reject()"> {{ 'BUTTON.YES' | translate }}</button>
+          </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+      <!-- /.modal-dialog -->
+     </div>
+
+
+
+
+

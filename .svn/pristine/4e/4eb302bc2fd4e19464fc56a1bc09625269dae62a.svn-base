@@ -1,0 +1,4 @@
+export class MqmDefinitionEntityPk{
+  connectionId: string;
+  versionNumber: number;
+}

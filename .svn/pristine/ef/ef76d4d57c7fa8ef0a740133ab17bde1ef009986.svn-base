@@ -1,0 +1,164 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { tsmMessage } from '../../models/tsmMessage-model';
+import { tsmMessagePK } from '../../models/tsmMessage-pk-model';
+import { TsmMessageService } from '../../services/tsm-message.service';
+import * as moment from 'moment';
+
+@Component({
+  selector: 'app-display-tsm-message',
+  templateUrl: './display-tsm-message.component.html',
+  styleUrls: ['./display-tsm-message.component.css']
+})
+export class DisplayTsmMessageComponent implements OnInit {
+
+  tabdata = {
+    pageName: "TSMMSG.DISPLAY.LABEL",
+    url: "/home/sarie/displayTsmMessage",
+    isPinned: false,
+    isActive: true,
+  };
+
+  eventDataObj: any = [];
+  dataObj: any = {};
+  obj:tsmMessagePK = new tsmMessagePK();
+  tsmObj:tsmMessage = new tsmMessage();
+  screenPermissions: any = {};
+  additionalInfo: any;
+  statusThemeCode: any = 0;
+
+  constructor(private route: ActivatedRoute,
+    private commonServiceProvider: CommonServiceProvider,
+    private tsmMessageService:TsmMessageService,
+    private router: Router) {
+    this.obj = JSON.parse(window.atob(this.route.snapshot.paramMap.get('displayTsmObj')));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('displayTsmObj');
+    this.tsmObj.id=this.obj;
+  }
+
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+      }, () => { });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.tsmMessage).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          this.getThemeConfig();
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => { });
+  }
+
+  getData() {
+    this.tsmMessageService.getTsmMessage(this.obj.bankidId, this.obj.channelId, this.obj.pshReference).subscribe((resp)=>{
+      this.dataObj=resp;
+    },err=>{
+      this.commonServiceProvider.ShowToasts('TSM Message', 'Display', "An Error Occurred.", 'Danger');
+    });
+  }
+
+  getThemeConfig() {
+    this.tsmMessageService.GetThemeConfig().subscribe(
+      (item: any) => {
+        if (item.code == undefined) {
+          this.statusThemeCode = item.gridTheme;
+          this.eventDataObj.forEach((element) => {
+            if (element.icon) {
+              element.icon = "";
+              element.icon =
+                "assets/resources/img/statusiconcolor/" +
+                this.statusThemeCode +
+                "/" +
+                element.icon +
+                ".png";
+            }
+          });
+        }
+      },
+      (error) => { },
+      () => { }
+    );
+  }
+
+  getEvents() {
+    this.tsmMessageService
+      .getEventDetail(this.tsmObj.id.bankidId, this.tsmObj.id.pshReference)
+      .subscribe(
+        (item) => {
+          this.eventDataObj = item;
+          this.eventDataObj.forEach((element) => {
+            if (element.id.eventId && !this.isNumeric(element.id.eventId)) {
+              element.icon =
+                "assets/resources/img/statusiconcolor/" +
+                this.statusThemeCode +
+                "/create.png"; /* +
+                element.id.eventId.toLowerCase() +
+                ".png"; */
+            } else if (element.id.psrId) {
+              element.icon =
+                "assets/resources/img/statusiconcolor/" +
+                this.statusThemeCode +
+                "/create.png"; /* +
+                element.id.psrId.toLowerCase() +
+                ".png"; */
+            }
+          });
+        },
+        (e) => {},
+        () => {}
+      );
+  }
+
+  isNumeric(str: any) {
+    if (typeof str != "string") return false;
+    return !isNaN(parseFloat(str));
+  }
+
+  formatDateTime(data) {
+    return data ? moment(data).format("DD-MM-YYYY hh:mm A") : "";
+  }
+
+  formatEsbMessage(message){
+    var msgStr = atob(message);
+    if(msgStr.length > 20){
+      msgStr = msgStr.substr(0,17) + "...";
+    }
+    return msgStr;
+  }
+
+  getAdditionalInfo() {
+    if (this.dataObj.intermediateId) {
+      this.tsmMessageService.getSwiftMessage(this.dataObj.intermediateId).subscribe((item: any) => {
+        this.additionalInfo = item.message;
+      }, (error) => {
+        console.log(error.message);
+      }, () => { });
+    }
+  }
+
+  backToList() {
+    this.router.navigate(['./home/sarie/tsmMessage']);
+  }
+
+}

@@ -1,0 +1,325 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.addFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+    <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+        <div class="col-md-12">
+            <div class="card ipsh-card">
+                <div class="card-header">
+                    <h3 class="card-title"><i
+                            class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'WEB_SERVICE.CREATE.LABEL' | translate }}
+                    </h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idServiceId">{{ 'WEB_SERVICE.CREATE.SERVICE_ID' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage['id.serviceId']}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailIdObj.serviceId"
+                                    [ngClass]="{'warring-input': validationMessage['id.serviceId'] != undefined}"
+                                    id="idServiceId" placeholder="{{ 'WEB_SERVICE.CREATE.SERVICE_ID' | translate }}"
+                                    value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idServiceName">{{ 'WEB_SERVICE.CREATE.SERVICE_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.serviceName}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.serviceName" id="idServiceName"
+                                    [ngClass]="{'warring-input': validationMessage.serviceName != undefined}"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.SERVICE_NAME' | translate }}" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idDstProt">{{ 'WEB_SERVICE.CREATE.DST_PROT' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.dstProt}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.dstProt" id="idDstProt"
+                                    [ngClass]="{'warring-input': validationMessage.dstProt != undefined}"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.DST_PROT' | translate }}" value="">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idDstXsd">{{ 'WEB_SERVICE.CREATE.DST_XSD' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.dstXsd}}</span>
+                                <span class="error-msg-span"
+                                    *ngIf="!validationMessage.dstXsd">{{validationMessage.dstXsdName}}</span>
+                                <br>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="idDstXsd"
+                                        (change)="DstXsdfileDataLoader($event)">
+                                    <label class="custom-file-label" id="idDstXsdLabel"
+                                        [ngClass]="{'warring-input': validationMessage.dstXsdName != undefined}"
+                                        [ngClass]="{'warring-input': validationMessage.dstXsd != undefined}"
+                                        for="idDstXsd">{{ 'WEB_SERVICE.UPDATE.CHOOSE_FILE' | translate }}<a class="psh-label-requried">*</a></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idDstUrl">{{ 'WEB_SERVICE.CREATE.DST_URL' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.dstUrl}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.dstUrl"
+                                    [ngClass]="{'warring-input': validationMessage.dstUrl != undefined}" id="idDstUrl"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.DST_URL' | translate }}" value="">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idPubCert">{{ 'WEB_SERVICE.CREATE.PUB_CERT' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.pubCert}}</span>
+                                <span class="error-msg-span"
+                                    *ngIf="!validationMessage.pubCert">{{validationMessage.pubCertName}}</span>
+                                <br>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="idPubCert"
+                                        (change)="PubCertfileDataLoader($event)">
+                                    <label class="custom-file-label" id="idPubCertLabel"
+                                        [ngClass]="{'warring-input': validationMessage.pubCertName != undefined}"
+                                        [ngClass]="{'warring-input': validationMessage.pubCert != undefined}"
+                                        for="idPubCert">{{ 'WEB_SERVICE.UPDATE.CHOOSE_FILE' | translate }}</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idSoapActnUrl">{{ 'WEB_SERVICE.CREATE.SOAP_ACTN_URL' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.soapActnUrl}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.soapActnUrl"
+                                    [ngClass]="{'warring-input': validationMessage.soapActnUrl != undefined}"
+                                    id="idSoapActnUrl"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.SOAP_ACTN_URL' | translate }}" value="">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idSoapActnPrfx">{{ 'WEB_SERVICE.CREATE.SOAP_ACTN_PRFX' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.soapActnPrfx}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.soapActnPrfx"
+                                    [ngClass]="{'warring-input': validationMessage.soapActnPrfx != undefined}"
+                                    id="idSoapActnPrfx"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.SOAP_ACTN_PRFX' | translate }}" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idNameSpaceUrl">{{ 'WEB_SERVICE.CREATE.NAME_SPACE_URL' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.nameSpaceUrl}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.nameSpaceUrl"
+                                    [ngClass]="{'warring-input': validationMessage.nameSpaceUrl != undefined}"
+                                    id="idNameSpaceUrl"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.NAME_SPACE_URL' | translate }}" value="">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idNameSpaceUrl1">{{ 'WEB_SERVICE.CREATE.NAME_SPACE_URL1' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.nameSpaceUrl1}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.nameSpaceUrl1"
+                                    [ngClass]="{'warring-input': validationMessage.nameSpaceUrl1 != undefined}"
+                                    id="idNameSpaceUrl1"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.NAME_SPACE_URL1' | translate }}" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idNameSpaceUrl2">{{ 'WEB_SERVICE.CREATE.NAME_SPACE_URL2' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.nameSpaceUrl2}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.nameSpaceUrl2"
+                                    [ngClass]="{'warring-input': validationMessage.nameSpaceUrl2 != undefined}"
+                                    id="idNameSpaceUrl2"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.NAME_SPACE_URL2' | translate }}" value="">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idNameSpacePrfx">{{ 'WEB_SERVICE.CREATE.NAME_SPACE_PRFX' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.nameSpacePrfx}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.nameSpacePrfx"
+                                    [ngClass]="{'warring-input': validationMessage.nameSpacePrfx != undefined}"
+                                    id="idNameSpacePrfx"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.NAME_SPACE_PRFX' | translate }}" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idNameSpacePrfx1">{{ 'WEB_SERVICE.CREATE.NAME_SPACE_PRFX1' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.nameSpacePrfx1}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.nameSpacePrfx1"
+                                    [ngClass]="{'warring-input': validationMessage.nameSpacePrfx1 != undefined}"
+                                    id="idNameSpacePrfx1"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.NAME_SPACE_PRFX1' | translate }}" value="">
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idNameSpacePrfx2">{{ 'WEB_SERVICE.CREATE.NAME_SPACE_PRFX2' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.nameSpacePrfx2}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.nameSpacePrfx2"
+                                    [ngClass]="{'warring-input': validationMessage.nameSpacePrfx2 != undefined}"
+                                    id="idNameSpacePrfx2"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.NAME_SPACE_PRFX2' | translate }}" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idResXsd">{{ 'WEB_SERVICE.CREATE.RES_XSD' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.resXsd}}</span>
+                                <span class="error-msg-span"
+                                    *ngIf="!validationMessage.resXsd">{{validationMessage.resXsdName}}</span>
+                                <br>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="idResXsd"
+                                        (change)="ResXsdfileDataLoader($event)">
+                                    <label class="custom-file-label" id="idResXsdLabel"
+                                        [ngClass]="{'warring-input': validationMessage.resXsdName != undefined}"
+                                        [ngClass]="{'warring-input': validationMessage.resXsd != undefined}"
+                                        for="idResXsd">{{ 'WEB_SERVICE.UPDATE.CHOOSE_FILE' | translate }}</label>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idWsdlUrl">{{ 'WEB_SERVICE.CREATE.WSDL_URL' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.wsdlUrl}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.wsdlUrl"
+                                    [ngClass]="{'warring-input': validationMessage.wsdlUrl != undefined}" id="idWsdlUrl"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.WSDL_URL' | translate }}" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idBinding">{{ 'WEB_SERVICE.CREATE.BINDING' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.binding}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.binding"
+                                    [ngClass]="{'warring-input': validationMessage.binding != undefined}" id="idBinding"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.BINDING' | translate }}" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="idEncCert">{{ 'WEB_SERVICE.CREATE.ENC_CERT' | translate }}<a class="psh-label-requried">*</a></label>
+                                <span class="error-msg-span">{{validationMessage.encCert}}</span>
+                                <span class="error-msg-span"
+                                    *ngIf="!validationMessage.encCert">{{validationMessage.encCertName}}</span>
+                                <br>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="idEncCert"
+                                        (change)="EncCertfileDataLoader($event)">
+                                    <label class="custom-file-label" id="idEncCertLabel"
+                                        [ngClass]="{'warring-input': validationMessage.encCertName != undefined}"
+                                        [ngClass]="{'warring-input': validationMessage.encCert != undefined}"
+                                        for="idEncCert">{{ 'WEB_SERVICE.UPDATE.CHOOSE_FILE' | translate }}</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idrequestRoot">{{ 'WEB_SERVICE.CREATE.REQUESTROOT' | translate }}</label>
+                                <span class="error-msg-span">{{validationMessage.requestRoot}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.requestRoot"
+                                    [ngClass]="{'warring-input': validationMessage.requestRoot != undefined}"
+                                    id="idrequestRoot"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.REQUESTROOT' | translate }}" value="">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label
+                                    for="idresponseRoot">{{ 'WEB_SERVICE.CREATE.RESPONSEROOT' | translate }}</label>
+                                <span class="error-msg-span">{{validationMessage.responseRoot}}</span>
+                                <input type="text" class="form-control required-input"
+                                    [(ngModel)]="webServiceDetailObj.responseRoot"
+                                    [ngClass]="{'warring-input': validationMessage.responseRoot != undefined}"
+                                    id="idresponseRoot"
+                                    placeholder="{{ 'WEB_SERVICE.CREATE.RESPONSEROOT' | translate }}" value="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer clearfix">
+                    <button type="button" *ngIf="screenPermissions.addFl == 'Y'"
+                        class="btn btn-primary action-btn float-right" (click)="addWebServiceDetail()">
+                        {{ 'BUTTON.ADD' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+                        {{ 'BUTTON.CLEAR' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+                      {{ 'BUTTON.LIST' | translate }}
+                    </button>
+
+                </div>
+                <!-- /.card-footer-->
+            </div>
+        </div>
+    </div>
+
+    <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+        <div class="col-md-12">
+            <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+        </div>
+    </div>
+</section>

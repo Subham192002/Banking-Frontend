@@ -1,0 +1,434 @@
+import { ProxyHeaderPk } from './../../common/models/proxy-headerPk';
+import { ProxyHeader } from './../../common/models/proxy-header';
+import { AppConfigurationServiceProvider } from './../../../shared/services/app.configuration.service';
+import { CommonServiceProvider } from './../../../shared/services/common.service';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { InstantPaymentService } from '../services/instant-payment.service';
+import { Component, OnInit } from '@angular/core';
+import { ProxyDetailsService } from '../services/proxy-details-service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TableConfig } from '../../common/models/table-config.model';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-proxy-detail',
+  templateUrl: './proxy-detail.component.html',
+  styleUrls: ['./proxy-detail.component.css']
+})
+export class ProxyDetailComponent implements OnInit {
+
+  proxyDetailDataTable: any;
+  static obj: ProxyDetailComponent;
+  initialHead: HeaderConfig[] = [
+    { name: "PROXY_ID", isSelected: false },
+    { name: "CUSTOMER_ID", isSelected: false },
+    { name: "CUSTOMER_ACCOUNT", isSelected: false },
+    { name: "CUSTOMER_NAME", isSelected: false },
+    { name: "COUNTRY_OF_BIRTH", isSelected: false },
+    { name: "CITY_OF_BIRTH", isSelected: false },
+    { name: "STATUS", isSelected: false }
+  ];
+  tabdata = { pageName: "TABNAME.PROXY_DETAIL", url: "/home/instantPayment/proxyDetail", isPinned: false, isActive: true };
+  tableConfigOb: TableConfig = new TableConfig();
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  token: any = {};
+  coloumDropdown: boolean = false;
+  constructor(private proxyDetailsService: ProxyDetailsService, private instantPaymentService: InstantPaymentService,
+    private toastr: ToastrService, private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider) {
+    this.tableConfigOb.columnOrder = "0,1,2,3,4,5,6";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+  }
+
+  ngOnInit(): void {
+    ProxyDetailComponent.obj = this;
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.proxyDetails).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          this.getPageDataFromLocal();
+          this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+    }, () => {
+    });
+  }
+  get(label) {
+    return "PROXY_DETAIL.DETAILS." + label;
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.proxyDetails, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      $('#proxy_id').val(decryptedData.proxy_id);
+      $('#customer_name_search').val(decryptedData.customer_name_search);
+      $("#customer_acc_search").val(decryptedData.customer_acc_search);
+    }
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.proxyDetails, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.proxyDetails + "-List-" + "Data", null);
+    }
+
+  }
+
+  savePageDataToLocal() {
+    let saveData =
+    {
+      proxy_id: $('#proxy_id').val(),
+      customer_name_search: $('#customer_name_search').val(),
+      customer_acc_search: $('#customer_acc_search').val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.proxyDetails, "List");
+  }
+
+  checkTabPinAndRedirectForUpdate(url) {
+    let flag = false;
+    let currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (currentTabbedMenu != null) {
+      for (let index = 0; index < currentTabbedMenu.length; index++) {
+        if (currentTabbedMenu[index].url.indexOf(url) !== -1) {
+          flag = true;
+          break;
+        } else {
+          flag = false;
+        }
+      }
+    }
+    return flag;
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig(ScreenIdService.screen_list.proxyDetails).subscribe((item: any) => {
+      if (item.code == undefined) {
+        this.tableConfigOb = item;
+      }
+
+      this.ngAfterViewInitTable();
+    }, error => { },
+    () => { });
+  }
+
+  ngAfterViewInitTable() {
+
+    $('[data-toggle="tooltip"]').tooltip();
+    $(".select2").select2();
+
+    var token = this.token;
+    this.proxyDetailDataTable = $('#idProxyDetailList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": false,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this._app_config_service.getRemoteServiceBaseUrl() + 'proxy-service/proxy/header/search',
+      "fnServerParams": function (aoData) {
+        var dataString = ProxyDetailComponent.obj.getSearchInputs();
+
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          beforeSend: (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader(
+              "Authorization",
+              "Bearer " + token.access_token
+            );
+          },
+          "success": fnCallback,
+          "error": (e) => {
+            if (e.status == "403" || e.status == "401") {
+              this.commonServiceProvider.GoToErrorHandling(e);
+            }
+          }
+          // "error": function (e) {
+          //   console.log(e.responseJSON);
+          //   ProxyDetailComponent.obj.commonServiceProvider.ShowToasts('Proxy Detail', 'Search', e.responseJSON.message, 'Danger');
+          // }
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "proxyId", "bSortable": false },
+        { "mDataProp": "customerId", "bSortable": false },
+        { "mDataProp": "customerAccount", "bSortable": false },
+        { "mDataProp": "customerName", "bSortable": false, },
+        { "mDataProp": "countryOfBirth", "bSortable": false },
+        { "mDataProp": "cityOfBirth", "bSortable": false, },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'processd')
+              return "Pending Approval";
+            else if (data.toLowerCase() == 'verified')
+              return "Approved";
+            else if  (data.toLowerCase() == 'delete')
+              return "Deactivation Pending Approval";
+            else return "";
+          }
+        }
+
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#idProxyDetailList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+      this.initialHead[visibilityValues[index]].isSelected = true;
+    }
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (!this.initialHead[index].isSelected) {
+        this.proxyDetailDataTable.column(index).visible(false);
+      } else {
+        this.proxyDetailDataTable.column(index).visible(true);
+      }
+    }
+  }
+
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  showHideColoum(values: any, data) {
+    var newOrder = this.proxyDetailDataTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+    if (data.isSelected == true) {
+      this.proxyDetailDataTable.column(index).visible(true);
+    } else {
+      this.proxyDetailDataTable.column(index).visible(false);
+    }
+  }
+
+  saveChanges(val) {
+    var newOrder = this.proxyDetailDataTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+      if (this.initialHead[index].isSelected) {
+        visibilityValues.push(index);
+      }
+    }
+    if (val == 0) {
+      $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    let userInfo = this.commonServiceProvider.GetUserInfo();
+    this.tableConfigOb.id.screenId = ScreenIdService.screen_list.proxyDetails;
+    this.tableConfigOb.id.userId = userInfo.userId;
+    this.tableConfigOb.columnVisibility = visibilityValues.toString();
+    this.tableConfigOb.columnOrder = newOrder.toString();
+    this.commonServiceProvider.SaveTableConfig(ScreenIdService.screen_list.proxyDetails,
+      this.tableConfigOb).subscribe((item: any) => {
+
+      if (item.code == "SUCCESS") {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    }, error => { },
+    () => { });
+  }
+
+  getSearchInputs() {
+
+    let proxyHeader: ProxyHeader = new ProxyHeader();
+    let proxyHeaderPk: ProxyHeaderPk = new ProxyHeaderPk();
+
+    if ($("#proxy_id").val() !== undefined && $("#proxy_id").val() !== null && $("#proxy_id").val() !== "") {
+      proxyHeader.proxyId = $("#proxy_id").val();
+    }
+    if ($("#customer_name_search").val() !== undefined && $("#customer_name_search").val() !== null && $("#customer_name_search").val() !== "") {
+      proxyHeader.customerName = $("#customer_name_search").val();
+    }
+    if ($("#customer_acc_search").val() !== undefined && $("#customer_acc_search").val() !== null && $("#customer_acc_search").val() !== "") {
+      proxyHeaderPk.customerAccount = $("#customer_acc_search").val();
+      proxyHeader.id = proxyHeaderPk;
+    }
+    //console.log(proxyHeader)
+
+    if (Object.keys(proxyHeader).length > 0) {
+      return JSON.stringify(proxyHeader);
+    }
+    return "";
+  }
+
+  clear() {
+    $("#proxy_id").val("");
+    $("#customer_name_search").val("");
+    $("#customer_acc_search").val("");
+    this.serachProxyDetails();
+  }
+
+
+  serachProxyDetails() {
+    this.proxyDetailDataTable.draw();
+  }
+  getEnquiryScreen() {
+    this.router.navigate(['./home/instantPayment/proxyEnquiry']);
+  }
+
+  updateProxyDetail() {
+    if (this.proxyDetailDataTable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please Select a Record To Update.", 'Proxy Detail', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+    } else if (this.proxyDetailDataTable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple Record You Cannot Update.", 'Proxy Detail', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/instantPayment/updateProxyDetails");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Update.", 'Warning');
+      } else {
+        let customerId: any = this.proxyDetailDataTable.rows('.selected').data()[0].customerId;
+        let customerAccount: any = this.proxyDetailDataTable.rows('.selected').data()[0].customerAccount;
+        let selectedcustomerId = window.btoa(customerId);
+        let selectedcustomerAccount = window.btoa(customerAccount);
+        let proxyValue: any = this.proxyDetailDataTable.rows('.selected').data()[0].proxyValue;
+        let selectedproxyValue = window.btoa(proxyValue);
+        this.router.navigate(['./home/instantPayment/updateProxyDetails/' + selectedcustomerId + '/' + selectedcustomerAccount + '/' + selectedproxyValue]);
+      }
+    }
+  }
+
+  createProxyDetail() {
+    this.router.navigate(['./home/instantPayment/createProxyDetails']);
+  }
+
+  verifyProxyDetail() {
+    if (this.proxyDetailDataTable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please Select a Record To Verify.", 'Proxy Detail', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.proxyDetailDataTable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple Record You Cannot Verify.", 'Proxy Detail', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/instantPayment/verifyProxyDetails");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Verify.", 'Warning');
+      } else {
+        let customerId: any = this.proxyDetailDataTable.rows('.selected').data()[0].customerId;
+        let customerAccount: any = this.proxyDetailDataTable.rows('.selected').data()[0].customerAccount;
+        let selectedcustomerId = window.btoa(customerId);
+        let selectedcustomerAccount = window.btoa(customerAccount);
+        let proxyValue: any = this.proxyDetailDataTable.rows('.selected').data()[0].proxyValue;
+        let selectedproxyValue = window.btoa(proxyValue);
+        this.router.navigate(['./home/instantPayment/verifyProxyDetails/' + selectedcustomerId + '/' + selectedcustomerAccount + '/' + selectedproxyValue]);
+      }
+    }
+  }
+
+  displayProxyDetail() {
+    if (this.proxyDetailDataTable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please Select a Record To Display.", 'Proxy Detail', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Display.", 'Warning');
+    } else if (this.proxyDetailDataTable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple Record You Cannot Display.", 'Proxy Detail', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Display.", 'Warning');
+    } else {
+      let isPinned = this.checkTabPinAndRedirectForUpdate("/home/instantPayment/displayProxyDetails");
+      if (isPinned) {
+        this.commonServiceProvider.ShowToasts('', '', "Cannot Open Multiple Tab For Display.", 'Warning');
+      } else {
+        let customerId: any = this.proxyDetailDataTable.rows('.selected').data()[0].customerId;
+        let customerAccount: any = this.proxyDetailDataTable.rows('.selected').data()[0].customerAccount;
+        let selectedcustomerId = window.btoa(customerId);
+        let selectedcustomerAccount = window.btoa(customerAccount);
+        let proxyValue: any = this.proxyDetailDataTable.rows('.selected').data()[0].proxyValue;
+        let selectedproxyValue = window.btoa(proxyValue);
+        this.router.navigate(['./home/instantPayment/displayProxyDetails/' + selectedcustomerId + '/' + selectedcustomerAccount + '/' + selectedproxyValue]);
+      }
+    }
+  }
+
+  deleteProxyDetail() {
+    if (this.proxyDetailDataTable.rows('.selected').data().length == 0) {
+      // this.toastr.info("Please select a record to delete.", 'Proxy Detail', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+    } else if (this.proxyDetailDataTable.rows('.selected').data().length > 1) {
+      // this.toastr.warning("Multiple record you can not delete.", 'Proxy Detail', { positionClass: 'toast-bottom-right' });
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+    } else {
+      $("#delete-confirmation-modal").modal('show');
+    }
+  }
+
+  confirmDelete() {
+    let customerId: any = this.proxyDetailDataTable.rows('.selected').data()[0].customerId;
+    let customerAccount: any = this.proxyDetailDataTable.rows('.selected').data()[0].customerAccount;
+    let proxyValue: any = this.proxyDetailDataTable.rows('.selected').data()[0].proxyValue;
+    this.proxyDetailsService.deleteProxyDetails(customerId, customerAccount, proxyValue).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.proxyDetailDataTable.draw();
+        this.commonServiceProvider.ShowToasts('DeleteProxyDetails', 'Delete', item.message, 'Success');
+      } else {
+        this.commonServiceProvider.ShowToasts('DeleteProxyDetails', 'Delete', item.message, 'Danger');
+      }
+    }, e => {
+      this.commonServiceProvider.ShowToasts('DeleteProxyDetails', 'Delete', e.message, 'Danger');
+    }, () => {
+      // console.log("finally")
+      $("#delete-confirmation-modal").modal('hide');
+    });
+  }
+
+  cancelDelete() {
+    $("#delete-confirmation-modal").modal('hide');
+  }
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

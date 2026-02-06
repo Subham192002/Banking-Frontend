@@ -1,0 +1,137 @@
+.dashboard-menu-item {
+    /* padding: 15px 0px; */
+    padding: 11px 0px;
+}
+
+.sidebarsubmenu {
+    display: none;
+    /* min-width: 200px;
+    min-height: 10px;
+    position: fixed;
+    z-index: 1001;
+    text-align: left; */
+    min-width: 200px;
+    min-height: 10px;
+    position: fixed;
+    z-index: 1001;
+    top: 85px;
+    text-align: left;
+    height: 100%;
+}
+
+.dashboard-menu:hover .sidebarsubmenu {
+    display: block;
+}
+
+.sidebar-menu-group {
+    min-width: 300px;
+    float: left;
+    margin-left: 10px;
+}
+
+.sidebar-menu-group .media i {
+    /* background: rgba(89, 127, 209, 0.09); */
+    padding: 10px;
+    border-radius: 65px;
+    color: #ffffff;
+    height: 36px;
+    width: 36px;
+    text-align: center;
+}
+
+.sidebar-menu-group .media {
+    margin-bottom: .25rem!important;
+    outline: none;
+    padding: .35rem!important;
+}
+
+.sidebar-menu-group .media .media-body h6 {
+    margin-bottom: .15rem!important;
+    font-size: 0.9rem;
+    margin-top: 9px !important;
+}
+
+.sidebar-menu-group .media i.fav {
+    background: rgba(89, 127, 209, 0);
+    color: #FFCC33;
+}
+
+.innermenuimage {
+    width: 33px;
+    height: 33px;
+    padding: 8px;
+    border-radius: 100px;
+    margin-right: 9px;
+}
+
+.mb-13 {
+    /* margin-bottom: 13px; */
+    margin-bottom: 5px;
+}
+
+
+
+.sidebar .dashboard-menu>.active {
+    color: white;
+}
+.dashboard-menu-item {
+    color: rgba(0, 0, 0, .5);
+}
+
+.sidebar {
+    width: 120px;
+    min-height: 100%;
+    bottom: 0;
+    float: none;
+    height: 100vh;
+    position: fixed;
+    overflow-y: hidden;
+    padding: 0;
+    z-index: 1001;
+    top: 0px;
+    left: 0px;
+    background-color: #ffffff;
+}
+
+.sidebarsubmenu {
+    border: 1px solid #d5d5d5;
+    /* color: white; */
+    background-color: white;
+}
+
+
+.dashboard-menu:hover .dashboard-menu-item {
+    color: #ffffff;
+}
+
+
+.sidebar-menu-group .media i {
+    background: rgba(89,127,209,.09);
+    padding: 10px;
+    border-radius: 65px;
+    color: #6fb0d7;
+    height: 36px;
+    width: 36px;
+    text-align: center;
+}
+ .sidebar-menu-group .media {
+    background: #f7f7f7;
+    margin: 0pc 2px;
+}
+.sidebar-menu-group .media img {
+  /* background: rgba(89,127,209,.09); */
+  padding: 10px;
+  /* border-radius: 65px; */
+  color: #6fb0d7;
+  height: 36px;
+  width: 36px;
+  text-align: center;
+}
+.media-icon{
+  background: rgba(89,127,209,.09);
+  border-radius: 65px;
+  /* padding: 10px; */
+  height: 36px;
+  width: 36px;
+  text-align: center;
+}

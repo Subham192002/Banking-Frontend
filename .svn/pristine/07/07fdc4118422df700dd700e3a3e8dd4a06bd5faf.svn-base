@@ -1,0 +1,537 @@
+<section class="content" id="id-enter">
+    <div class="row" style="background: #fafafa;
+                 padding-top: 5px;
+                    padding-bottom: 5px;
+            border: 1px solid #d5d5d5;color: #686767;
+            box-shadow: 0 0.8rem 1rem rgba(0, 0, 0, 0.15) !important;">
+                <div class="col-md-3 text-center">
+                    <p class="font-weight-bold m-0">Inputs</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="float-left m-0 font-weight-bold text-right w-50 cursor-p" (click)="addLeftContainer()">
+                        <i class="fas fa-plus-square"></i>&nbsp;Input &nbsp;&nbsp;</p>
+                    <p class="float-right m-0 font-weight-bold text-left  w-50 cursor-p" (click)="addRightContainer()">
+                        &nbsp;&nbsp;&nbsp;<i class="fas fa-plus-square"></i>&nbsp;Output </p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <p class="font-weight-bold m-0">Outputs</p>
+                </div>
+            </div>
+    <!-- <div class="row">
+        <div class="col-md-3">
+            <p class="font-weight-bold m-0">Inputs</p>
+        </div>
+        <div class="col-md-6">
+            <p class="float-left m-0 font-weight-bold text-right w-50" (click)="addLeftContainer()">Input <i
+                    class="fas fa-plus-square"></i>&nbsp;</p>
+            <p class="float-right m-0 font-weight-bold text-left  w-50" (click)="addRightContainer()">&nbsp;Output <i
+                    class="fas fa-plus-square"></i></p>
+        </div>
+        <div class="col-md-3">
+            <p class="font-weight-bold m-0">Outputs</p>
+        </div>
+    </div> -->
+    <div class="row">
+        <div class="w25">
+            <div class="leftTreeCon" style="background: #fafafa;
+                  
+            margin-top: 4px;
+            border: 1px solid #d5d5d5;
+            box-shadow: 0 0.8rem 1rem rgba(0, 0, 0, 0.15) !important;">
+            <div class="pl-1">
+                <div class="form-check form-check-inline" *ngFor="let item of leftradios;let i = index;">
+                    <input class="form-check-input" type="radio" [(ngModel)]="leftType" (change)="onLeftSeriveChange()" disabled name="leftServiceOptions" id=leftServiceOptions{{i}} [value]="item.id">
+                    <label class="form-check-label" for=leftServiceOptions{{i}}>{{item.value}}</label>
+                  </div>
+            </div>
+            <div class="custom-select-drop">
+                <select id="leftDropdown" class="dropdown" (change)='onLeftTreeSelected()'
+                    [(ngModel)]="selectedLeftInputVal" disabled>
+                    <option value="0">----Select----</option>
+                    <!-- <option *ngFor="let item of outputList" [value]="item.value">{{item.label}}</option> -->
+                    <!-- <option *ngFor="let item of outputList" [value]="item.serviceId">{{item.serviceName}} -->
+                        <option *ngFor="let item of inputList" [value]="item.adapterId">{{item.networkId}}
+                </select>
+            </div>
+                <!-- <div class="custom-select-drop">
+                    <select id="leftDropdown" class="dropdown" (change)='onLeftTreeSelected()'
+                        [(ngModel)]="leftInputVal" disabled>
+                        <option value="0">----Select----</option>
+                        <option *ngFor="let item of inputList" [value]="item.value">{{item.label}}</option>
+                    </select>
+                </div> -->
+                <div class="leftTree">
+                            
+
+                    <ng-template #recursiveListLeft let-list>
+
+                        <div *ngFor="let item of list;let i=index;">
+                            <div class="parentNodeLeft" [attr.level]="i" *ngIf="item.children.length>0">
+                                <div (click)="nodeClicked('left',$event,item)" class="title draggable"
+                                    [ngClass]="{'hide': !item.isActive}" [attr.id]="item.id">
+                                    <img [ngClass]="{'hide': item.isShow}"
+                                        src="assets/resources/img/iconplus.png" class="iconplusimg">
+                                    <img [ngClass]="{'hide': !item.isShow}"
+                                        src="assets/resources/img/iconminus.png" class="iconplusimg">
+                                    <p class="parenttext">{{item.title}}</p>
+                                </div>
+                                <!-- <tree-view [data]="item.children" [type]="type"  [leftMiddleContainer]="leftMiddleContainer" [rightMiddleContainer]="rightMiddleContainer" ></tree-view> -->
+                                <div [ngClass]="{'hide': !item.isActive}">
+                                    <ng-container
+                                        *ngTemplateOutlet="recursiveListLeft; context:{ $implicit: item.children }">
+                                    </ng-container>
+                                </div>
+                                <div *ngIf="item.title=='Input'" [ngClass]="{'hide': !item.isShow}">
+                                    <div>
+                                        <form class="form-inline">
+                                            <input type="text"
+                                                class="form-control lefttypeahead mappingtypeahead"
+                                                autocomplete="off" spellcheck="false" id="inputauto"
+                                                placeholder="Enter Filed" name="field"
+                                                [(ngModel)]="leftTopConstantFieldName">
+                                            <label for="field" class="ml-2"
+                                                (click)="addNode('left',$event,item)">
+                                                <i class="fas fa-plus-square"></i>
+                                            </label>
+
+                                        </form>
+                                    </div>
+
+                                  
+                                </div>
+                                <!-- <div *ngIf="item.title=='Output'" [ngClass]="{'hide': !item.isShow}">
+                                    <div>
+                                        <form class="form-inline">
+                                            <input type="text"
+                                                class="form-control righttypeahead mappingtypeahead"
+                                                autocomplete="off" spellcheck="false" id="outputauto"
+                                                placeholder="Enter Filed" name="field1"
+                                                [(ngModel)]="leftBottomConstantFieldName">
+
+                                            <label for="field1" class="ml-2"
+                                                (click)="addNode('right',$event,item)">
+                                                <i class="fas fa-plus-square"></i>
+                                            </label>
+
+                                        </form>
+                                    </div>
+
+                                   
+                                </div> -->
+                            </div>
+                            <div *ngIf="item.children.length==0" class="childNodeLeft"
+                                [ngClass]="{'hide': !item.isActive,'inputLeftChildNode':item.type=='Input','outputLeftChildNode':item.type=='Output'}"
+                                [attr.level]="i" [attr.fieldseq]="item.fieldSeq"
+                                [attr.type]="item.type == 'Input'?'I':'O'" [attr.id]="item.id"
+                                [attr.path]="item.path" [attr.parentId]="item.parentId"
+                                [attr.parentIds]="item.parentIds">
+                                <img src="assets/resources/img/icon.png" class="arrowimg">
+                                <p class="childtext"
+                                    [ngClass]="{'inputLeftChildNodePara':item.type=='Input','outputLeftChildNodePara':item.type=='Output'}">
+                                    {{item.title}}</p>
+                                <p class="childtypetext">({{item.ftype}})</p>
+
+                            </div>
+                        </div>
+
+                    </ng-template>
+
+                    <ng-container
+                        *ngTemplateOutlet="recursiveListLeft; context:{ $implicit: leftTree?leftTree:[] }">
+                    </ng-container>
+
+
+
+                    <!-- <ng-template #recursiveListLeft let-list>
+
+
+                        <div *ngFor="let item of list;let i=index;">
+                            <div class="parentNodeLeft" [attr.level]="i" *ngIf="item.children.length>0">
+                                <div (click)="nodeClicked('left',$event,item)" class="title draggable"
+                                    [ngClass]="{'hide': !item.isActive}" [attr.id]="item.aid">
+                                    <img [ngClass]="{'hide': !item.isShow}"
+                                        src="assets/resources/img/iconplus.png" class="iconplusimg">
+                                    <img [ngClass]="{'hide': item.isShow}"
+                                        src="assets/resources/img/iconminus.png" class="iconplusimg">
+                                    <p class="parenttext">{{item.title}}</p>
+                                </div>
+
+                                <div [ngClass]="{'hide': !item.isActive}">
+                                    <ng-container
+                                        *ngTemplateOutlet="recursiveListLeft; context:{ $implicit: item.children }">
+                                    </ng-container>
+                                </div>
+
+                                <div *ngIf="i==0" [ngClass]="{'hide': item.isShow}">
+                                    <div>
+                                        <form class="form-inline">
+                                            <input type="text"
+                                                class="form-control lefttypeahead mappingtypeahead"
+                                                autocomplete="off" spellcheck="false" id="inputauto"
+                                                placeholder="Enter Filed" name="field"
+                                                [(ngModel)]="leftTopConstantFieldName">
+                                            <label for="field" class="ml-2"
+                                                (click)="addNode('left',$event,item)">
+                                                <i class="fas fa-plus-square"></i>
+                                            </label>
+
+                                        </form>
+                                    </div>
+
+                                  
+                                </div>
+                                <div *ngIf="i == 1" [ngClass]="{'hide': item.isShow}">
+                                    <div>
+                                        <form class="form-inline">
+                                            <input type="text"
+                                                class="form-control righttypeahead mappingtypeahead"
+                                                autocomplete="off" spellcheck="false" id="outputauto"
+                                                placeholder="Enter Filed" name="field1"
+                                                [(ngModel)]="leftBottomConstantFieldName">
+
+                                            <label for="field1" class="ml-2"
+                                                (click)="addNode('right',$event,item)">
+                                                <i class="fas fa-plus-square"></i>
+                                            </label>
+
+                                        </form>
+                                    </div>
+
+                                   
+                                </div>
+
+                            </div>
+                            <div *ngIf="item.children.length==0" class="childNodeLeft"
+                                [ngClass]="{'hide': !item.isActive,'inputLeftChildNode':item.type=='Input','outputLeftChildNode':item.type=='Output'}"
+                                [attr.level]="i" [attr.fieldseq]="item.fieldSeq"
+                                [attr.type]="item.type == 'Input'?'I':'O'" [attr.id]="item.tid"
+                                [attr.parentId]="item.parentId">
+                                <img src="assets/resources/img/icon.png" class="arrowimg">
+                                <p class="childtext"
+                                    [ngClass]="{'inputLeftChildNodePara':item.type=='Input','outputLeftChildNodePara':item.type=='Output'}">
+                                    {{item.title}}</p>
+                                <p class="childtypetext">({{item.ftype}})</p>
+
+                            </div>
+
+
+
+                        </div>
+
+
+                    </ng-template>
+
+                    <ng-container
+                        *ngTemplateOutlet="recursiveListLeft; context:{ $implicit: leftTree?leftTree:[] }">
+                    </ng-container> -->
+
+
+                </div>
+            </div>
+
+
+        </div>
+        <div class="w50">
+            <div class="middle-cont bg" id="middle-cont">
+
+                <div class="middle-cont-top">
+                    <div class="middle-cont-top-left-con-item shadow" id=i_con_{{i}} [ngStyle]="{'left': item.leftPosition,'top': item.topPosition}" *ngFor="let item of leftMiddleContainer;let i=index;"
+                        [attr.position]="i">
+
+                        <div class="row m-0 header-input-color">
+                            <div class="col-md-1 p-0">
+                                <!-- <img class="secondimg" src="assets/resources/img/refresh.png"> -->
+                                <img class="secondimg ml-2" src="assets/resources/img/setting.png"
+                                (click)="assignModalOpen(item,i,'Input')">
+                            </div>
+                            <div class="col-md-10 p-0">
+                                <!-- <input class="header-input" type="text" readonly placeholder="test" [(ngModel)]="item.label">-->
+                                 <div class="header-input">{{item.label}}</div> 
+                            </div>
+
+                            <!-- <div class="col-md-1 p-0 text-right">
+                                <img class="secondimg" src="assets/resources/img/setting.png">
+                            </div> -->
+                            <div class="col-md-1 text-right">
+                                <img class="firstimg" src="assets/resources/img/cross1.png"
+                                    (click)="removeInputDraggedItem(item)">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 pr-0">
+                                <span *ngIf="item.type=='e'">
+                                    <div class="con-firstleft left-input-child-con pl-1  pr-1  pt-1" filled="No"
+                                        id=LI{{i}}{{item.left.originalsId}}>
+                                        <p class="middleparaitem" fieldseq="undefined" type="I">{{item.left.text}}</p>
+                                    </div>
+                                </span>
+                                <span *ngIf="item.type=='c'">
+                                    <div class="con-firstleft left-input-child-con pl-1  pr-1  pt-1" filled="No" id="xxx"></div>
+                                </span>
+                            </div>
+                            <div class="col-md-6 pl-0">
+                                <span *ngIf="item.type=='e'">
+                                    <div class="con-secondleft right-input-child-con pl-1  pr-1  pt-1" filled="No"
+                                        id=RI{{i}}{{item.right.originalsId}}>
+                                        <p class="middleparaitem" fieldseq="undefined" type="O">{{item.right.text}}</p>
+                                    </div>
+                                </span>
+                                <span *ngIf="item.type=='c'">
+                                    <div class="con-secondleft right-input-child-con pl-1  pr-1  pt-1" filled="No" id="yyy">
+
+                                    </div>
+                                </span>
+
+
+                            </div>
+
+                        </div>
+                        <input type=hidden bind-value="afterDrawLeft()" />
+
+                    </div>
+
+                    <div class="middle-cont-top-right-con-item" id=o_con_{{i}} [ngStyle]="{'left': item.leftPosition,'top': item.topPosition}" *ngFor="let item of rightMiddleContainer;let i=index;"
+                        [attr.position]="i">
+
+                        <div class="row m-0 header-input-color">
+                            <div class="col-md-1 p-0">
+                                <!-- <img class="secondimg" src="assets/resources/img/refresh.png"> -->
+                                <img class="secondimg ml-2" src="assets/resources/img/setting.png"
+                                (click)="assignModalOpen(item,i,'Output')">
+                            </div>
+                            <div class="col-md-10 p-0">
+                                <!-- <input class="header-input" type="text" placeholder="test" [(ngModel)]="item.label"> -->
+                                <div class="header-input">{{item.label}}</div>
+                            </div>
+
+                            <!-- <div class="col-md-1 p-0 text-right">
+                                <img class="secondimg" src="assets/resources/img/setting.png">
+                            </div> -->
+                            <div class="col-md-1 text-right">
+                                <img class="firstimg" src="assets/resources/img/cross1.png"
+                                    (click)="removeOutputDraggedItem(item)">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 pr-0">
+                                <span *ngIf="item.type=='e'">
+                                    <div class="con-firstleft left-output-child-con pl-1  pr-1  pt-1" filled="No"  id=LO{{i}}{{item.left.originalsId}}>
+                                        <p class="middleparaitem" fieldseq="undefined" type="O">{{item.left.text}}</p>
+                                    </div>
+                                </span>
+                                <span *ngIf="item.type=='c'">
+                                    <div class="con-firstleft left-output-child-con pl-1  pr-1  pt-1" filled="No" id="xxx"></div>
+                                </span>
+                            </div>
+                            <div class="col-md-6 pl-0">
+                                <span *ngIf="item.type=='e'">
+                                    <div class="con-secondleft right-output-child-con pl-1  pr-1  pt-1" filled="No" id=RO{{i}}{{item.right.originalsId}}>
+                                        <p class="middleparaitem" fieldseq="undefined" type="O">{{item.right.text}}</p>
+                                    </div>
+                                </span>
+                                <span *ngIf="item.type=='c'">
+                                    <div class="con-secondleft right-output-child-con pl-1  pr-1  pt-1" filled="No" id="yyy">
+
+                                    </div>
+                                </span>
+
+                            </div>
+
+                        </div>
+                        <input type=hidden bind-value="afterDrawRight()" />
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+        <div class="w25">
+            <div class="rightTreeCon" style="background: #fafafa;
+               margin-top: 4px;
+            border: 1px solid #d5d5d5;
+            box-shadow: 0 0.8rem 1rem rgba(0, 0, 0, 0.15) !important;">
+                <div class="pl-1">
+                    <div class="form-check form-check-inline" *ngFor="let item of rightradios;let i = index;">
+                        <input class="form-check-input" type="radio" [(ngModel)]="rightType" disabled (change)="onRightSeriveChange()" name="rightServiceOptions" id=rightServiceOptions{{i}} [value]="item.id">
+                        <label class="form-check-label" for=rightServiceOptions{{i}}>{{item.value}}</label>
+                      </div>
+                </div>
+                <div class="custom-select-drop">
+                    <select id="RightDropdown" class="dropdown" (change)='onRightTreeSelected()' disabled
+                        [(ngModel)]="selectedRightInputVal">
+                        <option value="0">----Select----</option>
+                        <option *ngFor="let item of outputList" [value]="item.adapterId">{{item.networkId}}
+                        </option>
+                    </select>
+                </div>
+                <div class="rightTree">
+                    <!-- <tree-view [data]="rightTree" [type]="'right'"  [leftMiddleContainer]="leftMiddleContainer" [rightMiddleContainer]="rightMiddleContainer" (numberGenerated)="onNumberGenerated($event)"></tree-view> -->
+                    <ng-template #recursiveList let-list>
+
+                        <div *ngFor="let item of list;let i=index;">
+                            <div class="parentNodeRight" [attr.level]="i" *ngIf="item.children.length>0">
+                                <div (click)="nodeClicked('right',$event,item)" class="title draggable"
+                                    [ngClass]="{'hide': !item.isActive}" [attr.id]="item.id">
+                                    <img [ngClass]="{'hide': item.isShow}"
+                                        src="assets/resources/img/iconplus.png" class="iconplusimg">
+                                    <img [ngClass]="{'hide': !item.isShow}"
+                                        src="assets/resources/img/iconminus.png" class="iconplusimg">
+                                    <p class="parenttext">{{item.title}}</p>
+                                </div>
+                                <!-- <tree-view [data]="item.children" [type]="type"  [leftMiddleContainer]="leftMiddleContainer" [rightMiddleContainer]="rightMiddleContainer" ></tree-view> -->
+                                <div [ngClass]="{'hide': !item.isActive}">
+                                    <ng-container
+                                        *ngTemplateOutlet="recursiveList; context:{ $implicit: item.children }">
+                                    </ng-container>
+                                </div>
+
+                            </div>
+                            <div *ngIf="item.children.length==0" class="childNodeRight"
+                                [ngClass]="{'hide': !item.isActive,'inputRightChildNode':item.type=='Input','outputRightChildNode':item.type=='Output'}"
+                                [attr.level]="i" [attr.fieldseq]="item.fieldSeq"
+                                [attr.type]="item.type == 'Input'?'I':'O'" [attr.id]="item.id"
+                                [attr.path]="item.path" [attr.parentId]="item.parentId"
+                                [attr.parentIds]="item.parentIds">
+                                <img src="assets/resources/img/icon.png" class="arrowimg">
+                                <p class="childtext"
+                                    [ngClass]="{'inputRightChildNodePara':item.type=='Input','outputRightChildNodePara':item.type=='Output'}">
+                                    {{item.title}}</p>
+                                <p class="childtypetext">(String)</p>
+
+                            </div>
+                        </div>
+
+                    </ng-template>
+
+                    <ng-container
+                        *ngTemplateOutlet="recursiveList; context:{ $implicit: rightTree?rightTree:[] }">
+                    </ng-container>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 p-0">
+            <div class="middle-cont-bottom">
+
+                <button type="button" class="btn btn-secondary action-btn float-right" (click)="cancel()">
+
+                    Clear
+                </button>
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="save('Update')">
+
+                    Update
+                </button>
+                <button type="button" class="btn btn-primary action-btn float-right" (click)="save('Alias')">Save As Alias</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade mapping-modal" data-backdrop="static" id="library" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Mapping Modal</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group row">
+                        <label for="mappingName" class="col-sm-5 col-form-label" *ngIf="!saveAsAlias">Mapping Name</label>
+                        <label for="mappingName" class="col-sm-5 col-form-label" *ngIf="saveAsAlias">Alias Name</label>
+                        <input type="text" class="form-control col-sm-7" [disabled]="!saveAsAlias" [(ngModel)]="mappingName" id="mappingName"
+                            placeholder="Mapping Name" >
+                    </div>
+                    <div class="form-group row">
+                        <label for="user_resistration_user_group_id" class="col-sm-5 col-form-label">Liabrary</label>
+                        <select class="form-control select2 col-sm-7" id="user_resistration_user_group_id" name="groupId"
+                            [(ngModel)]="selectedLibrary" disabled>
+                            <option value="0">-Select-</option>
+                            <option *ngFor="let gdd of libdata" [value]="gdd.libName">{{gdd.libName}}</option>
+                        </select>
+
+                    </div>
+                    <div class="form-group row">
+                        <label for="user_resistration_user_group_id"
+                            class="col-sm-5 col-form-label">Channel</label>
+                      
+                            <select class="form-control col-sm-7" id="user_resistration_user_channelid_id" [(ngModel)]="selectedChhanel" name="channelid">
+                                <option value="DEFAULT">DEFAULT</option>
+                                <option value="B2B">B2B</option>
+                            </select>
+                        
+                    </div>
+                    <p class="text-danger" *ngIf="saveAsAlias"><span>*</span>&nbsp;A mapping with name: {{savedMappings.library.mapName}} already exists. Please provide a new alias name. </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right"
+                        data-dismiss="modal">Close</button>
+                    <button type="button" *ngIf="saveAsAlias" class="btn btn-primary action-btn float-right"
+                        (click)="saveMapping()">Save</button>
+                        <button type="button" *ngIf="!saveAsAlias" class="btn btn-primary action-btn float-right"
+                        (click)="saveMapping()">Update</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+
+    <div class="modal fade mapping-modal" data-backdrop="static" id="mappingModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Formatting</h4>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <!-- <div class="form-group row" *ngIf="selectedMppingFormatObject.left.type != '(Constant)' && selectedMppingFormatObject.left.type != '(Function)'">
+                            <label for="SourceType" class="col-sm-5 col-form-label">Source Type {{selectedMppingFormatObject.left.type}}</label>
+                            <div class="col-sm-7">
+                                <select class="form-control" id="SourceType"  [(ngModel)]="mappingFormatObject.sType" name="SourceType">
+                                    <option value="String">String</option>
+                                    <option value="Date">Date</option>
+                                    <option value="Number">Number</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row" *ngIf="selectedMppingFormatObject.left.type != '(Constant)' && selectedMppingFormatObject.left.type != '(Function)'">
+                            <label for="SourceFormat" class="col-sm-5 col-form-label">Source Format</label>
+                            <div class="col-sm-7">
+                                <input type="text" class="form-control" id="SourceFormat" name="SourceFormat" [(ngModel)]="mappingFormatObject.sFormat" name="SourceFormat">
+                            </div>
+                        </div> -->
+                        <div class="form-group row" >
+                            <label for="DestinationType" class="col-sm-5 col-form-label">Destination Type</label>
+                            <div class="col-sm-7">
+                                <select class="form-control" id="DestinationType"  [(ngModel)]="mappingFormatObject.dType" name="DestinationType">
+                                    <option value="String">String</option>
+                                    <option value="Date">Date</option>
+                                    <option value="Number">Number</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row" >
+                            <label for="DestinationFormat" class="col-sm-5 col-form-label">Destination Format</label>
+                            <div class="col-sm-7">
+                                <input type="text" class="form-control" id="DestinationFormat" name="DestinationFormat" [(ngModel)]="mappingFormatObject.dFormat" name="DestinationFormat">
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary action-btn float-right"
+                        data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary action-btn float-right" (click)="assignFormat()">Save</button>
+                   
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+</section>

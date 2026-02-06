@@ -1,0 +1,18 @@
+export class MqmDefinition {
+  //connectionId: string;
+  mqmDefinitionEntityPk:{
+    connectionId: string;
+    versionNumber: number;
+  }
+  connectionName: string;
+  connectionType: string;
+  queueType: string;
+  queueName: string;
+  queueManagerName:string;
+  serverIp: string;
+  port: string;
+  responseQueueName: string;
+  responseQueueManagerName: string;
+  notes: string;
+  status: string;
+}

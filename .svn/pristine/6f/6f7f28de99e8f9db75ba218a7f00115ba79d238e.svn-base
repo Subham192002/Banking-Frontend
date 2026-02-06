@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { UpdateCurencyCutofComponent } from './update-curency-cutof.component';
+
+describe('UpdateCurencyCutofComponent', () => {
+  let component: UpdateCurencyCutofComponent;
+  let fixture: ComponentFixture<UpdateCurencyCutofComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ UpdateCurencyCutofComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(UpdateCurencyCutofComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

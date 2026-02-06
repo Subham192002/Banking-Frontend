@@ -1,0 +1,13 @@
+
+import { CurrencySpreadPk } from './currency-spread-pk.model';
+
+export class CurrencySpread {
+
+  id: CurrencySpreadPk;
+  buySpread: string;
+  sellSpread: string;
+  expiryDate: string;
+  status:string;
+
+
+}

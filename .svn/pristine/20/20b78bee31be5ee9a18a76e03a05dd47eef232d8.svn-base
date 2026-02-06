@@ -1,0 +1,315 @@
+import { SadadBillerService } from './../../services/sadad.biller.service';
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { StandingInstruction } from '../../model/sadad.standing.instruction';
+import * as moment from 'moment';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-create-standing-instruction',
+  templateUrl: './create-standing-instruction.component.html',
+  styleUrls: ['./create-standing-instruction.component.css']
+})
+export class CreateStandingInstructionComponent implements OnInit {
+
+
+
+
+ finalStatus: any = {};
+  tabdata = { pageName: "STANDING_INST.LABEL.CREATE", url: "/home/sadad/standingInstructionCreate", isPinned: false, isActive: true };
+  validateMoreDetails:any={};
+  validationMessage:any= {};
+  screenPermissions: any = {};
+  standingInstrObj: StandingInstruction = new StandingInstruction();
+  billerName: any = [];
+  billReferenceLabel: any = "Biller Reference Number";
+  selectedBillerName: any;
+  emailNotification: boolean = true;
+  defaultEmail: boolean = true;
+  freqencyArr: { id: number; value: string; }[] = [];
+  routerReceivedData: any;
+  months: any;
+  dayArr: any[];
+  selectedMonthName: any;
+
+
+
+  currentTabbedMenu: any = [];
+  currentTab: boolean;
+  constructor(private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider, private _app_config_service: AppConfigurationServiceProvider,private sadadBillerService: SadadBillerService) {
+      //this.commonServiceProvider.LoadActivity.next(ScreenIdService.screen_list.sadadStandingInstruction);
+      this.routerReceivedData = this.router.getCurrentNavigation().extras.state as any;
+      if (this.routerReceivedData) {
+        this.standingInstrObj.billerId = this.routerReceivedData.billerId;
+        this.standingInstrObj.billReference = this.routerReceivedData.billReference;
+      }
+      this.freqencyArr = this.commonServiceProvider.GetFrequency();
+     this.months = this.commonServiceProvider.GetMonths();
+    }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.standingInstruction, "CREATE");
+    }
+
+  }
+  savePageDataToLocal() {
+    let data = {
+     //data you want to preserve
+     standingInstrObj:this.standingInstrObj,
+     emailNotification:this.emailNotification,
+     defaultEmail:this.defaultEmail
+    }
+    this.commonServiceProvider.savePageDataWithencryption(data, ScreenIdService.screen_list.standingInstruction, "CREATE");
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        //console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.standingInstruction).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          // $('#user_resistration_user_group_id').val('0');
+          // $('#user_resistration_user_group_id').trigger('change');
+          // $(".select2").select2();
+          this.setNgAfterViewOnItCustom();
+         // this.getGroupList();
+        }, 100);
+      }
+    }, error => {
+      //console.log(error.message);
+
+    }, () => {
+    });
+  }
+  setNgAfterViewOnItCustom() {
+    this.getAccountList();
+    //this.billerName =data;
+     this.sadadBillerService.getBillerName().subscribe(data => {
+       this.billerName = data;
+    });
+
+    this.getPageDataFromLocal();
+  }
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.standingInstruction, "CREATE");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+	//get preserved data
+      this.standingInstrObj = decryptedData.standingInstrObj;
+      this.emailNotification=decryptedData.emailNotification;
+      this.defaultEmail=decryptedData.defaultEmail;
+    }
+  }
+  debitAccNoArr: any = [];
+  getAccountList() {
+    this.sadadBillerService.getAccountList().subscribe(data => {
+      this.debitAccNoArr = data;
+    });
+  }
+
+  onBillerNameChange(event) {
+    this.billReferenceLabel = event.refName;
+    let res = event.text.split("-");
+    let name = res[1].trim()
+    this.selectedBillerName = name;
+
+  }
+
+  onStartDateChange(val) {
+    this.standingInstrObj.startDate = val
+    //console.log(this.standingInstrObj.startDate);
+    //console.log(this.standingInstrObj.endDate);
+    this.standingInstrObj.nextDebitDate = val;
+    this.standingInstrObj.endDate = moment(this.standingInstrObj.startDate, "DD-MM-YYYY").add(1, 'y').format('DD-MM-YYYY');
+    this.onFrequencyChange();
+
+  }
+  onFrequencyChange(){
+    this.standingInstrObj.nextDebitDate="";
+   let siFreq=this.standingInstrObj.siFreq;
+    let startDate=this.standingInstrObj.startDate;
+    if(startDate!=null){
+      if(siFreq=="1"){
+        this.standingInstrObj.nextDebitDate= moment(this.standingInstrObj.startDate, "DD-MM-YYYY").add(0, 'y').format('DD-MM-YYYY');
+      }else if(siFreq=="4"){
+        this.standingInstrObj.nextDebitDate= moment(this.standingInstrObj.startDate, "DD-MM-YYYY").add(14, 'd').format('DD-MM-YYYY');
+      }else if(siFreq=="2"){
+        this.onDayChange();
+      }else if(siFreq=="3"){
+        this.onYearChange();
+      }
+   }
+
+  }
+  onDayChange(){
+    let frequency=this.standingInstrObj.siFreq;
+
+      let specifyDay=this.standingInstrObj.specifyDay;
+      let startDate=this.standingInstrObj.startDate;
+     if(specifyDay!=null && startDate!=null){
+        if(Number(specifyDay)<10){
+          specifyDay="0"+specifyDay;
+        }
+      var month= startDate.substring(3,5);
+      var year=startDate.substring(6,10);
+      var finalDate=specifyDay+"-"+month+"-"+year;
+      this.standingInstrObj.nextDebitDate=finalDate;
+      this.standingInstrObj.nextDebitDate= moment(this.standingInstrObj.nextDebitDate, "DD-MM-YYYY").add(1, 'M').format('DD-MM-YYYY');
+    }
+
+
+  }
+  onYearChange(){
+    let startDate=this.standingInstrObj.startDate;
+     let specifyDay=this.standingInstrObj.selecteddate;
+     let spcifyMonth=this.standingInstrObj.selectedmonth;
+     if(specifyDay!=null && spcifyMonth!=null && startDate!=null){
+       if(Number(specifyDay)<10){
+         specifyDay="0"+specifyDay;
+       }
+       if(Number(spcifyMonth)<10){
+         spcifyMonth="0"+spcifyMonth;
+       }
+       var month= startDate.substring(3,5);
+       var year=startDate.substring(6,10);
+       var finalDate=specifyDay+"-"+spcifyMonth+"-"+year;
+       this.standingInstrObj.nextDebitDate=finalDate;
+       this.standingInstrObj.nextDebitDate= moment(this.standingInstrObj.nextDebitDate, "DD-MM-YYYY").add(1, 'y').format('DD-MM-YYYY');
+    }
+
+
+   }
+
+   onEndDateChange(val) {
+    this.standingInstrObj.endDate = val
+  }
+
+  onMonthChange(event) {
+    this.AdjustDays(this.standingInstrObj.selectedmonth);
+    let res = event.value;
+   this.selectedMonthName=res;
+
+  }
+  AdjustDays(month) {
+    var year = moment().format('YYYY');
+    let month1 = parseInt(month);
+    this.dayArr = [];
+    var days = new Date(parseInt(year), month1, 0).getDate();
+    //console.log("inside month change:"+days);
+    for (var d = 1; d <= days; d++) {
+      this.dayArr.push(d);
+    }
+    this.onYearChange();
+  }
+  onYearDayChange(){
+    this.AdjustDays(this.standingInstrObj.selectedmonth);
+  }
+  create(){
+
+  }
+  backToList(){
+    this.router.navigate(['./home/sadad/standingInstruction']);
+  }
+  clear(){
+    this.validationMessage = {};
+    this.emailNotification = false;
+    this.defaultEmail = false;
+    this.standingInstrObj = new StandingInstruction();
+  }
+
+  validateStandingInstruction() {
+    //console.log("Inside Validation");
+    this.validationMessage = {};
+    this.standingInstrObj.emailFlag = this.emailNotification ? 1 : 0;
+    this.standingInstrObj.retryFlag = this.defaultEmail ? 1 : 0;
+    this.sadadBillerService.validateStandingInstruction(this.standingInstrObj).subscribe((item: any) => {
+      //console.log(item);
+      if (item.code.toLowerCase() == "success") {
+        this.validateMoreDetails = item.details[0];
+        //call create function...
+        //console.log("Inside success validation meaage");
+        this.createStandingInstrtuction();
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+          //console.log(this.validationMessage);
+        }
+        this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+      }
+    }, e => {
+      //console.log("error")
+    }, () => {
+      //console.log("finally")
+    });
+  }
+
+  transactionStatus: any;
+  createStandingInstrtuction() {
+
+    //console.log("inside creation");
+    this.validationMessage = {};
+    this.transactionStatus = 'Failed';
+    this.sadadBillerService.createStandingInstrtuction(this.standingInstrObj).subscribe((item: any) => {
+      //console.log(item);
+      if (item.code.toLowerCase() == "success") {
+        this.router.navigate(['./home/sadad/standingInstruction']);
+        this.finalStatus = item;
+        this.commonServiceProvider.ShowToasts('', 'Create', item.message, 'Success');
+        this.transactionStatus = 'Pending'
+        this.commonServiceProvider.sendMessage("refresh");
+
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+          //console.log(this.validationMessage);
+        }
+        this.commonServiceProvider.ShowToasts('', 'Create', item.message, 'Danger');
+      }
+    }, e => {
+      //console.log("error")
+    }, () => {
+      //console.log("finally")
+    });
+  }
+}

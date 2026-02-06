@@ -1,0 +1,11 @@
+import { NotificationMsgPK } from './notification-messagePK';
+export class NotificationMsg{
+    id :NotificationMsgPK;
+    errorCode :string;
+    errorDesc :string;
+    msgDate :Date;
+    msgTime :Date;
+    notifDet :string;
+    notifTime :Date;
+
+}

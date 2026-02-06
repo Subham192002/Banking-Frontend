@@ -1,0 +1,202 @@
+import { Component, OnInit } from "@angular/core";
+import { FileSystem } from "../../models/file-system";
+import { Router, ActivatedRoute } from "@angular/router";
+import { FormsModule } from "@angular/forms";
+import { FileSystempk } from "../../models/file-systempk";
+import { ToastrService } from "ngx-toastr";
+import { CommonServiceProvider } from "src/app/shared/services/common.service";
+import { FileSystemService } from "../../services/file-system.service";
+import { ScreenIdService } from "src/app/shared/handler/screen.constant";
+import { TranslateService } from '@ngx-translate/core';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: "app-file-system-update",
+  templateUrl: "./file-system-update.component.html",
+  styleUrls: ["./file-system-update.component.css"],
+})
+export class FileSystemUpdateComponent implements OnInit {
+  tempObj: any;
+  connectionType: String;
+  fileIdObj: FileSystempk = new FileSystempk();
+  filePkObj: FileSystempk = new FileSystempk();
+  validationMessage: any;
+  conObj: FileSystem = new FileSystem();
+
+  fileObjCopy: FileSystem = new FileSystem();
+  fieldChangedOrNOt: string = "";
+  tabdata = { pageName: "FILE_SYSTEM.UPDATE.LABEL", url: "/home/parameter/fileSystemUpdate", isPinned: false, isActive: true };
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(
+    private toastr: ToastrService,
+    private fileSystemService: FileSystemService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private commonServiceProvider: CommonServiceProvider,
+    private translate: TranslateService, private _app_config_service: AppConfigurationServiceProvider
+
+  ) {
+    this.tempObj = window.atob(this.route.snapshot.paramMap.get('fileId'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('fileId');
+    this.filePkObj = JSON.parse(this.tempObj);
+  }
+
+  ngOnInit(): void {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+    this.fieldChangedOrNOt = this.translate.instant('CUSTOM-MSG.NOCHANGE');
+  }
+
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.fileSystemService, "Update");
+    }
+  }
+
+  getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.fileSystemService, "Update");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.conObj = decryptedData;
+      if(this.conObj.connectionType=="S"){
+        $('#chb1').prop('checked', true);
+      }else if(this.conObj.connectionType=="R"){
+        $('#chb2').prop('checked', true);
+      }else{
+        $('#chb3').prop('checked', true);
+      }
+      // $("#user_resistration_user_group_id").val(decryptedData.group.groupId).trigger("change");
+    }
+  }
+
+  savePageDataToLocal() {
+    // this.userObj.group.groupId = $("#user_resistration_user_group_id").val();
+    this.conObj.connectionType = $('input[name="connType"]:checked').val();
+    let saveData = this.conObj;
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.fileSystemService, "Update");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe(
+        (item: any) => {
+          this.getscreenButtonsActions(item);
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => { }
+      );
+    } else {
+      this.getscreenButtonsActions(userDetails);
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider
+      .GetsecurityScreenPermission(
+        item.groupId,
+        ScreenIdService.screen_list.fileSystemService
+      )
+      .subscribe(
+        (item: any) => {
+          this.screenPermissions = item;
+          if (item.updFl == "Y") {
+            setTimeout(() => {
+              this.getFileSystem();
+            }, 100);
+          }
+        },
+        (error) => {
+          console.log(error.message);
+        },
+        () => { }
+      );
+  }
+  getFileSystem() {
+    let connectionId = this.filePkObj.connectionId;
+    let versionNumber = this.filePkObj.versionNumber;
+    this.fileSystemService.getFileSystemById(connectionId, versionNumber)
+      .subscribe(
+        (item: any) => {
+          this.conObj = item;
+          this.connectionType = this.conObj.connectionType;
+          this.fileObjCopy = Object.assign({}, item);
+
+          $('input[name="connType"][value=' + this.connectionType + "]").prop("checked", true);
+          if (item) {
+            this.fileIdObj = item.filePk;
+            this.getPageDataFromLocal();
+          }
+          if (item.code && item.code.toLowerCase != "success") {
+            this.commonServiceProvider.ShowToasts("File System", "", item.message, "Danger");
+          }
+        },
+        (e) => {
+          console.log(e.message);
+        },
+        () => {
+        }
+      );
+  }
+
+  update() {
+    this.validationMessage = {};
+    if (JSON.stringify(this.fileObjCopy) === JSON.stringify(this.conObj)) {
+      this.commonServiceProvider.ShowToasts('File System', 'No Change', this.fieldChangedOrNOt, 'Danger');
+      return;
+    }
+    this.conObj.connectionType = $('input[name="connType"]:checked').val();
+    this.conObj.connectionId = this.fileIdObj.connectionId;
+    this.conObj.versionNumber = this.fileIdObj.versionNumber;
+
+
+
+    this.fileSystemService.updateFileSystem(this.conObj).subscribe(
+      (item: any) => {
+        if (item.code.toLowerCase() == "success") {
+          this.commonServiceProvider.ShowToasts("File System", "Create", item.message, "Success");
+          this.back();
+        } else {
+          this.commonServiceProvider.ShowToasts("File System", "Create", item.message, "Danger");
+        }
+        item.details.forEach(element => {
+          var key = Object.keys(element)[0];
+          this.validationMessage[key] = element[key];
+        });
+      },
+      (e) => {
+        console.log(e.message);
+        this.commonServiceProvider.ShowToasts("File System", "Create", e.message, "Danger");
+      },
+      () => {
+      }
+
+    );
+  }
+
+  back() {
+    this.router.navigate(["./home/parameter/fileSystem"]);
+  }
+  clear() {
+    this.conObj = new FileSystem();
+    $("#chb1").prop("checked", true);
+  }
+}

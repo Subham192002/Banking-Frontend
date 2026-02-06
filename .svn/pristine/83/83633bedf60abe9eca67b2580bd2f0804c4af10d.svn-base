@@ -1,0 +1,7 @@
+export class currencyCutofDefModelPK {
+bankId:string
+productId:string
+currencyCode:string
+cutType:Number
+versionNumber:Number
+}

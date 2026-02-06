@@ -1,0 +1,145 @@
+import { Injectable } from '@angular/core';
+import { HttpService } from 'src/app/shared/services/http.service';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { Observable } from 'rxjs';
+import { MqmDefinition } from '../models/mqm-definition.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class MqmDefinitionService {
+
+  constructor(private _httpService: HttpService,private _app_config_service: AppConfigurationServiceProvider) { }
+
+  public AddMqmDefinition(groupCre:any): Observable<any> {
+    console.log(groupCre);
+    return Observable.create((observer) => {
+       this._httpService.add<any>(this._app_config_service.getApiService("addNewMqmDefinition").toString(), groupCre)
+           .subscribe((tokenData: any) => {
+               observer.next(tokenData);
+           }, (error) => {
+               observer.error(error)
+           },
+           () => {
+               observer.complete()
+           });
+   });
+}
+
+public updateMqm(mqmObject1: any): Observable<any> {
+  return Observable.create((observer) => {
+     this._httpService.update<any>(this._app_config_service.getApiService("updateMqmDefinition").toString(), mqmObject1)
+         .subscribe((tokenData: any) => {
+             observer.next(tokenData);
+         }, (error) => {
+             observer.error(error)
+         },
+         () => {
+             observer.complete()
+         });
+ });
+}
+
+public deleteMqm(mqmObject: any): Observable<any> {
+  console.log(mqmObject);
+ return Observable.create((observer) => {
+    this._httpService.update<any>(this._app_config_service.getApiService("deleteMqmDefinition").toString(), mqmObject)
+        .subscribe((tokenData: any) => {
+            observer.next(tokenData);
+        }, (error) => {
+            observer.error(error)
+        },
+        () => {
+            observer.complete()
+        });
+ });
+ }
+
+ public verifyMqmDefinition(mqmObject1: any): Observable<any> {
+  console.log(mqmObject1);
+return Observable.create((observer) => {
+  this._httpService.update<any>(this._app_config_service.getApiService("verifyMqmDefinition").toString(), mqmObject1)
+      .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+      }, (error) => {
+          observer.error(error)
+      },
+      () => {
+          observer.complete()
+      });
+});
+}
+
+public verifyMqmDefinition1(obj:any): Observable<any> {
+  return Observable.create((observer) => {
+    this._httpService.verify<any>(this._app_config_service.getApiService("verifyMQM1").toString(),obj)
+      .subscribe((tokenData: any) => {
+        observer.next(tokenData);
+      }, (error) => {
+        observer.error(error)
+      },
+        () => {
+          observer.complete()
+        });
+  });
+}
+
+public getUpdateDataById(mqmObjPk1:any): Observable<any> {
+  return Observable.create((observer) => {
+    // tslint:disable-next-line: max-line-length
+    this._httpService.getAll<any>(this._app_config_service.getApiService("getVerifyDataById").toString()+"?connectionId="+mqmObjPk1.connectionId+"&versionNumber="+mqmObjPk1.versionNumber)
+    .subscribe((tokenData: any) => {
+        observer.next(tokenData);
+      }, (error) => {
+        observer.error(error)
+      },
+        () => {
+          observer.complete()
+        });
+  });
+}
+
+public getUpdateDataById1(mqmObjPk: any): Observable<any> {
+  return Observable.create((observer) => {
+    // tslint:disable-next-line: max-line-length
+    this._httpService.getAll<any>(this._app_config_service.getApiService("getUpdateDataById").toString()+"?connectionId="+mqmObjPk.connectionId+"&versionNumber="+mqmObjPk.versionNumber)
+    .subscribe((tokenData: any) => {
+        observer.next(tokenData);
+      }, (error) => {
+        observer.error(error)
+      },
+        () => {
+          observer.complete()
+        });
+  });
+}
+
+public rejectMqmDefinition(obj:any): Observable<any> {
+  return Observable.create((observer) => {
+    this._httpService.verify<any>(this._app_config_service.getApiService("rejectMqmDefinition").toString(),obj)
+      .subscribe((tokenData: any) => {
+        observer.next(tokenData);
+      }, (error) => {
+        observer.error(error)
+      },
+        () => {
+          observer.complete()
+        });
+  });
+}
+
+// public deleteMQM(param:any): Observable<any> {
+//   return Observable.create((observer) => {
+//     this._httpService.deleteBYBody<any>(this._app_config_service.getApiService("deleteMQM").toString(),param)
+//       .subscribe((tokenData: any) => {
+//         observer.next(tokenData);
+//       }, (error) => {
+//         observer.error(error)
+//       },
+//         () => {
+//           observer.complete()
+//         });
+//   });
+// }
+
+}

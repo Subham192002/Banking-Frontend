@@ -1,0 +1,25 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { UpdateOutgoingPaymentComponent } from './update-outgoing-payment.component';
+
+describe('UpdateOutgoingPaymentComponent', () => {
+  let component: UpdateOutgoingPaymentComponent;
+  let fixture: ComponentFixture<UpdateOutgoingPaymentComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ UpdateOutgoingPaymentComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(UpdateOutgoingPaymentComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

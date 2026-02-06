@@ -1,0 +1,94 @@
+import { NotificationMsgPK } from './../../models/notification-messagePK';
+import { NotificationMsg } from './../../models/notification-message';
+import { CommonServiceProvider } from './../../../../shared/services/common.service';
+import { Router, ActivatedRoute } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { NotificationDefinitionService } from './../../services/notification-definition.service';
+import { ErrorCodePK } from './../../../parameter/models/error-code-id.model';
+import { Component, OnInit } from '@angular/core';
+import { ErrorCode } from 'src/app/admin/parameter/models/error-code.model';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-display-notification-message',
+  templateUrl: './display-notification-message.component.html',
+  styleUrls: ['./display-notification-message.component.css']
+})
+export class DisplayNotificationMessageComponent implements OnInit {
+
+  notificationMsgObj : NotificationMsg = new NotificationMsg();
+  notificationMsgIdObj : NotificationMsgPK = new NotificationMsgPK();
+  selectedbankId: string;
+  selectedServiceId: string;
+  selectedProductId: string;
+  selectedMsgId: string;
+  selectedRefId: string;
+  recordStatus: string;
+  screenPermissions: any = {};
+
+  constructor(private notificationDefService: NotificationDefinitionService,
+    private toastr: ToastrService, private router: Router, private route: ActivatedRoute, private commonServiceProvider: CommonServiceProvider) {
+
+    this.selectedbankId = window.atob(this.route.snapshot.paramMap.get('bankId'));
+    this.selectedServiceId = window.atob(this.route.snapshot.paramMap.get('serviceId'));
+    this.selectedProductId = window.atob(this.route.snapshot.paramMap.get('productId') );
+    this.selectedMsgId = window.atob(this.route.snapshot.paramMap.get('msgId'));
+    this.selectedRefId = window.atob(this.route.snapshot.paramMap.get('refId') );
+
+  }
+  ngOnInit(): void {
+    this.checkAndGetScreenPermission();
+    this.checkAndGetScreenPermission();
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.notificationMessage).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+          this.getData();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getData(){
+    this.notificationDefService.getErroMessageById(this.selectedbankId,this.selectedServiceId,this.selectedProductId,this.selectedMsgId,this.selectedRefId).subscribe(item => {
+      this.notificationMsgObj = item;
+      this.notificationMsgIdObj = item.id;
+      if (item.code && item.code.toLowerCase() != "success") {
+        this.commonServiceProvider.ShowToasts('Product Code Detail', 'Verify', item.message, 'Danger');
+      }
+    }, e => {
+      console.log(e);
+  }, () => {
+      // console.log("finally")
+  });
+
+  }
+
+  backToList(){
+    this.router.navigate(['./home/instantPayment/notificationMessage']);
+  }
+
+}

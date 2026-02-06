@@ -1,0 +1,469 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { BankCodeList } from '../models/bank-id-list';
+import { NwDeftnDetail } from '../models/network-definition-model';
+import { NwDeftnDetailId } from '../models/network-definition-id';
+import { NetworkDefinitionService } from '../services/network-definition.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { TableConfig } from '../../common/models/table-config.model';
+import { ToastrService } from 'ngx-toastr';
+
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-network-definition',
+  templateUrl: './network-definition.component.html',
+  styleUrls: ['./network-definition.component.css']
+})
+export class NetworkDefinitionComponent implements OnInit {
+
+  tabdata = {pageName: "TABNAME.NWDEFN_DETAIL", url: "/home/parameter/networkDefinition", isPinned: false, isActive: true};
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+  tableConfigOb: TableConfig = new TableConfig();
+  // token: any = {};
+  constructor(private nwDeftnDetailService: NetworkDefinitionService,private toastr: ToastrService ,private commonServiceProvider: CommonServiceProvider,private router: Router, private _app_config_service: AppConfigurationServiceProvider) {
+    this.dataTableUrl = this._app_config_service.getRemoteServiceBaseUrl() + this._app_config_service.getApiService("getNetworkDefinitionTable").toString();
+    this.tableConfigOb.columnOrder = "0,1,4,5,2,3,6";
+    this.tableConfigOb.columnVisibility = "0,1,2,3,4,5,6";
+    // this.token = this.commonServiceProvider.getUserDetailsWithToken();
+
+  }
+  static obj: NetworkDefinitionComponent;
+  screenPermissions: any = {};
+  selectedRowForDelete: string;
+  nwDeftnDetailsTable: any;
+  coloumDropdown: boolean = false;
+  dataTableUrl: string;
+  bankIdCodeList: BankCodeList[];
+  nwObject: NwDeftnDetailId = new NwDeftnDetailId();
+  dataTableOrder: string ;
+  initialHead: HeaderConfig[] = [
+
+    { name: "BANK_ID", isSelected: false },
+    { name: "NETWORK_ID", isSelected: false },
+    { name: "SERVICE", isSelected: false },
+    { name: "PROTOCOL", isSelected: false },
+    { name: "ADAPTER_ID", isSelected: false },
+    { name: "ADAPTER_TYPE", isSelected: false },
+    { name: "STATUS", isSelected: false }
+
+
+
+  ];
+
+  ngOnInit() {
+    this.checkAndGetScreenPermission();
+    NetworkDefinitionComponent.obj = this;
+    this.nwDeftnDetailService.getBankIdLstHeaders().subscribe(data => {
+      this.bankIdCodeList = data.bankIdCodeList;
+    }, error => {
+      this.commonServiceProvider.ShowToasts('Network Defintion', 'Fetch', error.message, 'Danger');
+    }, () => {
+    });
+  }
+
+  public ngOnDestroy() {
+    // this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+     this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+     if (this.currentTabbedMenu != null) {
+       for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+         if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+           this.currentTab = true;
+           break;
+         }
+       }
+     }
+     if (this.currentTab) {
+       this.savePageDataToLocal();
+     } else {
+       this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.networkDefinition, "List");
+       // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+     }
+
+   }
+
+   getPageDataFromLocal() {
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.networkDefinition, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      $("#bankId_search").val(decryptedData.bankId).trigger("change");
+      $("#service_search").val(decryptedData.service);
+      $("#status_search").val(decryptedData.status).trigger("change");
+      $("#adapterType_search").val(decryptedData.adapterType).trigger("change");
+    }
+   }
+
+   savePageDataToLocal() {
+    let saveData =
+    {
+      bankId: $("#bankId_search").val(),
+      service: $("#service_search").val(),
+      status: $("#status_search").val(),
+      adapterType: $("#adapterType_search").val()
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.networkDefinition, "List");
+  }
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.networkDefinition).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.dspFl == "Y") {
+        setTimeout(() => {
+
+            $('[data-toggle="tooltip"]').tooltip();
+            $(".select2").select2();
+            this.getPageDataFromLocal();
+           this.getTableConfig();
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getTableConfig() {
+    this.commonServiceProvider.GetTableConfig("NETDEF").subscribe((item: any) => {
+        if (item.code == undefined) {
+            this.tableConfigOb = item;
+        }
+        this.getNetworkDefinition();
+    }, error => {
+
+    }, () => {
+
+    });
+}
+
+
+
+  ngAfterViewInit() {
+    $('[data-toggle="tooltip"]').tooltip();
+    $(".select2").select2();
+
+    NetworkDefinitionComponent.obj = this;
+  }
+
+  getNetworkDefinition(){
+    // var token = JSON.parse(localStorage.getItem(this._app_config_service.getAppName() + "-" +"tokendetails"));
+    // var token = this.token;
+    this.nwDeftnDetailsTable = $('#nwDeftnDetailList').DataTable({
+      "bProcessing": true,
+      "bDeferRender": true,
+      "ordering": true,
+      bAutoWidth: false,
+      bServerSide: true,
+      colReorder: {
+        realtime: false,
+        order: (this.tableConfigOb.columnOrder).split(',').map(Number)
+      },
+      sAjaxSource: this.dataTableUrl,
+      "fnServerParams": function (aoData) {
+        var dataString = NetworkDefinitionComponent.obj.getSearchInputs();
+        aoData.push({ name: "searchParam", value: dataString });
+      },
+      "fnServerData": (sSource, aoData, fnCallback, oSettings) => {
+        oSettings.jqXHR = $.ajax({
+          "dataType": 'json',
+          "type": "GET",
+          "url": sSource,
+          "data": aoData,
+          "beforeSend": (xhr) => {
+            let token: any = this.commonServiceProvider.getUserDetailsWithToken();
+            xhr.setRequestHeader("Authorization", "Bearer " + token.access_token)
+          },
+          "success": fnCallback,
+          // "error": function (e) {
+          //   NetworkDefinitionComponent.obj.commonServiceProvider.ShowToasts('Network Defintion', 'Search', e.responseJSON.message, 'Danger');
+          // }
+          "error": (e) => {
+						if (e.status == "403" || e.status == "401") {
+						  this.commonServiceProvider.GoToErrorHandling(e);
+						}}
+        });
+      },
+      // "bSort": false,
+      "sDom": "<rt><'row border-top pt-2'<'col-sm-12 col-md-5'l><'col-sm-12 col-md-7'p>>",
+      "aoColumns": [
+        { "mDataProp": "bankId", "bSortable": false },
+        { "mDataProp": "networkId", "bSortable": false },
+        { "mDataProp": "service", "bSortable": false },
+        { "mDataProp": "protocol", "bSortable": false },
+        { "mDataProp": "adapterId", "bSortable": false },
+        { "mDataProp": "adapterType", "bSortable": false,
+        "mRender": function (data) {
+          if (data.toLowerCase() == 'e') {
+            return  "External"; }
+          else if (data.toLowerCase() == 'r') {
+            return "Receive"; }
+          else if (data.toLowerCase() == 'i') {
+            return "Internal"; }
+        },
+        },
+        {
+          "mDataProp": "status", "bSortable": false,
+          "mRender": function (data) {
+            if (data.toLowerCase() == 'processd') {
+              return  "Pending Approval"; }
+            else if (data.toLowerCase() == 'delete') {
+              return "Delete Approval"; }
+            else if (data.toLowerCase() == 'verified') {
+              return "Approved"; }
+            // else if (data.toLowerCase() == 'deleted') {
+            //   return "Deleted"; }
+          },
+
+        },
+
+      ]
+    });
+    this.getCheckBoxesModal();
+    $('#nwDeftnDetailList tbody').on('click', 'tr', (event) => {
+      $(event.currentTarget).toggleClass('selected');
+    });
+  }
+  addColumn() {
+    this.coloumDropdown = !this.coloumDropdown;
+  }
+
+  showHideColoum(values: any, data) {
+    //  console.log(data);
+    var newOrder = this.nwDeftnDetailsTable.colReorder.order();
+    var col = parseInt(values.currentTarget.value);
+    var index = jQuery.inArray(col, newOrder);
+
+    if (data.isSelected == true) {
+      this.nwDeftnDetailsTable.column(index).visible(true);
+    } else {
+      this.nwDeftnDetailsTable.column(index).visible(false);
+    }
+
+  }
+
+  createNwDefnDetail() {
+
+    this.router.navigate(['./home/parameter/creatNwDefnDetail']);
+  }
+
+  getCheckBoxesModal() {
+    let visibilityValues = [];
+    visibilityValues = this.tableConfigOb.columnVisibility.split(",");
+    for (let index = 0; index < visibilityValues.length; index++) {
+        //const element = array[index];
+       this.initialHead[visibilityValues[index]].isSelected = true;
+   }
+
+
+    for (let index = 0; index < this.initialHead.length; index++) {
+        //const element = array[index];
+        if (!this.initialHead[index].isSelected) {
+            this.nwDeftnDetailsTable.column(index).visible(false);
+        } else {
+            this.nwDeftnDetailsTable.column(index).visible(true);
+        }
+    }
+  }
+
+
+  saveChanges(val) {
+    var newOrder = this.nwDeftnDetailsTable.colReorder.order();
+    let visibilityValues = [];
+    for (let index = 0; index < this.initialHead.length; index++) {
+        if (this.initialHead[index].isSelected) {
+            visibilityValues.push(index);
+        }
+    }
+
+    if (val == 0) {
+        $(".add-dropdown-menu").removeClass("dropdown-menu-show");
+    }
+    if(visibilityValues.length == 0){
+        this.commonServiceProvider.ShowToasts('', '', "Please Select At Least One Column In Table.", 'Warning');
+    }
+    else{
+        let userInfo = this.commonServiceProvider.GetUserInfo();
+        this.tableConfigOb.id.screenId = "NETDEF";
+        this.tableConfigOb.id.userId = userInfo.userId;
+        this.tableConfigOb.columnVisibility = visibilityValues.toString();
+        this.tableConfigOb.columnOrder = newOrder.toString();
+        this.commonServiceProvider.SaveTableConfig("NETDEF", this.tableConfigOb).subscribe((item: any) => {
+
+            if (item.code == "SUCCESS") {
+                this.commonServiceProvider.ShowToasts('', '', item.message, 'Success');
+            } else {
+                this.commonServiceProvider.ShowToasts('', '', item.message, 'Danger');
+            }
+        }, error => {
+
+        }, () => {
+
+        });
+    }
+
+}
+
+  clear() {
+    $("#bankId_search").val('');
+    $("#service_search").val('');
+    $("#status_search").val('');
+    $("#adapterType_search").val('');
+    $(".select2").select2();
+    this.nwDeftnDetailsTable.draw();
+}
+  searchNwDefnDetail() {
+    this.nwDeftnDetailsTable.draw();
+  }
+
+  getSearchInputs() {
+    let nwDefnDetailForSearch: NwDeftnDetail = new NwDeftnDetail();
+
+    if ($("#bankId_search").val() !== undefined && $("#bankId_search").val() !== null && $("#bankId_search").val() !== "") {
+      nwDefnDetailForSearch.bankId = $("#bankId_search").val();
+    }
+    if ($("#service_search").val() !== undefined && $("#service_search").val() !== null && $("#service_search").val() !== "") {
+      nwDefnDetailForSearch.service = $("#service_search").val();
+    }
+    if ($("#status_search").val() !== undefined && $("#status_search").val() !== null && $("#status_search").val() !== "") {
+      nwDefnDetailForSearch.status = $("#status_search").val();
+    }
+    if ($("#adapterType_search").val() !== undefined && $("#adapterType_search").val() !== null && $("#adapterType_search").val() !== "") {
+      nwDefnDetailForSearch.adapterType = $("#adapterType_search").val();
+    }
+
+    if (Object.keys(nwDefnDetailForSearch).length > 0) {
+      return JSON.stringify(nwDefnDetailForSearch);
+    }
+    return "";
+
+  }
+
+
+
+  updateNwDefnDetail() {
+
+    if (this.nwDeftnDetailsTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Update.", 'Warning');
+    } else if (this.nwDeftnDetailsTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Update.", 'Warning');
+    } else {
+      var networkId = this.nwDeftnDetailsTable.rows('.selected').data()[0].networkId;
+      //let selectednetworkId = window.btoa(networkId);
+      this.nwObject.networkId = networkId;
+      let versionNumber:any = this.nwDeftnDetailsTable.rows('.selected').data()[0].versionNumber;
+      this.nwObject.versionNumber = versionNumber;
+      let fileUpdateId = window.btoa(JSON.stringify(this.nwObject));
+      this.router.navigate(['./home/parameter/updateNwDeftnDetail/' + fileUpdateId]);
+    }
+
+  }
+
+  verifyNwDefnDetail() {
+
+    var selectednetworkId: any;
+    var selectedVersionNumber: any;
+    var status: any;
+
+    if (this.nwDeftnDetailsTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Verify.", 'Warning');
+    } else if (this.nwDeftnDetailsTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Verify.", 'Warning');
+    } else {
+      status = this.nwDeftnDetailsTable.rows('.selected').data()[0].status;
+      if (status && status.toLowerCase() == "verified" || status && status.toLowerCase() == "deleted") {
+        this.commonServiceProvider.ShowToasts('Network Detail', 'Verify', 'Already Verified !', 'Info');
+        return;
+      }
+
+      selectednetworkId = this.nwDeftnDetailsTable.rows('.selected').data()[0].networkId;
+      selectedVersionNumber = this.nwDeftnDetailsTable.rows('.selected').data()[0].versionNumber;
+      let selNetworkId = window.btoa(selectednetworkId);
+      let selVersionNumber = window.btoa(selectedVersionNumber);
+      this.router.navigate(['./home/parameter/verifyNwDeftnDetail/' + selNetworkId +'/'+ selVersionNumber]);
+    }
+
+
+
+
+
+  }
+
+  deleteNwDefnDetail() {
+
+    if (this.nwDeftnDetailsTable.rows('.selected').data().length == 0) {
+      this.commonServiceProvider.ShowToasts('', '', "Please Select a Record To Delete.", 'Warning');
+      // this.toastr.info("Please select a record to delete.", 'Network Definition', { positionClass: 'toast-bottom-right' });
+    } else if (this.nwDeftnDetailsTable.rows('.selected').data().length > 1) {
+      this.commonServiceProvider.ShowToasts('', '', "Multiple Record You Cannot Delete.", 'Warning');
+      // this.toastr.warning("Multiple record you can not delete.", 'Network Definition', { positionClass: 'toast-bottom-right' });
+    }  else {
+      let status = this.nwDeftnDetailsTable.rows('.selected').data()[0].status;
+      if (status && status.toLowerCase() == "processd" || status.toLowerCase() == "verified") {
+          this.nwObject.networkId = this.nwDeftnDetailsTable.rows('.selected').data()[0].networkId;
+          this.nwObject.versionNumber = this.nwDeftnDetailsTable.rows('.selected').data()[0].versionNumber;
+        // this.selectedDataForDelete = {
+          //     "versionNumber": this.mqmDefinitionTable.rows('.selected').data()[0].versionNumber,
+          //     "connectionId": this.mqmDefinitionTable.rows('.selected').data()[0].connectionId
+          // }
+          $("#idNwDeleteModal").modal("show");
+      } else if (status && status.toLowerCase() == "delete") {
+          this.commonServiceProvider.ShowToasts('', '', "Record Already Deleted !", 'Danger');
+      }
+    }
+
+  }
+
+  cancelDeleteNwDefnDetail() {
+    $("#idNwDeleteModal").modal("hide");
+  }
+
+  confirmDeleteNwDefnDetail() {
+
+    this.nwDeftnDetailService.deleteNwDefinition(this.nwObject).subscribe((item: any) => {
+      //this.selectedUserIdForDelete = "";
+      $("#idNwDeleteModal").modal("hide");
+      console.log(item.code);
+      if(item.code == "SUCCESS"){
+      this.commonServiceProvider.ShowToasts('Network Definition','Sub',item.message,'Success');
+      this.nwDeftnDetailsTable.draw();
+      }else{
+        this.commonServiceProvider.ShowToasts('Network Definition','Sub',item.message,'Danger');
+        this.nwDeftnDetailsTable.draw();
+      }
+     // this.toastr.success(item.message, 'User', { positionClass: 'toast-bottom-right' });
+  }, error => {
+    this.commonServiceProvider.ShowToasts('Network Definition','Network Definition',error.message,'Danger');
+  }, () => {
+  });
+
+  }
+
+  get(label) {
+    return 'NWDEFN_DETAIL.CREATE.' + label;
+  }
+}
+export class HeaderConfig {
+  name: string;
+  isSelected: boolean;
+}

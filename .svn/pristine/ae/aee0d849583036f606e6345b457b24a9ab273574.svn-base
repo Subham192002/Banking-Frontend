@@ -1,0 +1,19 @@
+import { TcpIpDefPk } from './tcp-ip-def-pk.model';
+
+export class TcpIpDef {
+  id: TcpIpDefPk;
+  connectionName: string;
+  connectionType: string;
+  iPAddress: string;
+  port: number;
+  direction: string;
+  proId: string;
+  verId1: string;
+  verId2: string;
+  verId3: string;
+  proTime: Date;
+  ver1Time: Date;
+  ver2Time: Date;
+  ver3Time: Date;
+  status: string;
+}

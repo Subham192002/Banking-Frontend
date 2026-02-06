@@ -1,0 +1,148 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { BicDetail } from 'src/app/admin/parameter/models/bic-detail.model';
+import { CountryDetail } from 'src/app/admin/parameter/models/country-detail.model';
+import { BicDetailService } from 'src/app/admin/parameter/services/bic-detail.service';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { ProxyDetails } from '../../models/proxy-details.model';
+import { ProxyDetailsService } from '../../services/proxy-details-service';
+
+declare var $: any;
+@Component({
+  selector: 'app-verify-proxy-details',
+  templateUrl: './verify-proxy-details.component.html',
+  styleUrls: ['./verify-proxy-details.component.css']
+})
+export class VerifyProxyDetailsComponent implements OnInit {
+
+
+  proxyDetailsObj: ProxyDetails = new ProxyDetails();
+  validationMessage: ProxyDetails = new ProxyDetails();
+  bicplusData: BicDetail[];
+  countryDetails: CountryDetail[];
+  tabdata = { pageName: "PROXY_DETAIL.VERIFY.LABEL", url: "/home/instantPayment/verifyProxyDetails", isPinned: false, isActive: true };
+  constructor(private route: ActivatedRoute, private proxyDetailsService: ProxyDetailsService, private bicDetailService: BicDetailService, private toastr: ToastrService,
+    private router: Router, private commonServiceProvider: CommonServiceProvider) {
+      this.proxyDetailsObj.proxyValue = window.atob(this.route.snapshot.paramMap.get('proxyValue'));
+      this.proxyDetailsObj.customerAccount = window.atob(this.route.snapshot.paramMap.get('accNum'));
+      this.proxyDetailsObj.customerId = window.atob(this.route.snapshot.paramMap.get('customerId'));
+    this.tabdata.url = this.tabdata.url + "/" + this.route.snapshot.paramMap.get('customerId') + "/" + this.route.snapshot.paramMap.get('accNum') + "/" + this.route.snapshot.paramMap.get('proxyValue');
+  }
+
+  ngOnInit() {
+    this.checkAndGetScreenPermission();
+  }
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+  screenPermissions: any = {};
+  getscreenButtonsActions(item) {
+    this.commonServiceProvider.GetsecurityScreenPermission(item.groupId, ScreenIdService.screen_list.proxyDetails).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.verFl == "Y") {
+        setTimeout(() => {
+          this.getCountryDetails();
+          $(".select2").select2();
+          $("#idBicDropdown").val("0");
+          $("#idBicDropdown").trigger('change');
+          $("#idCountryOfBirth").val("0");
+          $("#idCountryOfBirth").trigger('change');
+        }, 100);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+  getCountryDetails() {
+    this.proxyDetailsService.getCountryDetails().subscribe((item: any) => {
+      this.countryDetails = item;
+    }, e => {
+      this.commonServiceProvider.ShowToasts('CreateProxyDetails', 'Fetch', "Country Details Fetch Error.", 'Danger');
+    }, () => {
+      //console.log("finally")
+     // this.getBicPlusData();
+     this.getData();
+    });
+  }
+
+  ngAfterViewInit(){
+    $("#idDateOfBirth").change(function (data) {
+      this.super.proxyDetailsObj.bic = $(this).val();
+    });
+    $("#idbBusinessRegistrationDate").change(function (data) {
+      this.super.proxyDetailsObj.businessRegistrationDate = $(this).val();
+    });
+  }
+
+  getData() {
+    this.proxyDetailsService.getProxyDetails(this.proxyDetailsObj.customerId, this.proxyDetailsObj.customerAccount, this.proxyDetailsObj.proxyValue).subscribe((item: any) => {
+      this.proxyDetailsObj = item;
+      $("#idBicDropdown").val(this.proxyDetailsObj.bic);
+      $("#idBicDropdown").trigger('change');
+      $("#idCountryOfBirth").val(this.proxyDetailsObj.countryOfBirth);
+      $("#idCountryOfBirth").trigger('change');
+      if(this.proxyDetailsObj.accountHolderType=='B'){
+        this.proxyDetailsObj.accountHolderType="BUSINEES";
+      }else if(this.proxyDetailsObj.accountHolderType=='P'){
+        this.proxyDetailsObj.accountHolderType="PERSONAL";
+      }
+    }, e => {
+      this.commonServiceProvider.ShowToasts('UpdateProxyDetails', 'getData', e.message, 'Danger');
+    }, () => {
+      // console.log("finally")
+    });
+  }
+  getBicPlusData() {
+    this.bicDetailService.getAllVerifiedAndIpsBic().subscribe((item: any) => {
+      this.bicplusData = item;
+    }, e => {
+      this.commonServiceProvider.ShowToasts('CreateProxyDetails', 'Fetch', "Swift Code Fetch Error.", 'Danger');
+    }, () => {
+      //console.log("finally")
+      this.getData();
+    });
+  }
+
+  verifyProxyDetails() {
+   $("#verify-confirmation-modal").modal('show');
+  }
+
+  confirmVerify(){
+    this.proxyDetailsService.verifyProxyDetails(this.proxyDetailsObj.customerId, this.proxyDetailsObj.customerAccount,this.proxyDetailsObj.proxyValue).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.commonServiceProvider.ShowToasts('VerifyProxyDetails', 'Verify', item.message, 'Success');
+        this.router.navigate(['./home/instantPayment/proxyDetail']);
+      } else {
+        this.commonServiceProvider.ShowToasts('VerifyProxyDetails', 'Verify', item.message, 'Danger');
+      }
+    }, e => {
+      this.commonServiceProvider.ShowToasts('VerifyProxyDetails', 'Verify', e.message, 'Danger');
+    }, () => {
+      // console.log("finally")
+      $("#verify-confirmation-modal").modal('hide');
+    });
+  }
+
+  cancelVerify(){
+    $("#verify-confirmation-modal").modal('hide');
+  }
+
+  backToList() {
+    this.router.navigate(['./home/instantPayment/proxyDetail']);
+  }
+}

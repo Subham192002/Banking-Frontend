@@ -1,0 +1,108 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.updFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.updFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i
+              class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'TCP_IP_DEF.UPDATE.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ 'TCP_IP_DEF.UPDATE.CONNECTION_ID' | translate }}</label>
+                <span class="error-msg-span">{{validationMessage['id.connectionId']}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="modalObj.id.connectionId"
+                  [ngClass]="{'warring-input': validationMessage['id.connectionId'] != undefined}"
+                  id="connectionId_update" placeholder="{{ 'TCP_IP_DEF.UPDATE.CONNECTION_ID' | translate }}" value="" disabled>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ 'TCP_IP_DEF.UPDATE.CONNECTION_NAME' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.connectionName}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="modalObj.connectionName"
+                  [ngClass]="{'warring-input': validationMessage.connectionName != undefined}"
+                  id="connectionName_update" placeholder="{{ 'TCP_IP_DEF.UPDATE.CONNECTION_NAME' | translate }}" value="">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ 'TCP_IP_DEF.UPDATE.IP_ADDRESS' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.iPAddress}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="modalObj.iPAddress"
+                  [ngClass]="{'warring-input': validationMessage.iPAddress != undefined}" id="iPAddress_update"
+                  placeholder="{{ 'TCP_IP_DEF.UPDATE.IP_ADDRESS' | translate }}" value="">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ 'TCP_IP_DEF.UPDATE.PORT' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage.port}}</span>
+                <input type="text" class="form-control required-input" [(ngModel)]="modalObj.port"
+                  [ngClass]="{'warring-input': validationMessage.port != undefined}" id="port_update" placeholder="{{ 'TCP_IP_DEF.UPDATE.PORT' | translate }}"
+                  value="">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <label for="">{{ 'TCP_IP_DEF.UPDATE.CONNECTION_TYPE' | translate }}</label>
+              <div class="form-group">
+                <label class="switch">
+                  <input type="checkbox" [(ngModel)]="typeSlider">
+                  <div class="slider round">
+                    <span class="slideon" style="left: 32px;">{{ 'TCP_IP_DEF.BUTTON.SERVER' | translate }}</span>
+                    <span class="slideoff" style="left: 58px;">{{ 'TCP_IP_DEF.BUTTON.CLIENT' | translate }}</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="">{{ 'TCP_IP_DEF.UPDATE.DIRECTION' | translate }}</label>
+              <div class="form-group">
+                <label class="switch">
+                  <input type="checkbox" [(ngModel)]="directionSlider">
+                  <div class="slider round">
+                    <span class="slideon" style="left: 32px;">{{ 'TCP_IP_DEF.BUTTON.INCOMING' | translate }}</span>
+                    <span class="slideoff" style="left: 64px;">{{ 'TCP_IP_DEF.BUTTON.OUTGOING' | translate }}</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="update()">
+            {{ 'BUTTON.UPDATE' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.updFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

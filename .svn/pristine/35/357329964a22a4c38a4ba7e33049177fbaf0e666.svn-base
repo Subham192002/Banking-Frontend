@@ -1,0 +1,130 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ScreenIdService } from 'src/app/shared/handler/screen.constant';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { tsmMessage } from '../../models/tsmMessage-model';
+import { TsmMessageService } from '../../services/tsm-message.service';
+
+
+declare var $: any;
+declare var jQuery: any;
+@Component({
+  selector: 'app-create-tsm-message',
+  templateUrl: './create-tsm-message.component.html',
+  styleUrls: ['./create-tsm-message.component.css']
+})
+export class CreateTsmMessageComponent implements OnInit {
+  tabdata = { pageName: "TSMMSG.CREATE.LABEL", url: "/home/sarie/createTsmMessage", isPinned: false, isActive: true };
+  validationMessage: any;
+  createObj: tsmMessage = new tsmMessage();
+  userDepartment: any;
+  currentTabbedMenu: any = [];
+  currentTab: boolean = false;
+
+  constructor(private commonServiceProvider: CommonServiceProvider, private tsmMessageService:TsmMessageService,private router: Router,) { }
+
+  ngOnInit() {
+    this.validationMessage = {};
+    this.checkAndGetScreenPermission();
+  }
+  public ngOnDestroy() {
+    this.currentTabbedMenu = this.commonServiceProvider.getTabDetails();
+    if (this.currentTabbedMenu != null) {
+      for (let index = 0; index < this.currentTabbedMenu.length; index++) {
+        if (this.currentTabbedMenu[index].url == this.tabdata.url) {
+          this.currentTab = true;
+          break;
+        }
+      }
+    }
+    if (this.currentTab) {
+      this.savePageDataToLocal();
+    } else {
+      this.commonServiceProvider.clearPageDataFromLocalStorage(ScreenIdService.screen_list.tsmMessage, "List");
+      // localStorage.setItem(ScreenIdService.screen_list.securityUser + "-List-" + "Data", null);
+    }
+
+  }
+  savePageDataToLocal() {
+    let saveData =
+    {
+      createObj: this.createObj
+
+    }
+
+    this.commonServiceProvider.savePageDataWithencryption(saveData, ScreenIdService.screen_list.tsmMessage, "List");
+  }
+
+
+  checkAndGetScreenPermission() {
+    let userDetails = this.commonServiceProvider.userInfo;
+    if (Object.keys(userDetails).length === 0) {
+      this.commonServiceProvider.GetLoggedInUser().subscribe((item: any) => {
+        this.getscreenButtonsActions(item);
+      }, error => {
+        console.log(error.message);
+
+      }, () => {
+      });
+    } else {
+      this.userDepartment = userDetails.department;
+      this.getscreenButtonsActions(userDetails)
+    }
+  }
+
+  screenPermissions: any = {};
+  getscreenButtonsActions(userinfo) {
+    this.commonServiceProvider.GetsecurityScreenPermission(userinfo.groupId, ScreenIdService.screen_list.tsmMessage).subscribe((item: any) => {
+      this.screenPermissions = item;
+      if (item.addFl == 'Y') {
+        setTimeout(() => {
+          this.getPageDataFromLocal();
+        }, 200);
+      }
+    }, error => {
+      console.log(error.message);
+
+    }, () => {
+    });
+  }
+
+  getPageDataFromLocal() {
+    // let localStorageEncryptedData = localStorage.getItem(this._app_config_service.getAppName() + "-" + ScreenIdService.screen_list.securityUser + "-List-" + "Data");
+
+    let decryptedData: any = {};
+    decryptedData = this.commonServiceProvider.getPageDataWithDecryption(ScreenIdService.screen_list.tsmMessage, "List");
+    if (!jQuery.isEmptyObject(decryptedData)) {
+      this.createObj = decryptedData.createObj;
+    }
+  }
+  create(){
+    this.validationMessage = {};
+    this.createObj.dep =this.userDepartment;
+    this.tsmMessageService.CreateTsmMessage(this.createObj).subscribe((item: any) => {
+      if (item.code.toLowerCase() == "success") {
+        this.clear();
+        this.commonServiceProvider.ShowToasts('TSM Message', 'Create', item.message, 'Success');
+      } else {
+        if (item.details) {
+          item.details.forEach(element => {
+            var key = Object.keys(element)[0];
+            this.validationMessage[key] = element[key];
+          });
+        }
+        this.commonServiceProvider.ShowToasts('TSM Message', 'Create', item.message, 'Danger');
+      }
+    }, error => {
+    }, () => {
+    });
+
+  }
+
+  clear() {
+    this.createObj=new tsmMessage();
+    this.validationMessage = {};
+  }
+  backToTSM() {
+    this.router.navigate(['./home/sarie/tsmMessage']);
+  }
+
+}

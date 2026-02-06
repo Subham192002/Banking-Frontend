@@ -1,0 +1,80 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { AppConfigurationServiceProvider } from 'src/app/shared/services/app.configuration.service';
+import { HttpService } from 'src/app/shared/services/http.service';
+
+@Injectable()
+export class ObpBulkService{
+    constructor(private _httpService: HttpService,private _app_config_service: AppConfigurationServiceProvider){
+
+    }
+
+    public getChannelIds(){
+        return Observable.create((observer) => {
+            this._httpService.getAll<any>(this._app_config_service.getApiService("getChannelIds").toString())
+              .subscribe((tokenData: any) => {
+                observer.next(tokenData);
+              }, (error) => {
+                observer.error(error)
+              },
+                () => {
+                  observer.complete()
+                });
+          });
+    }
+    public getproductIds(){
+        return Observable.create((observer) => {
+            this._httpService.getAll<any>(this._app_config_service.getApiService("getproductIds").toString())
+              .subscribe((tokenData: any) => {
+                observer.next(tokenData);
+              }, (error) => {
+                observer.error(error)
+              },
+                () => {
+                  observer.complete()
+                });
+          });
+    }
+    public getserviceIds(productId:any){
+        return Observable.create((observer) => {
+            this._httpService.getAll<any>(this._app_config_service.getApiService("getserviceIds").toString()+ "/" +productId)
+              .subscribe((tokenData: any) => {
+                observer.next(tokenData);
+              }, (error) => {
+                observer.error(error)
+              },
+                () => {
+                  observer.complete()
+                });
+          });
+    }
+
+    public getBankId(){
+      return Observable.create((observer) => {
+          this._httpService.getAll<any>(this._app_config_service.getApiService("getBankId").toString())
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+    }
+
+    public getPaymentType(){
+      return Observable.create((observer) => {
+          this._httpService.getAll<any>(this._app_config_service.getApiService("getPaymentType").toString())
+            .subscribe((tokenData: any) => {
+              observer.next(tokenData);
+            }, (error) => {
+              observer.error(error)
+            },
+              () => {
+                observer.complete()
+              });
+        });
+    }
+
+}

@@ -1,0 +1,13 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { Router } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
+import 'rxjs/Rx';
+
+
+@Injectable()
+export class PayrollService {
+    constructor() {
+    }
+    
+}

@@ -1,0 +1,15 @@
+import { Component, OnInit } from '@angular/core';
+
+@Component({
+  selector: 'app-psh-core',
+  templateUrl: './psh-core.component.html',
+  styleUrls: ['./psh-core.component.css']
+})
+export class PshCoreComponent implements OnInit {
+
+  constructor() { }
+
+  ngOnInit(): void {
+  }
+
+}

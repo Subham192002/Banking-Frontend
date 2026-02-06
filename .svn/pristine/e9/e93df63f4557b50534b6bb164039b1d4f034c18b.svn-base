@@ -1,0 +1,153 @@
+import { Observable } from 'rxjs';
+import { CommonServiceProvider } from './../../../shared/services/common.service';
+import { AppConfigurationServiceProvider } from './../../../shared/services/app.configuration.service';
+import { HttpService } from './../../../shared/services/http.service';
+import { Injectable } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ExternalErrorCodeService {
+
+  constructor(private _httpService: HttpService, private _app_config_service: AppConfigurationServiceProvider,private commonServiceProvider : CommonServiceProvider) { }
+
+  public createExternalErrorCode(erroCodeObj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.add<any>(this._app_config_service.getApiService("createExternalErrorCode").toString(),erroCodeObj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+
+  }
+
+  public getToBeVerifiedExternalErrCdData(item: any,item2: any,item3 :any,item4: any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getAll<any>(this._app_config_service.getApiService("getToBeVerifiedExternalErrCdData").toString()+"?bankId="+item+"&serviceId="+item2+"&productId="+item3+"&errorCode="+item4)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public verifyExternalErrorCode(obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("verifyExternalErrorCode").toString(),obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error);console.log(error);
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public deleteExternalErrorCode(param:any): Observable<any> {
+    console.log("inside sevice");
+    return Observable.create((observer) => {
+      this._httpService.deleteBYBody<any>(this._app_config_service.getApiService("deleteExternalErrorCode").toString(),param)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public rejectExternalErrorCode(obj:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.verify<any>(this._app_config_service.getApiService("rejectExternalErrorCode").toString(),obj)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public deleteExternalErrorCodeDetail(param:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.deleteBYBody<any>(this._app_config_service.getApiService("deleteExternalErrorCode").toString(),param)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+  }
+
+
+  public getExternalErrorCodeById(id1:any,id2:any,id3: any,id4:any,id5:any): Observable<any> {
+    return Observable.create((observer) => {
+      this._httpService.getByCompositeId<any>(this._app_config_service.getApiService("getExternalErrorCodeById").toString()+id1+'/'+id2+'/'+id3+'/'+id4+'/'+id5)
+        .subscribe((tokenData: any) => {
+          observer.next(tokenData);
+        }, (error) => {
+          observer.error(error)
+        },
+          () => {
+            observer.complete()
+          });
+    });
+}
+
+
+public updateExternalErrorCode(errorCodeObj:any): Observable<any> {
+  
+  return Observable.create((observer) => {
+    this._httpService.update<any>(this._app_config_service.getApiService("updateExternalErrorCode").toString(),errorCodeObj)
+      .subscribe((tokenData: any) => {
+        observer.next(tokenData);
+      }, (error) => {
+        observer.error(error)
+      },
+        () => {
+          observer.complete()
+        });
+  });
+}
+public saveExcelSheet(fromData:any,mappedList:any): Observable<any> {
+  console.log(mappedList);
+  console.log(this._app_config_service.getApiService("saveExcelSheetForErrorCode").toString());
+  return Observable.create((observer) => {
+
+    this._httpService.excelUpload<any>(this._app_config_service.getApiService("saveExcelSheetForErrorCode").toString(),fromData,mappedList)
+      .subscribe((tokenData: any) => {
+        observer.next(tokenData);
+      }, (error) => {
+        observer.error(error);
+        console.log("error");
+      },
+        () => {
+          observer.complete()
+        });
+  });
+}
+
+
+}

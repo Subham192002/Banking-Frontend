@@ -1,0 +1,1420 @@
+
+
+import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { MapperService } from '../services/mapper.services';
+import { ToastrService } from 'ngx-toastr';
+import { Router, NavigationStart, ActivatedRoute } from '@angular/router';
+import { CommonServiceProvider } from 'src/app/shared/services/common.service';
+import { PlatformLocation } from '@angular/common';
+import { Subscription, fromEvent } from 'rxjs';
+import { Guid } from "guid-typescript";
+
+declare var $: any;
+declare let LeaderLine: any;
+declare let Bloodhound: any;
+@Component({
+    selector: 'app-mapper-update',
+    templateUrl: './update.component.html',
+    styleUrls: ['./update.component.css']
+})
+export class MapperUpdateComponent implements OnInit {
+    //tabdata = { pageName: "Mapping", url: "/home/mapper/update", isPinned: false, isActive: true };
+    menuList: any;
+    //  data: any;
+    position: any;
+    arr: any;
+    root: any;
+    childLevel: any;
+    inputList: any = [{ label: "Account Service", value: "ACC_VAL_SRV" }];
+    leftInputVal: any = {};
+
+    outputList: any = [];
+    rightInputVal: any = {};
+    data = [];
+    leftMiddleContainer = [];
+    rightMiddleContainer = [];
+    selectedLeftInputID = [];
+    selectedRightInputID = [];
+    selectedLeftOutputID = [];
+    selectedRightOutputID = [];
+    rightTree = [];
+    leftTree = [];
+    lid = 3;
+    rid=3;
+    flatRightSideData: any[] = [];
+    mapid: any;
+    libdata = [];
+    selectedLibrary = "0";
+    mappingName = "";
+    leftTopConstantFieldName = "";
+    leftTopConstantFieldNameSelectedFrom = "";
+    leftBottomConstantFieldName = "";
+    leftButtomConstantFieldNameSelectedFrom = "";
+    savedMappings: any;
+    selectedId: any = "";
+    initializedLeftAutocomplete = false;
+    initializedRightAutocomplete = false;
+    autoTypeData: any;
+    selectedMppingFormatObject: any = { left: {}, right: {} };
+    mappingFormatObject = { sType: "String", sFormat: "", dType: "String", dFormat: "" };
+    selectedMppingFormatObjectPosition = 0;
+    selectedMppingFormatObjectType = "";
+    existingIds = [];
+    tempid: any = 0;
+    private backEvent: Subscription;
+    saveAsAlias : any = false;
+    flatLeftSideData: any[] = [];
+    leftradios = [{ id: "I", value: "Internal" }, { id: "E", value: "External" }, { id: "R", value: "Receive" }];
+    rightradios = [{ id: "I", value: "Internal" }, { id: "E", value: "External" }, { id: "R", value: "Receive" }]
+    leftType = "I";
+    rightType = "I";
+    selectedLeftInputVal: any;
+    selectedRightInputVal: any;
+    selectedChhanel:string="DEFAULT";
+    constructor(private mapperService: MapperService, private toastr: ToastrService,
+        private router: Router, private commonServiceProvider: CommonServiceProvider, private route: ActivatedRoute, location: PlatformLocation) {
+        this.selectedId = window.atob(this.route.snapshot.paramMap.get('id'));
+        // console.log(this.selectedId);
+    }
+
+    ngOnInit() {
+        this.getMapperLibrary();
+        this.getSavedMapToolMappings();
+    }
+
+    ngAfterViewInit() {
+        this.mappingFormatObject = { sType: "String", sFormat: "", dType: "String", dFormat: "" };
+        this.autoTypeData = new Bloodhound({
+            datumTokenizer: Bloodhound.tokenizers.whitespace,
+            queryTokenizer: Bloodhound.tokenizers.whitespace,
+            local: ['getDate', 'toDaysDate', 'UUID']
+        });
+
+    }
+    getSavedMapToolMappings() {
+        this.mapperService.GetSavedMapToolMappings(this.selectedId).subscribe((data: any) => {
+            console.log(data);
+
+              //  channel:this.selectedChhanel,
+               // sourceChannelType:this.leftType,
+              //  destinationChannelType:this.rightType
+          //  data.library["srcType"]="Internal";
+          //  data.library["dstType"]="External";
+
+
+            this.savedMappings = data;
+            this.leftType = this.savedMappings.library.sourceChannelType;
+            this.rightType = this.savedMappings.library.destinationChannelType;
+             this.mappingName = this.savedMappings.library.mapName;
+             this.selectedLibrary = this.savedMappings.library.id.libName;
+             this.selectedChhanel = this.savedMappings.library.channel;
+             this.getLeftDropDown();
+             this.getRightDropDown();
+
+            // this.rightInputVal = this.savedMappings.library.destSrvId;
+            // this.getIndividualWsdlParcersForMapTool(this.rightInputVal);
+            // this.leftInputVal = this.savedMappings.library.srcSrvId;
+            // this.getIndividualSoapServicesForMapTool(this.leftInputVal);
+            // // setTimeout(() => {
+
+            // //  }, 1000);
+
+        }, error => {
+        }, () => {
+        });
+    }
+
+
+    redrawSavedmappings(data) {
+        console.log(this.rightTree);
+        // let title;
+
+        data.forEach(element => {
+            if (element.id.mappingType == "I") {
+               // this.selectedLeftInputID.push(element.leftId);
+               // this.selectedRightInputID.push(element.rightId);
+                let leftContainer = { filled: true, id: "", srcFld: element.srcFld, text: element.srcFld.split("/").pop(), type: element.srcFldType, fldType: element.srcFldType, fldFrmt: element.srcFldFrmt, event: "", originalsId: element.leftId, originalParentIds: element.leftParentId, currentId: "L1" };
+                let rightContainer = { filled: true, id: "", dstnFld: element.dstnFld, text: element.dstnFld.split("/").pop(), type: element.dstFldType, fldType: element.dstFldType, fldFrmt: element.dstFldFrmt, event: "", originalsId: element.rightId, originalParentIds: element.rightParentId.split(','), currentId: "R1" }
+                this.leftMiddleContainer.push({ label: "Input Mapper", type: "e", leftPosition: element.leftPosition, topPosition: element.rightPosition, left: leftContainer, right: rightContainer });
+            } else {
+               // this.selectedLeftOutputID.push(element.leftId);
+               // this.selectedRightOutputID.push(element.rightId);
+                let leftContainer = { filled: true, id: "", srcFld: element.srcFld, text: element.srcFld.split("/").pop(), type: element.srcFldType, fldType: element.srcFldType, fldFrmt: element.srcFldFrmt, event: "", originalsId: element.leftId, originalParentIds: element.leftParentId, currentId: "L2" };
+                let rightContainer = { filled: true, id: "", dstnFld: element.dstnFld, text: element.dstnFld.split("/").pop(), type: element.dstFldType, fldType: element.dstFldType, fldFrmt: element.dstFldFrmt, event: "", originalsId: element.rightId, originalParentIds: element.rightParentId.split(','), currentId: "R2" }
+                this.rightMiddleContainer.push({ label: "Output Mapper", type: "e", leftPosition: element.leftPosition, topPosition: element.rightPosition, left: leftContainer, right: rightContainer });
+            }
+            let height = $("#middle-cont").height() + 60;
+            $("#middle-cont").css("min-height", height + "px");
+        });
+
+        console.log(this.leftMiddleContainer);
+        setTimeout(() => {
+
+            this.redrawSavedmappingsArrow();
+        }, 500);
+    }
+
+    redrawSavedmappingsArrow() {
+        //'LI' + position + draggedId
+        this.leftMiddleContainer.forEach((element,pos) => {
+            console.log(pos);
+            element.left.event = new LeaderLine(
+                document.getElementById("L1"),
+                document.getElementById('LI' + pos + element.left.originalsId), { color: '#2493c7', size: 2 }
+            );
+            element.right.event = new LeaderLine(
+                document.getElementById('RI'+ pos + element.right.originalsId), document.getElementById("R1"), { color: '#2493c7', size: 2 }
+            );
+            // element.left.position();
+        });
+
+        this.rightMiddleContainer.forEach((element,pos) => {
+            element.left.event = new LeaderLine(
+                document.getElementById("L2"),
+                document.getElementById('LO'+ pos + element.left.originalsId), { color: '#2493c7', size: 2 }
+            );
+            element.right.event = new LeaderLine(
+                document.getElementById('RO'+ pos + element.right.originalsId), document.getElementById("R2"), { color: '#2493c7', size: 2 }
+            );
+            // element.left.position();
+        });
+
+    }
+    onLeftSeriveChange() {
+        this.getLeftDropDown();
+    }
+    onRightSeriveChange() {
+        this.getRightDropDown();
+    }
+
+    getLeftDropDown() {
+
+        this.leftTree = [];
+        this.mapperService.GetNetworkListByAdapterType(this.leftType, "source").subscribe((data: any) => {
+            this.inputList = data;
+            if (data.length > 0) {
+
+                data.forEach(element => {
+                    if(element.networkId == this.savedMappings.library.srcSrvId){
+                        this.leftInputVal = element;
+                        this.selectedLeftInputVal = element.adapterId;
+                    }
+                });
+
+               // this.leftInputVal = data[0];
+               // this.selectedLeftInputVal = data[0].adapterId;
+                //  if (this.leftInputVal.protocol == "WEB") {
+                this.getIndividualWsdlParcersForMapToolLeft();
+                //  }
+            }
+
+
+        }, error => {
+        }, () => {
+        });
+    }
+
+    getRightDropDown() {
+        this.rightTree = [];
+        this.mapperService.GetNetworkListByAdapterType(this.rightType, "destination").subscribe((data: any) => {
+            this.outputList = data;
+
+            if (data.length > 0) {
+                data.forEach(element => {
+                    if(element.networkId == this.savedMappings.library.destSrvId){
+                        this.rightInputVal = element;
+                        this.selectedRightInputVal = element.adapterId;
+                    }
+                });
+
+                // if (this.rightInputVal.protocol == "WEB") {
+                this.getIndividualWsdlParcersForMapTool();
+                // }
+            }
+        }, error => {
+        }, () => {
+        });
+    }
+
+    getMapperLibrary() {
+        this.mapperService.GetMapperLibrary().subscribe((data: any) => {
+            this.libdata = data;
+        }, error => {
+        }, () => {
+        });
+    }
+    getWsdlParcersForMapTool() {
+
+        this.mapperService.GetWsdlParcersForMapTool().subscribe((data: any) => {
+            this.outputList = data;
+        }, error => {
+        }, () => {
+        });
+    }
+
+    getIndividualSoapServicesForMapTool(data) {
+        //  this.mapperService.GetIndividualSoapServicesForMapTool(data).subscribe((data: any) => {
+        let tempLeftTree = data;
+        if (data.length > 0) {
+            this.leftTree.push({
+                title: "Input",
+                aid: "L1",
+                children: [],
+                parentId: "",
+                isShow: true,
+                isActive: true,
+                type: "Input"
+            })
+            this.leftTree.push({
+                title: "Output",
+                aid: "L2",
+                children: [],
+                parentId: "",
+                isShow: true,
+                isActive: true,
+                type: "Output"
+            })
+
+            let lid = 3;
+            tempLeftTree.forEach(element => {
+                element["title"] = element.fldName;
+                element["children"] = [];
+                element["tid"] = "L" + lid;
+                element["ftype"] = "String";
+
+                lid++;
+                if (element.id.fieldType == "I") {
+                    element["type"] = "Input";
+
+                    element["parentId"] = this.leftTree[0].aid;
+                    this.leftTree[0].children.push(element);
+                } else {
+                    element["type"] = "Output"
+                    element["parentId"] = this.leftTree[1].aid;
+                    this.leftTree[1].children.push(element);
+                }
+
+            });
+        }
+
+        // }, error => {
+        //  }, () => {
+        //});
+    }
+
+    getIndividualWsdlParcersForMapToolLeft() {
+          this.mapperService.GetIndividualWsdlParcersForMapTool(this.selectedLeftInputVal,this.leftInputVal.protocol).subscribe((data: any) => {
+        this.leftTree = [];
+
+         this.leftTree = data;
+        if (this.leftTree.length > 0) {
+            this.leftTree[0]["isActive"] = true;
+            this.leftTree[0]["isShow"] = false;
+            this.leftTree[0].id = "L1";
+            this.leftTree[0]["parentIds"] = [];
+            this.leftTree[0]["type"] = this.leftTree[0].title;
+            this.leftTree[0]["path"] = "/" + this.leftTree[0].title;
+            this.leftTree[0]["parentId"] = "";
+
+            this.leftTree[1]["isActive"] = true;
+
+            this.leftTree[1]["isShow"] = false;
+            this.leftTree[1]["type"] = this.leftTree[1].title;
+            this.leftTree[1]["path"] = "/" + this.leftTree[1].title;
+            this.leftTree[1].id = "L2";
+            this.leftTree[1]["parentId"] = "";
+            this.leftTree[1]["parentIds"] = [];
+            this.lid=3;
+            this.buildIsActiveData(this.leftTree[0].children, 0, this.leftTree[0], "Left");
+            this.buildIsActiveData(this.leftTree[1].children, 1, this.leftTree[1], "Left");
+            this.buildFlatData(this.leftTree, "Left");
+        }
+        }, error => {
+
+        }, () => {
+
+        });
+    }
+
+    onLeftTreeSelected() {
+
+
+        if (this.leftInputVal != 0) {
+            //  if (this.leftInputVal.protocol == "WEB") {
+            this.inputList.forEach(element => {
+                if (element.adapterId == this.selectedLeftInputVal) {
+                    this.leftInputVal = element;
+                }
+            });
+            this.getIndividualWsdlParcersForMapToolLeft();
+            //  }
+
+        } else {
+            this.leftTree = [];
+
+        }
+    }
+
+    getIndividualWsdlParcersForMapTool() {
+          this.mapperService.GetIndividualWsdlParcersForMapTool(this.selectedRightInputVal,this.rightInputVal.protocol).subscribe((data: any) => {
+        this.rightTree = [];
+
+        this.rightTree = data;
+        if (this.rightTree.length > 0) {
+            this.rightTree[0]["isActive"] = true;
+            this.rightTree[0]["isShow"] = false;
+            this.rightTree[0].id = "R1";
+            this.rightTree[0]["parentIds"] = [];
+            this.rightTree[0]["type"] = this.rightTree[0].title;
+            this.rightTree[0]["path"] = "/" + this.rightTree[0].title;
+            this.rightTree[0]["parentId"] = "";
+
+            this.rightTree[1]["isActive"] = true;
+
+            this.rightTree[1]["isShow"] = false;
+            this.rightTree[1]["type"] = this.rightTree[1].title;
+            this.rightTree[1]["path"] = "/" + this.rightTree[1].title;
+            this.rightTree[1].id = "R2";
+            this.rightTree[1]["parentId"] = "";
+            this.rightTree[1]["parentIds"] = [];
+            this.rid=3;
+            this.buildIsActiveData(this.rightTree[0].children, 0, this.rightTree[0], "Right");
+            this.buildIsActiveData(this.rightTree[1].children, 1, this.rightTree[1], "Right");
+            this.buildFlatData(this.rightTree, "Right");
+
+
+            this.redrawSavedmappings(this.savedMappings.fieldMap);
+        }
+        }, error => {
+
+        }, () => {
+
+        });
+    }
+
+    onRightTreeSelected() {
+
+        if (this.rightInputVal != 0) {
+            //  if (this.rightInputVal.protocol == "WEB") {
+            this.outputList.forEach(element => {
+                if (element.adapterId == this.selectedRightInputVal) {
+                    this.rightInputVal = element;
+                }
+            });
+            this.getIndividualWsdlParcersForMapTool()
+            // }
+        } else {
+            this.rightTree = [];
+
+        }
+    }
+
+    buildIsActiveData(rightTree, position, parentNode, positiontype) {
+        rightTree.forEach(element => {
+            if (positiontype == "Right") {
+                element.id = "R" + this.rid;
+                element["type"] = this.rightTree[position].title;
+                this.rid++;
+            } else {
+                element.id = "L" + this.lid;
+                element["type"] = this.leftTree[position].title;
+                this.lid++;
+            }
+
+           // this.id++;
+            element["isShow"] = false;
+            element["isActive"] = false;
+            element["ftype"] = "String";
+            // element["type"] = this.rightTree[position].title;
+            element["path"] = parentNode.path + "/" + element.title;
+            element["parentId"] = parentNode.id;
+            element["parentIds"] = element["parentIds"] ? element["parentIds"] : [];
+            element["parentIds"] = element["parentId"] ? [...parentNode["parentIds"], element["parentId"]] : parentNode["parentIds"];
+
+            if (element.children.length > 0)
+                this.buildIsActiveData(element.children, position, element, positiontype);
+        });
+    }
+
+    buildFlatData(childList: any[], positiontype) {
+        childList.forEach((a) => {
+            let obj = Object.assign({}, a);
+            obj.children = null;
+            if (positiontype == "Right") {
+                this.flatRightSideData.push(obj);
+            } else {
+                this.flatLeftSideData.push(obj);
+            }
+
+            if (a.children.length > 0) {
+                this.buildFlatData(a.children, positiontype);
+            }
+        });
+    }
+
+    addLeftContainer() {
+
+        let leftContainer = { filled: false, id: "", srcFld: "", type: "", fldType: "", fldFrmt: "", event: "", originalsId: "", originalParentIds: "", currentId: "" };
+        let rightContainer = { filled: false, id: "", dstnFld: "", type: "", fldType: "", fldFrmt: "", event: "", originalsId: "", originalParentIds: "", currentId: "" }
+        this.leftMiddleContainer.push({ label: "Input Mapper",type: "c", leftPosition: "15%", topPosition: "7px", left: leftContainer, right: rightContainer });
+        let height = $("#middle-cont").height() + 60;
+        $("#middle-cont").css("min-height", height + "px");
+    }
+
+    addRightContainer() {
+        let leftContainer = { filled: false, id: "", srcFld: "", type: "", fldType: "", fldFrmt: "", event: "", originalsId: "", originalParentIds: "", currentId: "" };
+        let rightContainer = { filled: false, id: "", dstnFld: "", type: "", fldType: "", fldFrmt: "", event: "", originalsId: "", originalParentIds: "", currentId: "" }
+        this.rightMiddleContainer.push({ label: "Output Mapper",type: "c", leftPosition: "15%", topPosition: "7px", left: leftContainer, right: rightContainer });
+        let height = $("#middle-cont").height() + 60;
+        $("#middle-cont").css("min-height", height + "px");
+    }
+
+    addNode(type, event, item) {
+
+        // this.tempid = 1;
+        if (item.title == "Input") {
+            if (this.leftTopConstantFieldName != "") {
+                item.isActive = true;
+                item.children.push({ title: this.leftTopConstantFieldName, path: "/" + this.leftTree[0].title + "/" + this.leftTopConstantFieldName, children: [], id: "C" + this.tempid, type: "Input", parentId: "L1", parentIds: "L1", isActive: true, ftype: this.leftTopConstantFieldNameSelectedFrom == "autocomplete" ? "Function" : "Constant" });
+                this.leftTopConstantFieldName = "";
+                this.leftTopConstantFieldNameSelectedFrom = "";
+            } else {
+                this.commonServiceProvider.ShowToasts('', 'Create', "Please Enter The Field Name To Add.", 'Danger');
+            }
+            console.log(item);
+            this.tempid++;
+        } else {
+            if (this.leftBottomConstantFieldName != "") {
+                item.isActive = true;
+                item.children.push({ title: this.leftBottomConstantFieldName, path: "/" + this.leftTree[1].title + "/" + this.leftBottomConstantFieldName, children: [], id: "F" + this.tempid, type: "Output", parentId: "L2", parentIds: "L2", isActive: true, ftype: this.leftButtomConstantFieldNameSelectedFrom == "autocomplete" ? "Function" : "Constant" });
+                this.leftBottomConstantFieldName = "";
+                this.leftButtomConstantFieldNameSelectedFrom = "";
+            } else {
+                this.commonServiceProvider.ShowToasts('', 'Create', "Please Enter The Field Name To Add.", 'Danger');
+            }
+            this.tempid++;
+        }
+        //  this.tempid ++;
+    }
+
+
+
+    afterDrawLeft() {
+        $(".middle-cont-top-left-con-item").draggable({
+            containment: '#middle-cont',
+            drag: (event, ui) => {
+                let position = $(event.target).attr("position");
+                if (this.leftMiddleContainer[position].left.event != "") {
+                    this.leftMiddleContainer[position].left.event.position();
+
+                }
+                if (this.leftMiddleContainer[position].right.event != "") {
+                    //this.leftMiddleContainer[position].left.event.position();
+                    this.leftMiddleContainer[position].right.event.position();
+                }
+            }
+        });
+
+        this.leftInputDragDrop();
+        this.rightInputDragDrop();
+    }
+
+    afterDrawRight() {
+        $(".middle-cont-top-right-con-item").draggable({
+            containment: '#middle-cont',
+            drag: (event, ui) => {
+                let position = $(event.target).attr("position");
+                if (this.rightMiddleContainer[position].left.event != "") {
+                    this.rightMiddleContainer[position].left.event.position();
+
+                }
+                if (this.rightMiddleContainer[position].right.event != "") {
+                    // this.rightMiddleContainer[position].left.event.position();
+                    this.rightMiddleContainer[position].right.event.position();
+                }
+            }
+        });
+
+        this.leftOutputDragDrop();
+        this.rightOutputDragDrop();
+    }
+
+    leftInputDragDrop() {
+        let position = 1;
+        $(".inputLeftChildNodePara").draggable({
+            helper: "clone"
+        });
+        // Let the trash be droppable, accepting the gallery items
+        $(".left-input-child-con").droppable({
+            accept: ".inputLeftChildNodePara ",
+            classes: {
+                "ui-droppable-active": "ui-state-active",
+                "ui-droppable-hover": "ui-state-hover"
+            },
+            drop: (event, ui) => {
+                var flag = false;
+                let draggedId = $(ui.draggable[0]).parent().attr("id");
+                let draggedFiledSeq = $(ui.draggable[0]).parent().attr("fieldseq");
+                let draggedType = $(ui.draggable[0]).parent().attr("type");
+                let parentIds = $(ui.draggable[0]).parent().attr("parentids");
+                let type = $(ui.draggable[0]).next().text();
+                let path = $(ui.draggable[0]).parent().attr("path");
+
+                position = $(event.target).parent().parent().parent().parent().attr("position");
+                // if (this.selectedLeftInputID.length != 0) {
+                //     for (let index = 0; index < this.selectedLeftInputID.length; index++) {
+                //         if (this.selectedLeftInputID[index] != draggedId) {
+                //             flag = true;
+                //         } else {
+                //             flag = false;
+                //             break;
+                //         }
+                //     }
+
+                //     if (flag) {
+                //         this.selectedLeftInputID.push(draggedId);
+                //         var element = $(ui.draggable).clone();
+                //         element.addClass("midChildRight");
+                //         var para = document.createElement('p')
+                //         para.innerText = ui.draggable[0].innerText;
+                //         para.classList.add("middleparaitem")
+                //         para.setAttribute('fieldSeq', draggedFiledSeq)
+                //         para.setAttribute('type', draggedType)
+                //         $(event.target).attr('id', 'LI' + draggedId);
+                //         $(event.target).attr('filled', 'Yes');
+                //         $(event.target).append(para);
+
+                //     }
+                // } else {
+                // this.selectedLeftInputID.push(draggedId);
+                var element = $(ui.draggable).clone();
+                element.addClass("midChildRight");
+                var para = document.createElement('p')
+                para.innerText = ui.draggable[0].innerText;
+                para.classList.add("middleparaitem")
+                para.setAttribute('fieldSeq', draggedFiledSeq)
+                para.setAttribute('type', draggedType)
+                $(event.target).attr('id', 'LI' + position + draggedId);
+                $(event.target).attr('filled', 'Yes');
+                $(event.target).append(para);
+                //  }
+
+                this.leftMiddleContainer[position].left.type = type.replace(/[()]/g, '');
+                this.leftMiddleContainer[position].left.fldType = type.replace(/[()]/g, '');
+                this.leftMiddleContainer[position].left.filled = true;
+                this.leftMiddleContainer[position].left.originalsId = draggedId;
+                this.leftMiddleContainer[position].left.currentId = draggedId;
+                this.leftMiddleContainer[position].left.originalParentIds = parentIds.split(",");
+                this.leftMiddleContainer[position].left.srcFld = path;
+
+                this.leftMiddleContainer[position].left.event = new LeaderLine(
+                    document.getElementById(draggedId),
+                    document.getElementById('LI' + position + draggedId), { color: '#2493c7', size: 2 }
+                );
+            }
+        });
+    }
+
+    rightInputDragDrop() {
+
+        $(".inputRightChildNodePara").draggable({
+            helper: "clone"
+        });
+        // Let the trash be droppable, accepting the gallery items
+        $(".right-input-child-con").droppable({
+            accept: ".inputRightChildNodePara",
+            classes: {
+                "ui-droppable-active": "ui-state-active",
+                "ui-droppable-hover": "ui-state-hover"
+            },
+            drop: (event, ui) => {
+                var flag = false;
+                let position = 1;
+                let draggedId = $(ui.draggable[0]).parent().attr("id");
+                let draggedFiledSeq = $(ui.draggable[0]).parent().attr("fieldseq");
+                let draggedType = $(ui.draggable[0]).parent().attr("type");
+                let parentId = $(ui.draggable[0]).parent().attr("parentid");
+                let parentIds = $(ui.draggable[0]).parent().attr("parentids");
+                let path = $(ui.draggable[0]).parent().attr("path");
+                let type = $(ui.draggable[0]).next().text();
+                position = $(event.target).parent().parent().parent().parent().attr("position");
+                // if (this.selectedRightInputID.length != 0) {
+                //     for (let index = 0; index < this.selectedRightInputID.length; index++) {
+                //         if (this.selectedRightInputID[index] != draggedId) {
+                //             flag = true;
+                //         } else {
+                //             flag = false;
+                //             break;
+                //         }
+                //     }
+
+                //     if (flag) {
+                //         this.selectedRightInputID.push(draggedId);
+                //         var element = $(ui.draggable).clone();
+                //         element.addClass("midChildRight");
+                //         var para = document.createElement('p')
+                //         para.innerText = ui.draggable[0].innerText;
+                //         para.classList.add("middleparaitem")
+                //         para.setAttribute('fieldSeq', draggedFiledSeq)
+                //         para.setAttribute('type', draggedType)
+                //         $(event.target).attr('id', 'RI' + draggedId);
+                //         $(event.target).attr('filled', 'Yes');
+                //         $(event.target).append(para);
+                //     }
+                // } else {
+                this.selectedRightInputID.push(draggedId);
+                var element = $(ui.draggable).clone();
+                element.addClass("midChildRight");
+                var para = document.createElement('p')
+                para.innerText = ui.draggable[0].innerText;
+                para.classList.add("middleparaitem")
+                para.setAttribute('fieldSeq', draggedFiledSeq)
+                para.setAttribute('type', draggedType)
+                $(event.target).attr('id', 'RI' + position + draggedId);
+                $(event.target).attr('filled', 'Yes');
+                $(event.target).append(para);
+                //  }
+
+                this.leftMiddleContainer[position].right.type = type.replace(/[()]/g, '');
+                this.leftMiddleContainer[position].right.fldType = type.replace(/[()]/g, '');
+                this.leftMiddleContainer[position].right.filled = true;
+                this.leftMiddleContainer[position].right.originalsId = draggedId;
+                this.leftMiddleContainer[position].right.currentId = draggedId;
+                this.leftMiddleContainer[position].right.originalParentIds = parentIds.split(",");
+                this.leftMiddleContainer[position].right.dstnFld = path;
+                this.leftMiddleContainer[position].right.event = new LeaderLine(
+                    document.getElementById('RI' + position + draggedId), document.getElementById(draggedId), { color: '#2493c7', size: 2 }
+                );
+            }
+        });
+    }
+
+    leftOutputDragDrop() {
+        // Let the gallery items be draggable
+        $(".outputLeftChildNodePara").draggable({
+            helper: "clone"
+        });
+        // Let the trash be droppable, accepting the gallery items
+        $(".left-output-child-con").droppable({
+            accept: ".outputLeftChildNodePara ",
+            classes: {
+                "ui-droppable-active": "ui-state-active",
+                "ui-droppable-hover": "ui-state-hover"
+            },
+            drop: (event, ui) => {
+                let position = 1;
+                var flag = false;
+                let draggedId = $(ui.draggable[0]).parent().attr("id");
+                let draggedFiledSeq = $(ui.draggable[0]).parent().attr("fieldseq");
+                let draggedType = $(ui.draggable[0]).parent().attr("type");
+                let parentIds = $(ui.draggable[0]).parent().attr("parentids");
+                let type = $(ui.draggable[0]).next().text();
+                let path = $(ui.draggable[0]).parent().attr("path");
+                position = $(event.target).parent().parent().parent().parent().attr("position");
+                // if (this.selectedLeftOutputID.length != 0) {
+                //     for (let index = 0; index < this.selectedLeftOutputID.length; index++) {
+                //         if (this.selectedLeftOutputID[index] != draggedId) {
+                //             flag = true;
+                //         } else {
+                //             flag = false;
+                //             break;
+                //         }
+                //     }
+
+                //     if (flag) {
+                //         this.selectedLeftOutputID.push(draggedId);
+                //         var element = $(ui.draggable).clone();
+                //         element.addClass("midChildRight");
+                //         var para = document.createElement('p')
+                //         para.innerText = ui.draggable[0].innerText;
+                //         para.classList.add("middleparaitem")
+                //         para.setAttribute('fieldSeq', draggedFiledSeq)
+                //         para.setAttribute('type', draggedType)
+                //         $(event.target).attr('id', 'LO' + draggedId);
+                //         $(event.target).attr('filled', 'Yes');
+                //         $(event.target).append(para);
+                //     }
+                // } else {
+                this.selectedLeftOutputID.push(draggedId);
+                var element = $(ui.draggable).clone();
+                element.addClass("midChildRight");
+                var para = document.createElement('p')
+                para.innerText = ui.draggable[0].innerText;
+                para.classList.add("middleparaitem")
+                para.setAttribute('fieldSeq', draggedFiledSeq)
+                para.setAttribute('type', draggedType)
+                $(event.target).attr('id', 'LO' + position + draggedId);
+                $(event.target).attr('filled', 'Yes');
+                $(event.target).append(para);
+                //   }
+
+
+                this.rightMiddleContainer[position].left.type = type.replace(/[()]/g, '');
+                this.rightMiddleContainer[position].left.fldType = type.replace(/[()]/g, '');
+                this.rightMiddleContainer[position].left.filled = true;
+                this.rightMiddleContainer[position].left.originalsId = draggedId;
+                this.rightMiddleContainer[position].left.currentId = draggedId;
+                this.rightMiddleContainer[position].left.originalParentIds = parentIds.split(",");;
+                this.rightMiddleContainer[position].left.srcFld = path;
+                this.rightMiddleContainer[position].left.event = new LeaderLine(
+                    document.getElementById(draggedId),
+                    document.getElementById('LO' + position + draggedId), { color: '#2493c7', size: 2 }
+                );
+            }
+        });
+    }
+
+    rightOutputDragDrop() {
+
+        // Let the gallery items be draggable
+        $(".outputRightChildNodePara").draggable({
+            helper: "clone"
+        });
+        // Let the trash be droppable, accepting the gallery items
+        $(".right-output-child-con").droppable({
+            accept: ".outputRightChildNodePara",
+            classes: {
+                "ui-droppable-active": "ui-state-active",
+                "ui-droppable-hover": "ui-state-hover"
+            },
+            drop: (event, ui) => {
+                var flag = false;
+                let position = 1;
+                let draggedId = $(ui.draggable[0]).parent().attr("id");
+                let draggedFiledSeq = $(ui.draggable[0]).parent().attr("fieldseq");
+                let draggedType = $(ui.draggable[0]).parent().attr("type");
+                let parentId = $(ui.draggable[0]).parent().attr("parentid");
+                let parentIds = $(ui.draggable[0]).parent().attr("parentids");
+                let path = $(ui.draggable[0]).parent().attr("path");
+                let type = $(ui.draggable[0]).next().text();
+                position = $(event.target).parent().parent().parent().parent().attr("position");
+                // if (this.selectedRightOutputID.length != 0) {
+                //     for (let index = 0; index < this.selectedRightOutputID.length; index++) {
+                //         if (this.selectedRightOutputID[index] != draggedId) {
+                //             flag = true;
+                //         } else {
+                //             flag = false;
+                //             break;
+                //         }
+                //     }
+
+                //     if (flag) {
+                //         this.selectedRightOutputID.push(draggedId);
+                //         var element = $(ui.draggable).clone();
+                //         element.addClass("midChildRight");
+                //         var para = document.createElement('p')
+                //         para.innerText = ui.draggable[0].innerText;
+                //         para.classList.add("middleparaitem")
+                //         para.setAttribute('fieldSeq', draggedFiledSeq)
+                //         para.setAttribute('type', draggedType)
+                //         $(event.target).attr('id', 'RO' + draggedId);
+                //         $(event.target).attr('filled', 'Yes');
+                //         $(event.target).append(para);
+                //     }
+                // } else {
+                this.selectedRightOutputID.push(draggedId);
+                var element = $(ui.draggable).clone();
+                element.addClass("midChildRight");
+                var para = document.createElement('p')
+                para.innerText = ui.draggable[0].innerText;
+                para.classList.add("middleparaitem")
+                para.setAttribute('fieldSeq', draggedFiledSeq)
+                para.setAttribute('type', draggedType)
+                $(event.target).attr('id', 'RO' + position + draggedId);
+                $(event.target).attr('filled', 'Yes');
+                $(event.target).append(para);
+                //  }
+
+                this.rightMiddleContainer[position].right.type = type.replace(/[()]/g, '');
+                this.rightMiddleContainer[position].right.fldType = type.replace(/[()]/g, '');
+                this.rightMiddleContainer[position].right.filled = true;
+                this.rightMiddleContainer[position].right.originalsId = draggedId;
+                this.rightMiddleContainer[position].right.currentId = draggedId;
+                this.rightMiddleContainer[position].right.originalParentIds = parentIds.split(",");
+                this.rightMiddleContainer[position].right.dstnFld = path;
+                this.rightMiddleContainer[position].right.event = new LeaderLine(
+                    document.getElementById('RO' + position + draggedId), document.getElementById(draggedId),
+                    { color: '#2493c7', size: 2 }
+                );
+            }
+        });
+    }
+
+    ngOnDestroy(): void {
+        this.leftMiddleContainer.forEach(el => {
+            if (el.right.event != "")
+                el.right.event.remove();
+            if (el.left.event != "")
+                el.left.event.remove();
+        })
+
+        this.rightMiddleContainer.forEach(el => {
+            if (el.right.event != "")
+                el.right.event.remove();
+            if (el.left.event != "")
+                el.left.event.remove();
+        })
+    }
+
+    nodeClicked(type, event, item) {
+        // // $(".select2").select2();
+        // this.leftTopConstantFieldName = "";
+        // this.leftTopConstantFieldNameSelectedFrom = "";
+        // this.leftBottomConstantFieldName = "";
+        // this.leftButtomConstantFieldNameSelectedFrom = "";
+        if (item.title == "Input") {
+            if (!this.initializedLeftAutocomplete) {
+                // Initializing the typeahead
+                $('.lefttypeahead').typeahead({
+                    hint: true,
+                    highlight: true, /* Enable substring highlighting */
+                    minLength: 1 /* Specify minimum characters required for showing suggestions */
+                },
+                    {
+                        name: 'autoTypeData',
+                        source: this.autoTypeData
+                    });
+                $('.lefttypeahead').bind('typeahead:select', (ev, suggestion) => {
+                    this.leftTopConstantFieldNameSelectedFrom = "autocomplete";
+                    this.leftTopConstantFieldName = suggestion;
+                  //  console.log('Selection: ' + suggestion);
+                  //  console.log('Selection: ' + this.leftTopConstantFieldName);
+                  //  console.log('Selection: ' + this.leftTopConstantFieldNameSelectedFrom);
+                });
+                this.initializedLeftAutocomplete = true;
+            }
+        }
+
+
+        item.isShow = !item.isShow;
+        item.children.forEach(element => {
+            element.isActive = !element.isActive;
+        });
+
+        if (type == "right") {
+
+            this.updateFlatData(item);
+            if (type == "right" && item.type == "Input") {
+                setTimeout(() => {
+                    this.reArrangeLineForRightInput(item);
+                    this.RePositionAllLine();
+                }, 100);
+            }
+            if (type == "right" && item.type == "Output") {
+                setTimeout(() => {
+                    this.reArrangeLineForRightOutput(item);
+                    this.RePositionAllLine();
+                }, 100);
+            }
+            setTimeout(() => {
+                this.RePositionAllLine();
+            }, 100);
+
+        } else {
+
+            this.updateFlatDataLeft(item);
+            if (type == "left" && item.type == "Input") {
+                setTimeout(() => {
+                    this.reArrangeLineForLeftInput(item);
+                    this.RePositionAllLine();
+                }, 100);
+            }
+            if (type == "left" && item.type == "Output") {
+                setTimeout(() => {
+                    this.reArrangeLineForLeftOutput(item);
+                    this.RePositionAllLine();
+                }, 100);
+            }
+            setTimeout(() => {
+                this.RePositionAllLine();
+            }, 100);
+        }
+
+
+    }
+
+    updateFlatData(item: any) {
+        let index: number = this.flatRightSideData.findIndex(a => a.id == item.id);
+        if (index != -1) {
+            this.flatRightSideData[index].isShow = !this.flatRightSideData[index].isShow;
+        }
+    }
+
+    reArrangeLineForRightInput(item: any) {
+        this.leftMiddleContainer.forEach((line, index) => {
+            if (line.right.originalParentIds.indexOf(item.id) != -1) {
+                if (item.isShow == false) {
+                    this.leftMiddleContainer[index].right.event.remove();
+                    this.leftMiddleContainer[index].right.event = new LeaderLine(
+                        document.getElementById('RI' + index + this.leftMiddleContainer[index].right.originalsId),
+                        document.getElementById(item.id), { color: '#2493c7', size: 2 }
+                    );
+                    this.leftMiddleContainer[index].right.event.position();
+                    this.leftMiddleContainer[index].right.currentId = item.id;
+                }
+                else {
+                    let filteredParentData: any[] = this.flatRightSideData.filter(a => line.right.originalParentIds.indexOf(a.id) != -1);
+                    if (filteredParentData.filter(a => a.isShow == true).length == filteredParentData.length) {
+                        this.leftMiddleContainer[index].right.event.remove();
+                        this.leftMiddleContainer[index].right.event = new LeaderLine(
+                            document.getElementById('RI'+ index + this.leftMiddleContainer[index].right.originalsId),
+                            document.getElementById(this.leftMiddleContainer[index].right.originalsId), { color: '#2493c7', size: 2 }
+                        );
+                        this.leftMiddleContainer[index].right.event.position();
+                        this.leftMiddleContainer[index].right.currentId = this.leftMiddleContainer[index].right.originalsId;
+                    }
+                    else {
+                        let latestParentIdIndex: number = -1;
+                        line.right.originalParentIds.forEach((element, index) => {
+                            if (filteredParentData.find(a => a.id == element && a.isShow == false)) {
+                                if (latestParentIdIndex == -1) {
+                                    latestParentIdIndex = index;
+                                }
+                            }
+                        });
+                        this.leftMiddleContainer[index].right.event.remove();
+                        console.log(line.right.originalParentIds[latestParentIdIndex + 1]);
+                        this.leftMiddleContainer[index].right.event = new LeaderLine(
+                            document.getElementById('RI'+ index + this.leftMiddleContainer[index].right.originalsId),
+                            document.getElementById(line.right.originalParentIds[latestParentIdIndex]), { color: '#2493c7', size: 2 }
+                        );
+                        this.leftMiddleContainer[index].right.event.position();
+                        this.leftMiddleContainer[index].right.currentId = line.right.originalParentIds[latestParentIdIndex];
+                    }
+                }
+            }
+
+        })
+    }
+
+    reArrangeLineForRightOutput(item: any) {
+        this.rightMiddleContainer.forEach((line, index) => {
+            if (line.right.originalParentIds.indexOf(item.id) != -1) {
+                if (item.isShow == false) {
+                    this.rightMiddleContainer[index].right.event.remove();
+                    this.rightMiddleContainer[index].right.event = new LeaderLine(
+                        document.getElementById('RO'+ index + this.rightMiddleContainer[index].right.originalsId),
+                        document.getElementById(item.id), { color: '#2493c7', size: 2 }
+                    );
+                    this.rightMiddleContainer[index].right.event.position();
+                    this.rightMiddleContainer[index].right.currentId = item.id;
+                }
+                else {
+                    let filteredParentData: any[] = this.flatRightSideData.filter(a => line.right.originalParentIds.indexOf(a.id) != -1);
+                    if (filteredParentData.filter(a => a.isShow == true).length == filteredParentData.length) {
+                        this.rightMiddleContainer[index].right.event.remove();
+                        this.rightMiddleContainer[index].right.event = new LeaderLine(
+                            document.getElementById('RO'+ index + this.rightMiddleContainer[index].right.originalsId),
+                            document.getElementById(this.rightMiddleContainer[index].right.originalsId), { color: '#2493c7', size: 2 }
+                        );
+                        this.rightMiddleContainer[index].right.event.position();
+                        this.rightMiddleContainer[index].right.currentId = this.rightMiddleContainer[index].right.originalsId;
+                    }
+                    else {
+                        let latestParentIdIndex: number = -1;
+                        line.right.originalParentIds.forEach((element, index) => {
+                            if (filteredParentData.find(a => a.id == element && a.isShow == false)) {
+                                if (latestParentIdIndex == -1) {
+                                    latestParentIdIndex = index;
+                                }
+                            }
+                        });
+                        this.rightMiddleContainer[index].right.event.remove();
+                        console.log(line.right.originalParentIds[latestParentIdIndex + 1]);
+                        this.rightMiddleContainer[index].right.event = new LeaderLine(
+                            document.getElementById('RO'+ index + this.rightMiddleContainer[index].right.originalsId),
+                            document.getElementById(line.right.originalParentIds[latestParentIdIndex]), { color: '#2493c7', size: 2 }
+                        );
+                        this.rightMiddleContainer[index].right.event.position();
+                        this.rightMiddleContainer[index].right.currentId = line.right.originalParentIds[latestParentIdIndex];
+                    }
+                }
+            }
+
+        })
+    }
+
+    RePositionAllLine() {
+        this.leftMiddleContainer.forEach(el => {
+            if (el.right.event != "")
+                el.right.event.position();
+            if (el.left.event != "")
+                el.left.event.position();
+        });
+        this.rightMiddleContainer.forEach(el => {
+            if (el.right.event != "")
+                el.right.event.position();
+            if (el.left.event != "")
+                el.left.event.position();
+        });
+
+    }
+
+
+    updateFlatDataLeft(item: any) {
+        let index: number = this.flatLeftSideData.findIndex(a => a.id == item.id);
+        if (index != -1) {
+            this.flatLeftSideData[index].isShow = !this.flatLeftSideData[index].isShow;
+        }
+    }
+
+    reArrangeLineForLeftInput(item: any) {
+        this.leftMiddleContainer.forEach((line, index) => {
+            if (line.left.originalParentIds.indexOf(item.id) != -1) {
+                if (item.isShow == false) {
+                    this.leftMiddleContainer[index].left.event.remove();
+                    this.leftMiddleContainer[index].left.event = new LeaderLine(
+                        document.getElementById(item.id),
+                        document.getElementById('LI'+ index + this.leftMiddleContainer[index].left.originalsId), { color: '#2493c7', size: 2 }
+                    );
+                    this.leftMiddleContainer[index].left.event.position();
+                    this.leftMiddleContainer[index].left.currentId = item.id;
+                }
+                else {
+                    let filteredParentData: any[] = this.flatLeftSideData.filter(a => line.left.originalParentIds.indexOf(a.id) != -1);
+                    if (filteredParentData.filter(a => a.isShow == true).length == filteredParentData.length) {
+                        this.leftMiddleContainer[index].left.event.remove();
+                        this.leftMiddleContainer[index].left.event = new LeaderLine(
+                            document.getElementById(this.leftMiddleContainer[index].left.originalsId),
+                            document.getElementById('LI'+ index + this.leftMiddleContainer[index].left.originalsId), { color: '#2493c7', size: 2 }
+                        );
+                        this.leftMiddleContainer[index].left.event.position();
+                        this.leftMiddleContainer[index].left.currentId = this.leftMiddleContainer[index].left.originalsId;
+                    }
+                    else {
+                        let latestParentIdIndex: number = -1;
+                        line.left.originalParentIds.forEach((element, index) => {
+                            if (filteredParentData.find(a => a.id == element && a.isShow == false)) {
+                                if (latestParentIdIndex == -1) {
+                                    latestParentIdIndex = index;
+                                }
+                            }
+                        });
+                        this.leftMiddleContainer[index].left.event.remove();
+                        console.log(line.left.originalParentIds[latestParentIdIndex + 1]);
+                        this.leftMiddleContainer[index].left.event = new LeaderLine(
+                            document.getElementById(line.left.originalParentIds[latestParentIdIndex]),
+                            document.getElementById('LI'+ index + this.leftMiddleContainer[index].left.originalsId), { color: '#2493c7', size: 2 }
+                        );
+                        this.leftMiddleContainer[index].left.event.position();
+                        this.leftMiddleContainer[index].left.currentId = line.left.originalParentIds[latestParentIdIndex];
+                    }
+                }
+            }
+
+        })
+    }
+
+    reArrangeLineForLeftOutput(item: any) {
+        this.rightMiddleContainer.forEach((line, index) => {
+            if (line.left.originalParentIds.indexOf(item.id) != -1) {
+                if (item.isShow == false) {
+                    this.rightMiddleContainer[index].left.event.remove();
+                    this.rightMiddleContainer[index].left.event = new LeaderLine(
+                        document.getElementById(item.id),
+                        document.getElementById('LO'+ index + this.rightMiddleContainer[index].left.originalsId), { color: '#2493c7', size: 2 }
+                    );
+                    this.rightMiddleContainer[index].left.event.position();
+                    this.rightMiddleContainer[index].left.currentId = item.id;
+                }
+                else {
+                    let filteredParentData: any[] = this.flatLeftSideData.filter(a => line.left.originalParentIds.indexOf(a.id) != -1);
+                    if (filteredParentData.filter(a => a.isShow == true).length == filteredParentData.length) {
+                        this.rightMiddleContainer[index].left.event.remove();
+                        this.rightMiddleContainer[index].left.event = new LeaderLine(
+                            document.getElementById(this.rightMiddleContainer[index].left.originalsId),
+                            document.getElementById('LO'+ index + this.rightMiddleContainer[index].left.originalsId), { color: '#2493c7', size: 2 }
+                        );
+                        this.rightMiddleContainer[index].left.event.position();
+                        this.rightMiddleContainer[index].left.currentId = this.rightMiddleContainer[index].left.originalsId;
+                    }
+                    else {
+                        let latestParentIdIndex: number = -1;
+                        line.left.originalParentIds.forEach((element, index) => {
+                            if (filteredParentData.find(a => a.id == element && a.isShow == false)) {
+                                if (latestParentIdIndex == -1) {
+                                    latestParentIdIndex = index;
+                                }
+                            }
+                        });
+                        this.rightMiddleContainer[index].left.event.remove();
+                        console.log(line.left.originalParentIds[latestParentIdIndex + 1]);
+                        this.rightMiddleContainer[index].left.event = new LeaderLine(
+                            document.getElementById(line.left.originalParentIds[latestParentIdIndex]),
+                            document.getElementById('LO'+ index + this.rightMiddleContainer[index].left.originalsId), { color: '#2493c7', size: 2 }
+                        );
+                        this.rightMiddleContainer[index].left.event.position();
+                        this.rightMiddleContainer[index].left.currentId = line.left.originalParentIds[latestParentIdIndex];
+                    }
+                }
+            }
+
+        })
+    }
+
+
+    removeInputDraggedItem(item) {
+        // this.selectedLeftInputID = this.selectedLeftInputID.filter(arritem => arritem !== item.left.originalsId);
+        // this.selectedRightInputID = this.selectedRightInputID.filter(arritem => arritem !== item.right.originalsId);
+
+        if (item.right.event != "") {
+            item.right.event.remove();
+        }
+        if (item.left.event != "") {
+            item.left.event.remove();
+        }
+        this.leftMiddleContainer = this.leftMiddleContainer.filter(obj => obj !== item);
+        setTimeout(() => {
+            this.RePositionAllLine();
+        }, 300);
+    }
+    removeOutputDraggedItem(item) {
+        //  this.selectedLeftOutputID = this.selectedLeftOutputID.filter(arritem => arritem !== item.left.originalsId);
+        // this.selectedRightOutputID = this.selectedRightOutputID.filter(arritem => arritem !== item.right.originalsId);
+        if (item.right.event != "") {
+            item.right.event.remove();
+        }
+        if (item.left.event != "") {
+            item.left.event.remove();
+        }
+        this.rightMiddleContainer = this.rightMiddleContainer.filter(obj => obj !== item);
+        setTimeout(() => {
+            this.RePositionAllLine();
+        }, 300);
+    }
+    assignModalOpen(item, pos, type) {
+        this.selectedMppingFormatObject = { left: {}, right: {} };
+        this.selectedMppingFormatObjectPosition = pos;
+        this.selectedMppingFormatObjectType = type;
+        console.log(item);
+        if (item.left.filled && item.right.filled) {
+            this.selectedMppingFormatObject = item;
+            console.log(this.selectedMppingFormatObject)
+            this.mappingFormatObject.sType = item.left.fldType;// != "" ? item.left.fldType : "String";
+            this.mappingFormatObject.sFormat = item.left.fldFrmt;
+            this.mappingFormatObject.dType = item.right.fldType != "" ? item.right.fldType : "String";
+            this.mappingFormatObject.dFormat = item.right.fldFrmt;
+            $("#mappingModal").modal("show");
+        }
+
+
+    }
+
+    assignFormat() {
+        if (this.selectedMppingFormatObjectType == "Input") {
+            //  if (this.selectedMppingFormatObject.left.type == "(Function)") {
+            //this.leftMiddleContainer[this.selectedMppingFormatObjectPosition].left.fldType = "Function";
+            // } else if (this.selectedMppingFormatObject.left.type == "(Constant)") {
+            //  this.leftMiddleContainer[this.selectedMppingFormatObjectPosition].left.fldType = "Constant";
+            //} else {
+            // this.leftMiddleContainer[this.selectedMppingFormatObjectPosition].left.fldType = this.mappingFormatObject.sType;
+            // }
+            // this.leftMiddleContainer[this.selectedMppingFormatObjectPosition].left.fldType = this.mappingFormatObject.sType;
+            // this.leftMiddleContainer[this.selectedMppingFormatObjectPosition].left.fldFrmt = this.mappingFormatObject.sFormat;
+            this.leftMiddleContainer[this.selectedMppingFormatObjectPosition].right.fldType = this.mappingFormatObject.dType;
+            this.leftMiddleContainer[this.selectedMppingFormatObjectPosition].right.fldFrmt = this.mappingFormatObject.dFormat;
+        } else {
+            // if (this.selectedMppingFormatObject.left.type == "(Function)") {
+            //     this.rightMiddleContainer[this.selectedMppingFormatObjectPosition].left.fldType = "Function";
+            // } else if (this.selectedMppingFormatObject.left.type == "(Constant)") {
+            //     this.rightMiddleContainer[this.selectedMppingFormatObjectPosition].left.fldType = "Constant";
+            // } else {
+            //     this.rightMiddleContainer[this.selectedMppingFormatObjectPosition].left.fldType = this.mappingFormatObject.sType;
+            // }
+            // this.rightMiddleContainer[this.selectedMppingFormatObjectPosition].left.fldType = this.mappingFormatObject.sType;
+            // this.rightMiddleContainer[this.selectedMppingFormatObjectPosition].left.fldFrmt = this.mappingFormatObject.sFormat;
+            this.rightMiddleContainer[this.selectedMppingFormatObjectPosition].right.fldType = this.mappingFormatObject.dType;
+            this.rightMiddleContainer[this.selectedMppingFormatObjectPosition].right.fldFrmt = this.mappingFormatObject.dFormat;
+        }
+        console.log(this.mappingFormatObject);
+        console.log(this.selectedMppingFormatObject);
+        $("#mappingModal").modal("hide");
+
+
+    }
+
+
+    cancel() {
+        this.leftMiddleContainer.forEach(element => {
+            if (element.right.event != "") {
+                element.right.event.remove();
+            }
+            if (element.left.event != "") {
+                element.left.event.remove();
+            }
+            this.leftMiddleContainer = this.leftMiddleContainer.filter(obj => obj !== element);
+        });
+
+        this.rightMiddleContainer.forEach(element => {
+            if (element.right.event != "") {
+                element.right.event.remove();
+            }
+            if (element.left.event != "") {
+                element.left.event.remove();
+            }
+            this.rightMiddleContainer = this.rightMiddleContainer.filter(obj => obj !== element);
+        });
+    }
+
+    save(type) {
+        if(type=="Alias"){
+            this.saveAsAlias = true;
+        }else{
+            this.saveAsAlias = false;
+        }
+        let leftFlag = false;
+        let rightFlag = false;
+        for (let index = 0; index < this.leftMiddleContainer.length; index++) {
+            if (this.leftMiddleContainer[index].left.filled && this.leftMiddleContainer[index].right.filled) {
+                leftFlag = true;
+            } else {
+                leftFlag = false;
+                break;
+            }
+        }
+        for (let index = 0; index < this.rightMiddleContainer.length; index++) {
+            if (this.rightMiddleContainer[index].left.filled && this.rightMiddleContainer[index].right.filled) {
+                rightFlag = true;
+            } else {
+                rightFlag = false;
+                break;
+            }
+        }
+        if (this.leftMiddleContainer.length == 0) {
+            leftFlag = true;
+        }
+        if (this.rightMiddleContainer.length == 0) {
+            rightFlag = true;
+        }
+        if (leftFlag && rightFlag) {
+            $("#library").modal("show");
+        } else {
+            this.commonServiceProvider.ShowToasts('', '', "Please Fill All Container.", 'Danger');
+        }
+
+
+
+    }
+    saveMapping() {
+        let selectedId = "";
+        if(!this.saveAsAlias){
+            selectedId =  this.selectedId;
+        }else{
+            this.mapid = Guid.create();
+            selectedId = this.mapid.value;
+        }
+        if (this.selectedLibrary != "0" && this.mappingName != "") {
+
+            $(".middle-cont-top-left-con-item").each((pos, ele) => {
+                console.log(pos);
+                console.log(ele);
+                // let left =
+                //      let top = 100 + parseInt($(ele).css("top"), 10);
+                this.leftMiddleContainer[pos].leftPosition = $(ele).css("left");
+                this.leftMiddleContainer[pos].topPosition = $(ele).css("top");
+                // alert($(ele).attr("position"));
+                // alert($(ele).css("left"));
+                // alert($(ele).css("top"))
+            });
+            $(".middle-cont-top-right-con-item").each((pos, ele) => {
+                console.log(pos);
+                console.log(ele);
+                this.rightMiddleContainer[pos].leftPosition = $(ele).css("left");
+                this.rightMiddleContainer[pos].topPosition = $(ele).css("top");
+                // alert($(ele).attr("position"));
+                // alert($(ele).css("left"));
+                // alert($(ele).css("top"))
+            });
+
+            //this.mapid = Guid.create();
+            let finalMapObj = {};
+            let templibrary = {};
+            let tempfieldMap = [];
+            let count = 1;
+            templibrary = {
+                destSrvId: this.rightInputVal.networkId,
+                mapName: this.mappingName,
+                mapVer: "1",
+                srcSrvId: this.leftInputVal.networkId,
+                id: {
+                    libName: this.selectedLibrary,
+                    mapId: selectedId
+                },
+                channel:this.selectedChhanel,
+                sourceChannelType:this.leftType,
+                destinationChannelType:this.rightType
+            };
+
+            this.leftMiddleContainer.forEach(element => {
+                tempfieldMap.push(
+                    {
+                        id: {
+                            mapId: selectedId,
+                            mapSeq: count,
+                            mappingType: "I"
+                        },
+                        dstFldFrmt: element.right.fldFrmt,
+                        dstFldType: element.right.fldType,
+                        dstnFld: element.right.dstnFld,
+                        srcFld: element.left.srcFld,
+                        srcFldFrmt: element.left.fldFrmt,
+                        srcFldType: element.left.fldType,
+                        leftId: element.left.originalsId,
+                        leftParentId: element.left.originalParentIds.toString(),
+                        leftPosition: element.leftPosition,
+                        rightId: element.right.originalsId,
+                        rightParentId: element.right.originalParentIds.toString(),
+                        rightPosition: element.topPosition
+                    }
+                );
+                count++;
+            });
+            this.rightMiddleContainer.forEach(element => {
+                tempfieldMap.push(
+                    {
+                        id: {
+                            mapId: selectedId,
+                            mapSeq: count,
+                            mappingType: "O"
+                        },
+                        dstFldFrmt: element.right.fldFrmt,
+                        dstFldType: element.right.fldType,
+                        dstnFld: element.right.dstnFld,
+                        srcFld: element.left.srcFld,
+                        srcFldFrmt: element.left.fldFrmt,
+                        srcFldType: element.left.fldType,
+                        leftId: element.left.originalsId,
+                        leftParentId: element.left.originalParentIds.toString(),
+                        leftPosition: element.leftPosition,
+                        rightId: element.right.originalsId,
+                        rightParentId: element.right.originalParentIds.toString(),
+                        rightPosition: element.topPosition
+                    }
+                );
+                count++;
+            });
+            finalMapObj = { library: templibrary, fieldMap: tempfieldMap }
+            console.log(finalMapObj);
+            this.mapperService.SaveMapToolMappings(finalMapObj).subscribe((data: any) => {
+                console.log(data);
+                if (data.code.toLowerCase() == "success") {
+                    this.commonServiceProvider.ShowToasts('Country Detail', 'Create', data.message, 'Success');
+                } else {
+                    this.commonServiceProvider.ShowToasts('Country Detail', 'Create', data.message, 'Danger');
+                }
+                //  $("#library").modal("show");
+            }, error => {
+                // $("#library").modal("show");
+            }, () => {
+                $("#library").modal("hide");
+            });
+        } else {
+            if (this.selectedLibrary != "0") {
+                this.commonServiceProvider.ShowToasts('', '', "Please Select a Library.", 'Danger');
+            }
+            if (this.mappingName != "") {
+                this.commonServiceProvider.ShowToasts('', '', "Please Provide a Mapping Name.", 'Danger');
+            }
+        }
+    }
+}

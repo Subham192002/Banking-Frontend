@@ -1,0 +1,71 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"></app-tab>
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.addFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title"><i
+              class="far fa-user mr-2 fa-icon-gradient-default"></i>{{ 'IBAN_CHECK.CREATE.LABEL' | translate }}
+          </h3>
+
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ 'IBAN_CHECK.CREATE.BIC' | translate }}<a class="psh-label-requried">*</a></label>
+                <span class="error-msg-span">{{validationMessage['id.bic']}}</span>
+                <select class="form-control select2 required-input" id="iban_check_create_bic_dropdown" name="bic"
+
+                  [ngClass]="{'warring-input': validationMessage['id.bic'] != undefined}">
+                  <option value="0">Select</option>
+                  <option *ngFor="let cd of bicList" [value]="cd.id">{{cd.name}}
+                  </option>
+                </select>
+              </div>
+            </div>
+            <!-- /.col -->
+            <div class="col-md-6">
+              <label for="">{{ 'IBAN_CHECK.CREATE.IBAN_FLAG' | translate }}</label>
+              <div class="form-group">
+                <label class="switch">
+                  <input type="checkbox" [(ngModel)]="ibanFlagSlider">
+                  <div class="slider round">
+                    <span class="slideon" style="left: 25px;">{{ 'BUTTON.YES' | translate }}</span>
+                    <span class="slideoff" style="left: 50px;">{{ 'BUTTON.NO' | translate }}</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <!-- /.col -->
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="add()">
+            {{ 'BUTTON.ADD' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="clear()">
+            {{ 'BUTTON.CLEAR' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()">
+            {{ 'BUTTON.LIST' | translate }}
+          </button>
+
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="screenPermissions.addFl == 'N'">
+    <div class="col-md-12">
+      <img style="    width: 100%;" src="assets\resources\img\access_denied.jpg">
+    </div>
+  </div>
+</section>

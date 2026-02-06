@@ -1,0 +1,153 @@
+<app-tab [data]="tabdata" *ngIf="screenPermissions.dspFl == 'Y'"> </app-tab>
+
+<section class="content" id="id-enter">
+  <div class="row" *ngIf="screenPermissions.dspFl == 'Y'">
+    <div class="col-md-12">
+      <div class="card ipsh-card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <i class="far fa-user mr-2 fa-icon-gradient-default"></i>
+            {{ 'SADAD_BILLER.LABEL.DISPLAY_BILLER' | translate }}
+          </h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <!-- /.card-header -->
+
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>
+                  {{ "SADAD_BILLER.FORM.BILLER_ID" | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.BILLER_ID' | translate }}"
+                  value="{{ selectedBillerId }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.BILLER_REFERENCE_NUMBER' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.BILLER_REFERENCE_NUMBER' | translate }}"
+                  value="{{ sadadBillerObj.billReference }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.PAY_STATUS' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.PAY_STATUS' | translate }}"
+                  value="{{ sadadBillerObj.paymentStatus }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group" *ngIf="sadadBillerObj.paymentStatus == 'PAID'">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.PAID_AMOUNT' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.PAID_AMOUNT' | translate }}"
+                  value="{{ sadadBillerObj.paidAmount }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.DUE_DATE' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.DUE_DATE' | translate }}"
+                  value="{{ sadadBillerObj.dueDate }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.PARTIAL_ALLOWED' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.PARTIAL_ALLOWED' | translate }}"
+                  *ngIf="sadadBillerObj.partialAllowed != 0 && sadadBillerObj.partialAllowed != 1" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.PARTIAL_ALLOWED' | translate }}"
+                  *ngIf="sadadBillerObj.partialAllowed == 0" value="No" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.PARTIAL_ALLOWED' | translate }}"
+                  *ngIf="sadadBillerObj.partialAllowed == 1" value="Yes" required="required" readonly="readonly" />
+              </div>
+
+            </div>
+            <!-- /.col -->
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.BILLER_NAME' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.BILLER_NAME' | translate }}"
+                  value="{{ selectedBillerName }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.NICK_NAME' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.NICK_NAME' | translate }}"
+                  value="{{ sadadBillerObj.nickName }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.DUE_AMOUNT' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.DUE_AMOUNT' | translate }}"
+                  value="{{ sadadBillerObj.dueAmount }}" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.DUE_TODAY' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.DUE_TODAY' | translate }}"
+                  *ngIf="!sadadBillerObj.dueToday" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.DUE_TODAY' | translate }}"
+                  *ngIf="sadadBillerObj.dueToday == 'N'" value="No" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.DUE_TODAY' | translate }}"
+                  *ngIf="sadadBillerObj.dueToday == 'Y'" value="Yes" required="required" readonly="readonly" />
+              </div>
+
+              <div class="form-group">
+                <label>
+                  {{ 'SADAD_BILLER.FORM.STATUS' | translate }}
+                </label>
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS' | translate }}"
+                  *ngIf="!sadadBillerObj.status" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS' | translate }}"
+                  *ngIf="sadadBillerObj.status == 'PROCESSD'" value="Pending Approval" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS' | translate }}"
+                  *ngIf="sadadBillerObj.status == 'VERIFIED'" value="Approved" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS' | translate }}"
+                  *ngIf="sadadBillerObj.status == 'REJECT'" value="Rejected" required="required" readonly="readonly" />
+                <input type="text" class="form-control required-input" placeholder="{{ 'SADAD_BILLER.FORM.STATUS' | translate }}"
+                  *ngIf="sadadBillerObj.status == 'REPAIR'" value="Repair" required="required" readonly="readonly" />
+              </div>
+
+            </div>
+            <!-- /.col -->
+
+          </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer clearfix">
+          <button type="button" class="btn btn-primary action-btn float-right" (click)="backToList()" >
+            {{ "BUTTON.LIST" | translate }}
+          </button>
+        </div>
+        <!-- /.card-footer-->
+      </div>
+    </div>
+  </div>
+
+  <div class="row" *ngIf="screenPermissions.dspFl == 'N'">
+    <div class="col-md-12">
+      <img style="width: 100%" src="assets\resources\img\access_denied.jpg" />
+    </div>
+  </div>
+
+</section>
